@@ -80,7 +80,7 @@ def minmax_lon_wrap(gdf, minimum):
     elif (not minimum) and neg_lon:
         return max(neg_lon)
     else:
-        180
+        return 180
 
 
 ### Fonction générique ---------------------------------------------------------

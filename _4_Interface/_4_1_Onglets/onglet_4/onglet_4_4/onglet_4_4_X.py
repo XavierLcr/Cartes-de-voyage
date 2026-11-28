@@ -123,7 +123,7 @@ class LeveeDrapeaux(QWidget):
         )
         self.olivier = Olivier(
             mois=datetime.today().month,
-            graine=None,
+            graine=random.random(),
             n_feuilles=500,
         )
 

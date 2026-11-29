@@ -24,8 +24,6 @@ from _0_Utilitaires._0_04_fonctions_utiles_nettoyage import (
     mapping_pays,
     remplacer_valeurs_colonne,
     valeurs_contenues,
-    nettoyer_nom_colonne,
-    derniere_valeur_valide_par_ligne,
 )
 from _0_Utilitaires._0_05_isid import isid
 

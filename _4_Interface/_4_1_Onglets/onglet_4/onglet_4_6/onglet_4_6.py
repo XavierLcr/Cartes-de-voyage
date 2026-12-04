@@ -100,8 +100,8 @@ class OngletTableauDeBord(QWidget):
 
         destinations_temp = voyages_vers_destinations(dict_voyages=voyages)
         destinations_temp = set(
-            list((destinations_temp.get("region") or {}).keys())
-            + list((destinations_temp.get("dep") or {}).keys())
+            list((destinations_temp.get("granu_1") or {}).keys())
+            + list((destinations_temp.get("granu_2") or {}).keys())
         )
         self.compteur_pays.set_value(value=len(destinations_temp))
 

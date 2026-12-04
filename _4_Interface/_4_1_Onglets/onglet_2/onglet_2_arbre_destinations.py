@@ -84,7 +84,7 @@ class ArbreDestinations(QTreeWidget):
             taille=self.taille_icone,
             fallback_onu=True,
         )
-        self.dicts_granu = {"region": {}, "dep": {}}
+        self.dicts_granu = {"granu_1": {}, "granu_2": {}}
         self.langue_utilisee = "français"
         self.couleurs = {}
         self.utiliser_drapeau = True
@@ -202,8 +202,8 @@ class ArbreDestinations(QTreeWidget):
 
     def maj_layout_resume(self):
         liste_temp = creer_liste_destinations(
-            dict_regions=self.dicts_granu.get("region", {}),
-            dict_dep=self.dicts_granu.get("dep", {}),
+            dict_regions=self.dicts_granu.get("granu_1", {}),
+            dict_dep=self.dicts_granu.get("granu_2", {}),
         )
 
         dict_temp = (liste_temp[0] or {}) | filtrer_hierarchie(

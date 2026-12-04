@@ -134,8 +134,8 @@ class CreerVoyage(QDialog):
             self.visite_temp = {}
 
         self.dicts_granu = {
-            "region": self.visite_temp.get("region", {}),
-            "dep": self.visite_temp.get("dep", {}),
+            "granu_1": self.visite_temp.get("granu_1", {}),
+            "granu_2": self.visite_temp.get("granu_2", {}),
         }
 
         # Nom du voyage
@@ -269,7 +269,7 @@ class CreerVoyage(QDialog):
 
         self.set_langue(langue=None)
 
-        for i, granu_temp in enumerate(["region", "dep"]):
+        for i, granu_temp in enumerate(["granu_1", "granu_2"]):
 
             # Granularité présente
             if self.visite_temp.get(granu_temp):
@@ -424,7 +424,7 @@ class CreerVoyage(QDialog):
                     self.creer_item(
                         texte=region,
                         coche=region
-                        in (self.dicts_granu.get("region", {}).get(pays_i, [])),
+                        in (self.dicts_granu.get("granu_1", {}).get(pays_i, [])),
                         gras=False,
                         souligne=False,
                         selectable=True,
@@ -454,7 +454,7 @@ class CreerVoyage(QDialog):
                         self.creer_item(
                             texte=dep,
                             coche=dep
-                            in (self.dicts_granu.get("dep", {}).get(pays_i, [])),
+                            in (self.dicts_granu.get("granu_2", {}).get(pays_i, [])),
                             gras=False,
                             souligne=False,
                             selectable=True,
@@ -484,7 +484,11 @@ class CreerVoyage(QDialog):
         texte = item.text()
 
         # Détermine la clé du dictionnaire selon le niveau
-        clef = "region" if self.liste_niveaux.obtenir_valeur(index=True) == 0 else "dep"
+        clef = (
+            "granu_1"
+            if self.liste_niveaux.obtenir_valeur(index=True) == 0
+            else "granu_2"
+        )
 
         # Initialise le dictionnaire pour le pays s’il n’existe pas
         self.dicts_granu[clef] = self.dicts_granu.get(clef) or {}
@@ -526,8 +530,8 @@ class CreerVoyage(QDialog):
             date_deb=date_debut,
             date_fin=date_fin,
             compagnons=self.compagnons_liste.obtenir_liste(),
-            regions=self.dicts_granu.get("region", {}),
-            departements=self.dicts_granu.get("dep", {}),
+            regions=self.dicts_granu.get("granu_1", {}),
+            departements=self.dicts_granu.get("granu_2", {}),
             langue=self.langue,
         )
 
@@ -537,7 +541,7 @@ class CreerVoyage(QDialog):
     def valider(self):
 
         clef, voyage = self.get_voyage()
-        if voyage.get("region", {}) or voyage.get("dep", {}):
+        if voyage.get("granu_1", {}) or voyage.get("granu_2", {}):
 
             self.ajouter = True
             self.resultat = (clef, voyage)

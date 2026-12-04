@@ -313,10 +313,10 @@ def compter_occurrences_regions_depuis_departements(
 
     for voyage in dict_voyages.values():
 
-        if "dep" not in voyage:
+        if "granu_2" not in voyage:
             continue
 
-        for pays, deps in voyage["dep"].items():
+        for pays, deps in voyage["granu_2"].items():
 
             regions = (
                 pd.DataFrame(
@@ -398,8 +398,8 @@ def table_pays_visites(
 
     # Récupération des pays visités
     pays_visites = set(
-        list((dict_granu.get("region") or {}).keys())
-        + list((dict_granu.get("dep") or {}).keys())
+        list((dict_granu.get("granu_1") or {}).keys())
+        + list((dict_granu.get("granu_2") or {}).keys())
     )
 
     # Création de la table

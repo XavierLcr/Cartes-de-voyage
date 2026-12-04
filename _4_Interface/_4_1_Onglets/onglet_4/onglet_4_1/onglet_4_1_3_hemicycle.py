@@ -118,8 +118,8 @@ class HemicycleWidget(QWidget):
 
         self.set_pays_visites(
             pays_visites={
-                "region": {},
-                "dep": {},
+                "granu_1": {},
+                "granu_2": {},
             }
         )
 

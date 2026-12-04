@@ -177,7 +177,7 @@ class ClassementPays(QWidget):
         self.ndigits = constantes.parametres_application["pct_ndigits"]
         self.ndigits = None if self.ndigits == 0 else self.ndigits
         self.fonction_traduction = fct_traduction
-        self.dicts_granu = {"region": {}, "dep": {}}
+        self.dicts_granu = {"granu_1": {}, "granu_2": {}}
         self.langue_utilisee = "français"
         self.min_changement_mise_en_forme = min_changement_mise_en_forme
         self.adapter_mise_en_forme = adapter_mise_en_forme
@@ -312,8 +312,8 @@ class ClassementPays(QWidget):
         vider_layout(self.layout)
 
         # Création des dictionnaires
-        dict_regions = self.dicts_granu.get("region") or {}
-        dict_departements = self.dicts_granu.get("dep") or {}
+        dict_regions = self.dicts_granu.get("granu_1") or {}
+        dict_departements = self.dicts_granu.get("granu_2") or {}
 
         for pays, deps in dict_departements.items():
             mask = (self.table_superficie["name_0"] == pays) & (

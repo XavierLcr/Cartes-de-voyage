@@ -10,13 +10,12 @@
 
 import os, sys, math
 import geopandas as gpd
-from shapely.geometry import Polygon, MultiPolygon
+from shapely.geometry import MultiPolygon
 
 sys.path.append(os.getcwd())
 
 from constantes import (
     direction_donnees_geographiques,
-    direction_donnees_application,
     liste_regions_monde,
 )
 from _0_Utilitaires._0_1_fonctions_utiles_gen import ouvrir_fichier, exporter_fichier
@@ -40,7 +39,7 @@ gdf = gdf[gdf["name_0"] != "Caspian Sea"]
 
 
 df_continents = table_pays_visites(
-    dict_granu={"region": {p: "" for p in gdf["name_0"].unique()}},
+    dict_granu={"granu_1": {p: "" for p in gdf["name_0"].unique()}},
     continents=liste_regions_monde,
     palette={},
 )[["continent", "pays"]]

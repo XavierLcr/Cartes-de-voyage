@@ -499,7 +499,7 @@ class MesVoyagesApplication(QWidget):
         self.onglet_selection_destinations.set_voyages(dictionnaire=self.voyages)
 
         dict_temp = voyages_vers_destinations(dict_voyages=self.voyages)
-        bool_temp = dict_temp != {"region": {}, "dep": {}}
+        bool_temp = dict_temp != {"granu_1": {}, "granu_2": {}}
 
         self.liste_onglets.setTabVisible(
             self.liste_onglets.indexOf(self.onglet_statistiques),

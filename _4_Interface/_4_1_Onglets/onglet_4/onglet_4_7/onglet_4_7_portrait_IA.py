@@ -70,12 +70,12 @@ def compacter_voyages(voyages: dict) -> str:
         # Gestion des destinations
         destinations = []
 
-        for pays, villes in infos.get("dep", {}).items():
+        for pays, villes in infos.get("granu_2", {}).items():
             if villes:
                 destinations.append(f"{pays}/{','.join(villes)}")
             else:
                 destinations.append(pays)
-        for pays, villes in infos.get("region", {}).items():
+        for pays, villes in infos.get("granu_1", {}).items():
             if villes:
                 destinations.append(f"{pays}/{','.join(villes)}")
             else:

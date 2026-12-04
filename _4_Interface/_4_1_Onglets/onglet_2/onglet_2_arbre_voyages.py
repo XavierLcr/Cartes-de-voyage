@@ -132,7 +132,7 @@ class ArbreVoyages(QTreeWidget):
                             ),
                         )
 
-                elif cle in ["region", "dep"]:
+                elif cle in ["granu_1", "granu_2"]:
                     if valeur:
                         child = QTreeWidgetItem(
                             parent_item,
@@ -141,7 +141,11 @@ class ArbreVoyages(QTreeWidget):
                                     "granularite", {}
                                 )
                                 .get(self.langue, {})
-                                .get("Départements" if str(cle) == "dep" else "Régions")
+                                .get(
+                                    "Départements"
+                                    if str(cle) == "granu_2"
+                                    else "Régions"
+                                )
                             ],
                         )
                         child.setBackground(

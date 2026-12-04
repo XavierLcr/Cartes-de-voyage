@@ -223,7 +223,7 @@ class OngletSelectionnerDestinations(QWidget):
                 for clef in data.keys():
                     self.ajouter_voyage(voyage=data.get(clef), clef=None)
 
-            elif type in ["region", "dep"]:
+            elif type in ["granu_1", "granu_2"]:
                 for clef in data.keys():
                     self.ajouter_voyage(
                         voyage=creer_voyage(
@@ -231,9 +231,9 @@ class OngletSelectionnerDestinations(QWidget):
                             date_deb=None,
                             date_fin=None,
                             compagnons=None,
-                            regions={clef: data.get(clef)} if type == "region" else {},
+                            regions={clef: data.get(clef)} if type == "granu_1" else {},
                             departements=(
-                                {clef: data.get(clef)} if type == "dep" else {}
+                                {clef: data.get(clef)} if type == "granu_2" else {}
                             ),
                             langue=self.langue,
                         ),

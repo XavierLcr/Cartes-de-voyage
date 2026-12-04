@@ -143,15 +143,15 @@ def voyages_vers_destinations_une_granu(dict_voyages: dict, clef: str):
 
     resultat = {}
 
-    for voyage in list(dict_voyages.keys()):
-        visites_clef = dict_voyages.get(voyage, {}).get(clef, {})
+    for voyage_temp in dict_voyages.values():
+        visite_temp = voyage_temp.get(clef, {})
 
-        if visites_clef:
+        if visite_temp:
 
-            for pays in list(visites_clef.keys()):
-                if visites_clef.get(pays):
-                    resultat[pays] = list(
-                        set(resultat.get(pays, []) + visites_clef.get(pays))
+            for pays_temp, division_temp in visite_temp.items():
+                if division_temp:
+                    resultat[pays_temp] = list(
+                        set(resultat.get(pays_temp, []) + division_temp)
                     )
 
     return resultat

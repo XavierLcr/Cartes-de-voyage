@@ -95,6 +95,9 @@ sauvegarder_profil : Sauvegarder mes paramètres
 sauvegarde_effectuee : Vos paramètres ont bien été sauvegardés
 bouton_publier_cartes : Publier les cartes !
 description_bouton_publier_cartes : "Publier les cartes sauvegarde également les paramètres"
+progression_locale_texte_bas : Création de vos cartes de voyage
+progression_locale_texte_haut_init : Préparation des données
+progression_locale_texte_haut : Carte en cours de création
 
 # Onglet 2
 telecharger_lieux_visites : Exporter le fichier YAML des voyages effectués

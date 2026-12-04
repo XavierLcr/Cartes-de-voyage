@@ -4767,6 +4767,77 @@ Carte du monde:
   ukrainien: Карта світу
   vietnamien: Bản đồ thế giới
   zoulou: imephu yomhlaba
+Carte en cours de création:
+  afrikaans: Kaart word geskep
+  albanais: Harta po krijohet
+  allemand: Karte wird erstellt
+  anglais: Map being created
+  arabe: جاري إنشاء الخريطة
+  arménien: Քարտեզը ստեղծվում է
+  basque: Mapa sortzen ari da
+  bengali: মানচিত্র তৈরি করা হচ্ছে
+  birman: မြေပုံ ပြုလုပ်နေသည်
+  breton: Kartenn o vezañ krouet
+  bulgare: Картата се създава
+  catalan: Mapa en curs de creació
+  corse: Carta in corsu di creazione
+  coréen: 지도 생성 중
+  danois: Kortet oprettes
+  espagnol: Mapa en proceso de creación
+  esperanto: Mapo kreiĝas
+  estonien: Kaart on loomisel
+  finnois: Karttaa luodaan
+  français: Carte en cours de création
+  gallois: Map wrthi am gael ei chreu
+  grec: Χάρτης υπό δημιουργία
+  grec ancien: Χάρτης γιγνόμενος
+  géorgien: რუკა იქმნება
+  hindi: मानचित्र बनाया जा रहा है
+  hongrois: Térkép létrehozása folyamatban
+  indonésien: Peta sedang dibuat
+  irlandais: Léarscáil á cruthú
+  islandais: Verið er að búa til kort
+  italien: Mappa in fase di creazione
+  japonais: マップを作成中
+  kazakh: Карта жасалуда
+  kirghize: Карта түзүлүүдө
+  kurde: Nexşe tê çêkirin
+  latin: Tabula in creatione
+  letton: Karte tiek izveidota
+  lituanien: Žemėlapis kuriamas
+  luxembourgeois: Kaart gëtt erstallt
+  macédonien: Картата се создава
+  malais: Peta sedang dicipta
+  malgache: Am-pamoronana ny sarintany
+  maltais: Il-mappa qed tinħoloq
+  mandarin standard: 地图生成中
+  mongol: Газрын зураг үүсгэж байна
+  norvégien: Kartet opprettes
+  néerlandais: Kaart wordt gemaakt
+  népalais: नक्सा बनाइँदैछ
+  ourdou: نقشہ بنایا جا رہا ہے
+  ouzbek: Xarita yaratilmoqda
+  pachto: نقشه جوړیږي
+  persan: نقشه در حال ساخت است
+  polonais: Tworzenie mapy w toku
+  portugais: Mapa em criação
+  roumain: Hartă în curs de creare
+  russe: Карта создается
+  serbo-croate: Karta se izrađuje
+  slovaque: Mapa sa vytvára
+  slovène: Zemljevid se ustvarja
+  suédois: Karta skapas
+  swahili: Ramani inaundwa
+  tadjik: Харита сохта шуда истодааст
+  tamoul: வரைபடம் உருவாக்கப்படுகிறது
+  tchèque: Mapa se vytváří
+  thaï: กำลังสร้างแผนที่
+  tibétain: ས་ཁྲ་བཟོ་བཞིན་ཡོད།
+  turc: Harita oluşturuluyor
+  turkmène: Karta döredilýär
+  ukrainien: Карта створюється
+  vietnamien: Đang tạo bản đồ
+  zoulou: Imephu iyenziwa
 Cartes:
   afrikaans: Kaarte
   albanais: Kartat
@@ -6045,6 +6116,77 @@ Création de la liste des pays visités:
   ukrainien: Створення списку відвіданих країн
   vietnamien: Tạo danh sách các quốc gia đã đến thăm
   zoulou: Ukudala uhlu lwamazwe avakashelwe
+Création de vos cartes de voyage:
+  afrikaans: Skep van jou reiskaarte
+  albanais: Krijimi i kartave tuaja të udhëtimit
+  allemand: Erstellung Ihrer Reisekarten
+  anglais: Creating your travel maps
+  arabe: إنشاء خرائط السفر الخاصة بك
+  arménien: Ձեր ճանապարհորդական քարտեզների ստեղծումը
+  basque: Zure bidaia-mapak sortzea
+  bengali: আপনার ভ্রমণ মানচিত্র তৈরি করা হচ্ছে
+  birman: သင့်ခရီးသွားမြေပုံများကို ဖန်တီးခြင်း
+  breton: Krouidigezh ho kartennou-beaj
+  bulgare: Създаване на вашите карти за пътуване
+  catalan: Creació de les vostres cartes de viatge
+  corse: Creazione di e vostre carte di viaggiu
+  coréen: 여행 지도 만들기
+  danois: Oprettelse af dine rejsekort
+  espagnol: Creación de tus mapas de viaje
+  esperanto: Kreado de viaj vojaĝmapoj
+  estonien: Teie reisikaartide loomine
+  finnois: Matkakarttojasi luominen
+  français: Création de vos cartes de voyage
+  gallois: Creu eich mapiau teithio
+  grec: Δημιουργία των ταξιδιωτικών σας χαρτών
+  grec ancien: Ποίησις τῶν σῶν ὁδοιπορικῶν πινάκων
+  géorgien: თქვენი მოგზაურობის რუკების შექმნა
+  hindi: अपने यात्रा मानचित्र बनाना
+  hongrois: Utazási térképeinek elkészítése
+  indonésien: Pembuatan peta perjalanan Anda
+  irlandais: Ag cruthú do mhapaí taistil
+  islandais: Gerð ferðakorta þinna
+  italien: Creazione delle tue mappe di viaggio
+  japonais: 旅行マップの作成
+  kazakh: Саяхат карталарыңызды жасау
+  kirghize: Саякат карталарыңызды түзүү
+  kurde: Çêkirina nexşeyên rêwîtiya we
+  latin: Creatio tabularum itinerariarum vestrarum
+  letton: Jūsu ceļojumu karšu izveide
+  lituanien: Jūsų kelionių žemėlapių kūrimas
+  luxembourgeois: Erstellung vun Äre Reeskaarten
+  macédonien: Креирање на вашите карти за патување
+  malais: Pembuatan peta perjalanan anda
+  malgache: Famoronana ny sarintany fitateranao
+  maltais: Ħolqien tal-mappe tal-ivvjaġġar tiegħek
+  mandarin standard: 创建您的旅行地图
+  mongol: Таны аяллын зургийг бүтээх
+  norvégien: Opprettelse av dine reisekart
+  néerlandais: Aanmaken van uw reiskaarten
+  népalais: तपाईंको यात्रा नक्सा सिर्जना गर्दै
+  ourdou: آپ کے سفری نقشوں کی تخلیق
+  ouzbek: Sayohat xaritalaringizni yaratish
+  pachto: ستاسو د سفر نقشو جوړول
+  persan: ایجاد نقشه های سفر شما
+  polonais: Tworzenie twoich map podróży
+  portugais: Criação dos seus mapas de viagem
+  roumain: Crearea hărților tale de călătorie
+  russe: Создание ваших карт путешествий
+  serbo-croate: Stvaranje vaših karata putovanja
+  slovaque: Vytvorenie vašich cestovných máp
+  slovène: Ustvarjanje vaših potovalnih zemljevidov
+  suédois: Skapande av dina resekaror
+  swahili: Uundaji wa ramani zako za usafiri
+  tadjik: Сохтани харитаҳои сафари шумо
+  tamoul: உங்கள் பயண வரைபடங்களை உருவாக்குதல்
+  tchèque: Vytváření vašich cestovních map
+  thaï: การสร้างแผนที่การเดินทางของคุณ
+  tibétain: ཁྱེད་ཀྱི་འགྲུལ་བཞུད་ ས་ཁྲ་ བཟོ་བ།
+  turc: Seyahat haritalarınızın oluşturulması
+  turkmène: Syýahat kartalaryňyzy döretmek
+  ukrainien: Створення ваших карт подорожей
+  vietnamien: Tạo bản đồ du lịch của bạn
+  zoulou: Ukudalwa kwamamephu wakho wokuhamba
 Création des cartes:
   afrikaans: Kaarte skep
   albanais: Krijimi i hartave

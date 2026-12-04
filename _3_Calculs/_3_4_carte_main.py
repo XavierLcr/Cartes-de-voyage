@@ -33,6 +33,7 @@ def lister_cartes_a_publier(
     voyages: dict,
     sortir_cartes_granu_inf: bool,
     granularite_objectif: int,
+    perimetre_geo: str | list | None = None,
 ):
 
     # Pays visités

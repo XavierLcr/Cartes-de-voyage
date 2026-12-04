@@ -562,8 +562,12 @@ class OngletParametres(QWidget):
             self.creation_cartes_bouton.sizeHint().height()
         )
 
-        self.progression_locale.set_texte_haut("Création de vos cartes de voyage")
-        self.progression_locale.set_texte_bas("Préparation des destinations…")
+        self.progression_locale.set_texte_haut(
+            self.fonction_traduction("progression_locale_texte_haut_init")
+        )
+        self.progression_locale.set_texte_bas(
+            self.fonction_traduction("progression_locale_texte_bas")
+        )
         self.progression_locale.set_maximum(n)
         self.progression_locale.set_valeur(0)
         self.progression_locale.demarrer()
@@ -597,8 +601,10 @@ class OngletParametres(QWidget):
 
         if self.progression_locale is not None:
             self.progression_locale.set_valeur(self._indice_publication)
-            self.progression_locale.set_texte_bas(
-                f"Création de la carte : {libelle_pays}"
+            self.progression_locale.set_texte_haut(
+                self.fonction_traduction(
+                    "progression_locale_texte_haut", suffixe=f" : {libelle_pays}"
+                )
             )
 
         elif self.animation_publication is not None:

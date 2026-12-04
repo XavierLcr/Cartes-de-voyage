@@ -166,7 +166,7 @@ def voyages_vers_destinations(dict_voyages: dict):
         granu: voyages_vers_destinations_une_granu(
             dict_voyages=dict_voyages, clef=granu
         )
-        for granu in ["region", "dep"]
+        for granu in ["granu_1", "granu_2"]
     }
 
 

@@ -38,10 +38,10 @@ def lister_cartes_a_publier(
 
     # Pays visités
     pays_visites_regions = list(
-        voyages_vers_destinations_une_granu(dict_voyages=voyages, clef="region").keys()
+        voyages_vers_destinations_une_granu(dict_voyages=voyages, clef="granu_1").keys()
     )
     pays_visites_departements = list(
-        voyages_vers_destinations_une_granu(dict_voyages=voyages, clef="dep").keys()
+        voyages_vers_destinations_une_granu(dict_voyages=voyages, clef="granu_2").keys()
     )
     pays_visites = list(set(pays_visites_regions + pays_visites_departements))
 

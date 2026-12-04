@@ -124,10 +124,10 @@ class CreerCartes(QObject):
         # === Ajustement des variables ===
 
         dict_regions = voyages_vers_destinations_une_granu(
-            dict_voyages=self.parametres.get("dictionnaire_voyages", {}), clef="region"
+            dict_voyages=self.parametres.get("dictionnaire_voyages", {}), clef="granu_1"
         )
         dict_deps = voyages_vers_destinations_une_granu(
-            dict_voyages=self.parametres.get("dictionnaire_voyages", {}), clef="dep"
+            dict_voyages=self.parametres.get("dictionnaire_voyages", {}), clef="granu_2"
         )
 
         self.nb_graphes.emit(len(self.liste_cartes.keys()))

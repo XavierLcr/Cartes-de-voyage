@@ -43,14 +43,14 @@ def creer_voyage(
         "compagnons": compagnons,
         "date_debut": date_deb,
         "date_fin": date_fin,
-        "region": regions,
-        "dep": departements,
+        "granu_1": regions,
+        "granu_2": departements,
     }
 
     # Nom automatique s'il est inexistant
     if not resultat.get("nom"):
-        nom_temp = list((resultat.get("region", {})).keys()) + list(
-            (resultat.get("dep", {})).keys()
+        nom_temp = list((resultat.get("granu_1", {})).keys()) + list(
+            (resultat.get("granu_2", {})).keys()
         )
 
         resultat["nom"] = ", ".join(
@@ -80,9 +80,9 @@ def detecter_type_yaml(dictionnaire: dict):
     for pays, liste_div in dictionnaire.items():
         for div in liste_div:
             if div not in list(hierarchie_par_pays.get(pays, {}).keys()):
-                return "dep"
+                return "granu_2"
 
-    return "region"
+    return "granu_1"
 
 
 # 3 -- Créer l'identifiant d'un voyage -----------------------------------------
@@ -247,7 +247,7 @@ def compter_occurences_destinations_une_granu(dict_voyages: dict, granu: int):
 
         # Comptage par pays
         if granu == 0:
-            for niveau in ("region", "dep"):
+            for niveau in ("granu_1", "granu_2"):
                 if niveau not in voyage:
                     continue
 
@@ -256,19 +256,19 @@ def compter_occurences_destinations_une_granu(dict_voyages: dict, granu: int):
 
         # Comptage par région
         elif granu == 1:
-            if "region" not in voyage:
+            if "granu_1" not in voyage:
                 continue
 
-            for pays, regions in voyage["region"].items():
+            for pays, regions in voyage["granu_1"].items():
                 for region in regions:
                     compteur_temp[(pays, region)] += 1
 
         # Comptage par département
         elif granu == 2:
-            if "dep" not in voyage:
+            if "granu_2" not in voyage:
                 continue
 
-            for pays, deps in voyage["dep"].items():
+            for pays, deps in voyage["granu_2"].items():
                 for dep in deps:
                     compteur_temp[(pays, dep)] += 1
 

@@ -8,7 +8,7 @@
 # 0 -- Initialisation ----------------------------------------------------------
 
 
-import re, copy
+import re
 from collections import Counter
 import pandas as pd
 from datetime import datetime, date

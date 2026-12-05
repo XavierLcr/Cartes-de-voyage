@@ -33,17 +33,33 @@ def lister_cartes_a_publier(
     voyages: dict,
     sortir_cartes_granu_inf: bool,
     granularite_objectif: int,
-    perimetre_geo: str | list | None = None,
+    perimetre_geo: str | list | set | None = None,
 ):
 
     # Pays visités
-    pays_visites_regions = list(
+    pays_visites_regions = set(
         voyages_vers_destinations_une_granu(dict_voyages=voyages, clef="granu_1").keys()
     )
-    pays_visites_departements = list(
+    pays_visites_departements = set(
         voyages_vers_destinations_une_granu(dict_voyages=voyages, clef="granu_2").keys()
     )
-    pays_visites = list(set(pays_visites_regions + pays_visites_departements))
+
+    if perimetre_geo is not None:
+
+        # Normalisation
+        if isinstance(perimetre_geo, str):
+            perimetre_geo = [perimetre_geo]
+        perimetre_geo = set(perimetre_geo)
+
+        # Intersection
+        pays_visites_regions = pays_visites_regions & perimetre_geo
+        pays_visites_departements = pays_visites_departements & perimetre_geo
+
+    pays_visites = pays_visites_regions | pays_visites_departements
+
+    # Renvoi vide si aucun pays
+    if not pays_visites:
+        return {}
 
     # Initialisation du résultat
     dict_temp = {}
@@ -104,7 +120,7 @@ def lister_cartes_a_publier(
                 )
 
                 # Pays/Regroupement de pays visité
-                if pays_temp in val.get("liste"):
+                if pays_temp in pays_regroup:
                     dict_pays[nom_regroup] = pays_regroup
                     inclus = True
                     continue

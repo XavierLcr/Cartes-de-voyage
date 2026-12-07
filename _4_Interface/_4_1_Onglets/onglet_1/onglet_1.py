@@ -977,6 +977,8 @@ class OngletParametres(QWidget):
                 defaut_index=0,
             )
 
+        self.cartes_pays_detail.setCurrentIndex(kwargs.get("cartes_pays_detail", 0))
+
     def creer_dict_parametres(self):
 
         langue = self.langue
@@ -1006,6 +1008,7 @@ class OngletParametres(QWidget):
             "moyen_orient": self.moyen_orient.isChecked(),
             "autres_regions": self.autres_regions.isChecked(),
             "cartes_des_pays": self.carte_pays.isChecked(),
+            "cartes_pays_detail": self.cartes_pays_detail.currentIndex(),
             # Labelliser les territoires
             "labelliser_territoires": self.labellisation_checkbox.isChecked(),
         }

@@ -51,12 +51,17 @@ granularite_pays_non_visites : Pays non visités
 # Cartes à publier
 titre_cartes_a_publier : Cartes à publier
 carte_du_monde : Carte du monde
-cartes_pays_visites : Cartes des pays visités
+cartes_pays_visites : Cartes des pays
+cartes_pays_visites_tous : Tous les pays visités
+cartes_pays_visites_dernier_voyage : Pays visités – Dernier voyage
+cartes_pays_visites_dernier_voyage : Pays visités – Dernier voyage
 afrique : Afrique
 amerique : Amérique
 asie : Asie
 europe : Europe
 moyen_orient : Moyen-Orient
+oceanie : Océanie
+antarctique : Antarctique
 autres_regions_monde : Autres régions du monde
 publier_cartes_faible_granularite_uniquement : Également publier les cartes pour lesquelles la granularité souhaitée n'est pas disponible
 description_publier_cartes_faible_granularite_uniquement : Permet de choisir si l'on souhaite publier l'entièreté des cartes ou seulement celles qui possèdent la granularité souhaitée. Veut-on par exemple publier une carte qui n'existe qu'au niveau régional si l'on souhaite des cartes au niveau départemental ?

@@ -3750,6 +3750,77 @@ Année glissante:
   ukrainien: Ковзний рік
   vietnamien: Năm cuốn chiếu
   zoulou: Année glissante
+Antarctique:
+  afrikaans: Antarktika
+  albanais: Antarktiku
+  allemand: Antarktis
+  anglais: Antarctica
+  arabe: أنتاركتيكا
+  arménien: Անտարկտիդա
+  basque: Antartika
+  bengali: অ্যান্টার্কটিকা
+  birman: အန္တာတိက
+  breton: Antarktika
+  bulgare: Антарктида
+  catalan: Antàrtida
+  corse: Antartide
+  coréen: 남극
+  danois: Antarktis
+  espagnol: Antártida
+  esperanto: Antarkto
+  estonien: Antarktika
+  finnois: Antarktis
+  français: Antarctique
+  gallois: Yr Antarctig
+  grec: Ανταρκτική
+  grec ancien: Ἀνταρκτική
+  géorgien: ანტარქტიდა
+  hindi: अंटार्कटिका
+  hongrois: Antarktisz
+  indonésien: Antartika
+  irlandais: An Antartaice
+  islandais: Suðurskautslandið
+  italien: Antartide
+  japonais: 南極
+  kazakh: Антарктида
+  kirghize: Антарктида
+  kurde: Antarktîka
+  latin: Antarctica
+  letton: Antarktīda
+  lituanien: Antarktida
+  luxembourgeois: Antarktis
+  macédonien: Антарктик
+  malais: Antartika
+  malgache: Antarktika
+  maltais: Antartika
+  mandarin standard: 南极洲
+  mongol: Антарктид
+  norvégien: Antarktis
+  néerlandais: Antarctica
+  népalais: अन्टार्कटिका
+  ourdou: انٹارکٹیکا
+  ouzbek: Antarktida
+  pachto: انټرکټیکا
+  persan: آنتارکتیکا
+  polonais: Antarktyda
+  portugais: Antártida
+  roumain: Antarctica
+  russe: Антарктида
+  serbo-croate: Antarktik
+  slovaque: Antarktída
+  slovène: Antarktika
+  suédois: Antarktis
+  swahili: Antaktika
+  tadjik: Антарктида
+  tamoul: அந்தார்ட்டிகா
+  tchèque: Antarktida
+  thaï: แอนตาร์กติกา
+  tibétain: ཨན་ཏར་ཏི་ཀ།
+  turc: Antarktika
+  turkmène: Antarktida
+  ukrainien: Антарктида
+  vietnamien: Nam Cực
+  zoulou: I-Antarctica
 Applique les paramètres esthétiques sélectionnés à l'application. Cela permet d'avoir un aperçu de leur rendu:
   afrikaans: Pas die geselekteerde estetiese parameters op die toepassing toe. Dit
     laat jou toe om 'n voorskou van hoe dit sal lyk, te sien
@@ -4980,6 +5051,77 @@ Cartes de voyage:
   ukrainien: Подорожні квитки
   vietnamien: Thẻ du lịch
   zoulou: Amakhadi okuhamba
+Cartes des pays:
+  afrikaans: Kaarte van lande
+  albanais: Hartat e vendeve
+  allemand: Landkarten
+  anglais: Country maps
+  arabe: خرائط الدول
+  arménien: Երկրների քարտեզներ
+  basque: Herrialdeen mapak
+  bengali: দেশের মানচিত্র
+  birman: နိုင်ငံများ၏ မြေပုံများ
+  breton: Kartoù ar broioù
+  bulgare: Карти на страните
+  catalan: Mapes dels països
+  corse: Carte di i paesi
+  coréen: 국가 지도
+  danois: Landekort
+  espagnol: Mapas de los países
+  esperanto: Mapoj de landoj
+  estonien: Riikide kaardid
+  finnois: Maiden kartat
+  français: Cartes des pays
+  gallois: Mapiau o wledydd
+  grec: Χάρτες χωρών
+  grec ancien: Χάρται τῶν χωρῶν
+  géorgien: ქვეყნების რუკები
+  hindi: देशों के नक्शे
+  hongrois: Országok térképei
+  indonésien: Peta negara-negara
+  irlandais: Léarscáileanna de thíortha
+  islandais: Kort af löndum
+  italien: Mappe dei paesi
+  japonais: 国の地図
+  kazakh: Елдердің карталары
+  kirghize: Өлкөлөрдүн карталары
+  kurde: Nexşeyên welatan
+  latin: Tabulae terrarum
+  letton: Valstu kartes
+  lituanien: Šalių žemėlapiai
+  luxembourgeois: Kaarte vu Länner
+  macédonien: Карти на земјите
+  malais: Peta negara-negara
+  malgache: Sarintanin'ireo firenena
+  maltais: Mappe tal-pajjiżi
+  mandarin standard: 国家地图
+  mongol: Улсуудын зураг
+  norvégien: Landkart
+  néerlandais: Kaarten van landen
+  népalais: देशहरूका नक्साहरू
+  ourdou: ملکوں کے نقشے
+  ouzbek: Mamlakatlar xaritalari
+  pachto: د هیوادونو نقشی
+  persan: نقشه‌های کشورها
+  polonais: Mapy krajów
+  portugais: Mapas dos países
+  roumain: Hărțile țărilor
+  russe: Карты стран
+  serbo-croate: Karte zemalja
+  slovaque: Mapy krajín
+  slovène: Zemljevidi držav
+  suédois: Kartor över länder
+  swahili: Ramani za nchi
+  tadjik: Харитаҳои кишварҳо
+  tamoul: நாடுகளின் வரைபடங்கள்
+  tchèque: Mapy zemí
+  thaï: แผนที่ประเทศ
+  tibétain: རྒྱལ་ཁབ་ཀྱི་ས་ཁྲ།
+  turc: Ülke haritaları
+  turkmène: Ýurtlaryň kartalary
+  ukrainien: Карти країн
+  vietnamien: Bản đồ các quốc gia
+  zoulou: Amamaphu amazwe
 Cartes des pays visités:
   afrikaans: Kaarte van besoekte lande
   albanais: Hartat e vendeve të vizituara
@@ -12336,6 +12478,77 @@ Nouveau profil ajouté avec succès:
   ukrainien: Успішно додано новий профіль
   vietnamien: Đã thêm hồ sơ mới thành công
   zoulou: Iphrofili entsha kuye wongezwa ngempumelelo
+Océanie:
+  afrikaans: Oseanië
+  albanais: Oqeania
+  allemand: Ozeanien
+  anglais: Oceania
+  arabe: أوقيانوسيا
+  arménien: Օվկիանիա
+  basque: Ozeania
+  bengali: ওশেনিয়া
+  birman: အိုရှီးနီးယား
+  breton: Oseania
+  bulgare: Океания
+  catalan: Oceania
+  corse: Oceania
+  coréen: 오세아니아
+  danois: Oceanien
+  espagnol: Oceanía
+  esperanto: Oceanio
+  estonien: Okeaania
+  finnois: Oseania
+  français: Océanie
+  gallois: Oceania
+  grec: Ωκεανία
+  grec ancien: Ὠκεανία
+  géorgien: ოკეანეთი
+  hindi: ओशिनिया
+  hongrois: Óceánia
+  indonésien: Oseania
+  irlandais: An Océáine
+  islandais: Eyjaálfa
+  italien: Oceania
+  japonais: オセアニア
+  kazakh: Океания
+  kirghize: Океания
+  kurde: Okyanûsya
+  latin: Oceania
+  letton: Okeānija
+  lituanien: Okeanija
+  luxembourgeois: Ozeanien
+  macédonien: Океанија
+  malais: Oseania
+  malgache: Oseania
+  maltais: Oċeanja
+  mandarin standard: 大洋洲
+  mongol: Океани
+  norvégien: Oseania
+  néerlandais: Oceanië
+  népalais: ओशिनिया
+  ourdou: اوقیانوسیہ
+  ouzbek: Okeaniya
+  pachto: اوقیانوسیه
+  persan: اقیانوسیه
+  polonais: Oceania
+  portugais: Oceânia
+  roumain: Oceania
+  russe: Океания
+  serbo-croate: Okeanija
+  slovaque: Oceánia
+  slovène: Oceanija
+  suédois: Oceanien
+  swahili: Oceania
+  tadjik: Уқёнусия
+  tamoul: ஓசியானியா
+  tchèque: Oceánie
+  thaï: โอเชียเนีย
+  tibétain: ཨོ་ཤེ་ནི་ཡ།
+  turc: Okyanusya
+  turkmène: Okeaniýa
+  ukrainien: Океанія
+  vietnamien: Châu Đại Dương
+  zoulou: I-Oceania
 Ollama est détecté, mais aucun modèle ne semble installé. Voici une liste de modèles conseillés:
   afrikaans: Ollama is gedetekteer, maar geen model lyk geïnstalleer nie. Hier is
     'n lys van aanbevole modelle
@@ -13608,6 +13821,77 @@ Pays visités par continent:
   ukrainien: Країни, які відвідуються за континентами
   vietnamien: Các quốc gia đã đến thăm theo châu lục
   zoulou: Amazwe avakashelwe yizwekazi
+Pays visités – Dernier voyage:
+  afrikaans: Besoekte lande – Laaste reis
+  albanais: Vendet e vizituara – Udhëtimi i fundit
+  allemand: Besuchte Länder – Letzte Reise
+  anglais: Visited Countries – Last Trip
+  arabe: البلدان المزارة – الرحلة الأخيرة
+  arménien: Այցելած երկրներ – Վերջին ճամփորդություն
+  basque: Bisitatutako herrialdeak – Azken bidaia
+  bengali: পরিদর্শিত দেশসমূহ – শেষ ভ্রমণ
+  birman: သွားရောက်ခဲ့သော နိုင်ငံများ – နောက်ဆုံး ခရီးစဉ်
+  breton: Broioù gvisitmet – Beaj diwezhañ
+  bulgare: Посетени страни – Последно пътуване
+  catalan: Països visitats – Últim viatge
+  corse: Paesi visitati – Ultimu viaghju
+  coréen: 방문한 국가 – 마지막 여행
+  danois: Besøgte lande – Sidste rejse
+  espagnol: Países visitados – Último viaje
+  esperanto: Vizititaj landoj – Lasta vojaĝo
+  estonien: Külastatud riigid – Viimane reis
+  finnois: Vieraillut maat – Viimeisin matka
+  français: Pays visités – Dernier voyage
+  gallois: Gwledydd a ymwelwyd â nhw – Taith ddiwethaf
+  grec: Επισκεφθείσες χώρες – Τελευταίο ταξίδι
+  grec ancien: Χῶραι ἐπισκεφθεῖσαι – Ὑστάτη ἀποδημία
+  géorgien: ნამყოფი ქვეყნები – ბოლო მოგზაურობა
+  hindi: भ्रमण किए गए देश – अंतिम यात्रा
+  hongrois: Meglátogatott országok – Legutóbbi utazás
+  indonésien: Negara yang dikunjungi – Perjalanan terakhir
+  irlandais: Tíortha ar tugadh cuairt orthu – An turas deireanach
+  islandais: Heimsótt lönd – Síðasta ferð
+  italien: Paesi visitati – Ultimo viaggio
+  japonais: 訪問した国 – 最後の旅行
+  kazakh: Аралаған елдер – Соңғы саяхат
+  kirghize: Зыярат кылынган өлкөлөр – Акыркы саякат
+  kurde: Welatên hatine ziyaretkirin – Geşta dawî
+  latin: Terrae visitatae – Ultimum iter
+  letton: Apmeklētās valstis – Pēdējais ceļojums
+  lituanien: Aplankytos šalys – Paskutinė kelionė
+  luxembourgeois: Besichte Länner – Lescht Rees
+  macédonien: Посетени земји – Последно патување
+  malais: Negara dilawati – Perjalanan terakhir
+  malgache: Firenena notsidihina – Dia farany
+  maltais: Pajjiżi żvisitati – L-aħħar vjaġġ
+  mandarin standard: 访问过的国家 – 最近的旅行
+  mongol: Зочилсон орнууд – Сүүлчийн аялал
+  norvégien: Besøkte land – Siste reise
+  néerlandais: Bezochte landen – Laatste reis
+  népalais: भ्रमण गरिएका देशहरू – अन्तिम यात्रा
+  ourdou: دورہ کیے گئے ممالک – آخری سفر
+  ouzbek: Tashrif buyurilgan mamlakatlar – Oxirgi sayohat
+  pachto: لیدل شوي هیوادونه – وروستی سفر
+  persan: کشورهای بازدید شده – آخرین سفر
+  polonais: Odwiedzone kraje – Ostatnia podróż
+  portugais: Países visitados – Última viagem
+  roumain: Țări vizitate – Ultima călătorie
+  russe: Посещенные страны – Последняя поездка
+  serbo-croate: Posećene zemlje – Poslednje putovanje
+  slovaque: Navštívené krajiny – Posledná cesta
+  slovène: Obiskane države – Zadnje potovanje
+  suédois: Besökta länder – Senaste resan
+  swahili: Nchi zilizotembelewa – Safari ya mwisho
+  tadjik: Кишварҳои дидоршуда – Сафари охирин
+  tamoul: பார்வையிட்ட நாடுகள் – கடைசி பயணம்
+  tchèque: Navštívené země – Poslední cesta
+  thaï: ประเทศที่เคยไป – การเดินทางครั้งล่าสุด
+  tibétain: ལྟ་སྐོར་བྱས་པའི་རྒྱལ་ཁབ། – མཐའ་མའི་འགྲུལ་བཞུད།
+  turc: Ziyaret edilen ülkeler – Son seyahat
+  turkmène: Barylan ýurtlar – Soňky syýahat
+  ukrainien: Відвідані країни – Остання поїздка
+  vietnamien: Các quốc gia đã ghé thăm – Chuyến đi cuối cùng
+  zoulou: Amazwe avakashelwe – Uhambo lokugcina
 Permet d'ajouter le nom des territoires sur la carte:
   afrikaans: Laat toe om die name van die gebiede op die kaart by te voeg
   albanais: Lejon shtimin e emrave të territoreve në hartë
@@ -17667,6 +17951,77 @@ Thème de l'application:
   ukrainien: Тема застосунку
   vietnamien: Chủ đề ứng dụng
   zoulou: Isihloko sohlelo lokusebenza
+Tous les pays visités:
+  afrikaans: Alle besoekte lande
+  albanais: Të gjitha vendet e vizituara
+  allemand: Alle besuchten Länder
+  anglais: All visited countries
+  arabe: جميع البلدان المزارة
+  arménien: Բոլոր այցելած երկրները
+  basque: Bisitatutako herrialde guztiak
+  bengali: পরিদর্শিত সমস্ত দেশ
+  birman: သွားရောက်ခဲ့သော နိုင်ငံအားလုံး
+  breton: An holl vroioù gvisitmet
+  bulgare: Всички посетени страни
+  catalan: Tots els països visitats
+  corse: Tutti i paesi visitati
+  coréen: 방문한 모든 국가
+  danois: Alle besøgte lande
+  espagnol: Todos los países visitados
+  esperanto: Ĉiuj vizititaj landoj
+  estonien: Kõik külastatud riigid
+  finnois: Kaikki vieraillut maat
+  français: Tous les pays visités
+  gallois: Pob gwlad a ymwelwyd â hi
+  grec: Όλες οι επισκεφθείσες χώρες
+  grec ancien: Πάσαι αἱ ἐπισκεφθεῖσαι χῶραι
+  géorgien: ყველა მონახულებული ქვეყანა
+  hindi: सभी भ्रमण किए गए देश
+  hongrois: Minden meglátogatott ország
+  indonésien: Semua negara yang dikunjungi
+  irlandais: Gach tír ar tugadh cuairt uirthi
+  islandais: Öll heimsótt lönd
+  italien: Tutti i paesi visitati
+  japonais: 訪問したすべての国
+  kazakh: Барлық аралаған елдер
+  kirghize: Бардык барылган өлкөлөр
+  kurde: Hemû welatên hatine ziyaretkirin
+  latin: Omnes terrae visitatae
+  letton: Visas apmeklētās valstis
+  lituanien: Visos aplankytos šalys
+  luxembourgeois: All besichten Länner
+  macédonien: Сите посетени земји
+  malais: Semua negara yang dilawati
+  malgache: Ny firenena rehetra notsidihina
+  maltais: Il-pajjiżi kollha żvisitati
+  mandarin standard: 所有访问过的国家
+  mongol: Зочилсон бүх улс
+  norvégien: Alle besøkte land
+  néerlandais: Alle bezochte landen
+  népalais: सबै भ्रमण गरिएका देशहरू
+  ourdou: تمام دورہ شدہ ممالک
+  ouzbek: Tashrif buyurilgan barcha mamlakatlar
+  pachto: ټول لیدل شوي هیوادونه
+  persan: همه کشورهای بازدید شده
+  polonais: Wszystkie odwiedzone kraje
+  portugais: Todos os países visitados
+  roumain: Toate țările vizitate
+  russe: Все посещенные страны
+  serbo-croate: Sve posjećene zemlje
+  slovaque: Všetky navštívené krajiny
+  slovène: Vse obiskane države
+  suédois: Alla besökta länder
+  swahili: Nchi zote zilizotembelewa
+  tadjik: Ҳамаи кишварҳои боздидшуда
+  tamoul: பார்வையிட்ட அனைத்து நாடுகளும்
+  tchèque: Všechny navštívené země
+  thaï: ทุกประเทศที่เคยไปเยือน
+  tibétain: ལྟ་སྐོར་བྱས་པའི་རྒྱལ་ཁབ་ཡོད་ཚད།
+  turc: Ziyaret edilen tüm ülkeler
+  turkmène: Zýarat edilen ähli ýurtlar
+  ukrainien: Усі відвідані країни
+  vietnamien: Tất cả các quốc gia đã ghé thăm
+  zoulou: Yonke imizwe evakashelwe
 Trier par date des voyages:
   afrikaans: Sorteer reis volgens datum
   albanais: Renditni udhëtimet sipas datës

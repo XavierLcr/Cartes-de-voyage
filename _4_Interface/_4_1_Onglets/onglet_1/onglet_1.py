@@ -174,6 +174,48 @@ class OngletParametres(QWidget):
         self.groupe_cartes_a_creer = QGroupBox()
         self.carte_monde = QCheckBox()
         self.carte_pays = QCheckBox()
+        self.cartes_pays_detail = QComboBox()
+        self.cartes_pays_detail.setStyleSheet("""
+        QComboBox {
+            background-color: #F1F2F5;
+            color: #555B66;
+            border: 1px solid #E1E3E8;
+            border-radius: 6px;
+            padding: 3px 8px;
+            min-height: 20px;
+            font-size: 11px;
+        }
+
+        QComboBox:hover {
+            background-color: #E9EBF0;
+            border: 1px solid #D2D6DF;
+        }
+
+        QComboBox:disabled {
+            background-color: #F5F5F6;
+            color: #B5B8C0;
+            border-color: #EBEBED;
+        }
+
+        QComboBox::drop-down {
+            border: none;
+            width: 20px;
+        }
+
+        QComboBox QAbstractItemView {
+            background-color: #FFFFFF;
+            color: #555B66;
+            border: 1px solid #E1E3E8;
+            selection-background-color: #E8EAF0;
+            selection-color: #333844;
+            outline: none;
+            padding: 3px;
+        }
+        """)
+
+        layout_cartes_pays = QHBoxLayout()
+        layout_cartes_pays.addWidget(self.carte_pays)
+        layout_cartes_pays.addWidget(self.cartes_pays_detail)
 
         self.europe = QCheckBox()
         self.asie = QCheckBox()
@@ -191,8 +233,8 @@ class OngletParametres(QWidget):
         layout_cartes_a_creer.addWidget(
             self.carte_monde, 0, 0, 1, 3, alignment=Qt.AlignmentFlag.AlignCenter
         )
-        layout_cartes_a_creer.addWidget(
-            self.carte_pays, 0, 3, 1, 3, alignment=Qt.AlignmentFlag.AlignCenter
+        layout_cartes_a_creer.addLayout(
+            layout_cartes_pays, 0, 3, 1, 3, alignment=Qt.AlignmentFlag.AlignCenter
         )
 
         layout_cartes_a_creer.addWidget(
@@ -402,8 +444,10 @@ class OngletParametres(QWidget):
         self.groupe_cartes_a_creer.setTitle(
             self.fonction_traduction("titre_cartes_a_publier")
         )
-        self.carte_pays.setText(self.fonction_traduction("cartes_pays_visites"))
         self.carte_monde.setText(self.fonction_traduction("carte_du_monde"))
+        self.carte_pays.setText(
+            self.fonction_traduction("cartes_pays_visites", suffixe=" :")
+        )
         self.afrique.setText(self.fonction_traduction("afrique"))
         self.amerique.setText(self.fonction_traduction("amerique"))
         self.asie.setText(self.fonction_traduction("asie"))
@@ -411,15 +455,32 @@ class OngletParametres(QWidget):
         self.moyen_orient.setText(self.fonction_traduction("moyen_orient"))
         self.autres_regions.setText(self.fonction_traduction("autres_regions_monde"))
 
+        liste_clefs = [
+            "cartes_pays_visites_tous",
+            "cartes_pays_visites_dernier_voyage",
+            "afrique",
+            "amerique",
+            "asie",
+            "europe",
+            "moyen_orient",
+            "oceanie",
+            "antarctique",
+        ]
+        liste_clefs = [self.fonction_traduction(val_temp) for val_temp in liste_clefs]
+        reset_combo(
+            combo=self.cartes_pays_detail,
+            items=liste_clefs,
+        )
+
         # Paramètres visuels
         self.groupe_couleurs.setTitle(
             self.fonction_traduction("titre_params_esthetiques")
         )
         self.color_label.setText(
-            self.fonction_traduction(clef="cartes_couleurs", suffixe=" :")
+            self.fonction_traduction(clef="cartes_couleurs", suffixe=" :")
         )
         self.theme_label.setText(
-            self.fonction_traduction(clef="cartes_theme", suffixe=" :")
+            self.fonction_traduction(clef="cartes_theme", suffixe=" :")
         )
         self.utiliser_theme.setText(self.fonction_traduction("tick_style_dans_app"))
         self.utiliser_theme.setToolTip(

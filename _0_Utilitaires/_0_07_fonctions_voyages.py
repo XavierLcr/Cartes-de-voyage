@@ -166,28 +166,24 @@ def trier_voyages(
     return [id_voyage for id_voyage, _ in sorted(voyages_prepares, key=cle_tri)]
 
 
-# 5 -- Opérations sur les destionations et voyages -----------------------------
+# 5 -- Opérations sur les destinations et voyages ------------------------------
 
 
-def creer_liste_destinations(dict_regions: dict, dict_dep: dict):
+def creer_liste_destinations(dict_regions: dict, dict_dep: dict) -> list:
 
     # Stabilisation
-    dict_regions = dict_regions.copy()
-    dict_dep = dict_dep.copy()
+    dict_regions = dict_regions or {}
+    dict_dep = dict_dep or {}
 
     # Suppression des pays présents dans les départements
-    if dict_dep is not None:
-        if dict_dep != {} and dict_regions is not None:
-            dict_regions = {k: v for k, v in dict_regions.items() if k not in dict_dep}
-
-    # Mise en None si vide
-    if dict_dep == {}:
-        dict_dep = None
-    if dict_regions == {}:
-        dict_regions = None
+    dict_regions = {
+        pays: regions
+        for pays, regions in dict_regions.items()
+        if pays not in dict_dep.keys()
+    }
 
     # Renvoi
-    return [dict_regions, dict_dep]
+    return [dict_regions or None, dict_dep or None]
 
 
 # 6 -- Transformer les destinations en dictionnaire de voyages -----------------

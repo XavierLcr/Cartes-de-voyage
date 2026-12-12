@@ -119,7 +119,11 @@ def voyage_id(voyages: dict, clef: str | None, longueur: int):
 # 4 -- Tri de l'ordre des voyages ----------------------------------------------
 
 
-def trier_voyages(dictionnaire: dict, tri: Literal["nom", "date", "clef"]) -> List[str]:
+def trier_voyages(
+    dictionnaire: dict,
+    tri: Literal["nom", "date", "clef"],
+    date_max: bool = True,
+) -> List[str]:
 
     # Copie du dictionnaire
     dict_temp = dictionnaire.copy()
@@ -136,8 +140,12 @@ def trier_voyages(dictionnaire: dict, tri: Literal["nom", "date", "clef"]) -> Li
     voyages_prepares = []
     for id_voyage, infos in dict_temp.items():
         infos = infos.copy()  # Éviter de modifier l'original
-        infos["date_debut"] = infos.get("date_debut") or date.max
-        infos["date_fin"] = infos.get("date_fin") or date.max
+        infos["date_debut"] = infos.get("date_debut") or (
+            date.max if date_max else date.min
+        )
+        infos["date_fin"] = infos.get("date_fin") or (
+            date.max if date_max else date.min
+        )
         infos["clef"] = id_voyage
         voyages_prepares.append((id_voyage, infos))
 
@@ -148,7 +156,7 @@ def trier_voyages(dictionnaire: dict, tri: Literal["nom", "date", "clef"]) -> Li
             (
                 datetime.strptime(infos[criteres], "%Y-%m-%d").date()
                 if criteres in ["date_debut", "date_fin"]
-                and infos[criteres] != date.max
+                and isinstance(infos[criteres], str)
                 else infos[criteres]
             )
             for criteres in criteres_tri

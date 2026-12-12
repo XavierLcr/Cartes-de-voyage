@@ -7,6 +7,7 @@
 
 # 0 -- Initialisation ----------------------------------------------------------
 
+
 import traceback
 import importlib
 from PyQt6.QtCore import pyqtSignal, QObject
@@ -20,6 +21,7 @@ from _0_Utilitaires._0_1_fonctions_utiles_gen import (
 )
 from _0_Utilitaires._0_07_fonctions_voyages import (
     creer_liste_destinations,
+    trier_voyages,
 )
 
 # 1 -- Classe de suivi de l'avancement de la publication des cartes ------------
@@ -65,6 +67,7 @@ class CreerCartes(QObject):
             granularite_objectif=self.recuperer_granularite_visite(
                 clef=self.parametres["granularite"]
             ),
+            perimetre_geo=self.recuperer_pays(),
         )
 
         # Gestion du cas "couleur du pays"
@@ -120,6 +123,42 @@ class CreerCartes(QObject):
 
         # Renvoi
         return liste_regions_temp
+
+    def recuperer_pays(self):
+
+        index_temp = self.parametres.get("cartes_pays_detail", 0)
+
+        dict_temp = {
+            2: ["Africa"],
+            3: ["South America", "North America"],
+            4: ["Asia"],
+            5: ["Europe"],
+            6: ["Middle East"],
+            7: ["Oceania"],
+            8: ["Antarctica"],
+        }
+
+        cont_temp = dict_temp.get(index_temp, None)
+
+        if cont_temp is not None:
+            res_temp = []
+            for cont in cont_temp:
+                res_temp = res_temp + self.constantes.liste_regions_monde.get(cont, [])
+            return res_temp
+        elif index_temp == 1:
+
+            voyages_temp = self.parametres.get("dictionnaire_voyages", {}).copy()
+            if voyages_temp is None:
+                return None
+
+            voyages_tries = trier_voyages(voyages_temp, tri="date", date_max=False)
+            voyage_ref = voyages_temp.get(voyages_tries[-1], {})
+            return (
+                voyage_ref.get("granu_1", {}).keys()
+                | voyage_ref.get("granu_2", {}).keys()
+            )
+
+        return None
 
     def run(self):
 

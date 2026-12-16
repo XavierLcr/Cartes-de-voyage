@@ -40,6 +40,7 @@ from _4_Interface._4_1_Onglets.onglet_4.onglet_4_3.onglet_4_3_6_spinbox import (
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_3.onglet_4_3_7_scroll_area import (
     ScrollAreaGare,
 )
+from _4_Interface._4_4_Icones_pays._4_4_000_charger_icone_pays import charger_icone_pays
 
 # 1 -- Classe de recommandations ----------------------------------------------
 
@@ -197,6 +198,7 @@ class PaysAVisiter(QWidget):
                 emoji=self.emojis_pays.get(pays, ""),
                 regions=df_pays["name_1"].tolist(),
                 fonction_traduction=self.fonction_traduire,
+                fonction_dessin_icone=charger_icone_pays(pays),
             )
 
             self.corps_recommandations.addWidget(carte)

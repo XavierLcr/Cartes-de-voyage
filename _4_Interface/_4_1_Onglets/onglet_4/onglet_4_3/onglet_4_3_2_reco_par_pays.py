@@ -49,6 +49,7 @@ class CarteRecommandationPays(QWidget):
         emoji: str,
         regions: list[str],
         parent=None,
+        fonction_dessin_icone=None,
     ):
         super().__init__(parent)
 
@@ -57,6 +58,7 @@ class CarteRecommandationPays(QWidget):
         self.regions = regions
         self.fonction_traduction = fonction_traduction
         self.graine = random.random()
+        self.fonction_dessin_icone = fonction_dessin_icone
 
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
 
@@ -340,6 +342,36 @@ class CarteRecommandationPays(QWidget):
         # Pays
         # ----------------------------------------------------------------------
 
+        largeur_icone = 25
+        marge_gauche = 9
+
+        # Illustration du pays
+        if self.fonction_dessin_icone is not None:
+
+            centre_icone = QPointF(
+                rect.left() + marge_gauche + largeur_icone / 2,
+                rect.center().y(),
+            )
+
+            painter.save()
+
+            try:
+                self.fonction_dessin_icone(
+                    painter,
+                    centre_icone,
+                    largeur_icone,
+                )
+
+            finally:
+                painter.restore()
+
+            x_texte = rect.left() + marge_gauche + largeur_icone + 7
+
+        else:
+
+            # Ancien affichage en emoji, en attendant les illustrations
+            x_texte = rect.left() + 10
+
         painter.setFont(
             QFont(
                 self.police_pays,
@@ -353,13 +385,17 @@ class CarteRecommandationPays(QWidget):
 
         painter.setPen(QColor("#E9E2CF"))
 
-        texte = f"{self.emoji}  {self.pays_nom}" if self.emoji else self.pays_nom
+        texte = (
+            self.pays_nom
+            if self.fonction_dessin_icone is not None
+            else f"{self.emoji}  {self.pays_nom}" if self.emoji else self.pays_nom
+        )
 
         painter.drawText(
             QRectF(
-                rect.left() + 10,
+                x_texte,
                 rect.top(),
-                rect_voie.left() - rect.left() - 18,
+                rect_voie.left() - x_texte - 8,
                 rect.height(),
             ),
             Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft,

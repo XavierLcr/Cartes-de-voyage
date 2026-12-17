@@ -109,7 +109,7 @@ class CarteClassementPays(QWidget):
         )
 
         # Dimensions et apparence générale
-        self.setMinimumSize(80, 90)
+        self.setMinimumSize(80, 95)
         self.setSizePolicy(
             QSizePolicy.Policy.Preferred,
             QSizePolicy.Policy.Preferred,

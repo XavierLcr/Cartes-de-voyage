@@ -22,6 +22,7 @@ from _4_Interface._4_1_Onglets.onglet_4.onglet_4_2.onglet_4_2_3_widget_pays impo
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_2.onglet_4_2_4_widget_titre import (
     TitreClassement,
 )
+from _4_Interface._4_4_Icones_pays._4_4_000_charger_icone_pays import charger_icone_pays
 
 # 1 -- Fonctions ---------------------------------------------------------------
 
@@ -104,6 +105,7 @@ def agreger_top_pays(df: pd.DataFrame, top_n_lignes_min: int | None):
             [  # Agrégation des premières lignes
                 pd.DataFrame(
                     {
+                        "pays": pd.NA,
                         "classement": [df_temp["classement"].iloc[0]],
                         "nom_pays": [", ".join(df_temp.head(top_n_lignes)["nom_pays"])],
                         "pct_superficie_pays_label": [
@@ -115,6 +117,7 @@ def agreger_top_pays(df: pd.DataFrame, top_n_lignes_min: int | None):
                 # reste de la table
                 df_temp.iloc[top_n_lignes:][
                     [
+                        "pays",
                         "classement",
                         "nom_pays",
                         "pct_superficie_pays",
@@ -152,6 +155,9 @@ def creer_label_pays(
         nom_pays=str(ligne["nom_pays"]),
         pct_label=str(ligne["pct_superficie_pays_label"]),
         style=style,
+        fonction_icone=charger_icone_pays(ligne["pays"]),
+        autoriser_rotation=True,
+        duree_affichage_icone=10.0,
     )
 
 

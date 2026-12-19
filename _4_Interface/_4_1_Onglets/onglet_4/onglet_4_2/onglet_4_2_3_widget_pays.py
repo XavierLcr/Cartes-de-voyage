@@ -100,10 +100,11 @@ class CarteClassementPays(QWidget):
         # Police principale
         self.police_principale = _trouver_police_disponible(
             [
+                "Cormorant Garamond",
                 "CormorantGaramond",
-                "Fredoka",
-                "Quicksand",
-                "Century Gothic",
+                "Georgia",
+                "Palatino Linotype",
+                "Baskerville",
                 "Segoe UI",
             ]
         )
@@ -162,7 +163,7 @@ class CarteClassementPays(QWidget):
     # 1.2 -- Gestion du thème --------------------------------------------------
 
     def set_style(self, style, nuances, teintes):
-        """Met à jour le thème de couleurs."""
+        """Met à jour l'ombre du thème ; la palette galerie reste volontairement fixe."""
 
         self.theme = ThemeCarteClassement(
             style=style,
@@ -288,295 +289,397 @@ class CarteClassementPays(QWidget):
     # 1.6 -- Face avant : classement ------------------------------------------
 
     def _dessiner_face_avant(self, painter):
+        """Dessine la face classement dans un style de carte de collection."""
 
         w, h = self.width(), self.height()
-
-        # --- carte à coins arrondis ---
-        rect_carte = QRectF(0, 0, w, h).adjusted(2, 2, -2, -2)
-
-        rayon = min(20, min(w, h) * 0.14)
-
-        chemin_carte = QPainterPath()
-        chemin_carte.addRoundedRect(
-            rect_carte,
-            rayon,
-            rayon,
-        )
-
-        painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(self.theme.fond)
-        painter.drawPath(chemin_carte)
-
-        # Liseré discret
-        pen_contour = QPen(self.theme.badge_debut)
-        pen_contour.setWidthF(1.1)
-        pen_contour.setColor(_QColor_avec_alpha(self.theme.badge_debut, 60))
-
-        painter.setPen(pen_contour)
-        painter.setBrush(Qt.BrushStyle.NoBrush)
-        painter.drawPath(chemin_carte)
-
-        painter.setClipPath(chemin_carte)
-
-        # Reflet glacé
-        degrade_reflet = QLinearGradient(0, 0, 0, h * 0.5)
-        degrade_reflet.setColorAt(
-            0.0,
-            _QColor_avec_alpha(QColor("#FFFFFF"), 40),
-        )
-        degrade_reflet.setColorAt(
-            1.0,
-            _QColor_avec_alpha(QColor("#FFFFFF"), 0),
-        )
-
-        painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(degrade_reflet)
-        painter.drawRect(QRectF(0, 0, w, h * 0.5))
-
         cote = min(w, h)
 
-        # --- badge de rang ---
-        rayon_badge = cote * 0.17
-        centre_badge_y = h * 0.24
-
-        rect_badge = QRectF(
-            w / 2 - rayon_badge,
-            centre_badge_y - rayon_badge,
-            rayon_badge * 2,
-            rayon_badge * 2,
-        )
-
-        # Ombre du badge
-        rect_ombre_badge = rect_badge.translated(
-            0,
-            rayon_badge * 0.12,
-        )
-
-        painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(_QColor_avec_alpha(QColor("#000000"), 35))
-        painter.drawEllipse(rect_ombre_badge)
-
-        # Dégradé du badge
-        degrade = QLinearGradient(
-            rect_badge.topLeft(),
-            rect_badge.bottomRight(),
-        )
-        degrade.setColorAt(
-            0.0,
-            self.theme.badge_debut,
-        )
-        degrade.setColorAt(
-            1.0,
-            self.theme.badge_fin,
-        )
-
-        painter.setBrush(degrade)
-        painter.drawEllipse(rect_badge)
-
-        # Anneau clair
-        pen_anneau = QPen(_QColor_avec_alpha(QColor("#FFFFFF"), 90))
-        pen_anneau.setWidthF(max(1.0, rayon_badge * 0.06))
-
-        painter.setPen(pen_anneau)
-        painter.setBrush(Qt.BrushStyle.NoBrush)
-        painter.drawEllipse(rect_badge.adjusted(1, 1, -1, -1))
-
-        # Numéro du classement
-        police_badge = QFont(
-            self.police_principale,
-            max(7, int(rayon_badge * 0.62)),
-            QFont.Weight.Bold,
-        )
-
-        painter.setFont(police_badge)
-        painter.setPen(QColor("#FFFFFF"))
-        painter.drawText(
-            rect_badge,
-            Qt.AlignmentFlag.AlignCenter,
-            self.classement,
-        )
-
-        # --- nom du pays ---
-        police_nom = QFont(
-            self.police_principale,
-            max(8, int(cote * 0.09)),
-            QFont.Weight.DemiBold,
-        )
-
-        painter.setFont(police_nom)
-        painter.setPen(self.theme.texte)
-
-        rect_nom = QRectF(
-            w * 0.06,
-            h * 0.46,
-            w * 0.88,
-            h * 0.26,
-        )
-
-        self._dessiner_texte_wrap(
-            painter,
-            rect_nom,
-            self.nom_pays,
-        )
-
-        # --- pourcentage ---
-        police_pct = QFont(
-            self.police_principale,
-            max(7, int(cote * 0.075)),
-        )
-
-        painter.setFont(police_pct)
-        painter.setPen(self.theme.sous_texte)
-
-        rect_pct = QRectF(
-            w * 0.06,
-            h * 0.77,
-            w * 0.88,
-            h * 0.13,
-        )
-
-        painter.drawText(
-            rect_pct,
-            Qt.AlignmentFlag.AlignCenter,
-            self.pct_label,
-        )
-
-        # --- mini barre de progression ---
-        largeur_barre = w * 0.7
-        hauteur_barre = max(3.0, h * 0.028)
-
-        x_barre = (w - largeur_barre) / 2
-        y_barre = h * 0.92
-
-        rect_barre_fond = QRectF(
-            x_barre,
-            y_barre,
-            largeur_barre,
-            hauteur_barre,
-        )
-
-        chemin_fond = QPainterPath()
-        chemin_fond.addRoundedRect(
-            rect_barre_fond,
-            hauteur_barre / 2,
-            hauteur_barre / 2,
-        )
-
-        painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(_QColor_avec_alpha(self.theme.sous_texte, 45))
-        painter.drawPath(chemin_fond)
-
-        largeur_remplie = largeur_barre * (self._pct_valeur / 100.0)
-
-        if largeur_remplie > 0:
-
-            rect_barre_remplie = QRectF(
-                x_barre,
-                y_barre,
-                largeur_remplie,
-                hauteur_barre,
-            )
-
-            chemin_remplie = QPainterPath()
-            chemin_remplie.addRoundedRect(
-                rect_barre_remplie,
-                hauteur_barre / 2,
-                hauteur_barre / 2,
-            )
-
-            degrade_barre = QLinearGradient(
-                rect_barre_remplie.topLeft(),
-                rect_barre_remplie.topRight(),
-            )
-
-            degrade_barre.setColorAt(
-                0.0,
-                self.theme.badge_debut,
-            )
-            degrade_barre.setColorAt(
-                1.0,
-                self.theme.badge_fin,
-            )
-
-            painter.setBrush(degrade_barre)
-            painter.drawPath(chemin_remplie)
-
-    # 1.7 -- Face arrière : illustration du pays -------------------------------
-
-    def _dessiner_face_arriere(self, painter):
-
-        w, h = self.width(), self.height()
-
-        # Carte à coins arrondis
-        rect_carte = QRectF(0, 0, w, h).adjusted(2, 2, -2, -2)
-        rayon = min(20, min(w, h) * 0.14)
-
-        chemin_carte = QPainterPath()
-        chemin_carte.addRoundedRect(
-            rect_carte,
-            rayon,
-            rayon,
-        )
-
-        painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(self.theme.fond)
-        painter.drawPath(chemin_carte)
-
-        # Contour
-        pen_contour = QPen(_QColor_avec_alpha(self.theme.badge_debut, 60))
-        pen_contour.setWidthF(1.1)
-
-        painter.setPen(pen_contour)
-        painter.setBrush(Qt.BrushStyle.NoBrush)
-        painter.drawPath(chemin_carte)
-
         painter.save()
-
         try:
-            painter.setClipPath(chemin_carte)
+            rect_carte = QRectF(2, 2, w - 4, h - 4)
+            rayon = min(12, cote * 0.105)
 
-            # Reflet discret
-            degrade_reflet = QLinearGradient(0, 0, 0, h * 0.45)
-            degrade_reflet.setColorAt(
-                0.0,
-                _QColor_avec_alpha(QColor("#FFFFFF"), 35),
+            chemin_carte = QPainterPath()
+            chemin_carte.addRoundedRect(rect_carte, rayon, rayon)
+
+            # Papier ivoire, plutôt qu'un fond blanc brillant.
+            degrade_fond = QLinearGradient(
+                rect_carte.topLeft(), rect_carte.bottomRight()
             )
-            degrade_reflet.setColorAt(
-                1.0,
-                _QColor_avec_alpha(QColor("#FFFFFF"), 0),
+            degrade_fond.setColorAt(0.0, QColor("#F8F4EB"))
+            degrade_fond.setColorAt(1.0, QColor("#EDE4D4"))
+
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.setBrush(degrade_fond)
+            painter.drawPath(chemin_carte)
+
+            # Double filet évoquant le bord d'une ancienne carte encadrée.
+            pen_exterieur = QPen(QColor("#B4A17F"))
+            pen_exterieur.setWidthF(max(0.9, cote * 0.012))
+            painter.setPen(pen_exterieur)
+            painter.setBrush(Qt.BrushStyle.NoBrush)
+            painter.drawPath(chemin_carte)
+
+            rect_filet = rect_carte.adjusted(3.2, 3.2, -3.2, -3.2)
+            pen_interieur = QPen(QColor("#D5C8AE"))
+            pen_interieur.setWidthF(max(0.55, cote * 0.006))
+            painter.setPen(pen_interieur)
+            painter.drawRoundedRect(
+                rect_filet, max(3, rayon * 0.65), max(3, rayon * 0.65)
+            )
+
+            self._dessiner_ornements_angles(
+                painter,
+                rect_filet.adjusted(2, 2, -2, -2),
+                QColor("#C6B99F"),
+                echelle=0.85,
+            )
+
+            # Médaillon du classement : bronze doux, centre ivoire.
+            rayon_badge = min(w * 0.16, h * 0.14)
+            centre_badge = QPointF(w / 2, h * 0.235)
+            rect_badge = QRectF(
+                centre_badge.x() - rayon_badge,
+                centre_badge.y() - rayon_badge,
+                rayon_badge * 2,
+                rayon_badge * 2,
             )
 
             painter.setPen(Qt.PenStyle.NoPen)
-            painter.setBrush(degrade_reflet)
-            painter.drawRect(QRectF(0, 0, w, h * 0.45))
+            painter.setBrush(_QColor_avec_alpha(QColor("#4C3A26"), 35))
+            painter.drawEllipse(rect_badge.translated(0, max(1.0, cote * 0.012)))
 
-            # Illustration
-            if self.fonction_icone is not None:
+            degrade_badge = QLinearGradient(
+                rect_badge.topLeft(), rect_badge.bottomRight()
+            )
+            degrade_badge.setColorAt(0.0, QColor("#D6C9AE"))
+            degrade_badge.setColorAt(0.48, QColor("#B5A17E"))
+            degrade_badge.setColorAt(1.0, QColor("#958366"))
+            painter.setBrush(degrade_badge)
+            painter.drawEllipse(rect_badge)
 
-                taille_icone = min(w * 0.76, h * 0.65)
-                centre_icone = QPointF(w / 2, h * 0.43)
+            rect_badge_interieur = rect_badge.adjusted(2.1, 2.1, -2.1, -2.1)
+            painter.setBrush(QColor("#F2EADB"))
+            painter.setPen(QPen(QColor("#E2D2AE"), max(0.6, cote * 0.007)))
+            painter.drawEllipse(rect_badge_interieur)
 
-                self.fonction_icone(painter, centre_icone, taille_icone)
-
-            # Nom du pays
-            police_nom = QFont(
+            police_badge = QFont(
                 self.police_principale,
-                max(9, int(min(w, h) * 0.10)),
+                max(7, int(rayon_badge * 0.78)),
                 QFont.Weight.DemiBold,
             )
-
-            painter.setFont(police_nom)
-            painter.setPen(self.theme.texte)
-
-            rect_nom = QRectF(
-                w * 0.06,
-                h * 0.77,
-                w * 0.88,
-                h * 0.15,
+            painter.setFont(police_badge)
+            painter.setPen(QColor("#59452F"))
+            painter.drawText(
+                rect_badge_interieur,
+                Qt.AlignmentFlag.AlignCenter,
+                self.classement,
             )
 
-            painter.drawText(rect_nom, Qt.AlignmentFlag.AlignCenter, self.nom_pays)
+            # Nom du pays : typographie sérif et espace généreux.
+            police_nom = QFont(
+                self.police_principale,
+                max(8, int(cote * 0.092)),
+                QFont.Weight.DemiBold,
+            )
+            painter.setFont(police_nom)
+            painter.setPen(QColor("#343A3A"))
 
+            rect_nom = QRectF(w * 0.075, h * 0.425, w * 0.85, h * 0.235)
+            self._dessiner_texte_wrap(painter, rect_nom, self.nom_pays)
+
+            # Petit séparateur gravé entre le nom et la statistique.
+            y_separateur = h * 0.690
+            largeur_separateur = w * 0.42
+            pen_separateur = QPen(QColor("#C4AD82"))
+            pen_separateur.setWidthF(max(0.6, cote * 0.006))
+            painter.setPen(pen_separateur)
+            painter.drawLine(
+                QPointF(w / 2 - largeur_separateur / 2, y_separateur),
+                QPointF(w / 2 + largeur_separateur / 2, y_separateur),
+            )
+            painter.setBrush(QColor("#B18D59"))
+            painter.setPen(Qt.PenStyle.NoPen)
+            r_point = max(1.0, cote * 0.014)
+            painter.drawEllipse(
+                QRectF(
+                    w / 2 - r_point, y_separateur - r_point, r_point * 2, r_point * 2
+                )
+            )
+
+            # Pourcentage visité.
+            police_pct = QFont(
+                self.police_principale,
+                max(7, int(cote * 0.078)),
+                QFont.Weight.DemiBold,
+            )
+            painter.setFont(police_pct)
+            painter.setPen(QColor("#806746"))
+
+            rect_pct = QRectF(w * 0.08, h * 0.725, w * 0.84, h * 0.12)
+            painter.drawText(
+                rect_pct,
+                Qt.AlignmentFlag.AlignCenter,
+                self.pct_label,
+            )
+
+            # Barre fine, proche d'un trait de gravure.
+            largeur_barre = w * 0.66
+            hauteur_barre = max(2.4, h * 0.024)
+            x_barre = (w - largeur_barre) / 2
+            y_barre = h * 0.895
+            rect_barre = QRectF(x_barre, y_barre, largeur_barre, hauteur_barre)
+
+            chemin_barre = QPainterPath()
+            chemin_barre.addRoundedRect(
+                rect_barre, hauteur_barre / 2, hauteur_barre / 2
+            )
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.setBrush(QColor("#D8CEBC"))
+            painter.drawPath(chemin_barre)
+
+            largeur_remplie = largeur_barre * (self._pct_valeur / 100.0)
+            if largeur_remplie > 0:
+                rect_remplie = QRectF(x_barre, y_barre, largeur_remplie, hauteur_barre)
+                chemin_rempli = QPainterPath()
+                chemin_rempli.addRoundedRect(
+                    rect_remplie, hauteur_barre / 2, hauteur_barre / 2
+                )
+
+                degrade_barre = QLinearGradient(
+                    rect_remplie.topLeft(), rect_remplie.topRight()
+                )
+                degrade_barre.setColorAt(0.0, QColor("#A99A7D"))
+                degrade_barre.setColorAt(1.0, QColor("#C5B697"))
+                painter.setBrush(degrade_barre)
+                painter.drawPath(chemin_rempli)
+
+        finally:
+            painter.restore()
+
+    # 1.7 -- Face arrière : illustration du pays ------------------------------
+
+    def _dessiner_face_arriere(self, painter):
+        """Intègre l'illustration dans un cadre contemporain aux accents classiques."""
+
+        w, h = self.width(), self.height()
+        cote = min(w, h)
+
+        painter.save()
+        try:
+            rect_carte = QRectF(2, 2, w - 4, h - 4)
+            rayon_carte = min(12, cote * 0.105)
+
+            chemin_carte = QPainterPath()
+            chemin_carte.addRoundedRect(rect_carte, rayon_carte, rayon_carte)
+
+            # Fond clair et neutre : le dessin reste l'élément principal.
+            degrade_fond = QLinearGradient(
+                rect_carte.topLeft(), rect_carte.bottomRight()
+            )
+            degrade_fond.setColorAt(0.0, QColor("#F7F5EF"))
+            degrade_fond.setColorAt(1.0, QColor("#EAE6DC"))
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.setBrush(degrade_fond)
+            painter.drawPath(chemin_carte)
+
+            # Contour extérieur taupe, avec un filet champagne très discret.
+            painter.setPen(QPen(QColor("#A99B82"), max(0.8, cote * 0.009)))
+            painter.setBrush(Qt.BrushStyle.NoBrush)
+            painter.drawPath(chemin_carte)
+
+            rect_filet = rect_carte.adjusted(3.0, 3.0, -3.0, -3.0)
+            painter.setPen(QPen(QColor("#D4C6A8"), max(0.5, cote * 0.005)))
+            painter.drawRoundedRect(
+                rect_filet, max(3, rayon_carte * 0.65), max(3, rayon_carte * 0.65)
+            )
+
+            # --- Dimensions du cadre carré ---
+            taille_cadre = min(
+                w * 0.87,  # Largeur disponible
+                h * 0.735,  # Hauteur disponible (on réserve la place du nom)
+            )
+
+            epaisseur_cadre = taille_cadre * 0.055
+
+            rect_cadre = QRectF(
+                (w - taille_cadre) / 2,
+                h * 0.055,
+                taille_cadre,
+                taille_cadre,
+            )
+
+            # --- Cadre champagne ---
+            degrade_cadre = QLinearGradient(
+                rect_cadre.topLeft(),
+                rect_cadre.bottomRight(),
+            )
+            degrade_cadre.setColorAt(0.0, QColor("#D8CBAF"))
+            degrade_cadre.setColorAt(0.5, QColor("#BBAA8B"))
+            degrade_cadre.setColorAt(1.0, QColor("#D1C1A3"))
+
+            painter.setPen(QPen(QColor("#A99879"), taille_cadre * 0.008))
+            painter.setBrush(degrade_cadre)
+
+            painter.drawRoundedRect(
+                rect_cadre,
+                taille_cadre * 0.045,
+                taille_cadre * 0.045,
+            )
+
+            # --- Filet intérieur ---
+            rect_liseret = rect_cadre.adjusted(
+                epaisseur_cadre * 0.3,
+                epaisseur_cadre * 0.3,
+                -epaisseur_cadre * 0.3,
+                -epaisseur_cadre * 0.3,
+            )
+
+            painter.setPen(QPen(QColor("#EEE7D9"), taille_cadre * 0.008))
+            painter.setBrush(Qt.BrushStyle.NoBrush)
+
+            painter.drawRoundedRect(
+                rect_liseret,
+                taille_cadre * 0.025,
+                taille_cadre * 0.025,
+            )
+
+            # --- Surface carrée de l'illustration ---
+            rect_toile = rect_cadre.adjusted(
+                epaisseur_cadre,
+                epaisseur_cadre,
+                -epaisseur_cadre,
+                -epaisseur_cadre,
+            )
+
+            chemin_toile = QPainterPath()
+            chemin_toile.addRoundedRect(
+                rect_toile,
+                taille_cadre * 0.012,
+                taille_cadre * 0.012,
+            )
+
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.setBrush(QColor("#F4F2EC"))
+            painter.drawPath(chemin_toile)
+
+            painter.setPen(QPen(QColor("#D2C9B9"), taille_cadre * 0.004))
+            painter.setBrush(Qt.BrushStyle.NoBrush)
+            painter.drawPath(chemin_toile)
+
+            # --- Illustration ---
+            if self.fonction_icone is not None:
+
+                painter.save()
+                try:
+                    painter.setClipPath(chemin_toile)
+
+                    centre_icone = rect_toile.center()
+
+                    taille_icone = min(rect_toile.width(), rect_toile.height()) * 0.98
+
+                    self.fonction_icone(
+                        painter,
+                        centre_icone,
+                        taille_icone,
+                    )
+
+                finally:
+                    painter.restore()
+
+            # Cartouche sobre, presque contemporain : il identifie le pays
+            # sans concurrencer l'illustration.
+            rect_plaque = QRectF(w * 0.105, h * 0.815, w * 0.79, h * 0.115)
+            painter.setPen(QPen(QColor("#C7B99E"), max(0.55, cote * 0.005)))
+            painter.setBrush(QColor("#F2EFE7"))
+            painter.drawRoundedRect(
+                rect_plaque, max(2, cote * 0.018), max(2, cote * 0.018)
+            )
+
+            taille_police = max(7, int(cote * 0.091))
+            police_nom = QFont(
+                self.police_principale,
+                taille_police,
+                QFont.Weight.DemiBold,
+            )
+            largeur_texte = rect_plaque.width() * 0.92
+
+            while taille_police > 6:
+                police_nom.setPointSize(taille_police)
+                painter.setFont(police_nom)
+                if (
+                    painter.fontMetrics().horizontalAdvance(self.nom_pays)
+                    <= largeur_texte
+                ):
+                    break
+                taille_police -= 1
+
+            police_nom.setPointSize(max(6, taille_police))
+            painter.setFont(police_nom)
+            painter.setPen(QColor("#454640"))
+            painter.drawText(
+                rect_plaque,
+                Qt.AlignmentFlag.AlignCenter,
+                self.nom_pays,
+            )
+
+        finally:
+            painter.restore()
+
+    # 1.8 -- Ornements discrets des angles ------------------------------------
+
+    @staticmethod
+    def _dessiner_ornements_angles(painter, rect, couleur, echelle=1.0):
+        """Ajoute un petit motif de filet courbe dans les quatre angles."""
+
+        longueur = min(rect.width(), rect.height()) * 0.052 * echelle
+        if longueur < 1.5:
+            return
+
+        pen = QPen(couleur)
+        pen.setWidthF(max(0.55, longueur * 0.12))
+        pen.setCapStyle(Qt.PenCapStyle.RoundCap)
+        painter.save()
+        try:
+            painter.setPen(pen)
+            painter.setBrush(Qt.BrushStyle.NoBrush)
+
+            coins = (
+                (rect.left(), rect.top(), 1, 1),
+                (rect.right(), rect.top(), -1, 1),
+                (rect.left(), rect.bottom(), 1, -1),
+                (rect.right(), rect.bottom(), -1, -1),
+            )
+
+            for x, y, sens_x, sens_y in coins:
+                painter.save()
+                try:
+                    painter.translate(x, y)
+                    painter.scale(sens_x, sens_y)
+
+                    motif = QPainterPath()
+                    motif.moveTo(0, longueur)
+                    motif.quadTo(0, 0, longueur, 0)
+                    motif.moveTo(longueur * 0.28, longueur * 0.76)
+                    motif.quadTo(
+                        longueur * 0.28,
+                        longueur * 0.28,
+                        longueur * 0.76,
+                        longueur * 0.28,
+                    )
+                    painter.drawPath(motif)
+
+                    rayon = max(0.45, longueur * 0.075)
+                    painter.drawEllipse(
+                        QRectF(
+                            longueur * 0.78 - rayon,
+                            longueur * 0.78 - rayon,
+                            rayon * 2,
+                            rayon * 2,
+                        )
+                    )
+                finally:
+                    painter.restore()
         finally:
             painter.restore()
 

@@ -334,7 +334,7 @@ def draw_tunisia_icon(
             painter.fillRect(QRectF(44, y, 1.1, 2.4), QColor("#2B4A6B"))
         # Cyprès et palmier
         remplir(
-            forme((57.8, 46), (56.2, 38, 58.4, 29), (60.6, 38, 59.2, 46)), "#2E6A3C"
+            forme((58.2, 46), (56.8, 40, 58.8, 34), (60.8, 40, 59.6, 46)), "#2E6A3C"
         )
         trait((64, 47), (64.4, 38), "#6B4A2C", 0.7)
         for ang in (-70, -35, 0, 35, 70):
@@ -348,7 +348,7 @@ def draw_tunisia_icon(
 
         # 1.2 -- Sol de la ruelle : pavés, ombre de droite, marches
         s_f = 1 / (1 + 3.55)
-        rue = poly([sol(-1, 0), sol(1, 0), sol(1, 3.55), sol(-1, 3.55)])
+        rue = poly([sol(-1, -0.2), sol(1, -0.2), sol(1, 3.55), sol(-1, 3.55)])
         remplir(rue, degrade_y(fuite + 47 * s_f, 100, "#E2D9C6", "#CFC4AE"))
         painter.save()
         painter.setClipPath(rue, Qt.ClipOperation.IntersectClip)
@@ -429,11 +429,11 @@ def draw_tunisia_icon(
         # 1.5 -- Bâtiments proches
         mur(-1, 0.95, d_a0, 0.8)
         fenetre(-1, 1.08, 1.28, 0.34, 0.6, treillis=False)
-        mur(1, 0, d_a0, 0.9)
+        mur(1, -0.2, d_a0, 0.9)
         # Porte et fenêtre côté droit
         fenetre(1, 0.12, 0.78, 0.38, 0.72)
         porte(1, 0.98, 1.24, 0.42, 0.1)
-        mur(-1, 0, 0.95, 1.05)
+        mur(-1, -0.2, 0.95, 1.05)
         porte(-1, 0.2, 0.66, 0.5, 0.13)
         fenetre(-1, 0.3, 0.56, 0.74, 0.94)
         fenetre(-1, 0.78, 0.9, 0.46, 0.66, treillis=False)

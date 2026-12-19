@@ -62,6 +62,8 @@ def creer_classement_pays(
             )
         )
         .assign(
+            # Indicatrice de visite
+            tout_visite=lambda x: x["pct_superficie_pays"].apply(lambda y: y == 1.0),
             # Mise en forme du pourcentage
             pct_superficie_pays_label=lambda x: x["pct_superficie_pays"].apply(
                 lambda x: f"{x} %".replace(".", ",")

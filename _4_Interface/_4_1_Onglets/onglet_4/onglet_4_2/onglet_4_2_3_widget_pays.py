@@ -16,6 +16,13 @@ from PyQt6.QtCore import (
     QEasingCurve,
     QTimer,
 )
+from PyQt6.QtWidgets import (
+    QWidget,
+    QSizePolicy,
+    QDialog,
+    QVBoxLayout,
+    QApplication,
+)
 from PyQt6.QtGui import (
     QPainter,
     QColor,
@@ -24,7 +31,6 @@ from PyQt6.QtGui import (
     QPainterPath,
     QPen,
 )
-from PyQt6.QtWidgets import QWidget, QSizePolicy
 
 from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import (
     _trouver_police_disponible,
@@ -32,7 +38,213 @@ from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import (
     ombre_onglet_4_6,
 )
 
-# 1 -- Widget de création de la bulle associée à un pays donné -----------------
+# 1 -- Fenêtre d'affichage agrandi de l'illustration ---------------------------
+
+
+class FenetreIllustrationPays(QDialog):
+    """
+    Fenêtre indépendante permettant d'admirer l'illustration d'un pays.
+
+    - Fenêtre maximisée à l'ouverture.
+    - Conservation des proportions de l'illustration.
+    - Fond ivoire et cadre champagne.
+    - Fermeture avec Échap ou le bouton de fermeture.
+    """
+
+    def __init__(
+        self,
+        nom_pays: str,
+        fonction_icone,
+        parent=None,
+    ):
+
+        super().__init__(parent)
+
+        self.nom_pays = nom_pays
+        self.fonction_icone = fonction_icone
+
+        self.setWindowTitle(f"Illustration — {nom_pays}")
+        self.setWindowFlags(
+            Qt.WindowType.Window
+            | Qt.WindowType.WindowCloseButtonHint
+            | Qt.WindowType.WindowMinMaxButtonsHint
+        )
+
+        self.setMinimumSize(500, 500)
+        self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+
+        self.setStyleSheet("""
+            QDialog {
+                background-color: #F3F0E8;
+            }
+        """)
+
+        # Conteneur principal
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(30, 30, 30, 30)
+        layout.setSpacing(0)
+
+        self.illustration = QWidgetIllustration(
+            nom_pays=self.nom_pays,
+            fonction_icone=self.fonction_icone,
+            parent=self,
+        )
+
+        layout.addWidget(self.illustration)
+
+
+# 1.1 -- Widget de dessin de la grande illustration ----------------------------
+
+
+class QWidgetIllustration(QWidget):
+    """Dessine l'illustration agrandie dans un cadre carré."""
+
+    def __init__(self, nom_pays, fonction_icone, parent=None):
+
+        super().__init__(parent)
+
+        self.nom_pays = nom_pays
+        self.fonction_icone = fonction_icone
+
+        self.police_principale = _trouver_police_disponible(
+            [
+                "Cormorant Garamond",
+                "CormorantGaramond",
+                "Georgia",
+                "Palatino Linotype",
+                "Baskerville",
+                "Segoe UI",
+            ]
+        )
+
+        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
+
+    def paintEvent(self, event):
+
+        painter = QPainter(self)
+
+        try:
+            painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+            painter.setRenderHint(QPainter.RenderHint.TextAntialiasing)
+            painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
+
+            w = self.width()
+            h = self.height()
+
+            # Fond général
+            painter.fillRect(self.rect(), QColor("#F3F0E8"))
+
+            # Dimensions disponibles
+            marge = min(w, h) * 0.045
+            hauteur_nom = min(h * 0.12, 100)
+
+            taille = min(
+                w - 2 * marge,
+                h - 2 * marge - hauteur_nom,
+            )
+
+            # Illustration carrée
+            rect_cadre = QRectF(
+                (w - taille) / 2,
+                (h - hauteur_nom - taille) / 2,
+                taille,
+                taille,
+            )
+
+            epaisseur = taille * 0.045
+
+            # Cadre champagne
+            degrade = QLinearGradient(
+                rect_cadre.topLeft(),
+                rect_cadre.bottomRight(),
+            )
+            degrade.setColorAt(0.0, QColor("#D8CBAF"))
+            degrade.setColorAt(0.5, QColor("#BBAA8B"))
+            degrade.setColorAt(1.0, QColor("#D1C1A3"))
+
+            painter.setPen(QPen(QColor("#A99879"), max(1.0, taille * 0.004)))
+            painter.setBrush(degrade)
+            painter.drawRoundedRect(
+                rect_cadre,
+                taille * 0.025,
+                taille * 0.025,
+            )
+
+            # Toile intérieure
+            rect_toile = rect_cadre.adjusted(
+                epaisseur,
+                epaisseur,
+                -epaisseur,
+                -epaisseur,
+            )
+
+            chemin_toile = QPainterPath()
+            chemin_toile.addRoundedRect(
+                rect_toile,
+                taille * 0.008,
+                taille * 0.008,
+            )
+
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.setBrush(QColor("#F4F2EC"))
+            painter.drawPath(chemin_toile)
+
+            # Dessin de l'icône
+            if self.fonction_icone is not None:
+
+                painter.save()
+
+                try:
+                    painter.setClipPath(chemin_toile)
+
+                    self.fonction_icone(
+                        painter,
+                        rect_toile.center(),
+                        min(rect_toile.width(), rect_toile.height()) * 0.98,
+                    )
+
+                finally:
+                    painter.restore()
+
+            # Nom du pays
+            rect_nom = QRectF(
+                marge,
+                rect_cadre.bottom() + hauteur_nom * 0.12,
+                w - 2 * marge,
+                hauteur_nom * 0.75,
+            )
+
+            taille_police = max(12, int(min(w, h) * 0.035))
+
+            police = QFont(
+                self.police_principale,
+                taille_police,
+                QFont.Weight.DemiBold,
+            )
+
+            painter.setFont(police)
+            painter.setPen(QColor("#454640"))
+
+            while (
+                painter.fontMetrics().horizontalAdvance(self.nom_pays)
+                > rect_nom.width()
+                and taille_police > 8
+            ):
+                taille_police -= 1
+                police.setPointSize(taille_police)
+                painter.setFont(police)
+
+            painter.drawText(
+                rect_nom,
+                Qt.AlignmentFlag.AlignCenter,
+                self.nom_pays,
+            )
+
+        finally:
+            painter.end()
+
+
+# 2 -- Widget de création de la bulle associée à un pays donné -----------------
 
 
 class CarteClassementPays(QWidget):
@@ -127,6 +339,17 @@ class CarteClassementPays(QWidget):
         self._minuteur_retour.setSingleShot(True)
         self._minuteur_retour.timeout.connect(self._retourner_face_avant)
 
+        # Gestion différée du simple clic pour détecter les doubles clics
+        self._minuteur_clic = QTimer(self)
+        self._minuteur_clic.setSingleShot(True)
+        self._minuteur_clic.setInterval(
+            QApplication.instance().styleHints().mouseDoubleClickInterval()
+        )
+        self._minuteur_clic.timeout.connect(self._traiter_clic_simple)
+
+        # Référence à la fenêtre d'agrandissement
+        self._fenetre_illustration = None
+
     # 1.1 -- Extraction du pourcentage -----------------------------------------
 
     @staticmethod
@@ -205,24 +428,73 @@ class CarteClassementPays(QWidget):
         super().leaveEvent(event)
 
     def mousePressEvent(self, event):
-        """Verrouille ou déverrouille l'affichage de l'illustration."""
+        """Diffère le simple clic pour permettre la détection du double-clic."""
 
         if self.autoriser_rotation and event.button() == Qt.MouseButton.LeftButton:
 
-            self._retour_verrouille = not self._retour_verrouille
-
-            if self._retour_verrouille:
-                self._animer_rotation(180)
-                self._demarrer_minuteur_retour()
-
-            else:
-                self._minuteur_retour.stop()
-                self._animer_rotation(0)
-
+            self._minuteur_clic.start()
             event.accept()
             return
 
         super().mousePressEvent(event)
+
+    def mouseDoubleClickEvent(self, event):
+        """Ouvre l'illustration en grand au double-clic."""
+
+        if self.autoriser_rotation and event.button() == Qt.MouseButton.LeftButton:
+
+            # Annulation du simple clic précédemment détecté
+            self._minuteur_clic.stop()
+
+            # Arrêt du retour automatique
+            self._minuteur_retour.stop()
+
+            # Ouverture de la fenêtre
+            self._ouvrir_illustration_agrandie()
+
+            event.accept()
+            return
+
+        super().mouseDoubleClickEvent(event)
+
+    def _traiter_clic_simple(self):
+        """Applique le comportement habituel du simple clic."""
+
+        self._retour_verrouille = not self._retour_verrouille
+
+        if self._retour_verrouille:
+            self._animer_rotation(180)
+            self._demarrer_minuteur_retour()
+
+        else:
+            self._minuteur_retour.stop()
+            self._animer_rotation(0)
+
+    def _ouvrir_illustration_agrandie(self):
+        """Ouvre une fenêtre indépendante avec l'illustration agrandie."""
+
+        self._retour_verrouille = True
+        self._animer_rotation(180)
+
+        if (
+            self._fenetre_illustration is not None
+            and self._fenetre_illustration.isVisible()
+        ):
+            self._fenetre_illustration.raise_()
+            self._fenetre_illustration.activateWindow()
+            return
+
+        self._fenetre_illustration = FenetreIllustrationPays(
+            nom_pays=self.nom_pays,
+            fonction_icone=self.fonction_icone,
+            parent=self.window(),
+        )
+
+        self._fenetre_illustration.finished.connect(
+            lambda _: setattr(self, "_fenetre_illustration", None)
+        )
+
+        self._fenetre_illustration.show()
 
     # 1.4 -- Dessin général ----------------------------------------------------
 

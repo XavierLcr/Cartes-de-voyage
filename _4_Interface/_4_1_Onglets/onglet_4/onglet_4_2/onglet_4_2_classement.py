@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_1_Onglets/onglet_4/onglet_4_2                                #
-# Onglet 4.2.X – Classement des pays les plus visités (script général)         #
+# Onglet 4.2.4 – Classement des pays les plus visités                          #
 ################################################################################
 
 
@@ -15,7 +15,7 @@ from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import vider_layout, creer_scrol
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_2.onglet_4_2_1_style_visuel import (
     ThemeCarteClassement,
 )
-from _4_Interface._4_1_Onglets.onglet_4.onglet_4_2.onglet_4_2_2_podium import Podium
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_2.onglet_4_2_4_podium import Podium
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_2.onglet_4_2_2_widget_pays import (
     CarteClassementPays,
 )

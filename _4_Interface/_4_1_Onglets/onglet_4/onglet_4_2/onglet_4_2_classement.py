@@ -16,10 +16,10 @@ from _4_Interface._4_1_Onglets.onglet_4.onglet_4_2.onglet_4_2_1_style_visuel imp
     ThemeCarteClassement,
 )
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_2.onglet_4_2_2_podium import Podium
-from _4_Interface._4_1_Onglets.onglet_4.onglet_4_2.onglet_4_2_3_widget_pays import (
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_2.onglet_4_2_2_widget_pays import (
     CarteClassementPays,
 )
-from _4_Interface._4_1_Onglets.onglet_4.onglet_4_2.onglet_4_2_4_widget_titre import (
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_2.onglet_4_2_1_widget_titre import (
     TitreClassement,
 )
 from _4_Interface._4_4_Icones_pays._4_4_000_charger_icone_pays import charger_icone_pays

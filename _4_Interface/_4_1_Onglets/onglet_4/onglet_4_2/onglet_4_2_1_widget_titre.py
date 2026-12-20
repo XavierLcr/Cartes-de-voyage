@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_1_Onglets/onglet_4/onglet_4_2                                #
-# Onglet 4.2.4 – Widget de titre d'un classement                               #
+# Onglet 4.2.1 – Widget de titre d'un classement                               #
 ################################################################################
 
 

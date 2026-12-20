@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_1_Onglets/onglet_4/onglet_4_2                                #
-# Onglet 4.2.3 – Partie classement des pays visités                            #
+# Onglet 4.2.2 – Partie classement des pays visités                            #
 ################################################################################
 
 

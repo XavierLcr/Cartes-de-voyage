@@ -278,7 +278,7 @@ def draw_mozambique_icon(painter: QPainter, centre: QPointF, taille: float):
                 (x, fy(h, x) + 0.4),
                 (x + hasard.uniform(-3, 3), fy(h, x) + h[7] * 0.85),
                 couleur,
-                0.5,
+                0.4,
             )
 
     def chemin(points, largeur):
@@ -385,9 +385,10 @@ def draw_mozambique_icon(painter: QPainter, centre: QPointF, taille: float):
                 0.4,
             )
         # Forêt de pied : arbres serrés, lisière irrégulière
+        lisiere = [(x, 34.6 + 3.2 * math.sin(x * 0.31)) for x in range(-2, 104, 2)]
         remplir(
-            poly([(0, 52), (0, 36), (100, 36), (100, 52)]),
-            degrade(34, 52, "#3F6E52", "#2E5A42"),
+            poly(lisiere + [(102, 52), (-2, 52)]),
+            degrade(32, 52, "#3F6E52", "#2E5A42"),
         )
         for x in range(-2, 104, 2):
             y = 33.5 + 3.2 * math.sin(x * 0.31) + hasard.uniform(-1.2, 1.2)
@@ -418,7 +419,7 @@ def draw_mozambique_icon(painter: QPainter, centre: QPointF, taille: float):
         # 1.4 -- Deuxième colline : village, poste de thé et drapeau
         corps_colline(col_b, "#86BE5C", "#5C9C46")
         rangs_de_the(col_b, 8, "#9CD064", "#3E8A34", 0.5, 1.4)
-        sillons(col_b, (30, 58, 77), "#C4784A")
+        sillons(col_b, (30, 58, 77), QColor(196, 120, 74, 110))
         for x, dy, s in ((17, 0.6, 0.8), (22, 0.9, 0.9), (27, 0.5, 0.7)):
             maison(x, fy(col_b, x) + dy + 1.2, s, "#F0E6D0", "#B2543A")
         for x, t, h in ((6, 0.3, 7), (40, 0.2, 8), (62, 0.28, 7.5), (95, 0.3, 7)):
@@ -433,7 +434,7 @@ def draw_mozambique_icon(painter: QPainter, centre: QPointF, taille: float):
         # 1.5 -- Troisième colline : grands rangs de thé et route de terre rouge
         corps_colline(col_c, "#8ECB54", "#62A63E")
         rangs_de_the(col_c, 10, "#A2D866", "#3F8F34", 0.7, 2.0)
-        sillons(col_c, (14, 44, 70, 90), "#C4784A")
+        sillons(col_c, (14, 44, 70, 90), QColor(196, 120, 74, 110))
         chemin(
             [(-2, 71), (18, 69), (34, 74), (52, 70), (68, 74), (84, 70), (102, 72)], 1.5
         )

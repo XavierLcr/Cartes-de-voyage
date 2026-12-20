@@ -141,10 +141,7 @@ def agreger_top_pays(df: pd.DataFrame, top_n_lignes_min: int | None):
 ## 1.3 -- Fonction de création d'une carte pour une ligne du classement --------
 
 
-def creer_label_pays(
-    ligne,
-    style,
-):
+def creer_label_pays(ligne):
     """
     Renvoie une carte (CarteClassementPays) pour une ligne du classement
     située au-delà du podium (rang 4 et plus), dans le même style que
@@ -156,7 +153,6 @@ def creer_label_pays(
         classement=classement_brut,
         nom_pays=str(ligne["nom_pays"]),
         pct_label=str(ligne["pct_superficie_pays_label"]),
-        style=style,
         fonction_icone=charger_icone_pays(ligne["pays"]),
         autoriser_rotation=True,
         duree_affichage_icone=10.0,
@@ -238,7 +234,7 @@ class ClassementPays(QWidget):
         # === Ajout des autres lignes === #
 
         layout_temp = QGridLayout()
-        n_col_temp = self.n_colonnes
+        n_col_temp = self.n_colonnes_actu
         layout_necessaire = False
 
         # Complétion du reste des cases
@@ -248,10 +244,7 @@ class ClassementPays(QWidget):
 
             # Ajout du label
             layout_temp.addWidget(
-                creer_label_pays(
-                    ligne=ligne,
-                    style=self.style,
-                ),
+                creer_label_pays(ligne=ligne),
                 i // n_col_temp,
                 i % n_col_temp,
             )
@@ -333,9 +326,9 @@ class ClassementPays(QWidget):
 
         # Choix de self.n_colonnes
         if (dict_regions == {}) or (dict_departements == {}):
-            self.n_colonnes = 6
+            self.n_colonnes_actu = self.n_colonnes * 2
         else:
-            self.n_colonnes = 3
+            self.n_colonnes_actu = self.n_colonnes * 1
 
         for granu, dict_temp in {1: dict_regions, 2: dict_departements}.items():
 

@@ -24,18 +24,12 @@ from PyQt6.QtGui import (
     QPainterPath,
     QPen,
 )
-from PyQt6.QtWidgets import (
-    QWidget,
-    QGraphicsDropShadowEffect,
-    QSizePolicy,
-)
+from PyQt6.QtWidgets import QWidget, QSizePolicy
 
 from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import (
     _trouver_police_disponible,
     _QColor_avec_alpha,
-)
-from _4_Interface._4_1_Onglets.onglet_4.onglet_4_2.onglet_4_2_1_style_visuel import (
-    ThemeCarteClassement,
+    ombre_onglet_4_6,
 )
 
 # 1 -- Widget de création de la bulle associée à un pays donné -----------------
@@ -66,7 +60,6 @@ class CarteClassementPays(QWidget):
         classement: str,
         nom_pays: str,
         pct_label: str,
-        style,
         parent=None,
         fonction_icone=None,
         autoriser_rotation: bool = True,
@@ -94,9 +87,6 @@ class CarteClassementPays(QWidget):
         # Valeur numérique du pourcentage
         self._pct_valeur = self._extraire_pourcentage(pct_label)
 
-        # Thème
-        self.theme = style
-
         # Police principale
         self.police_principale = _trouver_police_disponible(
             [
@@ -121,13 +111,6 @@ class CarteClassementPays(QWidget):
         if self.autoriser_rotation:
             self.setCursor(Qt.CursorShape.PointingHandCursor)
 
-        # Ombre portée
-        self._ombre_effet = QGraphicsDropShadowEffect(self)
-        self._ombre_effet.setBlurRadius(28)
-        self._ombre_effet.setOffset(0, 8)
-        self._ombre_effet.setColor(self.theme.ombre)
-        self.setGraphicsEffect(self._ombre_effet)
-
         # Animation du retournement
         self._animation_rotation = QVariantAnimation(self)
         self._animation_rotation.setDuration(400)
@@ -135,6 +118,9 @@ class CarteClassementPays(QWidget):
         self._animation_rotation.setEndValue(180.0)
         self._animation_rotation.setEasingCurve(QEasingCurve.Type.InOutCubic)
         self._animation_rotation.valueChanged.connect(self._actualiser_angle)
+
+        # Ombre de la carte
+        self.setGraphicsEffect(ombre_onglet_4_6(style=1, parent=self))
 
         # Minuteur de retour automatique
         self._minuteur_retour = QTimer(self)
@@ -160,22 +146,7 @@ class CarteClassementPays(QWidget):
         except ValueError:
             return 0.0
 
-    # 1.2 -- Gestion du thème --------------------------------------------------
-
-    def set_style(self, style, nuances, teintes):
-        """Met à jour l'ombre du thème ; la palette galerie reste volontairement fixe."""
-
-        self.theme = ThemeCarteClassement(
-            style=style,
-            nuances=nuances,
-            teinte=teintes,
-            limite_essais=20,
-        )
-
-        self._ombre_effet.setColor(self.theme.ombre)
-        self.update()
-
-    # 1.3 -- Gestion de l'animation --------------------------------------------
+    # 1.2 -- Gestion de l'animation --------------------------------------------
 
     def _actualiser_angle(self, valeur):
         """Actualise l'angle de retournement."""
@@ -215,7 +186,7 @@ class CarteClassementPays(QWidget):
 
             self._minuteur_retour.start(duree_ms)
 
-    # 1.4 -- Gestion des événements souris -------------------------------------
+    # 1.3 -- Gestion des événements souris -------------------------------------
 
     def enterEvent(self, event):
         """Retourne la carte au survol."""
@@ -253,7 +224,7 @@ class CarteClassementPays(QWidget):
 
         super().mousePressEvent(event)
 
-    # 1.5 -- Dessin général ----------------------------------------------------
+    # 1.4 -- Dessin général ----------------------------------------------------
 
     def paintEvent(self, event):
 
@@ -286,7 +257,7 @@ class CarteClassementPays(QWidget):
         finally:
             painter.end()
 
-    # 1.6 -- Face avant : classement ------------------------------------------
+    # 1.5 -- Face avant : classement ------------------------------------------
 
     def _dessiner_face_avant(self, painter):
         """Dessine la face classement dans un style de carte de collection."""
@@ -457,7 +428,7 @@ class CarteClassementPays(QWidget):
         finally:
             painter.restore()
 
-    # 1.7 -- Face arrière : illustration du pays ------------------------------
+    # 1.6 -- Face arrière : illustration du pays ------------------------------
 
     def _dessiner_face_arriere(self, painter):
         """Intègre l'illustration dans un cadre contemporain aux accents classiques."""
@@ -626,7 +597,7 @@ class CarteClassementPays(QWidget):
         finally:
             painter.restore()
 
-    # 1.8 -- Ornements discrets des angles ------------------------------------
+    # 1.7 -- Ornements discrets des angles ------------------------------------
 
     @staticmethod
     def _dessiner_ornements_angles(painter, rect, couleur, echelle=1.0):

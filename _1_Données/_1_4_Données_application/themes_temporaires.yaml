@@ -6,7 +6,7 @@ Défaut:
 
 Nouvel an:
   dates:
-    - { debut: { mois: 12, jour: 29 }, fin: { mois: 12, jour: 31 } }
+    - { debut: { mois: 12, jour: 30 }, fin: { mois: 12, jour: 31 } }
     - { debut: { mois: 1, jour: 1 }, fin: { mois: 1, jour: 2 } }
   config:
     titre_police: "Monotype Corsiva"
@@ -73,7 +73,7 @@ Automne:
 
 Halloween:
   dates:
-    - { debut: { mois: 10, jour: 20 }, fin: { mois: 10, jour: 31 } }
+    - { debut: { mois: 10, jour: 29 }, fin: { mois: 10, jour: 31 } }
   config:
     titre_police: "Chiller"
     titre_police_coeff: 1.2
@@ -88,7 +88,7 @@ Halloween:
 
 Noël:
   dates:
-    - { debut: { mois: 12, jour: 15 }, fin: { mois: 12, jour: 28 } }
+    - { debut: { mois: 12, jour: 20 }, fin: { mois: 12, jour: 26 } }
   config:
     titre_police: "Edwardian Script ITC"
     titre_police_coeff: 1.8

@@ -12,9 +12,6 @@ import pandas as pd
 from PyQt6.QtWidgets import QWidget, QHBoxLayout, QVBoxLayout, QGridLayout
 
 from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import vider_layout, creer_scroll
-from _4_Interface._4_1_Onglets.onglet_4.onglet_4_2.onglet_4_2_1_style_visuel import (
-    ThemeCarteClassement,
-)
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_2.onglet_4_2_4_podium import Podium
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_2.onglet_4_2_2_widget_pays import (
     CarteClassementPays,
@@ -186,21 +183,10 @@ class ClassementPays(QWidget):
         self.min_changement_mise_en_forme = min_changement_mise_en_forme
         self.adapter_mise_en_forme = adapter_mise_en_forme
         self.n_colonnes = 3
+        self.chemin_drapeaux = constantes.direction_donnees_drapeaux
 
         # === Layout principal === #
         self.layout = QHBoxLayout(self)
-
-        # Style par défaut
-        self.set_style(
-            style=1,
-            teintes=[i / 360 for i in range(0, 360, 45)],
-            nuances={
-                "min_luminosite": 0.8,
-                "max_luminosite": 0.95,
-                "min_saturation": 0.2,
-                "max_saturation": 0.4,
-            },
-        )
 
     def creer_layout_classement(self, df: pd.DataFrame, vbox: QVBoxLayout):
         """
@@ -220,8 +206,10 @@ class ClassementPays(QWidget):
         n_lignes = 3 if df_temp["agreg"].sum() == 0 else 1
 
         podium_temp = Podium()
-        podium_temp.set_style(style_parent=self.style)
-        podium_temp.set_donnees(df_temp.head(n=n_lignes).to_dict(orient="records"))
+        podium_temp.set_donnees(
+            donnees=df_temp.head(n=n_lignes).to_dict(orient="records"),
+            # chemins_drapeaux=self.chemin_drapeaux,
+        )
 
         layout_temp.addWidget(podium_temp)
 
@@ -263,7 +251,7 @@ class ClassementPays(QWidget):
             f"classement_selon_{'regions' if granularite==1 else 'departements'}"
         )
 
-        layout_final.addWidget(TitreClassement(titre=titre, style=self.style))
+        layout_final.addWidget(TitreClassement(titre=titre))
 
         try:
 
@@ -348,10 +336,4 @@ class ClassementPays(QWidget):
 
     def set_langue(self, nouvelle_langue):
         self.langue_utilisee = nouvelle_langue
-        self.lancer_classement_par_region_departement()
-
-    def set_style(self, style, nuances, teintes):
-        self.style = ThemeCarteClassement(
-            style=style, teinte=teintes, nuances=nuances, limite_essais=20
-        )
         self.lancer_classement_par_region_departement()

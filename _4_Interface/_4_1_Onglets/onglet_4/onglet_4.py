@@ -372,9 +372,6 @@ class OngletTopPays(QWidget):
         # Style de la barre de navigation (accent basé sur la teinte de l'appli)
         self.styliser_navigation(style=style, teinte=teinte, nuances=nuances)
 
-        # Pays les plus visités
-        self.classement_widget.set_style(style=style, teintes=teinte, nuances=nuances)
-
         # Graphiques
         self.pays_souvent_visites.set_style(style=style, teinte=teinte, nuances=nuances)
         self.calendrier_visites.set_style(style=style, teinte=teinte, nuances=nuances)

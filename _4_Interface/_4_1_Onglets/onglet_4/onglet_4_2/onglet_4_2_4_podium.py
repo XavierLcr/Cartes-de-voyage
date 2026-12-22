@@ -37,6 +37,8 @@ from _4_Interface._4_1_Onglets.onglet_4.onglet_4_2.onglet_4_2_3_top_pays_dessin 
 # Tout est dessiné sur une toile fixe, puis mis à l'échelle d'un seul bloc :
 # les alignements restent identiques quelle que soit la taille du widget.
 LARGEUR, HAUTEUR = 480, 350
+LARGEUR_TABLEAU = 144.0
+HAUTEUR_TABLEAU = 204.0
 TAILLE_MAX = 440  # largeur maximale du podium dans l'onglet, à ajuster
 BASE_Y = 304  # ligne de sol commune
 CENTRES_X = (100, 240, 380)  # colonnes : 2e, 1er, 3e
@@ -447,6 +449,9 @@ class GaleriePaysTermines(QWidget):
         self._timer.setInterval(self.INTERVALLE_DEFILEMENT)
         self._timer.timeout.connect(self._demarrer_transition)
 
+        # Zoom
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+
     # -- API publique -----------------------------------------------------
 
     def set_donnees(self, donnees, chemins_drapeaux=None):
@@ -614,51 +619,23 @@ class GaleriePaysTermines(QWidget):
 
             return
 
-        # === Trois pays ou moins : affichage centré === #
-        if len(self._tableaux) <= self.NB_VISIBLES:
+            # === Dessin des tableaux === #
 
-            n = len(self._tableaux)
+        painter.save()
 
-            largeur_totale = n * self.LARGEUR_CARTE + (n - 1) * self.ESPACEMENT
+        # Découpage uniquement lorsque le défilement est actif
+        if len(self._tableaux) > self.NB_VISIBLES:
+            painter.setClipRect(QRectF(10, 70, 460, 225))
 
-            x_depart = (self.LARGEUR - largeur_totale) / 2
+        for index, x in self._positions_tableaux():
 
-            for i, tableau in enumerate(self._tableaux):
+            self._dessiner_tableau(
+                painter,
+                self._tableaux[index],
+                x,
+            )
 
-                x = x_depart + i * self.PAS
-
-                self._dessiner_tableau(
-                    painter,
-                    tableau,
-                    x,
-                )
-
-        # === Plus de trois pays : défilement horizontal === #
-        else:
-
-            painter.save()
-
-            # Zone dans laquelle les illustrations peuvent apparaître
-            zone = QRectF(10, 70, 460, 225)
-            painter.setClipRect(zone)
-
-            # Une quatrième illustration est dessinée hors champ,
-            # afin qu'elle puisse entrer pendant la transition.
-            for position in range(self.NB_VISIBLES + 1):
-
-                index = (self._index_depart + position) % len(self._tableaux)
-
-                tableau = self._tableaux[index]
-
-                x = 16 + position * self.PAS + self._decalage
-
-                self._dessiner_tableau(
-                    painter,
-                    tableau,
-                    x,
-                )
-
-            painter.restore()
+        painter.restore()
 
     def _dessiner_tableau(self, painter, tableau, x):
         """Dessine une illustration dans son emplacement."""
@@ -680,7 +657,7 @@ class GaleriePaysTermines(QWidget):
 
         painter.restore()
 
-    # -- Décor ------------------------------------------------------------
+    # -- Décor -----------------------------------------------------------------
 
     def _dessiner_fond(self, painter, rect):
         """Réutilise exactement le fond décoratif du podium."""
@@ -691,3 +668,168 @@ class GaleriePaysTermines(QWidget):
         """Permet à la méthode du podium de dessiner ses quatre angles."""
 
         Podium._dessiner_dorure(self, painter)
+
+        # -- Interaction souris ------------------------------------------------
+
+    def _positions_tableaux(self):
+        """Renvoie les indices et positions actuelles des tableaux visibles."""
+
+        n = len(self._tableaux)
+
+        if n == 0:
+            return []
+
+        # Trois tableaux ou moins : disposition centrée
+        if n <= self.NB_VISIBLES:
+
+            largeur_totale = n * self.LARGEUR_CARTE + (n - 1) * self.ESPACEMENT
+
+            x_depart = (self.LARGEUR - largeur_totale) / 2
+
+            return [(i, x_depart + i * self.PAS) for i in range(n)]
+
+        # Galerie défilante : quatre positions, dont une hors champ
+        return [
+            (
+                (self._index_depart + position) % n,
+                16 + position * self.PAS + self._decalage,
+            )
+            for position in range(self.NB_VISIBLES + 1)
+        ]
+
+    # -- Zoom ------------------------------------------------------------------
+
+    def _position_logique(self, position):
+        """Convertit une position souris réelle en coordonnées du dessin."""
+
+        echelle = min(
+            self.width() / self.LARGEUR,
+            self.height() / self.HAUTEUR,
+        )
+
+        if echelle <= 0:
+            return None
+
+        return QPointF(
+            (position.x() - self.width() / 2) / echelle + self.LARGEUR / 2,
+            (position.y() - self.height() / 2) / echelle + self.HAUTEUR / 2,
+        )
+
+    def mousePressEvent(self, event):
+        """Ouvre le tableau correspondant au clic."""
+
+        if event.button() != Qt.MouseButton.LeftButton:
+            super().mousePressEvent(event)
+            return
+
+        position = self._position_logique(event.position())
+
+        if position is None:
+            return
+
+        # Respect de la zone de découpage utilisée pendant la peinture
+        if len(self._tableaux) > self.NB_VISIBLES:
+
+            zone = QRectF(10, 70, 460, 225)
+
+            if not zone.contains(position):
+                return
+
+        # Recherche du tableau situé sous la souris
+        for index, x in self._positions_tableaux():
+
+            rect = QRectF(
+                x,
+                82,
+                self.LARGEUR_CARTE,
+                self.HAUTEUR_CARTE,
+            )
+
+            if rect.contains(position):
+
+                FenetreTableauPays(
+                    tableau=self._tableaux[index],
+                    parent=self,
+                ).exec()
+
+                event.accept()
+                return
+
+        super().mousePressEvent(event)
+
+
+# 4 -- Fenêtre d'agrandissement d'un tableau -------------------------------
+
+
+class ApercuTableauPays(QWidget):
+    """Affiche un TableauPays agrandi, sans modifier son dessin."""
+
+    def __init__(self, tableau, parent=None):
+        super().__init__(parent)
+
+        self.tableau = tableau
+
+        self.setMinimumSize(300, 425)
+        self.setSizePolicy(
+            QSizePolicy.Policy.Expanding,
+            QSizePolicy.Policy.Expanding,
+        )
+
+    def sizeHint(self):
+        return QSize(432, 612)
+
+    def paintEvent(self, event):
+
+        painter = QPainter(self)
+
+        painter.setRenderHints(
+            QPainter.RenderHint.Antialiasing
+            | QPainter.RenderHint.TextAntialiasing
+            | QPainter.RenderHint.SmoothPixmapTransform
+        )
+
+        marge = 14
+
+        largeur_disponible = self.width() - 2 * marge
+        hauteur_disponible = self.height() - 2 * marge
+
+        # Respect des proportions originales du tableau (144 x 204)
+        echelle = min(
+            largeur_disponible / LARGEUR_TABLEAU,
+            hauteur_disponible / HAUTEUR_TABLEAU,
+        )
+
+        largeur = LARGEUR_TABLEAU * echelle
+        hauteur = HAUTEUR_TABLEAU * echelle
+
+        rect = QRectF(
+            (self.width() - largeur) / 2,
+            (self.height() - hauteur) / 2,
+            largeur,
+            hauteur,
+        )
+
+        self.tableau.dessiner_dans(
+            painter,
+            rect,
+            afficher_rang=False,
+        )
+
+
+class FenetreTableauPays(QDialog):
+    """Fenêtre affichant une illustration de pays en grand format."""
+
+    def __init__(self, tableau, parent=None):
+        super().__init__(parent.window() if parent else None)
+
+        self.setWindowTitle(tableau.nom)
+        self.setMinimumSize(380, 540)
+        self.resize(500, 700)
+
+        self.setSizeGripEnabled(True)
+
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(16, 16, 16, 16)
+
+        self.apercu = ApercuTableauPays(tableau)
+        layout.addWidget(self.apercu)

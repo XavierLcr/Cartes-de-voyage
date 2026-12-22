@@ -545,6 +545,16 @@ class GaleriePaysTermines(QWidget):
 
     # -- Peinture ---------------------------------------------------------
 
+    def _zone_galerie(self):
+        """Zone exacte occupée par les trois tableaux visibles."""
+
+        largeur = (
+            self.NB_VISIBLES * self.LARGEUR_CARTE
+            + (self.NB_VISIBLES - 1) * self.ESPACEMENT
+        )
+
+        return QRectF(16, 70, largeur, 225)
+
     def paintEvent(self, event):
 
         painter = QPainter(self)
@@ -625,7 +635,7 @@ class GaleriePaysTermines(QWidget):
 
         # Découpage uniquement lorsque le défilement est actif
         if len(self._tableaux) > self.NB_VISIBLES:
-            painter.setClipRect(QRectF(10, 70, 460, 225))
+            painter.setClipRect(self._zone_galerie())
 
         for index, x in self._positions_tableaux():
 
@@ -638,7 +648,7 @@ class GaleriePaysTermines(QWidget):
         painter.restore()
 
     def _dessiner_tableau(self, painter, tableau, x):
-        """Dessine une illustration dans son emplacement."""
+        """Dessine une illustration sans débordement sur les cartes voisines."""
 
         rect = QRectF(
             x,
@@ -648,6 +658,11 @@ class GaleriePaysTermines(QWidget):
         )
 
         painter.save()
+
+        painter.setClipRect(
+            rect,
+            Qt.ClipOperation.IntersectClip,
+        )
 
         tableau.dessiner_dans(
             painter,
@@ -730,7 +745,7 @@ class GaleriePaysTermines(QWidget):
         # Respect de la zone de découpage utilisée pendant la peinture
         if len(self._tableaux) > self.NB_VISIBLES:
 
-            zone = QRectF(10, 70, 460, 225)
+            zone = self._zone_galerie()
 
             if not zone.contains(position):
                 return

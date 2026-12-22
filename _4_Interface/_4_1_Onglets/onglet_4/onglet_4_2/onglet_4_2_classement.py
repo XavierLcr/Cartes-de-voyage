@@ -12,15 +12,15 @@ import pandas as pd
 from PyQt6.QtWidgets import QWidget, QHBoxLayout, QVBoxLayout, QGridLayout
 
 from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import vider_layout, creer_scroll
-from _4_Interface._4_1_Onglets.onglet_4.onglet_4_2.onglet_4_2_4_podium import Podium
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_2.onglet_4_2_4_podium import (
+    Podium,
+    GaleriePaysTermines,
+)
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_2.onglet_4_2_2_widget_pays import (
     CarteClassementPays,
 )
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_2.onglet_4_2_1_widget_titre import (
     TitreClassement,
-)
-from _4_Interface._4_1_Onglets.onglet_4.onglet_4_2.onglet_4_2_3_top_pays_dessin import (
-    TableauPays,
 )
 from _4_Interface._4_4_Icones_pays._4_4_000_charger_icone_pays import charger_icone_pays
 
@@ -145,8 +145,8 @@ class ClassementPays(QWidget):
     def creer_layout_classement(self, df: pd.DataFrame, vbox: QVBoxLayout):
         """
         Affiche le classement des pays dans un QGridLayout (vbox).
-        - df : DataFrame contenant 'Pays' et 'pct_superficie_pays'
-        - vbox : QVBoxLayout où ajouter les QLabel
+        - df : DataFrame contenant 'pays' et 'pct_superficie_pays'
+        - vbox : QVBoxLayout où ajouter les widgets
         """
 
         if df is None or df.empty:
@@ -154,21 +154,49 @@ class ClassementPays(QWidget):
 
         df_temp = df.copy()
 
+        # === Détection des pays entièrement visités === #
+
+        pourcentages = pd.to_numeric(
+            df_temp["pct_superficie_pays"],
+            errors="coerce",
+        )
+
+        # Petite tolérance pour éviter les problèmes de précision des flottants
+        masque_pays_termines = pourcentages >= (1.0 - 1e-9)
+
+        n_pays_termines = int(masque_pays_termines.sum())
+
         # === Ajout de la première partie === #
 
-        # Podium
-        if (df_temp["pct_superficie_pays"] == 1.0).sum() <= 3:
+        # Jusqu'à trois pays terminés : podium classique
+        if n_pays_termines <= 3:
 
             podium_temp = Podium()
+
             podium_temp.set_donnees(
                 donnees=df_temp.head(n=3).to_dict(orient="records"),
-                # chemins_drapeaux=self.chemin_drapeaux,
             )
+
             # Ajout au layout
             vbox.addWidget(podium_temp)
 
-            # Suppression des 3 premières lignes
+            # Suppression des trois premières lignes
             df_temp = df_temp.iloc[3:]
+
+        # Plus de trois pays terminés : galerie animée
+        else:
+
+            galerie_temp = GaleriePaysTermines()
+
+            galerie_temp.set_donnees(
+                donnees=df_temp.loc[masque_pays_termines].to_dict(orient="records"),
+            )
+
+            # Ajout au layout
+            vbox.addWidget(galerie_temp)
+
+            # Suppression des pays entièrement visités
+            df_temp = df_temp.loc[~masque_pays_termines].copy()
 
         # === Ajout des autres lignes === #
 
@@ -188,7 +216,7 @@ class ClassementPays(QWidget):
                 i % n_col_temp,
             )
 
-            # Largueur de la colonne
+            # Largeur de la colonne
             layout_temp.setColumnStretch(i % n_col_temp, 1)
 
         # Ajout au layout

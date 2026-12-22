@@ -89,7 +89,7 @@ class TableauPays:
         self.fonction_icone = None
         if charger_icone_pays is not None:
             try:
-                self.fonction_icone = charger_icone_pays(self.nom)
+                self.fonction_icone = charger_icone_pays(self.pays.get("nom_pays", ""))
             except Exception:
                 self.fonction_icone = None
 

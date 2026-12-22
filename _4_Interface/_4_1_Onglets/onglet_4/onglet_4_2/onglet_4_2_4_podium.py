@@ -377,3 +377,317 @@ class FenetrePodium(QDialog):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(18, 18, 18, 18)
         layout.addWidget(self.podium)
+
+
+# 3 -- Galerie des pays entièrement visités -----------------------------------
+
+
+class GaleriePaysTermines(QWidget):
+    """Galerie animée des pays entièrement visités.
+
+    Affiche trois illustrations simultanément sur une seule rangée.
+    Lorsque plus de trois pays sont présents, le bandeau avance
+    automatiquement d'une illustration toutes les 12 secondes.
+
+    Les illustrations sont dessinées par TableauPays, sans rang.
+    """
+
+    # Dimensions identiques au podium
+    LARGEUR = LARGEUR
+    HAUTEUR = HAUTEUR
+
+    # Disposition des illustrations
+    NB_VISIBLES = 3
+    LARGEUR_CARTE = 144
+    HAUTEUR_CARTE = 204
+    ESPACEMENT = 8
+
+    # Défilement
+    INTERVALLE_DEFILEMENT = 12_000  # 12 secondes
+    DUREE_TRANSITION = 600  # 0,6 seconde
+
+    PAS = LARGEUR_CARTE + ESPACEMENT
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+
+        # === Dimensions et apparence générale === #
+        self.setMinimumSize(260, 190)
+        self.setMaximumSize(
+            TAILLE_MAX,
+            TAILLE_MAX * HAUTEUR // LARGEUR,
+        )
+        self.setSizePolicy(
+            QSizePolicy.Policy.Preferred,
+            QSizePolicy.Policy.Preferred,
+        )
+        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
+
+        # === Données === #
+        self._donnees = []
+        self._tableaux = []
+
+        # Index du premier pays affiché
+        self._index_depart = 0
+
+        # Décalage horizontal pendant l'animation
+        self._decalage = 0.0
+
+        # === Animation du défilement === #
+        self._animation = QVariantAnimation(self)
+        self._animation.setDuration(self.DUREE_TRANSITION)
+        self._animation.setEasingCurve(QEasingCurve.Type.InOutCubic)
+
+        self._animation.valueChanged.connect(self._actualiser_decalage)
+        self._animation.finished.connect(self._terminer_transition)
+
+        # === Timer de défilement === #
+        self._timer = QTimer(self)
+        self._timer.setSingleShot(True)
+        self._timer.setInterval(self.INTERVALLE_DEFILEMENT)
+        self._timer.timeout.connect(self._demarrer_transition)
+
+    # -- API publique -----------------------------------------------------
+
+    def set_donnees(self, donnees, chemins_drapeaux=None):
+        """Prépare les illustrations des pays à afficher.
+
+        donnees : liste de dictionnaires contenant notamment
+                  nom_pays et pct_superficie_pays.
+
+        chemins_drapeaux : dictionnaire facultatif associant un pays
+                           à son chemin de drapeau.
+        """
+
+        # Arrêt et remise à zéro d'une éventuelle animation précédente
+        self._timer.stop()
+        self._animation.stop()
+
+        self._donnees = [dict(pays or {}) for pays in (donnees or [])]
+
+        self._tableaux = []
+        self._index_depart = 0
+        self._decalage = 0.0
+
+        chemins_drapeaux = chemins_drapeaux or {}
+
+        # Création des tableaux une seule fois, jamais pendant la peinture
+        for pays in self._donnees:
+
+            nom = str(pays.get("nom_pays") or "")
+
+            chemin = chemins_drapeaux.get(nom) or pays.get("chemin_drapeau")
+
+            tableau = TableauPays(
+                pays,
+                rang=None,
+                chemin_drapeau=chemin,
+            )
+
+            self._tableaux.append(tableau)
+
+        # Activation du défilement uniquement si nécessaire
+        if len(self._tableaux) > self.NB_VISIBLES:
+            self._timer.start()
+
+        self.update()
+
+    def sizeHint(self):
+        """Même taille préférentielle que le podium."""
+        return QSize(
+            TAILLE_MAX,
+            TAILLE_MAX * HAUTEUR // LARGEUR,
+        )
+
+    # -- Animation --------------------------------------------------------
+
+    def _demarrer_transition(self):
+        """Fait glisser les illustrations d'une position vers la gauche."""
+
+        if len(self._tableaux) <= self.NB_VISIBLES:
+            return
+
+        self._animation.stop()
+
+        self._animation.setStartValue(0.0)
+        self._animation.setEndValue(-float(self.PAS))
+
+        self._animation.start()
+
+    def _actualiser_decalage(self, valeur):
+        """Actualise la position horizontale pendant le défilement."""
+
+        self._decalage = float(valeur)
+        self.update()
+
+    def _terminer_transition(self):
+        """Valide le déplacement et prépare le prochain défilement."""
+
+        if len(self._tableaux) <= self.NB_VISIBLES:
+            return
+
+        # Le premier pays devient le suivant
+        self._index_depart = (self._index_depart + 1) % len(self._tableaux)
+
+        # Réinitialisation du décalage : aucune rupture visuelle,
+        # car l'illustration suivante occupe déjà la bonne position.
+        self._decalage = 0.0
+
+        self.update()
+
+        # Attente avant le prochain déplacement
+        self._timer.start()
+
+    # -- Peinture ---------------------------------------------------------
+
+    def paintEvent(self, event):
+
+        painter = QPainter(self)
+
+        painter.setRenderHints(
+            QPainter.RenderHint.Antialiasing
+            | QPainter.RenderHint.TextAntialiasing
+            | QPainter.RenderHint.SmoothPixmapTransform
+        )
+
+        # Mise à l'échelle de la toile, comme pour le podium
+        echelle = min(
+            self.width() / self.LARGEUR,
+            self.height() / self.HAUTEUR,
+        )
+
+        if echelle <= 0:
+            return
+
+        painter.translate(
+            self.width() / 2,
+            self.height() / 2,
+        )
+        painter.scale(echelle, echelle)
+        painter.translate(
+            -self.LARGEUR / 2,
+            -self.HAUTEUR / 2,
+        )
+
+        # Dimensions du fond après mise à l'échelle
+        largeur = self.width() / echelle
+        hauteur = self.height() / echelle
+
+        rect_fond = QRectF(
+            (self.LARGEUR - largeur) / 2,
+            (self.HAUTEUR - hauteur) / 2,
+            largeur,
+            hauteur,
+        )
+
+        self._dessiner_fond(painter, rect_fond)
+
+        # Titre
+        painter.setPen(BLEU)
+
+        Podium._texte(
+            painter,
+            QRectF(30, 20, 420, 28),
+            "Pays entièrement visités",
+            22,
+            True,
+        )
+
+        # Séparation décorative
+        painter.setPen(QPen(OR, 1.2))
+        painter.drawLine(
+            QPointF(150, 54),
+            QPointF(330, 54),
+        )
+
+        # Message éventuel en l'absence de données
+        if not self._tableaux:
+
+            painter.setPen(BLEU)
+
+            Podium._texte(
+                painter,
+                QRectF(30, 145, 420, 45),
+                "Aucun pays entièrement visité",
+                17,
+            )
+
+            return
+
+        # === Trois pays ou moins : affichage centré === #
+        if len(self._tableaux) <= self.NB_VISIBLES:
+
+            n = len(self._tableaux)
+
+            largeur_totale = n * self.LARGEUR_CARTE + (n - 1) * self.ESPACEMENT
+
+            x_depart = (self.LARGEUR - largeur_totale) / 2
+
+            for i, tableau in enumerate(self._tableaux):
+
+                x = x_depart + i * self.PAS
+
+                self._dessiner_tableau(
+                    painter,
+                    tableau,
+                    x,
+                )
+
+        # === Plus de trois pays : défilement horizontal === #
+        else:
+
+            painter.save()
+
+            # Zone dans laquelle les illustrations peuvent apparaître
+            zone = QRectF(10, 70, 460, 225)
+            painter.setClipRect(zone)
+
+            # Une quatrième illustration est dessinée hors champ,
+            # afin qu'elle puisse entrer pendant la transition.
+            for position in range(self.NB_VISIBLES + 1):
+
+                index = (self._index_depart + position) % len(self._tableaux)
+
+                tableau = self._tableaux[index]
+
+                x = 16 + position * self.PAS + self._decalage
+
+                self._dessiner_tableau(
+                    painter,
+                    tableau,
+                    x,
+                )
+
+            painter.restore()
+
+    def _dessiner_tableau(self, painter, tableau, x):
+        """Dessine une illustration dans son emplacement."""
+
+        rect = QRectF(
+            x,
+            82,
+            self.LARGEUR_CARTE,
+            self.HAUTEUR_CARTE,
+        )
+
+        painter.save()
+
+        tableau.dessiner_dans(
+            painter,
+            rect,
+            afficher_rang=False,
+        )
+
+        painter.restore()
+
+    # -- Décor ------------------------------------------------------------
+
+    def _dessiner_fond(self, painter, rect):
+        """Réutilise exactement le fond décoratif du podium."""
+
+        Podium._dessiner_fond(self, painter, rect)
+
+    def _dessiner_dorure(self, painter):
+        """Permet à la méthode du podium de dessiner ses quatre angles."""
+
+        Podium._dessiner_dorure(self, painter)

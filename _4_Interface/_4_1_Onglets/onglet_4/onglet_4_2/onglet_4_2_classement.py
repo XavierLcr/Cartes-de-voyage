@@ -19,6 +19,9 @@ from _4_Interface._4_1_Onglets.onglet_4.onglet_4_2.onglet_4_2_2_widget_pays impo
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_2.onglet_4_2_1_widget_titre import (
     TitreClassement,
 )
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_2.onglet_4_2_3_top_pays_dessin import (
+    TableauPays,
+)
 from _4_Interface._4_4_Icones_pays._4_4_000_charger_icone_pays import charger_icone_pays
 
 # 1 -- Fonctions ---------------------------------------------------------------
@@ -52,18 +55,12 @@ def creer_classement_pays(
         .reset_index()
         # Tri des valeurs par ordre décroissant
         .sort_values(by=["pct_superficie_pays", "superficie"], ascending=[False, False])
-        # Arrondi de la valeur
         .assign(
-            pct_superficie_pays=lambda x: x["pct_superficie_pays"].apply(
-                lambda x: round(100 * (x or 0), ndigits=ndigits)
-            )
-        )
-        .assign(
-            # Indicatrice de visite
-            tout_visite=lambda x: x["pct_superficie_pays"].apply(lambda y: y == 1.0),
             # Mise en forme du pourcentage
             pct_superficie_pays_label=lambda x: x["pct_superficie_pays"].apply(
-                lambda x: f"{x} %".replace(".", ",")
+                lambda y: f"{round(100 * (y or 0), ndigits=ndigits)} %".replace(
+                    ".", ","
+                )
             ),
             # Récupération du nom du pays dans la langue utilisée
             nom_pays=lambda x: x["pays"]
@@ -83,59 +80,15 @@ def creer_classement_pays(
         df_temp = df_temp.head(top_n)
 
     # Pays avec un pourcentage arrondi non nul ou dans les trois premières lignes
-    df_temp = df_temp[(df_temp["pct_superficie_pays"] > 0) | (df_temp.index < 3)]
+    df_temp = df_temp[
+        (~df_temp["pct_superficie_pays_label"].str.startswith("0"))
+        | (df_temp.index < 3)
+    ]
 
     return df_temp
 
 
-## 1.2 -- Fonction d'agrégation des lignes à 100 % -----------------------------
-
-
-def agreger_top_pays(df: pd.DataFrame, top_n_lignes_min: int | None):
-
-    df_temp = df.copy()
-
-    top_n_lignes = (df_temp["pct_superficie_pays"] == 100).sum()
-
-    # Agrégation des pays à 100 % (si souhaité)
-    if top_n_lignes_min is not None and top_n_lignes >= top_n_lignes_min:
-
-        df_temp = pd.concat(
-            [  # Agrégation des premières lignes
-                pd.DataFrame(
-                    {
-                        "pays": pd.NA,
-                        "classement": [df_temp["classement"].iloc[0]],
-                        "nom_pays": [", ".join(df_temp.head(top_n_lignes)["nom_pays"])],
-                        "pct_superficie_pays_label": [
-                            df_temp["pct_superficie_pays_label"].iloc[0]
-                        ],
-                        "pct_superficie_pays": [df_temp["pct_superficie_pays"].iloc[0]],
-                    }
-                ),
-                # reste de la table
-                df_temp.iloc[top_n_lignes:][
-                    [
-                        "pays",
-                        "classement",
-                        "nom_pays",
-                        "pct_superficie_pays",
-                        "pct_superficie_pays_label",
-                    ]
-                ],
-            ],
-            axis=0,
-        ).assign(agreg=True)
-
-    else:
-
-        df_temp["agreg"] = False
-
-    # Renvoi
-    return df_temp
-
-
-## 1.3 -- Fonction de création d'une carte pour une ligne du classement --------
+## 1.2 -- Fonction de création d'une carte pour une ligne du classement --------
 
 
 def creer_label_pays(ligne):
@@ -149,6 +102,7 @@ def creer_label_pays(ligne):
     return CarteClassementPays(
         classement=classement_brut,
         nom_pays=str(ligne["nom_pays"]),
+        pct=float(ligne["pct_superficie_pays"]),
         pct_label=str(ligne["pct_superficie_pays_label"]),
         fonction_icone=charger_icone_pays(ligne["pays"]),
         autoriser_rotation=True,
@@ -200,24 +154,21 @@ class ClassementPays(QWidget):
 
         df_temp = df.copy()
 
-        # === Ajout de la première ligne === #
+        # === Ajout de la première partie === #
 
-        layout_temp = QHBoxLayout()
-        n_lignes = 3 if df_temp["agreg"].sum() == 0 else 1
+        # Podium
+        if (df_temp["pct_superficie_pays"] == 1.0).sum() <= 3:
 
-        podium_temp = Podium()
-        podium_temp.set_donnees(
-            donnees=df_temp.head(n=n_lignes).to_dict(orient="records"),
-            # chemins_drapeaux=self.chemin_drapeaux,
-        )
+            podium_temp = Podium()
+            podium_temp.set_donnees(
+                donnees=df_temp.head(n=3).to_dict(orient="records"),
+                # chemins_drapeaux=self.chemin_drapeaux,
+            )
+            # Ajout au layout
+            vbox.addWidget(podium_temp)
 
-        layout_temp.addWidget(podium_temp)
-
-        # Ajout au layout
-        vbox.addLayout(layout_temp)
-
-        # Suppression de la première ligne
-        df_temp = df_temp.iloc[n_lignes:]
+            # Suppression des 3 premières lignes
+            df_temp = df_temp.iloc[3:]
 
         # === Ajout des autres lignes === #
 
@@ -244,7 +195,7 @@ class ClassementPays(QWidget):
         if layout_necessaire:
             vbox.addLayout(layout_temp)
 
-    def lancer_classement_pays(self, granularite: int, dict_territoire: dict):
+    def creer_classement(self, granularite: int, dict_territoire: dict):
 
         layout_final = QVBoxLayout()
         titre = self.fonction_traduction(
@@ -272,15 +223,6 @@ class ClassementPays(QWidget):
                 top_n=self.top_n,
                 ndigits=self.ndigits,
             )
-            # Agrégation du top pays (si souhaité et nécessaire)
-            df_temp = agreger_top_pays(
-                df=df_temp,
-                top_n_lignes_min=(
-                    None
-                    if not self.adapter_mise_en_forme
-                    else self.min_changement_mise_en_forme
-                ),
-            )
 
             self.creer_layout_classement(
                 df=df_temp,
@@ -288,6 +230,7 @@ class ClassementPays(QWidget):
             )
 
         except Exception as e:
+            print(e)
             return None
 
         layout_final.addStretch()
@@ -295,7 +238,7 @@ class ClassementPays(QWidget):
         # Mise en scroll et renvoi
         return creer_scroll(layout=layout_final)
 
-    def lancer_classement_par_region_departement(self):
+    def lancer_classement_par_granularite(self):
 
         # Nettoyage du layout
         vider_layout(self.layout)
@@ -323,17 +266,17 @@ class ClassementPays(QWidget):
             if dict_temp:
 
                 # Création du layout
-                res_temp = self.lancer_classement_pays(
+                res_temp = self.creer_classement(
                     granularite=granu, dict_territoire=dict_temp
                 )
 
                 # Ajout
                 if res_temp is not None:
-                    self.layout.addWidget(res_temp)
+                    self.layout.addWidget(res_temp, stretch=1)
 
     def set_dicts_granu(self, dict_nv):
         self.dicts_granu = dict_nv
 
     def set_langue(self, nouvelle_langue):
         self.langue_utilisee = nouvelle_langue
-        self.lancer_classement_par_region_departement()
+        self.lancer_classement_par_granularite()

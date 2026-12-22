@@ -428,7 +428,7 @@ class OngletTopPays(QWidget):
                 break
 
         if num_onglet == self.pages.indexOf(self.classement_widget):
-            self.classement_widget.lancer_classement_par_region_departement()
+            self.classement_widget.lancer_classement_par_granularite()
 
         if num_onglet == self.pages.indexOf(self.tableau_de_bord):
             self.tableau_de_bord.update_widgets()

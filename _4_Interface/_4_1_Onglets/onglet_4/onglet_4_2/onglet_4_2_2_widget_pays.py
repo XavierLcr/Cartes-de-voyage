@@ -204,6 +204,7 @@ class CarteClassementPays(QWidget):
         self,
         classement: str,
         nom_pays: str,
+        pct: float,
         pct_label: str,
         parent=None,
         fonction_icone=None,
@@ -223,7 +224,7 @@ class CarteClassementPays(QWidget):
 
         self._angle_rotation = 0.0
         self._retour_verrouille = False
-        self._pct_valeur = self._extraire_pourcentage(self.pct_label)
+        self._pct_valeur = max(min(float(pct), 1.0), 0.0)
         self._fenetre_illustration = None
 
         self.setMinimumSize(80, 95)
@@ -247,23 +248,7 @@ class CarteClassementPays(QWidget):
         self._minuteur_clic.setInterval(QApplication.doubleClickInterval())
         self._minuteur_clic.timeout.connect(self._traiter_clic_simple)
 
-    # 2.1 -- Pourcentage ------------------------------------------------------
-
-    @staticmethod
-    def _extraire_pourcentage(pct_label: str) -> float:
-        """Extrait la valeur d'un label du type '42 %', '3.5%' ou '3,5 %'."""
-        chiffres = ""
-        for c in pct_label.replace(",", "."):
-            if c.isdigit() or c == ".":
-                chiffres += c
-            elif chiffres:
-                break
-        try:
-            return max(0.0, min(100.0, float(chiffres)))
-        except ValueError:
-            return 0.0
-
-    # 2.2 -- Animation --------------------------------------------------------
+    # 2.1 -- Animation --------------------------------------------------------
 
     def _actualiser_angle(self, valeur):
         if valeur is not None:
@@ -286,7 +271,7 @@ class CarteClassementPays(QWidget):
         if self.duree_affichage_icone is not None:
             self._minuteur_retour.start(max(0, int(self.duree_affichage_icone * 1000)))
 
-    # 2.3 -- Souris -----------------------------------------------------------
+    # 2.2 -- Souris -----------------------------------------------------------
 
     def enterEvent(self, event):
         if self.autoriser_rotation and not self._retour_verrouille:
@@ -343,7 +328,7 @@ class CarteClassementPays(QWidget):
         )
         self._fenetre_illustration.show()
 
-    # 2.4 -- Dessin -----------------------------------------------------------
+    # 2.3 -- Dessin -----------------------------------------------------------
 
     def paintEvent(self, event):
         painter = QPainter(self)
@@ -420,7 +405,7 @@ class CarteClassementPays(QWidget):
         painter.setPen(Qt.PenStyle.NoPen)
         painter.setBrush(PISTE)
         painter.drawRoundedRect(barre, epaisseur / 2, epaisseur / 2)
-        remplie = largeur * self._pct_valeur / 100.0
+        remplie = largeur * self._pct_valeur
         if remplie > 0:
             painter.setBrush(OR)
             painter.drawRoundedRect(

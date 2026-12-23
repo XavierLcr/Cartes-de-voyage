@@ -857,17 +857,22 @@ def draw_french_guiana_icon(
         painter.setClipPath(corps, Qt.ClipOperation.IntersectClip)
         ovale(19, 20.5, 14, 3.6, creme)
         alea = random.Random(4)
-        for j, y in enumerate((8, 11.3, 14.6, 17.6)):
-            for i in range(9):
-                x = 4 + i * 3.3 + (j % 2) * 1.6 + alea.uniform(-0.5, 0.5)
-                yy = y + alea.uniform(-0.7, 0.7)
-                disque(x, yy, 0.65, ombre)
-                for k in range(5):
-                    if k != j % 5:  # rosette ouverte
-                        a = k * 2 * math.pi / 5 + i
-                        disque(
-                            x + math.cos(a) * 1.05, yy + math.sin(a) * 0.9, 0.45, noir
+        for j, y in enumerate((8.6, 12.4, 16.2)):
+            for i in range(8):
+                x = 4.5 + i * 3.7 + (j % 2) * 1.85 + alea.uniform(-0.35, 0.35)
+                yy = y + alea.uniform(-0.45, 0.45)
+                disque(x, yy, 1.2, "#CF8226")
+                for k in range(6):
+                    if k != (i + j) % 6:
+                        a = k * math.pi / 3 + i * 0.7
+                        ovale(
+                            x + math.cos(a) * 1.4,
+                            yy + math.sin(a) * 1.2,
+                            0.6,
+                            0.48,
+                            noir,
                         )
+                disque(x + 0.15, yy - 0.1, 0.32, noir)
         painter.restore()
         trait(arc(4.5, 14.5, 8, 7.5, 13.5, 12), ombre, 0.6)  # galbe de la cuisse
         trait(arc(13.5, 12, 15.5, 16, 12, 18.5), ombre, 0.6)
@@ -898,6 +903,10 @@ def draw_french_guiana_icon(
         patte(24, 25.8, 2.8, 1.8)
         patte(32.5, 18.2, 3.6, 1.6)
         # Tête, de face
+        painter.save()
+        painter.translate(27.5, 14)
+        painter.scale(0.88, 0.88)
+        painter.translate(-27.5, -14)
         for s in (-1, 1):
             disque(27.5 + s * 4.7, 2.6, 2.3, robe)
             disque(27.5 + s * 4.7, 2.8, 1.25, noir)
@@ -926,15 +935,16 @@ def draw_french_guiana_icon(
         for s in (-1, 1):
             x = 27.5 + s * 2.9
             oeil = courbe(
-                (x - 1.7, 7.4 + s * -0.2),
-                (x - 0.8, 5.6, x + 0.9, 5.6, x + 1.7, 7.4 + s * 0.2),
-                (x + 0.8, 8.8, x - 0.8, 8.8, x - 1.7, 7.4 + s * -0.2),
+                (x - s * 1.35, 8.1),
+                (x - s * 0.7, 6.8, x + s * 0.7, 6.3, x + s * 1.5, 6.6),
+                (x + s * 1.0, 8.1, x - s * 0.3, 8.6, x - s * 1.35, 8.1),
             )
-            remplir(oeil, "#D8E04A")
-            ovale(x, 7.3, 0.55, 1.0, noir)
-            disque(x + 0.35, 6.8, 0.25, "#FFFFFF")
-            trait(oeil, noir, 0.4)
-            ligne(x - s * 1.5, 7.8, x - s * 2.1, 9.8, noir, 0.35)
+            remplir(oeil, "#E6B22E")
+            ovale(x + s * 0.05, 7.45, 0.42, 0.68, noir)
+            disque(x + 0.3, 7.15, 0.17, "#FFFFFF")
+            trait(oeil, noir, 0.48)
+            trait(arc(x - s * 1.5, 6.9, x, 5.4, x + s * 2.0, 5.5), ombre, 0.55)
+            ligne(x - s * 1.35, 8.1, x - s * 1.55, 9.1, noir, 0.32)
         remplir(
             courbe(
                 (26.2, 9.8),
@@ -971,14 +981,15 @@ def draw_french_guiana_icon(
                         arc(
                             27.5 + s * 2.6,
                             11.6 + dy * 0.6,
-                            27.5 + s * 6,
-                            10.8 + dy,
-                            27.5 + s * 9,
-                            11.6 + dy * 2,
+                            27.5 + s * 5.5,
+                            10.9 + dy,
+                            27.5 + s * 7.8,
+                            11.6 + dy * 1.8,
                         ),
-                        rgba("#FFF8E8", 220),
-                        0.18,
+                        rgba("#FFF8E8", 210),
+                        0.16,
                     )
+        painter.restore()
         painter.restore()
 
     # 1.9 -- Drapeau -----------------------------------------------------------

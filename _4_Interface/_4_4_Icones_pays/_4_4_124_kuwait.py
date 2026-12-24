@@ -134,9 +134,12 @@ def draw_kuwait_icon(painter: QPainter, centre: QPointF, taille: float):
 
         # Croissant de lune : un disque auquel on retranche un second disque.
         lune, masque = QPainterPath(), QPainterPath()
-        lune.addEllipse(QPointF(84, 11), 3.6, 3.6)
-        masque.addEllipse(QPointF(85.6, 10), 3.3, 3.3)
+        lune.addEllipse(QPointF(840, 110), 36, 36)
+        masque.addEllipse(QPointF(856, 100), 33, 33)
+        painter.save()
+        painter.scale(0.1, 0.1)
         remplir(lune.subtracted(masque), "#FFF0C8")
+        painter.restore()
 
         halo(83, 55, 36, 22, rgba("#FFD27A", 170))
         ovale(83, 55, 6.0, 6.0, "#FFE7A8")
@@ -446,7 +449,7 @@ def draw_kuwait_icon(painter: QPainter, centre: QPointF, taille: float):
             "#4A2E2C",
             epaisseur * 1.6,
         )
-        e = hauteur / 14
+        e = min(1.5, hauteur / 14)
         for k in range(1, 8):
             y = pied - hauteur * k / 9
             ligne(
@@ -533,8 +536,8 @@ def draw_kuwait_icon(painter: QPainter, centre: QPointF, taille: float):
                         )
                     ),
                 )
-        palmier(8, 98, 27, 1.2, 1249)
-        palmier(93, 99, 23, 1.1, 1260)
+        palmier(4.5, 98, 38, 1.2, 1249)
+        palmier(96, 99, 35, 1.1, 1260)
 
     # 1.7 -- Drapeau koweïtien -------------------------------------------------
 
@@ -580,7 +583,7 @@ def draw_kuwait_icon(painter: QPainter, centre: QPointF, taille: float):
         golfe()
         presquile()
         tours()
-        boutre(12, 81, 0.85)
+        boutre(15, 81, 0.85)
         boutre(86, 80, 0.6)
         corniche()
         drapeau()

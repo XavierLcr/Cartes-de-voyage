@@ -26,6 +26,13 @@ def plot_diagramme_gantt(
     date_max: str | None = None,
     titre: str = "",
 ):
+    """
+    Crée un diagramme de Gantt à partir des voyages valides.
+
+    Les entrées sans libellé ou avec des dates invalides sont ignorées, puis
+    les barres sont triées par date de début, date de fin et libellé. La
+    Figure retournée conserve les informations de survol sur l'axe.
+    """
 
     fig = Figure(figsize=(10, 5))
     ax = fig.add_subplot(111)
@@ -33,7 +40,7 @@ def plot_diagramme_gantt(
     liste_temp = []
 
     # nettoyage
-    for _, item in data.items():
+    for item in data.values():
 
         label_temp = item.get(voyage_label, "")
         deb_temp = item.get(date_min_label)
@@ -42,6 +49,7 @@ def plot_diagramme_gantt(
         if not label_temp or not deb_temp or not fin_temp:
             continue
 
+        # Convertit les dates et permet d'ignorer les valeurs invalides.
         deb_temp = pd.to_datetime(deb_temp, errors="coerce")
         fin_temp = pd.to_datetime(fin_temp, errors="coerce")
 
@@ -57,7 +65,8 @@ def plot_diagramme_gantt(
             {"label_temp": label_temp, "deb_temp": deb_temp, "fin_temp": fin_temp}
         )
 
-    # Tri
+    # Tri chronologique, avec les dates de fin et les libellés comme critères
+    # de départage.
     liste_temp.sort(key=lambda x: (x["deb_temp"], x["fin_temp"], x["label_temp"]))
 
     # Ajout des barres (on garde une référence patch <-> label <-> couleur)
@@ -126,6 +135,7 @@ def plot_diagramme_gantt(
     )
     annotation.set_visible(False)
 
+    # Conserve sur l'axe les références nécessaires aux info-bulles.
     ax.infos_survol_gantt = infos_survol
     ax.annotation_gantt = annotation
 

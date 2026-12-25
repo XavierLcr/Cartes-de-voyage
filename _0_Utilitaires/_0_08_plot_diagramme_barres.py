@@ -24,7 +24,14 @@ from _0_Utilitaires._0_05_isid import isid
 
 
 def creer_formateur(decimals):
+    """
+    Crée un formateur de nombres au format français.
+
+    Le nombre de décimales est fixé par ``decimals`` ; le séparateur de
+    milliers devient une espace et le séparateur décimal une virgule.
+    """
     def formateur(value, _):
+        """Formate une valeur pour l'axe des ordonnées."""
         texte_temp = f"{value:,.{decimals}f}"
         return texte_temp.replace(",", " ").replace(".", ",")
 
@@ -60,7 +67,16 @@ def plot_diagramme_barre(
     wrap_ncol: int = 3,
     y_decimales: int = 0,
 ):
+    """
+    Crée un diagramme en barres groupées, éventuellement faceté.
 
+    Travaille sur une copie du DataFrame et ajoute des colonnes constantes
+    lorsque aucune variable de couleur ou de facette n'est fournie, puis
+    retourne la Figure matplotlib. Les valeurs absentes pour un couple
+    couleur / axe x sont représentées par zéro.
+    """
+
+    # Ne pas modifier le DataFrame fourni par l'appelant.
     df_temp = df.copy()
 
     # Gestion de la couleur
@@ -74,6 +90,7 @@ def plot_diagramme_barre(
         var_wrap = "wrap"
         df_temp[var_wrap] = "Unique"
     val_wrap = list(df_temp[var_wrap].unique())
+    # Limiter le nombre de colonnes au nombre de facets à afficher.
     wrap_ncol = min(len(val_wrap), wrap_ncol)
 
     # Test de granularité
@@ -89,6 +106,7 @@ def plot_diagramme_barre(
         figure=fig,
     )
 
+    # L'ordre des valeurs de l'axe x est commun à tous les facets.
     global_x_order = df_temp[var_x].unique()
     axes = []
 
@@ -103,6 +121,8 @@ def plot_diagramme_barre(
         x_pos = np.arange(len(global_x_order))
 
         for j, color_val in enumerate(val_color):
+            # Recherche la valeur pour chaque position de l'axe x ; zéro si
+            # le couple couleur / position est absent.
             y_values = []
             for x_val in global_x_order:
                 color_data = subset[

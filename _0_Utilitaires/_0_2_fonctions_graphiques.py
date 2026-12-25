@@ -85,6 +85,11 @@ def transformer_couleur_texte(bg_color):
 
 
 def renvoyer_couleur_texte(style, couleur):
+    """Choisit la couleur de texte selon le style et la couleur de fond.
+
+    Le style 0 analyse la couleur fournie ; les autres styles utilisent
+    respectivement un fond blanc ou noir.
+    """
     if style == 0:
         return transformer_couleur_texte(couleur)
     elif style == 1:
@@ -97,6 +102,11 @@ def renvoyer_couleur_texte(style, couleur):
 
 
 def renvoyer_couleur_widget(style, teinte, nuances, clair, sombre):
+    """Sélectionne une couleur de widget selon le style.
+
+    Le style 0 génère une couleur aléatoire, le style 1 utilise `clair`
+    et les autres styles utilisent `sombre`.
+    """
     if style == 0:
         return generer_couleur_aleatoire_hex(preset=nuances, teintes_autorisees=teinte)
     elif style == 1:
@@ -112,6 +122,10 @@ def renvoyer_couleur_widget(style, teinte, nuances, clair, sombre):
 
 
 def recuperer_drapeau(chemin: str, pays: str):
+    """Charge le drapeau PNG d'un pays et le convertit en RGB.
+
+    Retourne None si le fichier est absent du dossier `chemin`.
+    """
 
     # Construction du nom du fichier
     pays = f"{pays}.png"
@@ -127,6 +141,10 @@ def recuperer_drapeau(chemin: str, pays: str):
 
 
 def couleur_depuis_drapeau(drapeau):
+    """Choisit aléatoirement une couleur parmi les pixels d'un drapeau.
+
+    Retourne None si `drapeau` est None.
+    """
 
     if drapeau is not None:
         return random.choice(list(drapeau.getdata()))
@@ -144,6 +162,11 @@ def recuperer_drapeau_icon(
     fallback_onu: bool = False,
     icone: bool = True,
 ):
+    """Charge un drapeau en QPixmap ou QIcon, avec redimensionnement.
+
+    Si le fichier est absent et `fallback_onu` est vrai, utilise le drapeau
+    des Nations unies comme solution de repli.
+    """
     fichier = f"{pays}.png"
     chemin_complet = os.path.join(chemin, fichier)
 
@@ -160,7 +183,8 @@ def recuperer_drapeau_icon(
             )
         return QIcon(pixmap) if icone else pixmap
 
-    if fallback_onu == True:
+    # Repli sur le drapeau de l'ONU lorsque le pays est absent.
+    if fallback_onu:
 
         return recuperer_drapeau_icon(
             chemin=chemin, pays="United Nations", taille=taille, fallback_onu=False
@@ -179,6 +203,10 @@ def creer_dictionnaire_drapeaux(
     fallback_onu: bool,
     icone: bool = True,
 ):
+    """Crée le dictionnaire des drapeaux associés aux pays demandés.
+
+    Si `liste_pays` est None, utilise tous les fichiers du dossier.
+    """
 
     # Initialisation du résultat
     dict_temp = {}
@@ -210,6 +238,7 @@ def creer_dictionnaire_drapeaux(
 
 
 def rgb_to_hex(rgb):
+    """Convertit un triplet de composantes RGB en couleur hexadécimale."""
     return "#{:02x}{:02x}{:02x}".format(*rgb)
 
 

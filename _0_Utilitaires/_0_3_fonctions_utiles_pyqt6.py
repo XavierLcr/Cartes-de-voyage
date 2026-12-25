@@ -39,6 +39,10 @@ from PyQt6.QtGui import (
 
 
 def reset_combo(combo, items, set_index=True):
+    """Remplace les éléments d'un combo en bloquant temporairement ses signaux.
+
+    Si `set_index` est vrai, sélectionne le premier élément.
+    """
 
     combo.blockSignals(True)
     combo.clear()
@@ -156,10 +160,15 @@ def creer_ligne_verticale():
 
 
 def vider_layout(layout):
+    """Vide récursivement un layout et supprime ses widgets.
+
+    N'agit pas si `layout` est None et traite les événements Qt à la fin.
+    """
 
     if layout is None:
         return
 
+    # Retire les éléments un par un, y compris dans les sous-layouts.
     while layout.count():
         item = layout.takeAt(0)
 
@@ -179,6 +188,7 @@ def vider_layout(layout):
 
 
 def creer_scroll(layout):
+    """Place un layout dans une zone de défilement redimensionnable."""
 
     # Widget conteneur
     widget_temp = QWidget()
@@ -242,6 +252,7 @@ def creer_icone(fonction_dessin, taille_px: int = 50) -> QIcon:
 
 
 class _QLabelIcone(QLabel):
+    """Label qui dessine une icône directement avec une fonction de dessin."""
 
     def __init__(
         self,
@@ -349,6 +360,7 @@ def _dessiner_badge_validation(
 
 
 def creer_ombre(couleur: QColor, parent=None):
+    """Crée un effet d'ombre portée avec la couleur et le parent fournis."""
 
     ombre_temp = QGraphicsDropShadowEffect(parent)
     ombre_temp.setBlurRadius(30)
@@ -362,6 +374,7 @@ def creer_ombre(couleur: QColor, parent=None):
 
 
 def ombre_onglet_4_6(style: int, parent=None):
+    """Crée l'ombre de l'onglet 4.6 avec une opacité selon le style."""
 
     return creer_ombre(
         couleur=_QColor_avec_alpha("#707070", alpha=60 if style == 1 else 120),
@@ -373,6 +386,7 @@ def ombre_onglet_4_6(style: int, parent=None):
 
 
 def QHBoxLayout_centre(liste: list | QWidget | QLayout):
+    """Crée un layout horizontal centré contenant des widgets ou des layouts."""
 
     layout_temp = QHBoxLayout()
     layout_temp.setAlignment(Qt.AlignmentFlag.AlignCenter)

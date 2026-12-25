@@ -121,6 +121,10 @@ def remplacer_valeurs_colonne(df, colonne, mapping):
 
 
 def valeurs_contenues(df1: pd.DataFrame, col1: str, df2: pd.DataFrame, col2: str):
+    """Retourne les valeurs uniques de la première table absentes de la seconde.
+
+    Les valeurs de `df1[col1]` sont comparées à `df2[col2]`, puis triées.
+    """
 
     return df1[~df1[col1].isin(df2[col2])][col1].drop_duplicates().sort_values()
 
@@ -129,6 +133,10 @@ def valeurs_contenues(df1: pd.DataFrame, col1: str, df2: pd.DataFrame, col2: str
 
 
 def nettoyer_nom_colonne(nom):
+    """Nettoie un nom de colonne en conservant ses chiffres.
+
+    Si le nom ne contient aucun chiffre, retourne le nom en minuscules.
+    """
     chiffres = "".join(filter(str.isdigit, nom))
     return chiffres if chiffres else str.lower(nom)
 

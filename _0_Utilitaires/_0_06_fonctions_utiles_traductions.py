@@ -9,4 +9,5 @@
 
 
 def traduire_pays(pays: str, langue: str, referentiel: dict = {}):
+    """Retourne la traduction d'un pays, ou son nom d'origine si elle est absente."""
     return referentiel.get(pays, {}).get(langue, pays)

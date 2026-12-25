@@ -40,6 +40,7 @@ class LLMClient:
         temperature=0.7,
         contexte=8192,
     ):
+        """Configure le modèle, l'endpoint HTTP et les paramètres de génération."""
         self.model = model
         self.url = url
         self.timeout = timeout
@@ -88,6 +89,7 @@ class LLMClient:
     # --------------------------------------------------
 
     def creer_prompt_profil(self):
+        """Complète le prompt courant avec la langue et les données disponibles."""
 
         contenu = self.prompt
 
@@ -108,6 +110,7 @@ class LLMClient:
                 "Base ton analyse du profil du voyageur uniquement sur ces données."
             )
 
+        # Le prompt complété est réaffecté pour être utilisé par generate().
         self.prompt = contenu
 
     def generate(self, reflexion=False):

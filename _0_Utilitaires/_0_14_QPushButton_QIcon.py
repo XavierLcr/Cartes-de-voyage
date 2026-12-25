@@ -38,6 +38,7 @@ class QPushButtonIcone(QPushButton):
         padding: int = 0,
         parent=None,
     ):
+        """Initialise le bouton avec sa fonction de dessin et sa taille."""
         super().__init__(parent)
 
         self._fonction_dessin = fonction_dessin
@@ -113,6 +114,7 @@ class QPushButtonIcone(QPushButton):
         )
 
         # Le padding réduit directement la zone réellement dessinée.
+        # La taille reste positive même avec un padding important.
         taille_dessin = max(
             1,
             min(self.width(), self.height()) - 2 * self._padding,
@@ -183,8 +185,10 @@ class QPushButtonIcone(QPushButton):
 
 
 class QPushButtonSauvegarde(QPushButtonIcone):
+    """Bouton de sauvegarde avec validation visuelle temporaire au clic."""
 
     def __init__(self, taille=32, parent=None):
+        """Initialise le bouton avec l'icône de disquette et un padding réduit."""
 
         super().__init__(
             fonction_dessin=_dessiner_icone_disquette,

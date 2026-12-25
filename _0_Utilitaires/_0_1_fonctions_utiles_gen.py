@@ -32,6 +32,10 @@ def obtenir_clef_par_valeur(dictionnaire, valeur):
 
 
 def tronquer_dict(d, n):
+    """Tronque récursivement un dictionnaire imbriqué à `n` niveaux.
+
+    Au niveau terminal, retourne la liste des clefs au lieu du dictionnaire.
+    """
     if n == 1:
         return list(d.keys())
     else:
@@ -45,6 +49,7 @@ def aplanir_dictionnaire(d):
     """Aplatis un dict de dict de dicts... avec listes finales"""
     resultat = {}
 
+    # Parcourt récursivement les dictionnaires jusqu'aux listes terminales.
     def explorer(clef_top, valeur):
         if isinstance(valeur, dict):
             for sous_valeur in valeur.values():
@@ -64,9 +69,13 @@ def aplanir_dictionnaire(d):
 
 
 def reordonner_dict(dictionnaire: dict, clefs: list | None):
+    """Réordonne un dictionnaire selon une liste de clefs.
+
+    Si `clefs` est None, les clefs sont triées ; les clefs absentes sont ignorées.
+    """
 
     if clefs is None:
-        clefs = sorted(list(dictionnaire.keys()))
+        clefs = sorted(dictionnaire)
     return {k: dictionnaire[k] for k in clefs if k in dictionnaire}
 
 
@@ -106,6 +115,11 @@ def separer_combinaisons(dico1, dico2):
 
 
 def construire_dictionnaire_imbrique(df, niveaux, colonne_valeur):
+    """Construit un dictionnaire imbriqué à partir des lignes d'un DataFrame.
+
+    Les valeurs de `colonne_valeur` sont regroupées dans des listes au
+    dernier niveau précisé par `niveaux`.
+    """
     resultat = {}
 
     for _, ligne in df.iterrows():
@@ -140,6 +154,10 @@ def construire_dictionnaire_imbrique(df, niveaux, colonne_valeur):
 
 
 def voyages_vers_destinations_une_granu(dict_voyages: dict, clef: str):
+    """Extrait les destinations d'un voyage pour une granularité donnée.
+
+    Les divisions de chaque pays sont fusionnées et dédupliquées.
+    """
 
     resultat = {}
 
@@ -161,6 +179,7 @@ def voyages_vers_destinations_une_granu(dict_voyages: dict, clef: str):
 
 
 def voyages_vers_destinations(dict_voyages: dict):
+    """Convertit les voyages en destinations pour les granularités 1 et 2."""
 
     return {
         granu: voyages_vers_destinations_une_granu(
@@ -178,6 +197,7 @@ def voyages_vers_destinations(dict_voyages: dict):
 
 @numba.njit
 def distance_haversine(lat1, lon1, lat2, lon2):
+    """Calcule la distance de Haversine avec un rayon terrestre de 6371 km."""
 
     return (
         2
@@ -203,7 +223,7 @@ def ouvrir_fichier(
     """Ouvre un fichier de type YAML ou pickle."""
 
     nom_fichier = os.path.join(direction_fichier, nom_fichier)
-    nom, extention = os.path.splitext(nom_fichier)
+    _, extention = os.path.splitext(nom_fichier)
 
     try:
 
@@ -284,7 +304,7 @@ def exporter_fichier(objet, direction_fichier, nom_fichier, sort_keys: bool = Tr
     """Exporte un fichier de type YAML ou pickle."""
 
     nom_fichier = os.path.join(direction_fichier, nom_fichier)
-    nom, extention = os.path.splitext(nom_fichier)
+    _, extention = os.path.splitext(nom_fichier)
 
     # Création de la direction de sauvegarde du résultat si nécessaire
     if not os.path.exists(direction_fichier):
@@ -312,7 +332,7 @@ def exporter_fichier(objet, direction_fichier, nom_fichier, sort_keys: bool = Tr
         ) as f:
             pickle.dump(objet, f)
 
-    elif extention in [".parquet"]:
+    elif extention == ".parquet":
         objet.to_parquet(nom_fichier, index=False)
 
     elif extention == ".csv":
@@ -378,9 +398,11 @@ def cree_yaml_un_pays(
 
 
 def ouvrir_dossier(chemin: str):
-    if platform.system() == "Windows":
+    """Ouvre un dossier avec l'application associée du système d'exploitation."""
+    systeme = platform.system()
+    if systeme == "Windows":
         os.startfile(chemin)
-    elif platform.system() == "Darwin":  # macOS
+    elif systeme == "Darwin":  # macOS
         subprocess.run(["open", chemin])
     else:  # Linux et autres
         subprocess.run(["xdg-open", chemin])

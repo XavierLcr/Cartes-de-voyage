@@ -15,6 +15,8 @@ from PyQt6.QtCore import QTimer, Qt
 
 
 class PopupInfo:
+    """Pop-up informative modale avec fermeture automatique optionnelle."""
+
     def __init__(self, parent=None):
         self.parent = parent  # Widget parent (ex: self dans ta classe principale)
 
@@ -55,6 +57,7 @@ class PopupInfo:
 
 
 class PopupOuiNon:
+    """Pop-up modale proposant deux choix traduits : Oui ou Non."""
 
     def __init__(self, traducteur, parent=None):
         """
@@ -108,6 +111,7 @@ class PopupOuiNon:
 
 
 class PopupSaisieTexte:
+    """Pop-up modale avec champ de texte et bouton de validation."""
 
     def __init__(self, traducteur, parent=None):
         """
@@ -157,6 +161,7 @@ class PopupSaisieTexte:
         widget.setLayout(layout)
 
         # Ajout du widget dans la QMessageBox
+        # Le champ s'étend sur toutes les colonnes disponibles.
         msg_box.layout().addWidget(widget, 1, 0, 1, msg_box.layout().columnCount())
 
         # Bouton Valider

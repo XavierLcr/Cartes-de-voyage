@@ -38,6 +38,11 @@ from PyQt6.QtWidgets import (
 
 
 class SelecteurValeurs(QWidget):
+    """Sélecteur de valeurs avec animation, survol et styles clair/sombre.
+
+    Les valeurs sont disposées horizontalement ou verticalement. La sélection
+    peut être lue comme un index ou comme le libellé correspondant.
+    """
 
     valeur_changee = pyqtSignal(int)
 
@@ -89,7 +94,7 @@ class SelecteurValeurs(QWidget):
         style="sombre",
         parent=None,
     ):
-
+        """Initialise le widget, l'animation et la valeur sélectionnée."""
         super().__init__(parent)
 
         self.valeurs = []
@@ -146,6 +151,7 @@ class SelecteurValeurs(QWidget):
         self.animation.valueChanged.connect(self._actualiser_animation)
 
     def sizeHint(self):
+        """Retourne la taille recommandée selon l'orientation du sélecteur."""
 
         return QSize(
             300 if self.layout_horizontal else 110,
@@ -153,6 +159,7 @@ class SelecteurValeurs(QWidget):
         )
 
     def minimumSizeHint(self):
+        """Retourne la taille minimale recommandée du widget."""
 
         return QSize(
             80 if self.layout_horizontal else 70,
@@ -162,6 +169,7 @@ class SelecteurValeurs(QWidget):
     # 1.2 -- Gestion des styles ------------------------------------------------
 
     def set_style(self, style="clair"):
+        """Applique un style graphique connu et demande un nouveau dessin."""
 
         if style not in self.STYLES:
 
@@ -278,6 +286,7 @@ class SelecteurValeurs(QWidget):
         self.position_animation = position
 
         # Etirement dans le sens du déplacement
+        # La parabole est nulle aux extrémités et maximale au milieu du trajet.
         amplitude = self.ETIREMENT_MAX * 4 * progression * (1 - progression)
 
         self.etirement = amplitude
@@ -487,6 +496,7 @@ class SelecteurValeurs(QWidget):
     # 1.8 -- Événement de dessin -----------------------------------------------
 
     def paintEvent(self, event):
+        """Dessine les couches graphiques du sélecteur dans l'ordre prévu."""
 
         if self.style_actuel is None:
             return
@@ -558,6 +568,7 @@ class SelecteurValeurs(QWidget):
         return max(0, min(index, len(self.valeurs) - 1))
 
     def mousePressEvent(self, event):
+        """Sélectionne le segment cliqué avec le bouton gauche, s'il est actif."""
 
         if event.button() == Qt.MouseButton.LeftButton:
 
@@ -573,6 +584,7 @@ class SelecteurValeurs(QWidget):
         super().mousePressEvent(event)
 
     def mouseMoveEvent(self, event):
+        """Met à jour le segment survolé lors du déplacement de la souris."""
 
         index = self._obtenir_index_souris(event.position())
 
@@ -584,6 +596,7 @@ class SelecteurValeurs(QWidget):
         super().mouseMoveEvent(event)
 
     def leaveEvent(self, event):
+        """Efface le survol lorsque la souris quitte le widget."""
 
         self.index_survole = -1
         self.update()
@@ -614,6 +627,7 @@ class SelecteurValeurs(QWidget):
         valeur_initiale_index=None,
         emettre_signal=False,
     ):
+        """Remplace les valeurs, conserve un index valide et réinitialise le survol."""
 
         valeurs = list(valeurs) if valeurs is not None else []
 
@@ -657,6 +671,7 @@ class SelecteurValeurs(QWidget):
     # 1.11 -- Gestion de la sélection ------------------------------------------
 
     def definir_valeur(self, index, emettre_signal=False):
+        """Sélectionne un index valide et anime le déplacement de la sélection."""
 
         if not isinstance(index, int) or index not in range(len(self.valeurs)):
             raise ValueError(f"Index inconnu : {index}")
@@ -682,6 +697,7 @@ class SelecteurValeurs(QWidget):
         )
 
     def obtenir_valeur(self, index: bool = True):
+        """Renvoie l'index sélectionné ou, si ``index`` est faux, son libellé."""
         if index:
             return self.index
         else:
@@ -690,6 +706,7 @@ class SelecteurValeurs(QWidget):
     # 1.12 -- Gestion de l'activation ------------------------------------------
 
     def definir_activation(self, index, actif=True):
+        """Active ou désactive l'interaction sur l'index indiqué."""
 
         if index not in range(len(self.valeurs)):
             raise ValueError(f"Index inconnu : {index}")
@@ -707,6 +724,7 @@ class SelecteurValeurs(QWidget):
     # 1.13 -- Redimensionnement ------------------------------------------------
 
     def resizeEvent(self, event):
+        """Redessine le sélecteur après un redimensionnement."""
 
         super().resizeEvent(event)
 

@@ -30,7 +30,7 @@ from _0_Utilitaires._0_2_fonctions_graphiques import (
 
 
 class ToggleSwitch(QCheckBox):
-    """Un toggle switch animé avec support du texte et d'une icône."""
+    """Interrupteur animé hérité de QCheckBox, avec texte et icône optionnelle."""
 
     def __init__(
         self,
@@ -42,6 +42,7 @@ class ToggleSwitch(QCheckBox):
         fonction_dessin=None,
         taille_icone=20,
     ):
+        """Initialise le toggle, son animation et son style graphique."""
         super().__init__(parent)
 
         self._track_width = track_width
@@ -114,9 +115,11 @@ class ToggleSwitch(QCheckBox):
         self._animation.start()
 
     def get_knob_position(self):
+        """Retourne la position normalisée de la poignée, entre 0 et 1."""
         return self._knob_position
 
     def set_knob_position(self, value):
+        """Définit la position normalisée de la poignée et redessine le widget."""
 
         self._knob_position = value
         self.update()
@@ -128,6 +131,7 @@ class ToggleSwitch(QCheckBox):
     )
 
     def setChecked(self, checked: bool):
+        """Met à jour l'état coché et place immédiatement la poignée."""
 
         super().setChecked(checked)
 
@@ -140,6 +144,7 @@ class ToggleSwitch(QCheckBox):
     # =========================================================================
 
     def setText(self, text):
+        """Définit le texte affiché après l'interrupteur et met à jour le widget."""
 
         super().setText(text)
 
@@ -175,6 +180,7 @@ class ToggleSwitch(QCheckBox):
     # =========================================================================
 
     def sizeHint(self):
+        """Calcule la taille recommandée selon la piste, l'icône et le texte."""
 
         fm = QFontMetrics(self.font())
 
@@ -220,6 +226,7 @@ class ToggleSwitch(QCheckBox):
         if text_width:
             contenu_width += text_width
 
+        # L'espacement entre le switch et le contenu n'est compté qu'une fois.
         if contenu_width:
             contenu_width += self._text_spacing
 
@@ -237,6 +244,7 @@ class ToggleSwitch(QCheckBox):
         )
 
     def minimumSizeHint(self):
+        """Renvoie la même taille recommandée que ``sizeHint``."""
         return self.sizeHint()
 
     # =========================================================================
@@ -249,6 +257,7 @@ class ToggleSwitch(QCheckBox):
         preset={},
         teintes=None,
     ):
+        """Applique la palette de couleurs associée au style demandé."""
 
         if style == 0:
 
@@ -295,6 +304,7 @@ class ToggleSwitch(QCheckBox):
     # =========================================================================
 
     def paintEvent(self, event):
+        """Dessine la piste, la poignée, l'icône et le texte du toggle."""
 
         painter = QPainter(self)
 
@@ -466,6 +476,7 @@ class ToggleSwitch(QCheckBox):
         c2: QColor,
         t: float,
     ) -> QColor:
+        """Interpole linéairement les composantes RVB de deux couleurs."""
 
         r = int(c1.red() + (c2.red() - c1.red()) * t)
 
@@ -484,4 +495,5 @@ class ToggleSwitch(QCheckBox):
     # =========================================================================
 
     def hitButton(self, pos):
+        """Considère comme cliquable toute la zone intérieure du widget."""
         return self.contentsRect().contains(pos)

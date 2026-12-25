@@ -15,8 +15,14 @@ from PyQt6.QtCore import QDate
 
 
 class SelecteurDate(QDateEdit):
+    """Champ de saisie d'une date avec calendrier popup.
+
+    La date est affichée au jour près et peut être fournie au format
+    ``AAAA-MM-JJ`` lors de la construction.
+    """
 
     def __init__(self, parent=None, date=None):
+        """Initialise le champ avec la date fournie ou la date du jour."""
         super().__init__(parent)
 
         # ✔ affichage au jour près

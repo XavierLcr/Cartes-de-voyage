@@ -31,10 +31,16 @@ def creer_voyage(
     langue: str,
     referentiel: dict = pays_differentes_langues,
 ):
+    """
+    Crée le dictionnaire décrivant un voyage.
+
+    Convertit un compagnon unique en liste et génère un nom à partir des
+    destinations lorsque le nom est absent.
+    """
 
     # Gestion des compagnons
     if compagnons is not None:
-        if isinstance(compagnons, str) == True:
+        if isinstance(compagnons, str):
             compagnons = [compagnons]
 
     # Création du voyage
@@ -67,6 +73,12 @@ def creer_voyage(
 
 
 def detecter_type_yaml(dictionnaire: dict):
+    """
+    Détermine le type d'un dictionnaire issu d'un YAML chargé.
+
+    Retourne True pour un format de voyages, ``granu_1`` ou ``granu_2``
+    selon la hiérarchie des destinations, et False pour un dictionnaire vide.
+    """
 
     # Cas 1 : le dictionnaire est vide
     if not dictionnaire:
@@ -92,6 +104,7 @@ def detecter_type_yaml(dictionnaire: dict):
 
 
 def identifiant_voyage(n: int, longueur: int):
+    """Formate un numéro de voyage avec un préfixe et des zéros de remplissage."""
 
     return f"voyage_{n:0{longueur}d}"
 
@@ -100,13 +113,19 @@ def identifiant_voyage(n: int, longueur: int):
 
 
 def voyage_id(voyages: dict, clef: str | None, longueur: int):
+    """
+    Retourne la clé fournie ou génère le prochain identifiant de voyage.
+
+    Sans clé fournie, le numéro suivant est déduit du dernier identifiant
+    existant après tri.
+    """
 
     if clef is not None:
         return clef
     else:
         clefs_actu = sorted(list(voyages.keys()))
 
-        if len(clefs_actu) == 0:
+        if not clefs_actu:
             return identifiant_voyage(n=1, longueur=longueur)
         else:
 
@@ -124,6 +143,12 @@ def trier_voyages(
     tri: Literal["nom", "date", "clef"],
     date_max: bool = True,
 ) -> List[str]:
+    """
+    Trie les voyages selon le nom, les dates ou la clé.
+
+    Les dates manquantes sont remplacées par des bornes de date pour le tri,
+    sans modifier le dictionnaire d'origine. Retourne les clés triées.
+    """
 
     # Copie du dictionnaire
     dict_temp = dictionnaire.copy()
@@ -170,6 +195,12 @@ def trier_voyages(
 
 
 def creer_liste_destinations(dict_regions: dict, dict_dep: dict) -> list:
+    """
+    Prépare les dictionnaires de régions et de départements.
+
+    Retire des régions les pays présents dans les départements et convertit
+    les dictionnaires vides en None dans la liste retournée.
+    """
 
     # Stabilisation
     dict_regions = dict_regions or {}
@@ -179,7 +210,7 @@ def creer_liste_destinations(dict_regions: dict, dict_dep: dict) -> list:
     dict_regions = {
         pays: regions
         for pays, regions in dict_regions.items()
-        if pays not in dict_dep.keys()
+        if pays not in dict_dep
     }
 
     # Renvoi
@@ -192,6 +223,11 @@ def creer_liste_destinations(dict_regions: dict, dict_dep: dict) -> list:
 def destinations_vers_voyages(
     regions: dict, departements: dict, langue: str, longueur_id_voyage
 ):
+    """
+    Convertit les régions et départements en voyages individuels.
+
+    Un voyage est créé pour chaque pays avec un identifiant automatique.
+    """
 
     # Initialisation du résultat
     voyages_temp = {}
@@ -245,6 +281,13 @@ def destinations_vers_voyages(
 
 
 def compter_occurences_destinations_une_granu(dict_voyages: dict, granu: int):
+    """
+    Compte les occurrences des destinations selon la granularité demandée.
+
+    ``granu=0`` compte par pays, ``granu=1`` par région et ``granu=2`` par
+    département. Retourne un DataFrame trié par nombre d'occurrences
+    décroissant.
+    """
     compteur_temp = Counter()
 
     for voyage in dict_voyages.values():
@@ -357,6 +400,12 @@ def table_pays_visites(
     palette: dict,
     a_supprimer: dict | None = None,
 ):
+    """
+    Construit la table des pays visités par continent.
+
+    Applique les exclusions et la palette fournies, puis indique pour chaque
+    pays s'il figure parmi les destinations du voyage.
+    """
 
     continents = continents.copy()
     if a_supprimer is None:

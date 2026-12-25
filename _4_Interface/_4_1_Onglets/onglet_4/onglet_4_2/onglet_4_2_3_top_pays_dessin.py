@@ -20,22 +20,19 @@ from PyQt6.QtGui import (
     QLinearGradient,
 )
 
-try:
-    from _4_Interface._4_4_Icones_pays._4_4_000_charger_icone_pays import (
-        charger_icone_pays,
-    )
-except ImportError:  # Sans module d'icônes : drapeau, puis initiales.
-    charger_icone_pays = None
-
+from _4_Interface._4_4_Icones_pays._4_4_000_charger_icone_pays import (
+    OR,
+    PAPIER_HAUT,
+    dessiner_toile,
+    charger_icone_pays,
+)
 
 # Le tableau est dessiné dans un repère fixe de 144 x 204, puis mis à
 # l'échelle pour tenir dans le rectangle demandé, sans jamais se déformer.
 LARGEUR, HAUTEUR = 144.0, 204.0
 
-OR = QColor("#C9A24B")
 OR_CLAIR = QColor("#F3DC9A")
 OR_SOMBRE = QColor("#8C6A24")
-PAPIER_HAUT = QColor("#FFFEFA")
 PAPIER_BAS = QColor("#F6EFDD")
 BLEU = QColor("#24386B")
 CHIFFRES = {1: "I", 2: "II", 3: "III"}
@@ -356,6 +353,13 @@ class TableauPays:
             try:
                 # La taille transmise est proche de la largeur disponible.
                 self.fonction_icone(painter, centre, cote * 0.92)
+                dessiner_toile(
+                    painter=painter,
+                    rect=rect,
+                    fonction_icone=self.fonction_icone,
+                    pct_visible=self.pourcentage,
+                    seed_masquage=self.nom,
+                )
                 return
             except Exception:
                 # Une icône défaillante ne doit pas empêcher le fallback.

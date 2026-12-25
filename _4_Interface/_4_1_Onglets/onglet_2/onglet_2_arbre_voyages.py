@@ -22,7 +22,11 @@ from _0_Utilitaires._0_2_fonctions_graphiques import (
 
 
 class ArbreVoyages(QTreeWidget):
-    """QTreeWidget spécialisé pour afficher la liste des voyages effectués."""
+    """Affiche les voyages et leurs informations dans un arbre hiérarchique.
+
+    L'identifiant de chaque voyage est stocké dans ``UserRole`` afin de permettre
+    son édition lors d'un double-clic.
+    """
 
     # Émis avec l'identifiant du voyage lors d'un double-clic
     voyage_double_clique = pyqtSignal(str)
@@ -48,9 +52,11 @@ class ArbreVoyages(QTreeWidget):
     # -- Configuration -------------------------------------------------
 
     def set_langue(self, langue):
+        """Définit la langue utilisée pour les libellés des sections."""
         self.langue = langue
 
     def set_style(self, style, teinte, nuances):
+        """Calcule les couleurs associées aux trois niveaux de l'arbre."""
 
         self.couleurs = {
             1: renvoyer_couleur_widget(
@@ -76,9 +82,19 @@ class ArbreVoyages(QTreeWidget):
             ),
         }
 
+    def _appliquer_fond(self, item, niveau=None, transparent=False):
+        """Applique uniformément le fond d'un élément selon son niveau."""
+        couleur = (
+            Qt.GlobalColor.transparent
+            if transparent
+            else self.couleurs.get(niveau, "#FFFFFF")
+        )
+        item.setBackground(0, QtGui.QBrush(QtGui.QColor(couleur)))
+
     # -- Interactions ----------------------------------------------------
 
     def _on_double_clique(self, item, column):
+        """Émet l'identifiant du voyage lorsque son nœud est double-cliqué."""
         voyage_identifiant = item.data(column, Qt.ItemDataRole.UserRole)
         if voyage_identifiant:
             self.voyage_double_clique.emit(voyage_identifiant)
@@ -98,9 +114,7 @@ class ArbreVoyages(QTreeWidget):
                 self.invisibleRootItem(),
                 [voyage_temp.get("nom") or voyage_ident],
             )
-            voyage_item.setBackground(
-                0, QtGui.QBrush(QtGui.QColor(self.couleurs.get(1, "#FFFFFF")))
-            )
+            self._appliquer_fond(voyage_item, niveau=1)
             voyage_item.setData(0, Qt.ItemDataRole.UserRole, voyage_ident)
 
             self._ajouter_elements(voyage_item, voyage_temp, niveau=2)
@@ -108,15 +122,20 @@ class ArbreVoyages(QTreeWidget):
         self.collapseAll()
 
     def _ajouter_elements(self, parent_item, data, niveau=1):
-        """Ajoute récursivement les éléments d'un voyage à l'arbre."""
+        """Ajoute récursivement les informations d'un voyage à l'arbre.
+
+        Les dictionnaires sont parcourus par clé, les listes triées et les
+        valeurs scalaires affichées directement. Les dates sont converties au
+        format jour/mois/année pour l'affichage.
+        """
 
         if isinstance(data, dict):
             for cle, valeur in data.items():
 
-                if cle in ["nom"]:
+                if cle == "nom":
                     continue
 
-                elif cle in ["date_debut", "date_fin"]:
+                elif cle in ("date_debut", "date_fin"):
                     if valeur:
                         child = QTreeWidgetItem(
                             parent_item,
@@ -125,14 +144,9 @@ class ArbreVoyages(QTreeWidget):
                                 f"{datetime.strptime(str(valeur), '%Y-%m-%d').strftime('%d/%m/%Y')}"
                             ],
                         )
-                        child.setBackground(
-                            0,
-                            QtGui.QBrush(
-                                QtGui.QColor(self.couleurs.get(niveau, "#FFFFFF"))
-                            ),
-                        )
+                        self._appliquer_fond(child, niveau=niveau)
 
-                elif cle in ["granu_1", "granu_2"]:
+                elif cle in ("granu_1", "granu_2"):
                     if valeur:
                         child = QTreeWidgetItem(
                             parent_item,
@@ -148,48 +162,29 @@ class ArbreVoyages(QTreeWidget):
                                 )
                             ],
                         )
-                        child.setBackground(
-                            0,
-                            QtGui.QBrush(
-                                QtGui.QColor(self.couleurs.get(niveau, "#FFFFFF"))
-                            ),
-                        )
+                        self._appliquer_fond(child, niveau=niveau)
                         self._ajouter_elements(child, valeur, niveau + 1)
 
-                elif cle in ["compagnons"]:
+                elif cle == "compagnons":
 
                     if valeur:
                         child = QTreeWidgetItem(
                             parent_item,
                             [self.fonction_traduire(f"voyage_{cle}")],
                         )
-                        child.setBackground(
-                            0,
-                            QtGui.QBrush(
-                                QtGui.QColor(self.couleurs.get(niveau, "#FFFFFF"))
-                            ),
-                        )
+                        self._appliquer_fond(child, niveau=niveau)
                         self._ajouter_elements(child, valeur, niveau + 1)
 
                 else:
                     child = QTreeWidgetItem(parent_item, [str(cle)])
-                    child.setBackground(
-                        0,
-                        QtGui.QBrush(
-                            QtGui.QColor(self.couleurs.get(niveau, "#FFFFFF"))
-                        ),
-                    )
+                    self._appliquer_fond(child, niveau=niveau)
                     self._ajouter_elements(child, valeur, niveau + 1)
 
         elif isinstance(data, list):
             for item in sorted(data):
                 child = QTreeWidgetItem(parent_item, [f"❉ {str(item)}"])
-                child.setBackground(
-                    0, QtGui.QBrush(QtGui.QColor(Qt.GlobalColor.transparent))
-                )
+                self._appliquer_fond(child, transparent=True)
 
         else:
             child = QTreeWidgetItem(parent_item, [str(data)])
-            child.setBackground(
-                0, QtGui.QBrush(QtGui.QColor(Qt.GlobalColor.transparent))
-            )
+            self._appliquer_fond(child, transparent=True)

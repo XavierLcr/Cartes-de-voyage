@@ -17,6 +17,7 @@ from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import creer_scroll
 
 
 def style_qscroll_compagnons():
+    """Retourne le style compact de la zone de défilement des compagnons."""
 
     return """
             QWidget {
@@ -100,10 +101,15 @@ def style_qscroll_compagnons():
 
 
 class SaisieTags(QWidget):
+    """Widget de saisie de compagnons sous forme de pilules supprimables."""
+
     def __init__(self, fct_traduction, tags_initiaux=None):
-        """Initialise le widget de saisie de tags.
+        """Initialise le champ, la zone de tags et les valeurs initiales.
+
         Args:
-            tags_initiaux: Liste de chaînes à importer au démarrage (ex: ["Alice", "Bob"]).
+            fct_traduction: Fonction utilisée pour traduire les textes.
+            tags_initiaux: Liste de chaînes à importer au démarrage,
+                par exemple ``["Alice", "Bob"]``.
         """
         super().__init__()
         self.fct_traduction = fct_traduction
@@ -133,7 +139,11 @@ class SaisieTags(QWidget):
                 self.ajouter_tag_manuel(tag)
 
     def ajouter_tag_manuel(self, texte):
-        """Ajoute un tag sans vider le champ de saisie (pour l'import initial)."""
+        """Ajoute une pilule sans modifier le contenu du champ de saisie.
+
+        Les espaces en début et en fin sont supprimés et une chaîne vide est
+        ignorée. Cette méthode sert aussi à importer les tags initiaux.
+        """
         texte = texte.strip()
         if not texte:
             return
@@ -180,19 +190,23 @@ class SaisieTags(QWidget):
         self.conteneur_tags.insertWidget(self.conteneur_tags.count() - 1, tag_widget)
 
     def ajouter_tag(self):
-        """Ajoute un tag depuis le champ de saisie."""
+        """Ajoute le texte saisi puis vide le champ si le tag est valide."""
         texte = self.champ_saisie.text().strip()
         if texte:
             self.ajouter_tag_manuel(texte)
             self.champ_saisie.clear()  # Vide le champ après ajout
 
     def supprimer_tag(self, tag_widget):
-        """Supprime un tag du conteneur."""
+        """Retire une pilule du layout et planifie la suppression du widget."""
         self.conteneur_tags.removeWidget(tag_widget)
         tag_widget.deleteLater()
 
     def obtenir_liste(self):
-        """Renvoie la liste des valeurs saisies (ex: ["Alice", "Bob", "Charlie"])."""
+        """Renvoie les noms des compagnons dans leur ordre d'affichage.
+
+        Le texte encore présent dans le champ est ajouté avant la lecture des
+        pilules, afin de ne pas perdre une saisie en cours.
+        """
 
         # Ajout du nom saisi actuel
         self.ajouter_tag()
@@ -208,6 +222,7 @@ class SaisieTags(QWidget):
         return valeurs
 
     def set_langue(self):
+        """Met à jour le texte d'aide et l'infobulle du champ de saisie."""
 
         self.champ_saisie.setPlaceholderText(
             self.fct_traduction("compagnons_liste_placeholder")

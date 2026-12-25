@@ -36,13 +36,13 @@ def filtrer_hierarchie(dico_plat, dico_hier):
         dict[str, dict[str, list[str]]]: Dictionnaire hiérarchique filtré
     """
     dico_filtre = {}
-    if dico_plat is None:
-        dico_plat = {}
     dico_plat = {
-        clef: valeur for clef, valeur in dico_plat.items() if valeur is not None
+        clef: valeur
+        for clef, valeur in (dico_plat or {}).items()
+        if valeur is not None
     }
 
-    for pays, regions in dico_hier.items():
+    for pays, regions in (dico_hier or {}).items():
         if pays not in dico_plat:
             continue  # garder seulement les pays communs
 
@@ -65,6 +65,12 @@ def filtrer_hierarchie(dico_plat, dico_hier):
 
 
 class ArbreDestinations(QTreeWidget):
+    """Affiche les régions et départements visités sous forme d'arbre.
+
+    Les noms de pays sont traduits à l'affichage et les drapeaux sont chargés
+    une seule fois lors de l'initialisation.
+    """
+
     def __init__(
         self,
         traduire_depuis_id,
@@ -101,15 +107,16 @@ class ArbreDestinations(QTreeWidget):
         self.setIconSize(QtCore.QSize(self.taille_icone, self.taille_icone))
 
     def set_dicts_granu(self, dict_nv: dict):
-        """Met à jour les destinations sélectionnées."""
+        """Remplace les destinations et reconstruit immédiatement l'arbre."""
         self.dicts_granu = dict_nv
         self.maj_layout_resume()
 
     def set_langue(self, nouvelle_langue):
-        """Met à jour la langue."""
+        """Définit la langue utilisée pour les noms de pays."""
         self.langue_utilisee = nouvelle_langue
 
     def set_style(self, style, teinte, nuances):
+        """Calcule les couleurs des deux niveaux hiérarchiques."""
         self.couleurs = {
             1: renvoyer_couleur_widget(
                 style=style,
@@ -128,11 +135,17 @@ class ArbreDestinations(QTreeWidget):
         }
 
     def remplir_arbre(self, pays_donnees):
-        """Construit l'arbre des destinations."""
+        """Reconstruit récursivement l'arbre à partir des destinations.
+
+        Les dictionnaires représentent les niveaux hiérarchiques et les listes
+        les lieux terminaux. Les couleurs et icônes sont appliquées à chaque
+        élément créé.
+        """
 
         self.clear()
 
         def ajouter_elements(parent_item, data, niveau=1):
+            """Ajoute un nœud et ses descendants récursivement."""
             if isinstance(data, dict):
                 for cle, valeur in sorted(
                     data.items(),
@@ -201,6 +214,12 @@ class ArbreDestinations(QTreeWidget):
             ajouter_elements(self.invisibleRootItem(), pays_donnees)
 
     def maj_layout_resume(self):
+        """Prépare les données puis actualise le résumé des destinations.
+
+        La fonction utilitaire retire les régions d'un pays lorsque des
+        départements de ce pays sont présents : la priorité est ainsi donnée
+        au niveau le plus précis.
+        """
         liste_temp = creer_liste_destinations(
             dict_regions=self.dicts_granu.get("granu_1", {}),
             dict_dep=self.dicts_granu.get("granu_2", {}),

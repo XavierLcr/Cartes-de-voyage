@@ -8,6 +8,8 @@
 # 0 -- Initialisation ----------------------------------------------------------
 
 
+from copy import deepcopy
+
 import pandas as pd
 
 from PyQt6.QtWidgets import (
@@ -51,6 +53,12 @@ from _4_Interface._4_3_Icones._4_3_31_calendrier import _dessiner_icone_calendri
 
 
 def filtrer_df(df: pd.DataFrame, pays: str, pattern: str | None):
+    """Filtre la hiérarchie d'un pays et, optionnellement, ses subdivisions.
+
+    La recherche textuelle est insensible à la casse et n'interprète pas
+    ``pattern`` comme une expression régulière. Le DataFrame d'origine n'est
+    pas modifié.
+    """
 
     # Filtre sur le pays
     df_temp = df[df["name_0"] == pays].copy().drop(columns=["name_0"])
@@ -70,8 +78,8 @@ def filtrer_df(df: pd.DataFrame, pays: str, pattern: str | None):
         # Filtre
         df_temp = df_temp[mask]
 
-    # Renvoi
-    return df_temp.copy()
+    # Le filtre et la copie initiale garantissent déjà un DataFrame indépendant.
+    return df_temp
 
 
 ## 1.2 -- Fonction de création du dictionnaire de destinations -----------------
@@ -80,6 +88,11 @@ def filtrer_df(df: pd.DataFrame, pays: str, pattern: str | None):
 def creer_dictionnaire(
     df: pd.DataFrame, pays: str, pattern: str | None, niveau_tronc: int
 ):
+    """Construit la liste ou la hiérarchie des lieux à afficher.
+
+    ``niveau_tronc`` détermine si le résultat est une liste de régions ou un
+    dictionnaire région vers départements.
+    """
 
     return tronquer_dict(
         d=construire_dictionnaire_imbrique(
@@ -97,6 +110,11 @@ def creer_dictionnaire(
 
 
 class CreerVoyage(QDialog):
+    """Boîte de dialogue de création ou d'édition d'un voyage.
+
+    Les destinations sont éditées dans une copie locale : annuler la boîte de
+    dialogue ne doit pas modifier le voyage déjà enregistré.
+    """
 
     def __init__(
         self,
@@ -129,7 +147,8 @@ class CreerVoyage(QDialog):
         layout = QVBoxLayout(self)
 
         if clef is not None:
-            self.visite_temp = visites.get(clef, {})
+            # Copie profonde pour isoler les listes et dictionnaires imbriqués.
+            self.visite_temp = deepcopy(visites.get(clef) or {})
         else:
             self.visite_temp = {}
 
@@ -255,8 +274,8 @@ class CreerVoyage(QDialog):
         self.bouton_supprimer = QPushButton(
             self.fct_traduction("supprimer", suffixe="")
         )
-        bouton_valider.setAutoDefault(False)
-        bouton_valider.setDefault(False)
+        self.bouton_supprimer.setAutoDefault(False)
+        self.bouton_supprimer.setDefault(False)
         self.bouton_supprimer.clicked.connect(self.supprimer_voyage)
         self.bouton_supprimer.setStyleSheet(
             style_bouton_de_suppression(sombre=style > 1)
@@ -290,8 +309,9 @@ class CreerVoyage(QDialog):
         self.maj_liste_reg_dep_pays()
 
     def set_langue(self, langue: str | None):
+        """Met à jour les textes du formulaire selon la langue courante."""
 
-        # Màj langue
+        # Mise à jour de la langue
         if langue is not None:
             self.langue = langue
 
@@ -342,18 +362,25 @@ class CreerVoyage(QDialog):
         selectable: bool = True,
         enabled: bool = True,
     ):
+        """Crée un élément avec ses flags, son état de case et sa police."""
         item = QListWidgetItem(texte)
 
         flags = item.flags()
 
         if selectable:
             flags |= Qt.ItemFlag.ItemIsSelectable
+        else:
+            flags &= ~Qt.ItemFlag.ItemIsSelectable
 
         if enabled:
             flags |= Qt.ItemFlag.ItemIsEnabled
+        else:
+            flags &= ~Qt.ItemFlag.ItemIsEnabled
 
         if coche is not None:
             flags |= Qt.ItemFlag.ItemIsUserCheckable
+        else:
+            flags &= ~Qt.ItemFlag.ItemIsUserCheckable
 
         item.setFlags(flags)
 
@@ -376,9 +403,11 @@ class CreerVoyage(QDialog):
 
         return item
 
-    def maj_liste_reg_dep_pays(self):
+    def maj_liste_reg_dep_pays(self, *_):
         """
         Remplit self.liste_endroits (QListWidget) selon la granularité choisie.
+
+        Les arguments éventuellement émis par les signaux Qt sont ignorés.
         - Si niveau == "Régions" : on affiche une liste de régions cochables.
         - Si niveau == "Départements" : on affiche les régions (non cochables) puis
         les départements (cochables) sous chaque région.
@@ -463,22 +492,18 @@ class CreerVoyage(QDialog):
                     )
 
                 # Ligne vide pour lisibilité
-                if i < len(data.keys()) - 1:
+                if i < len(data) - 1:
                     spacer = QListWidgetItem()
                     spacer.setFlags(Qt.ItemFlag.NoItemFlags)
                     spacer.setSizeHint(QSize(0, 3))
                     self.liste_endroits.addItem(spacer)
 
+        # La connexion itemChanged est conservée : les signaux étaient bloqués
+        # pendant le repeuplement, il n'est pas nécessaire de la reconnecter.
         self.liste_endroits.blockSignals(False)
 
-        # reconnecte proprement le signal itemChanged
-        try:
-            self.liste_endroits.itemChanged.disconnect()
-        except TypeError:
-            pass
-        self.liste_endroits.itemChanged.connect(self.changer_item_liste_pays)
-
     def changer_item_liste_pays(self, item):
+        """Met à jour les destinations après un changement de case à cocher."""
 
         pays_i = self.liste_des_pays.currentText()
         texte = item.text()
@@ -510,6 +535,11 @@ class CreerVoyage(QDialog):
                     del self.dicts_granu[clef][pays_i]
 
     def get_voyage(self):
+        """Construit le couple ``(identifiant, voyage)`` à partir du formulaire.
+
+        Les dates sont stockées au format ISO ; si la date de fin est antérieure
+        à la date de début, la date de début est conservée comme borne finale.
+        """
 
         # Création de l'identifiant
         clef = voyage_id(
@@ -539,6 +569,7 @@ class CreerVoyage(QDialog):
         return (clef, voyage)
 
     def valider(self):
+        """Valide le voyage si au moins une destination est sélectionnée."""
 
         clef, voyage = self.get_voyage()
         if voyage.get("granu_1", {}) or voyage.get("granu_2", {}):
@@ -556,13 +587,16 @@ class CreerVoyage(QDialog):
             )
 
     def supprimer_voyage(self):
+        """Demande la suppression du voyage en fermant la boîte de dialogue."""
         self.ajouter = False
         self.accept()
 
-    def supprimer_filtre_pattern(self):
+    def supprimer_filtre_pattern(self, *_):
+        """Efface le filtre, en ignorant les arguments des signaux Qt."""
         self.filtre_pattern.setText("")
 
     def keyPressEvent(self, event):
+        """Empêche la validation implicite lorsque la touche Entrée est pressée."""
         if event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
             # On bloque le traitement par défaut de QDialog (qui cliquerait sur un bouton)
             event.ignore()

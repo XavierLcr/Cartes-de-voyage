@@ -58,10 +58,21 @@ from _4_Interface._4_3_Icones._4_3_24_eventail import (
 from _4_Interface._4_3_Icones._4_3_26_attention import _dessiner_icone_avertissement
 from _4_Interface._4_3_Icones._4_3_28_panneaux_destination import _dessiner_icone_voyage
 
+
+# Correspondances entre les identifiants de tri et les critères utilisés
+# par la fonction utilitaire de tri des voyages.
+CORRESPONDANCES_TRI = {
+    "tri_ordre_creation_voyages": "clef",
+    "tri_nom_voyages": "nom",
+    "tri_dates_debut_voyages": "date",
+}
+
+
 # 1 -- Ajustements du style des QGroupBox --------------------------------------
 
 
 def style_QGroupBox_ajustements():
+    """Retourne les marges communes aux groupes de l'onglet."""
 
     return """QGroupBox {
                 padding: 5px 4px 4px 4px;
@@ -72,6 +83,12 @@ def style_QGroupBox_ajustements():
 
 
 class OngletSelectionnerDestinations(QWidget):
+    """Coordonne les voyages, leurs destinations et les actions de l'onglet.
+
+    La classe conserve le dictionnaire des voyages et délègue leur affichage
+    aux deux arbres spécialisés. Les modifications sont signalées par
+    ``dict_modif`` afin que le profil principal reste synchronisé.
+    """
 
     # Signal de modification des lieux visités
     dict_modif = pyqtSignal(dict)
@@ -86,6 +103,10 @@ class OngletSelectionnerDestinations(QWidget):
         self.nom_individu = ""
         self.style = 0
         self.longueur = longueur
+
+        # Initialisé vide puis rempli avec les libellés traduits dans set_langue.
+        # Cela permet aussi d'appeler afficher_voyages avant la première traduction.
+        self.dict_correspondances_tri = {}
 
         # Fonctions et constantes
         self.constantes = constantes
@@ -204,6 +225,11 @@ class OngletSelectionnerDestinations(QWidget):
         self.setLayout(layout)
 
     def charger_yaml(self):
+        """Importe un fichier YAML de voyages ou d'anciennes destinations.
+
+        Le format est détecté avant l'ajout ; chaque voyage importé reçoit un
+        identifiant automatique. L'interface est actualisée après l'import.
+        """
 
         chemin_yaml, _ = QFileDialog.getOpenFileName(
             self,
@@ -217,13 +243,13 @@ class OngletSelectionnerDestinations(QWidget):
             with open(chemin_yaml, "r", encoding="utf-8") as file:
                 data = yaml.safe_load(file)
 
-            type = detecter_type_yaml(dictionnaire=data)
+            type_yaml = detecter_type_yaml(dictionnaire=data)
             # Ce sont des voyages
-            if type == True:
+            if type_yaml is True:
                 for clef in data.keys():
                     self.ajouter_voyage(voyage=data.get(clef), clef=None)
 
-            elif type in ["granu_1", "granu_2"]:
+            elif type_yaml in ("granu_1", "granu_2"):
                 for clef, valeur in data.items():
                     self.ajouter_voyage(
                         voyage=creer_voyage(
@@ -231,8 +257,8 @@ class OngletSelectionnerDestinations(QWidget):
                             date_deb=None,
                             date_fin=None,
                             compagnons=None,
-                            regions={clef: valeur} if type == "granu_1" else {},
-                            departements=({clef: valeur} if type == "granu_2" else {}),
+                            regions={clef: valeur} if type_yaml == "granu_1" else {},
+                            departements=({clef: valeur} if type_yaml == "granu_2" else {}),
                             langue=self.langue,
                         ),
                         clef=None,
@@ -269,6 +295,11 @@ class OngletSelectionnerDestinations(QWidget):
             self.set_langue(langue=None)
 
     def exporter_yamls_visites(self):
+        """Exporte les voyages dans le dossier de stockage du profil.
+
+        Un nom de fichier basé sur la date est utilisé si le profil n'a pas de
+        nom. Les erreurs d'export sont affichées sans interrompre l'application.
+        """
 
         if self.dossier_stockage is None:
 
@@ -284,7 +315,7 @@ class OngletSelectionnerDestinations(QWidget):
         else:
 
             nom = self.nom_individu
-            if nom is None or nom in [""]:
+            if not nom:
                 nom = formater_temps_actuel()
 
             nom = (
@@ -316,16 +347,20 @@ class OngletSelectionnerDestinations(QWidget):
                 )
 
     def set_dossier(self, dossier):
+        """Définit le dossier utilisé pour les exports YAML."""
         self.dossier_stockage = dossier
 
     def set_nom_individu(self, nom):
+        """Définit le nom du profil utilisé dans le nom des exports."""
         self.nom_individu = nom
 
     def set_voyages(self, dictionnaire: dict):
+        """Remplace le dictionnaire des voyages et actualise les arbres."""
         self.voyages = dictionnaire
         self.afficher_voyages()
 
     def set_langue(self, langue):
+        """Met à jour la langue, les libellés et les options de tri."""
 
         # Mise à jour de la langue
         if langue is not None:
@@ -344,7 +379,7 @@ class OngletSelectionnerDestinations(QWidget):
             self.fonction_traduire("avertissement_onglet_2", suffixe=".")
         )
 
-        # # Boutons
+        # Boutons
         self.ajouter_voyage_bouton.setToolTip(
             self.fonction_traduire("bouton_ajouter_voyage")
         )
@@ -364,11 +399,7 @@ class OngletSelectionnerDestinations(QWidget):
         # Options de tri
         self.dict_correspondances_tri = {
             self.fonction_traduire(clef): corresp
-            for clef, corresp in {
-                "tri_ordre_creation_voyages": "clef",
-                "tri_nom_voyages": "nom",
-                "tri_dates_debut_voyages": "date",
-            }.items()
+            for clef, corresp in CORRESPONDANCES_TRI.items()
         }
         reset_combo(
             self.options_tri,
@@ -384,9 +415,8 @@ class OngletSelectionnerDestinations(QWidget):
         self.arbre_destinations.set_langue(nouvelle_langue=self.langue)
         self.afficher_voyages()
 
-        # Arbre de destinations
-
     def set_style(self, style, teinte, nuances):
+        """Applique le style graphique aux deux arbres et actualise l'affichage."""
 
         self.style = style
         self.teinte = teinte
@@ -398,16 +428,23 @@ class OngletSelectionnerDestinations(QWidget):
         self.afficher_voyages()
 
     def initialiser_onglet(self, nom: str | None):
+        """Initialise les informations propres au profil sélectionné."""
 
         # Mise à jour du nom
         self.set_nom_individu(nom=nom or "")
 
     def ajouter_voyage(self, voyage: dict, clef: str | None):
+        """Ajoute un voyage en conservant ou en générant son identifiant."""
 
         clef = voyage_id(voyages=self.voyages, clef=clef, longueur=self.longueur)
         self.voyages[clef] = voyage
 
     def creer_voyage_ui(self, clef):
+        """Ouvre la boîte de création ou d'édition d'un voyage.
+
+        Seule une validation explicite modifie le dictionnaire des voyages ;
+        la suppression est traitée via le résultat de la boîte de dialogue.
+        """
 
         objet = CreerVoyage(
             visites=self.voyages,
@@ -458,9 +495,14 @@ class OngletSelectionnerDestinations(QWidget):
             self.creer_voyage_ui(voyage_identifiant)
 
     def replier_deplier_arbre(self, arbre, replier: bool):
-        arbre.collapseAll() if replier else arbre.expandAll()
+        """Replie ou déplie tous les nœuds d'un arbre."""
+        if replier:
+            arbre.collapseAll()
+        else:
+            arbre.expandAll()
 
     def replier_deplier_arbres(self, replier: bool):
+        """Applique la même action de repli ou de dépliage aux deux arbres."""
 
         self.replier_deplier_arbre(arbre=self.arbre_voyages, replier=replier)
         self.replier_deplier_arbre(arbre=self.arbre_destinations, replier=replier)

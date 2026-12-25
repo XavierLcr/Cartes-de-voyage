@@ -8,7 +8,9 @@
 # 0 -- Initialisation ----------------------------------------------------------
 
 
-import os, gc
+import gc
+import os
+
 import pandas as pd
 from _3_Calculs._3_1_creer_carte import cree_gdf_depuis_dicts
 from _3_Calculs import _3_2_creer_graphique
@@ -35,13 +37,36 @@ def lister_cartes_a_publier(
     granularite_objectif: int,
     perimetre_geo: str | list | set | None = None,
 ):
+    """Sélectionne les cartes à produire à partir des destinations visitées.
+
+    Les destinations des granularités 1 et 2 sont combinées, puis éventuellement
+    restreintes à ``perimetre_geo``. Le résultat associe le nom traduit de chaque
+    carte à la liste de ses pays ; la carte du monde est associée à ``None``.
+
+    Args:
+        regroupements_pays_ref (dict): Regroupements de pays et leurs catégories.
+        continents_ref (dict): Pays appartenant à chaque continent.
+        traductions_ref (dict): Référentiel des traductions des noms.
+        langue (str): Langue des noms de cartes.
+        pays (bool): Indique si les cartes de pays ou de regroupements sont ajoutées.
+        monde (bool): Indique si la carte du monde doit être ajoutée.
+        continents (list | None): Continents à ajouter, ou None pour les exclure.
+        voyages (dict): Voyages permettant de déterminer les destinations visitées.
+        sortir_cartes_granu_inf (bool): Autorise les cartes d’une granularité inférieure.
+        granularite_objectif (int): Granularité cible des cartes.
+        perimetre_geo (str | list | set | None): Périmètre optionnel limitant les destinations.
+
+    Returns:
+        dict: Cartes à produire, ou un dictionnaire vide si aucune destination
+            ne correspond.
+    """
 
     # Pays visités
     pays_visites_regions = set(
-        voyages_vers_destinations_une_granu(dict_voyages=voyages, clef="granu_1").keys()
+        voyages_vers_destinations_une_granu(dict_voyages=voyages, clef="granu_1")
     )
     pays_visites_departements = set(
-        voyages_vers_destinations_une_granu(dict_voyages=voyages, clef="granu_2").keys()
+        voyages_vers_destinations_une_granu(dict_voyages=voyages, clef="granu_2")
     )
 
     if perimetre_geo is not None:
@@ -55,6 +80,7 @@ def lister_cartes_a_publier(
         pays_visites_regions = pays_visites_regions & perimetre_geo
         pays_visites_departements = pays_visites_departements & perimetre_geo
 
+    # Union des destinations visitées aux deux granularités.
     pays_visites = pays_visites_regions | pays_visites_departements
 
     # Renvoi vide si aucun pays
@@ -64,7 +90,7 @@ def lister_cartes_a_publier(
     # Initialisation du résultat
     dict_temp = {}
 
-    # Ajout de la carte du monde
+    # Ajout de la carte du monde ; None indique l’absence de filtre pays.
     if monde:
         dict_temp[
             traduire_pays(referentiel=traductions_ref, pays="World Map", langue=langue)
@@ -84,14 +110,14 @@ def lister_cartes_a_publier(
             # Continent souhaité
             if cont in continents:
 
-                # Pays visité
-                if len(set(pays_visites) & set(cont_pays)) >= 1:
+                # Au moins un pays visité appartient au continent.
+                if not pays_visites.isdisjoint(cont_pays):
 
                     # Pays à la bonne granularité
                     if (
                         sortir_cartes_granu_inf
                         or granularite_objectif <= 1
-                        or len(set(pays_visites_departements) & set(cont_pays)) >= 1
+                        or not pays_visites_departements.isdisjoint(cont_pays)
                     ):
 
                         dict_cont[nom_temp] = cont_pays
@@ -99,10 +125,11 @@ def lister_cartes_a_publier(
         dict_temp = dict_temp | reordonner_dict(dictionnaire=dict_cont, clefs=None)
 
     # Ajout des pays ou regroupements de pays (si souhaité)
+    # Sans cartes de granularité inférieure, utilise les destinations de niveau 2.
     if granularite_objectif >= 2 and sortir_cartes_granu_inf == False:
         pays_visites = pays_visites_departements.copy()
 
-    if pays and len(pays_visites) > 0:
+    if pays and pays_visites:
 
         dict_pays = {}
         for pays_temp in pays_visites:
@@ -110,7 +137,7 @@ def lister_cartes_a_publier(
             inclus = False
 
             # Le pays est présent dans un regroupement
-            for clef, val in regroupements_pays_ref.items():
+            for val in regroupements_pays_ref.values():
 
                 pays_regroup = val.get("liste")
                 nom_regroup = traduire_pays(
@@ -151,6 +178,21 @@ def creer_une_carte(
     direction_dossier: str,
     **kwargs,
 ):
+    """Crée une carte image à partir des données géographiques.
+
+    Si ``carte_liste_pays`` est fourni, les données principales et régionales
+    sont restreintes aux pays demandés. Le nom du fichier combine ``carte_nom``,
+    le préfixe facultatif ``individu_nom`` et l’extension ``format``.
+
+    Args:
+        gdf (pd.DataFrame): Données géographiques principales.
+        gdf_0 (pd.DataFrame | None): Données du monde, ou None.
+        gdf_1 (pd.DataFrame | None): Données des régions, ou None.
+        gdf_eau (pd.DataFrame | None): Données des plans d’eau, ou None.
+        direction_dossier (str): Dossier de destination de l’image.
+        **kwargs: Options de nommage, de style, d’affichage, de reprojection
+            et d’envoi transmises à la création graphique.
+    """
 
     # Périmètre de la carte
     carte_nom = kwargs.get("carte_nom", None)
@@ -210,16 +252,17 @@ def creer_une_carte(
         None,
     )
 
+    # Restreint les données aux pays demandés avant le tracé.
     if carte_liste_pays:
         gdf = gdf[gdf["Pays"].isin(carte_liste_pays)]
         gdf_1 = gdf_1[gdf_1["name_0"].isin(carte_liste_pays)]
 
-    # Création du nom de la carte
+    # Création du nom de la carte, avec « Temp » comme nom de secours.
     if not carte_nom:
         carte_nom = "Temp"
 
     if individu_nom:
-        carte_nom = f"{individu_nom} – { carte_nom}"
+        carte_nom = f"{individu_nom} – {carte_nom}"
 
     carte_nom = f"{carte_nom}.{format}"
 
@@ -264,6 +307,25 @@ def creer_multiples_cartes(
     direction_dossier,
     **kwargs,
 ):
+    """Crée successivement les cartes décrites dans ``dict_cartes``.
+
+    La table des visites est construite une seule fois, puis ``creer_une_carte``
+    est appelée pour chaque entrée. Le dictionnaire associe un nom de carte à
+    sa liste de pays ; ``None`` désigne la carte du monde.
+
+    Args:
+        liste_dfs (list): Données géographiques utilisées pour les cartes.
+        liste_dicts (list): Dictionnaires sources des visites.
+        gdf_eau (pd.DataFrame | None): Données des plans d’eau, ou None.
+        granularite_visite (int): Granularité des destinations visitées.
+        granularite_reste (int): Granularité du reste des données.
+        dict_cartes (dict): Cartes à produire et leurs listes de pays.
+        direction_dossier: Dossier racine de destination.
+        **kwargs: Options transmises à ``creer_une_carte``. Les options
+            ``tracker`` (avec une méthode ``notify``) et
+            ``ouvrir_dossier_stockage`` pilotent respectivement les notifications
+            et l’ouverture du dossier de résultats.
+    """
 
     # Table des visites
     df_temp = cree_gdf_depuis_dicts(
@@ -277,12 +339,13 @@ def creer_multiples_cartes(
     tracker = kwargs.get("tracker", None)
     ouvrir_dossier_stockage = kwargs.get("ouvrir_dossier_stockage", False)
 
-    # Pays à reprojeter
+    # Pays pour lesquels la reprojection est activée automatiquement.
     pays_reprojection = ["Russia", "United States"]
 
-    # Itération sur les cartes à publier
-    for i, (nom, liste_pays) in enumerate(dict_cartes.items(), start=1):
+    # Itération sur les cartes à publier, dans l’ordre du dictionnaire.
+    for nom, liste_pays in dict_cartes.items():
 
+        # Signale la carte en cours de production.
         if tracker:
             tracker.notify(f"{nom}")
 
@@ -291,7 +354,7 @@ def creer_multiples_cartes(
             gdf_0=liste_dfs[0],
             gdf_1=liste_dfs[1],
             gdf_eau=gdf_eau,
-            # Absence de dossier additionnel pour la Carte du monde
+            # La carte du monde reste à la racine ; les autres ont leur sous-dossier.
             direction_dossier=(
                 direction_dossier
                 if liste_pays is None
@@ -299,10 +362,13 @@ def creer_multiples_cartes(
             ),
             carte_nom=nom,
             carte_liste_pays=liste_pays,
-            reprojeter=len(set(liste_pays or []) & set(pays_reprojection)) > 0,
+            # Reprojeter si la carte contient l’un de ces pays ; la liste vide
+            # gère le cas de la carte du monde.
+            reprojeter=not set(liste_pays or []).isdisjoint(pays_reprojection),
             **kwargs,
         )
 
+        # Force le ramasse-miettes après chaque carte.
         gc.collect()
 
     # Ouverture du dossier des résultats

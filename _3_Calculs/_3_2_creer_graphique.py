@@ -8,7 +8,11 @@
 # 0 -- Initialisation ----------------------------------------------------------
 
 
-import os, json, textwrap, colorsys
+import colorsys
+import json
+import os
+import textwrap
+
 import numpy as np
 import matplotlib.pyplot as plt
 from shapely.geometry import box
@@ -30,6 +34,11 @@ from _3_Calculs._3_3_envoyer_email import envoyer_email_avec_piece_jointe_smtp
 
 
 def renvoyer_limites_carte(gdf, marge):
+    """Calcule les limites de la carte en élargissant les bornes du GeoDataFrame.
+
+    La marge est exprimée en fraction de la largeur ou de la hauteur totale.
+    Le retour est dans l'ordre ``(xmin, xmax, ymin, ymax)``.
+    """
 
     xmin_temp, ymin_temp, xmax_temp, ymax_temp = gdf.total_bounds
     xmin = xmin_temp - marge * (xmax_temp - xmin_temp)
@@ -87,6 +96,11 @@ def minmax_lon_wrap(gdf, minimum):
 
 
 def selectionner_lieux(gdf, gdf_ref, extreme, marge):
+    """Filtre les géométries selon la zone visible de la carte de référence.
+
+    Si ``gdf`` est ``None``, le résultat est inchangé. Si ``extreme`` est vrai,
+    deux zones sont conservées de part et d'autre de la ligne de changement de date.
+    """
 
     minx, maxx, miny, maxy = renvoyer_limites_carte(gdf=gdf_ref, marge=marge)
 
@@ -115,6 +129,12 @@ def selectionner_lieux(gdf, gdf_ref, extreme, marge):
 
 
 def creer_nom_fichier(chemin: str, nom: str, max_cartes: int | None):
+    """Prépare le répertoire et renvoie un nom de fichier image disponible.
+
+    Si ``max_cartes`` est défini, supprime le fichier image le plus ancien parmi
+    les formats reconnus lorsque la limite est atteinte. En cas de collision,
+    ajoute un numéro entre parenthèses avant l'extension.
+    """
 
     # Crée la direction de sauvegarde du résultat si nécessaire
     if not os.path.exists(chemin):
@@ -156,7 +176,7 @@ def creer_nom_fichier(chemin: str, nom: str, max_cartes: int | None):
     compteur = 2
     while os.path.exists(nom):
         nom = f"{nom_simple} ({compteur}){type_fichier}"
-        compteur = compteur + 1
+        compteur += 1
 
     return nom
 
@@ -165,6 +185,12 @@ def creer_nom_fichier(chemin: str, nom: str, max_cartes: int | None):
 
 
 def renvoyer_metadonnees(nom: str, **kwargs) -> dict | None:
+    """Construit les métadonnées à associer à un fichier image ou PDF.
+
+    Renvoie ``None`` pour les extensions non prises en charge. Les paramètres
+    ``theme``, ``teintes``, ``qualite`` et ``granularite`` sont formatés
+    spécifiquement ; les autres arguments sont ajoutés tels quels.
+    """
 
     if os.path.splitext(nom)[1].strip(". ") not in [
         "png",
@@ -277,11 +303,11 @@ def reprojeter_gdf(gdf, type_proj: str, centre=None):
     projections = {
         "mercator": "EPSG:3395",
         "wgs84": "EPSG:4326",
-        "arctic_ps": f"EPSG:3995",
-        "antarctic_ps": f"EPSG:3786",
+        "arctic_ps": "EPSG:3995",
+        "antarctic_ps": "EPSG:3786",
     }
 
-    # Reprojeter et renvoyer
+    # Reprojeter et renvoyer ; WGS84 sert de valeur par défaut si la clé est absente
     return gdf.copy().to_crs(projections.get(type_proj, "wgs84"))
 
 
@@ -292,6 +318,10 @@ def reprojeter_gdf(gdf, type_proj: str, centre=None):
 
 
 def point_isolement(geom):
+    """Renvoie un point intérieur représentant une géométrie.
+
+    Pour un multipolygone, seule la partie de plus grande surface est utilisée.
+    """
     if geom.geom_type == "MultiPolygon":
         geom = max(geom.geoms, key=lambda g: g.area)
 
@@ -412,6 +442,11 @@ def attribuer_couleur_une_ligne(
     couleur_non_visites: str,
     chemin: str,
 ):
+    """Détermine la couleur d'une ligne selon sa visite et son drapeau.
+
+    Les territoires non visités utilisent ``couleur_non_visites``. Pour les
+    territoires visités, ``couleur_pays`` sélectionne la règle de couleur.
+    """
 
     # Territoire non visité
     if ligne["visite"] == False:
@@ -423,6 +458,7 @@ def attribuer_couleur_une_ligne(
 
     # On évite le blanc
     if couleur is not None:
+        # Bornage des tentatives lorsque la couleur extraite est blanche
         i = 0
         while couleur == "#FFFFFF" and i < 100:
             couleur = couleur_depuis_drapeau(drapeau)
@@ -466,6 +502,11 @@ def ajouter_couleurs(
     couleur_pays: int,
     chemin: str,
 ):
+    """Ajoute la colonne ``couleur`` à chaque ligne du GeoDataFrame.
+
+    La couleur de la Caspian Sea est ensuite remplacée par ``couleur_de_fond``.
+    Renvoie le GeoDataFrame modifié.
+    """
 
     # On ajoute la couleur de chaque ligne
     gdf["couleur"] = gdf.apply(
@@ -685,6 +726,7 @@ def creer_image_carte(
 
     if reprojeter:
         image = Image.open(nom_fig)
+        # Choisit le sens de rotation à partir de la longitude centrale
         image = image.rotate(90 * (2 * (centre[0] < 0) - 1), expand=True)
         image.save(nom_fig)
 

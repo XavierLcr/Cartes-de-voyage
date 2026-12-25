@@ -33,8 +33,9 @@ def creer_base_une_granularite(
         liste_destinations : le dictionnaire des destinations à ce niveau de granularité.
         granularite : le niveau de granularité souhaité (entre 0 et 5).
 
-    Returns :
-        La base geopandas au bon avec les bonnes frontières
+    Returns:
+        GeoDataFrame avec les colonnes ``Pays``, ``subdivision``, ``visite``,
+        ``geometry`` et ``Granu``.
     """
 
     return (
@@ -68,6 +69,24 @@ def creer_base_double_granularite(
     granularite_obj: int = 1,
     granularite_donnee: int = 1,
 ):
+    """Construit la table des visites à la granularité cible.
+
+    Les destinations dont la valeur est ``None`` sont ignorées. Si la
+    granularité cible est au moins celle des données, la table est construite
+    directement depuis ``df_donnee`` ; sinon, les paires pays/région visitées
+    sont extraites puis appliquées à ``df_obj``.
+
+    Args:
+        df_donnee: GeoDataFrame source des visites.
+        df_obj: GeoDataFrame de la granularité cible.
+        liste_destinations: Dictionnaire associant chaque pays à ses subdivisions visitées.
+        granularite_obj: Granularité de la table cible.
+        granularite_donnee: Granularité de la table source.
+
+    Returns:
+        Une table avec les colonnes ``Pays``, ``subdivision``, ``visite``,
+        ``geometry`` et ``Granu``.
+    """
 
     # Suppression des pays sans régions assorties
     liste_destinations = {k: v for k, v in liste_destinations.items() if v is not None}
@@ -111,6 +130,22 @@ def creer_base_double_granularite(
 def agreger_lieux_constants_une_granu(
     liste_dfs: list, df_visite: pd.DataFrame, granularite: int = 1
 ):
+    """Agrège les territoires dont le statut de visite est constant.
+
+    Pour la granularité demandée, les niveaux plus grossiers sont parcourus.
+    Les groupes dont toutes les subdivisions ont le même statut ``visite``
+    sont regroupés ; les autres lignes sont conservées à leur granularité
+    initiale.
+
+    Args:
+        liste_dfs: Liste des GeoDataFrames de référence, indexés par granularité.
+        df_visite: Table des visites contenant notamment ``Pays``, ``subdivision``,
+            ``visite`` et ``Granu``.
+        granularite: Granularité de départ à agréger.
+
+    Returns:
+        Une table concaténant les territoires agrégés et les visites restantes.
+    """
 
     if granularite == 0:
         return df_visite[df_visite["Granu"] == granularite]
@@ -139,6 +174,7 @@ def agreger_lieux_constants_une_granu(
     df_visite = df_visite.merge(right=df_granu, how="left", on=["Pays", "subdivision"])
 
     # Tentatives d'agrégation
+    # Les niveaux 0 à granularite - 1 sont traités successivement.
     for granu in range(granularite):
 
         # Indicatrice d'agrégation
@@ -214,6 +250,19 @@ def agreger_lieux_constants_une_granu(
 
 
 def agreger_lieux_constants(liste_dfs: list, df_visite: pd.DataFrame):
+    """Agrège les visites pour chaque niveau de granularité.
+
+    La granularité maximale est déduite de la colonne ``Granu``. Pour chaque
+    niveau de zéro à cette valeur, la fonction délègue à
+    ``agreger_lieux_constants_une_granu``, puis réinitialise l'index.
+
+    Args:
+        liste_dfs: Liste des GeoDataFrames de référence par granularité.
+        df_visite: Table des visites à agréger.
+
+    Returns:
+        Une table concaténée avec un index réinitialisé.
+    """
 
     granu_max = df_visite["Granu"].max()
 
@@ -235,23 +284,22 @@ def cree_base_toutes_granularites(
     liste_dicts: list,
     granularite_objectif: int = 1,
 ):
-    r"""
-    Cette fonction génère une base de données combinée à partir de différents niveaux de granularité fournis sous forme de dictionnaires.
-    Chaque niveau de granularité est spécifié par un dictionnaire et une valeur associée à un niveau de granularité.
-    La fonction fusionne les résultats de ces niveaux pour produire un résultat global.
+    """Construit une table combinée à partir des destinations par granularité.
 
-    Paramètres :
-    – df_monde (DataFrame) : DataFrame contenant les données mondiales de base. Cela peut être une table de pays, régions, etc.
-    – liste_dicts (list) : La liste des dictionnaires de pays visités selon la granularité. La position 0 correspond à la granularité 1.
+    Args:
+        liste_dfs: GeoDataFrames de référence indexés par granularité.
+        liste_dicts: Dictionnaires de destinations ; les entrées qui ne sont
+            pas des dictionnaires sont ignorées.
+        granularite_objectif: Granularité cible. Si elle est négative, la
+            granularité maximale renseignée est utilisée.
 
-    Chaque dictionnaire représente un niveau de granularité. Si un dictionnaire est `None`, il est ignoré dans le calcul.
-
-    Retourne :
-    – (DataFrame) : Un DataFrame combiné contenant les résultats de toutes les granularités spécifiées.
+    Returns:
+        DataFrame combinant les résultats de toutes les granularités spécifiées.
     """
 
+    # Numéros et dictionnaires des granularités renseignées
     granu = [i + 1 for i, val in enumerate(liste_dicts) if isinstance(val, dict)]
-    dicos = [val for i, val in enumerate(liste_dicts) if isinstance(val, dict)]
+    dicos = [val for val in liste_dicts if isinstance(val, dict)]
     # Test de cohérence
     assert len(granu) == len(dicos), "Problème."
 
@@ -281,7 +329,7 @@ def cree_base_toutes_granularites(
             )
         )
 
-    if len(pays_reste) > 0:
+    if pays_reste:
 
         resultat = pd.concat(
             [

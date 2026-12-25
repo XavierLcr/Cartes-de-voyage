@@ -13,7 +13,6 @@ import random
 
 from PyQt6.QtCore import QPointF, QRectF, Qt
 from PyQt6.QtGui import (
-    QBrush,
     QColor,
     QLinearGradient,
     QPainter,
@@ -673,204 +672,802 @@ def _monument(painter, fin):
     _minaret(painter, 93.0, 1, fin)
 
 
-# 3 -- Jardin et bassin --------------------------------------------------------
+# 3 -- Placement de la scène --------------------------------------------------
+
+ECHELLE = 0.76  # taille du monument dans la scène
+HORIZON = 67.0  # ligne où commence le jardin
+SOLEIL = QPointF(10, 41)
+
+
+def _placer_monument(painter):
+    painter.translate(50, HORIZON)
+    painter.scale(ECHELLE, ECHELLE)
+    painter.translate(-50, -Y_JARDIN)
+
+
+def _courbe(depart, *segments):
+    chemin = QPainterPath(QPointF(*depart))
+    for s in segments:
+        chemin.cubicTo(*s)
+    return chemin
+
+
+def _arc(x1, y1, cx, cy, x2, y2):
+    chemin = QPainterPath(QPointF(x1, y1))
+    chemin.quadTo(QPointF(cx, cy), QPointF(x2, y2))
+    return chemin
+
+
+def _trait(painter, chemin, couleur, epaisseur):
+    painter.strokePath(chemin, _stylo(QColor(couleur), epaisseur))
+
+
+def _alpha(couleur, a):
+    c = QColor(couleur)
+    c.setAlpha(a)
+    return c
+
+
+def _halo(painter, x, y, rx, ry, couleur):
+    """Tache de lumière ou de brume aux bords fondus."""
+    painter.save()
+    painter.translate(x, y)
+    painter.scale(rx / 10, ry / 10)
+    degrade = QRadialGradient(QPointF(0, 0), 10)
+    degrade.setColorAt(0, couleur)
+    degrade.setColorAt(1, _alpha(couleur, 0))
+    _disque(painter, 0, 0, 10, 10, degrade)
+    painter.restore()
+
+
+# 4 -- Ciel et lointains -------------------------------------------------------
+
+
+def _nuage(painter, x, y, e, graine):
+    alea = random.Random(graine)
+    chemin = QPainterPath()
+    chemin.setFillRule(Qt.FillRule.WindingFill)
+    for i in range(11):
+        dx = (i - 5) * 2.1 * e
+        r = (3.3 - abs(i - 5) * 0.42) * e * alea.uniform(0.8, 1.25)
+        chemin.addEllipse(QPointF(x + dx, y - r * 0.55), r, r)
+    base = QPainterPath()
+    base.addRect(QRectF(x - 20 * e, y - 12 * e, 40 * e, 12 * e))
+    chemin = chemin.simplified().intersected(base)
+    painter.fillPath(
+        chemin,
+        _degrade(
+            0, y - 6 * e, 0, y, QColor("#FFF1E6"), QColor("#F6B9B0"), QColor("#A989B6")
+        ),
+    )
+    lumiere = chemin.subtracted(chemin.translated(0.7 * e, 0.7 * e))
+    painter.fillPath(lumiere, _alpha("#FFE3A6", 220))
+
+
+def _ciel(painter):
+    painter.fillRect(
+        QRectF(0, 0, 100, HORIZON),
+        _degrade(
+            0,
+            0,
+            0,
+            HORIZON,
+            QColor("#35528F"),
+            QColor("#6F78B0"),
+            QColor("#C793B4"),
+            QColor("#F6B197"),
+            QColor("#FFE0A3"),
+        ),
+    )
+    sx, sy = SOLEIL.x(), SOLEIL.y()
+    _halo(painter, sx, sy, 58, 46, _alpha("#FFD27A", 180))
+    for i in range(18):  # rayons
+        a = math.radians(i * 20 + 4)
+        l = 66 if i % 2 else 46
+        _polygone(
+            painter,
+            [
+                (sx, sy),
+                (sx + l * math.cos(a - 0.045), sy + l * math.sin(a - 0.045)),
+                (sx + l * math.cos(a + 0.045), sy + l * math.sin(a + 0.045)),
+            ],
+            _alpha("#FFF0C4", 22),
+        )
+    _halo(painter, sx, sy, 15, 15, _alpha("#FFF3BF", 240))
+    _disque(painter, sx, sy, 5.6, 5.6, QColor("#FFF8DA"))
+
+    for x, y, e, graine in (
+        (33, 17, 0.6, 4),
+        (94, 40, 0.85, 9),
+        (70, 13, 0.45, 2),
+        (5, 29, 0.55, 6),
+        (27, 46, 0.7, 12),
+        (80, 52, 0.6, 3),
+    ):
+        _nuage(painter, x, y, e, graine)
+    for x, y, l in ((17, 34, 26), (68, 30, 24), (62, 44, 34), (0, 52, 30)):
+        _trait(
+            painter,
+            _arc(x, y, x + l / 2, y - 1.2, x + l, y),
+            _alpha("#FFF0D2", 130),
+            0.6,
+        )
+
+    for x, y, e in (
+        (31, 25, 1.0),
+        (36, 28, 0.7),
+        (27, 30, 0.55),
+        (68, 22, 0.8),
+        (72, 25, 0.55),
+        (35, 21, 0.45),
+    ):
+        _trait(
+            painter,
+            _arc(x - 2.6 * e, y, x - 1.2 * e, y - 1.8 * e, x, y),
+            "#3A3458",
+            0.45 * e,
+        )
+        _trait(
+            painter,
+            _arc(x, y, x + 1.2 * e, y - 1.8 * e, x + 2.6 * e, y),
+            "#3A3458",
+            0.45 * e,
+        )
+
+
+def _feuillage(painter, x, y, rx, ry, nombre, alea, teintes):
+    """Masse de petites touffes, plus claires en haut à gauche."""
+    points = []
+    while len(points) < nombre:
+        u, v = alea.uniform(-1, 1), alea.uniform(-1, 1)
+        if u * u + v * v <= 1:
+            points.append((u, v))
+    for u, v in sorted(points, key=lambda p: p[1]):
+        r = alea.uniform(0.55, 1.05) * min(rx, ry) * 0.3
+        sombre, clair = alea.choice(teintes)
+        px, py = x + u * rx, y + v * ry
+        _disque(painter, px, py, r, r * 0.85, QColor(sombre))
+        _disque(painter, px - r * 0.25, py - r * 0.3, r * 0.6, r * 0.5, QColor(clair))
+
+
+def _pavillon_gres(painter, cx, fin):
+    """Mosquée (à gauche) et son double, le jawab (à droite)."""
+    base = HORIZON - 1
+    for dx, l, h in ((-5.8, 2.9, 5.0), (5.8, 2.9, 5.0), (0, 4.4, 7.8)):
+        y = base - 11.5 - (1.6 if dx == 0 else 0)
+        _rect(painter, cx + dx - l * 0.75, y - 1.2, l * 1.5, 2.6, QColor("#C9876C"))
+        _forme(
+            painter,
+            _bulbe(cx + dx, y - 1.0, l * 0.75, l, h),
+            _degrade(
+                cx + dx - l, 0, cx + dx + l, 0, MARBRE_LUMIERE, MARBRE, MARBRE_PROFOND
+            ),
+            CONTOUR,
+            0.15,
+        )
+        _fleuron(painter, cx + dx, y - 0.8 - h, h * 0.4)
+
+    mur = _degrade(0, base - 11, 0, base, QColor("#C97F63"), GRES_OMBRE)
+    _rect(painter, cx - 10, base - 10.5, 20, 11.5, mur, GRES_OMBRE, 0.2)
+    _rect(painter, cx - 4.8, base - 13.2, 9.6, 14.2, mur, PIERRE, 0.3)
+    _forme(
+        painter,
+        _arc_moghol(cx, base + 1, 7, 11.8),
+        _degrade(0, base - 11, 0, base, QColor("#4B2F3A"), GRES_OMBRE),
+        PIERRE,
+        0.4,
+    )
+    for dx in (-7.4, 7.4):
+        for y in (base - 4.8, base + 0.6):
+            _forme(
+                painter,
+                _arc_moghol(cx + dx, y, 3.2, 4.4),
+                QColor("#6E3F42"),
+                PIERRE,
+                0.25,
+            )
+    for x in (-10, -4.8, 4.8, 10):
+        _guldasta(painter, cx + x, base - 10, base - 14.6)
+
+
+def _lointains(painter, densite, fin):
+    alea = random.Random(17)
+    brume = (("#7C7F93", "#9A97A6"), ("#6F7A88", "#8E93A0"))
+    for x in range(0, 101, 5):
+        _feuillage(
+            painter,
+            x,
+            HORIZON - 4 + alea.uniform(-1.5, 1),
+            4.5,
+            4,
+            int(30 * densite) + 8,
+            alea,
+            brume,
+        )
+
+    _pavillon_gres(painter, 9, fin)
+    _pavillon_gres(painter, 91, fin)
+
+    verts = (("#2C4F3C", "#5F7F47"), ("#35583A", "#81924A"), ("#213F38", "#46694A"))
+    for x, y, rx, ry in (
+        (0, 63, 5, 6),
+        (17, 63.5, 4.5, 4.5),
+        (22, 65, 3.5, 3),
+        (100, 63, 5, 6),
+        (83, 63.5, 4.5, 4.5),
+        (78, 65, 3.5, 3),
+    ):
+        _feuillage(painter, x, y, rx, ry, int(75 * densite) + 14, alea, verts)
+
+    _halo(painter, 50, HORIZON - 5, 62, 6, _alpha("#FFE9DC", 150))
+
+
+# 5 -- Jardin et bassin --------------------------------------------------------
+
+
+def _bord_bassin(y):
+    """Abscisse du bord gauche de l'eau à la hauteur y."""
+    return 43.0 - 24.0 * (y - HORIZON) / (101 - HORIZON)
 
 
 def _cypres(painter, x, base, hauteur, largeur):
     _disque(
         painter,
-        x + largeur * 0.3,
+        x + largeur * 0.4,
         base,
-        largeur * 0.75,
-        largeur * 0.2,
-        QColor(40, 60, 40, 70),
+        largeur * 0.9,
+        largeur * 0.22,
+        QColor(30, 50, 35, 80),
     )
     _rect(painter, x - 0.2, base - 0.9, 0.4, 0.9, GRES_OMBRE)
-
-    arbre = QPainterPath(QPointF(x, base - hauteur))
-    arbre.cubicTo(
-        x + largeur * 0.65,
-        base - hauteur * 0.55,
-        x + largeur * 0.70,
-        base - 0.6,
-        x,
-        base - 0.6,
-    )
-    arbre.cubicTo(
-        x - largeur * 0.70,
-        base - 0.6,
-        x - largeur * 0.65,
-        base - hauteur * 0.55,
-        x,
-        base - hauteur,
+    arbre = _courbe(
+        (x, base - hauteur),
+        (
+            x + largeur * 0.65,
+            base - hauteur * 0.55,
+            x + largeur * 0.70,
+            base - 0.6,
+            x,
+            base - 0.6,
+        ),
+        (
+            x - largeur * 0.70,
+            base - 0.6,
+            x - largeur * 0.65,
+            base - hauteur * 0.55,
+            x,
+            base - hauteur,
+        ),
     )
     _forme(
         painter,
         arbre,
-        _degrade(x - largeur / 2, 0, x + largeur / 2, 0, CYPRES_LUMIERE, CYPRES),
+        _degrade(
+            x - largeur / 2,
+            0,
+            x + largeur / 2,
+            0,
+            QColor("#7C9455"),
+            CYPRES,
+            QColor("#22402F"),
+        ),
+    )
+    alea = random.Random(int(x * 10))
+    for _ in range(int(largeur * 7)):
+        t = alea.uniform(0.12, 0.92)
+        demi = largeur * 0.4 * math.sin(math.pi * min(0.95, t * 0.8 + 0.15))
+        px = x + alea.uniform(-demi, demi)
+        py = base - hauteur * (1 - t)
+        _ligne(
+            painter,
+            px,
+            py,
+            px - 0.25,
+            py + 0.8,
+            _alpha("#A9B86A" if px < x else "#16302A", 150),
+            0.25,
+        )
+
+
+def _jardin(painter, densite, fin):
+    painter.fillRect(
+        QRectF(0, HORIZON, 100, 101 - HORIZON),
+        _degrade(
+            0, HORIZON, 0, 101, QColor("#8F9E66"), QColor("#5E8A4C"), QColor("#2F6141")
+        ),
     )
 
+    # Brins d'herbe
+    alea = random.Random(3)
+    for _ in range(int(500 * densite) + 60):
+        y = HORIZON + alea.random() * 34
+        x = alea.uniform(0, 100)
+        h = 0.3 + (y - HORIZON) * 0.035
+        _ligne(
+            painter,
+            x,
+            y,
+            x + alea.uniform(-0.3, 0.3),
+            y - h,
+            _alpha(alea.choice(("#B9C873", "#295236", "#7FA557")), 140),
+            0.2,
+        )
 
-def _jardin(painter, fin):
-
-    # Pelouses
+    # Allées en grès, margelle en marbre
+    haut, bas = HORIZON, 101.0
+    g0, g1 = _bord_bassin(haut), _bord_bassin(bas)
     _polygone(
         painter,
-        [(2, Y_JARDIN), (98, Y_JARDIN), (100, 99.5), (0, 99.5)],
-        _degrade(0, Y_JARDIN, 0, 99.5, PELOUSE_OMBRE, PELOUSE),
+        [(g0 - 4, haut), (104 - g0, haut), (108 - g1, bas), (g1 - 8, bas)],
+        _degrade(0, haut, 0, bas, QColor("#D29A7C"), GRES),
+        GRES_OMBRE,
     )
-
-    # Margelle puis eau, en perspective
     _polygone(
         painter,
-        [(40.5, Y_JARDIN), (59.5, Y_JARDIN), (80, 99.8), (20, 99.8)],
+        [(g0 - 1.2, haut), (101.2 - g0, haut), (102.5 - g1, bas), (g1 - 2.5, bas)],
         PIERRE,
         CONTOUR,
-        0.18,
     )
-    points = [(42.2, 79.0), (57.8, 79.0), (76.8, 98.8), (23.2, 98.8)]
+    if fin:  # dallage des allées
+        y = haut + 1.5
+        while y < bas:
+            for s in (-1, 1):
+                x1 = 50 + s * (50 - _bord_bassin(y) + 1.6)
+                x2 = x1 + s * (1.8 + 0.09 * (y - haut))
+                _ligne(painter, x1, y, x2, y, _alpha(GRES_OMBRE, 170), 0.2)
+            y += 1.3 + (y - haut) * 0.09
+
+    points = [(g0, haut + 0.4), (100 - g0, haut + 0.4), (100 - g1, bas), (g1, bas)]
     bassin = QPainterPath()
     bassin.addPolygon(QPolygonF([QPointF(x, y) for x, y in points]))
     bassin.closeSubpath()
-    _forme(painter, bassin, _degrade(0, 79, 0, 99, EAU_HAUT, EAU_BAS))
+    _forme(
+        painter,
+        bassin,
+        _degrade(
+            0, haut, 0, bas, QColor("#FFD9AC"), QColor("#B795B5"), QColor("#3D5C93")
+        ),
+    )
 
-    # Reflet : le monument retourné et comprimé, puis voilé par l'eau
-    k = 0.27
+    # Reflet : le monument retourné, puis voilé par l'eau
+    k = 0.52
     painter.save()
     painter.setClipPath(bassin, Qt.ClipOperation.IntersectClip)
-    painter.translate(0, 79.0 + Y_JARDIN * k)
+    painter.translate(0, HORIZON + 0.4 + HORIZON * k)
     painter.scale(1, -k)
+    _placer_monument(painter)
     _monument(painter, False)
     painter.restore()
+    _forme(
+        painter,
+        bassin,
+        _degrade(
+            0,
+            haut,
+            0,
+            bas,
+            _alpha("#E9B9A8", 70),
+            _alpha("#6C79AA", 120),
+            _alpha("#1F4470", 165),
+        ),
+    )
 
-    voile_haut = QColor(EAU_HAUT)
-    voile_haut.setAlpha(105)
-    voile_bas = QColor(EAU_BAS)
-    voile_bas.setAlpha(170)
-    _forme(painter, bassin, _degrade(0, 79, 0, 99, voile_haut, voile_bas))
+    # Rides, puis éclats de lumière
+    painter.save()
+    painter.setClipPath(bassin, Qt.ClipOperation.IntersectClip)
+    alea = random.Random(5)
+    for _ in range(int(130 * densite) + 20):
+        y = haut + 2 + alea.random() * 32
+        x = alea.uniform(18, 82)
+        l = alea.uniform(1, 2 + (y - haut) * 0.2)
+        couleur = alea.choice(("#FFF3DA", "#FFF3DA", "#173657"))
+        _ligne(painter, x, y, x + l, y, _alpha(couleur, 115), 0.15 + (y - haut) * 0.007)
+    painter.restore()
 
-    # Rides à la surface
-    for x, y, l in (
-        (45, 81.5, 6),
-        (52, 84, 5),
-        (37, 87.5, 9),
-        (56, 89.5, 11),
-        (32, 93, 8),
-        (47, 95, 7),
-        (63, 96.5, 9),
-        (28, 97.5, 6),
-    ):
-        _ligne(painter, x, y, x + l, y, QColor(255, 251, 241, 130), 0.3)
-
-    # Allées de cyprès, du fond vers le premier plan
-    for t in (0.06, 0.29, 0.58, 0.93):
-        base = Y_JARDIN + 0.8 + 19.5 * t
-        recul = 19.5 - 20.0 * t + 40.5 - 19.5
-        for s in (-1, 1):
-            x = 50 + s * (50 - recul + 1.8 + 3.2 * t)
-            _cypres(painter, x, base, 4.0 + 8.0 * t, 1.8 + 2.6 * t)
-
-    # Massifs bas aux extrémités du jardin
-    if fin:
-        for x, y, r in ((6, 84, 2.6), (13, 82, 2.0), (87, 82, 2.0), (94, 84, 2.6)):
-            _disque(painter, x, y, r, r * 0.65, CYPRES)
-            _disque(
-                painter, x - r * 0.25, y - r * 0.18, r * 0.6, r * 0.38, CYPRES_LUMIERE
+    # Jets d'eau dans l'axe du bassin
+    for y in (72.5, 77.5, 84.0, 92.5):
+        h = 0.9 + (y - haut) * 0.085
+        _disque(painter, 50, y, h * 0.55, h * 0.12, _alpha("#FFFFFF", 110))
+        for dx in (-0.45, 0, 0.45):
+            _trait(
+                painter,
+                _arc(50, y, 50 + dx * h * 0.6, y - h * 1.5, 50 + dx * h, y - h * 0.4),
+                _alpha("#FFFDF4", 215),
+                0.12 + h * 0.035,
             )
 
+    # Parterres d'œillets d'Inde de part et d'autre des allées
+    alea = random.Random(9)
+    for _ in range(int(520 * densite) + 70):
+        y = HORIZON + 1 + alea.random() * 33
+        s = alea.choice((-1, 1))
+        x = 50 + s * (
+            50
+            - _bord_bassin(y)
+            + 6
+            + (y - HORIZON) * 0.14
+            + alea.uniform(-1, 1) * (0.5 + (y - HORIZON) * 0.045)
+        )
+        r = 0.22 + (y - HORIZON) * 0.013
+        _disque(painter, x, y + r * 0.6, r * 1.3, r, QColor("#2C5937"))
+        _disque(
+            painter,
+            x,
+            y,
+            r,
+            r * 0.8,
+            QColor(
+                alea.choice(("#F28A18", "#FFB51F", "#E4571B", "#FFD84A", "#D93B6B"))
+            ),
+        )
 
-# 4 -- Ciel --------------------------------------------------------------------
-
-
-def _ciel(painter: QPainter, fin: bool):
-    """Ciel clair et lumineux avec dégradé, soleil et nuages."""
-    # Dégradé du ciel (bleu clair en haut, crème lumineux à l'horizon)
-    ciel = QLinearGradient(0, 0, 0, 70)
-    ciel.setColorAt(0.0, QColor("#6E9ED8"))
-    ciel.setColorAt(0.3, QColor("#8AB8E8"))
-    ciel.setColorAt(0.55, QColor("#A8D0F0"))
-    ciel.setColorAt(0.75, QColor("#C8E4F8"))
-    ciel.setColorAt(0.9, QColor("#F0E8D0"))
-    ciel.setColorAt(1.0, QColor("#F8F0E0"))
-    painter.fillRect(QRectF(0, 0, 100, 70), ciel)
-
-    # Soleil levant à l'horizon (lumineux et chaud)
-    painter.save()
-    painter.translate(30, 55)
-    painter.scale(4.5, 4.5)
-    halo = QRadialGradient(QPointF(0, 0), 10)
-    halo.setColorAt(0, QColor(255, 252, 240, 220))
-    halo.setColorAt(0.4, QColor(255, 240, 200, 120))
-    halo.setColorAt(1, QColor(255, 240, 200, 0))
-    painter.setPen(Qt.PenStyle.NoPen)
-    painter.setBrush(halo)
-    painter.drawEllipse(QPointF(0, 0), 10, 10)
-    painter.restore()
-    _disque(painter, 30, 55, 6, 6, QColor("#FFF8E0"))
-    _disque(painter, 30, 55, 4.5, 4.5, QColor("#FFFFFF"))
-    _disque(painter, 30, 55, 3, 3, QColor("#FFFFFF"))
-
-    # Nuages doux et étirés (blancs lumineux)
-    for x, y, l, e, c in (
-        (-5, 15, 35, 1.5, "#FFFFFF"),
-        (50, 10, 40, 1.8, "#F8FCFF"),
-        (15, 25, 30, 1.2, "#F0F8FF"),
-        (60, 20, 35, 1.5, "#F8FCFF"),
-        (30, 35, 25, 1.0, "#FFFFFF"),
-        (70, 30, 30, 1.3, "#F0F8FF"),
+    # Arbres en boule et fleurs blanches sur les pelouses latérales
+    alea = random.Random(23)
+    verts = (("#1F4633", "#4E7A40"), ("#2A5537", "#7C9446"), ("#183A30", "#38634A"))
+    for x, y, r in (
+        (13, 71.5, 2.6),
+        (87, 71.5, 2.6),
+        (4, 74, 4.2),
+        (96, 74, 4.2),
+        (14, 77, 3.0),
+        (86, 77, 3.0),
+        (3, 83, 4.6),
+        (97, 82, 4.6),
     ):
-        forme = QPainterPath(QPointF(x, y))
-        forme.cubicTo(
-            x + l * 0.2, y - e * 1.5,
-            x + l * 0.5, y - e * 1.3,
-            x + l * 0.7, y - e * 0.6,
+        _disque(
+            painter, x + r * 0.5, y + r * 1.25, r * 1.2, r * 0.3, QColor(30, 50, 35, 90)
         )
-        forme.cubicTo(
-            x + l * 0.85, y - e * 1.0,
-            x + l, y - e * 0.3,
-            x + l, y,
+        _ligne(painter, x, y, x, y + r * 1.25, QColor("#5A3B2C"), r * 0.22)
+        _feuillage(painter, x, y, r, r * 0.85, int(70 * densite) + 14, alea, verts)
+        for _ in range(int(14 * densite) + 3):
+            _disque(
+                painter,
+                x + alea.uniform(-0.7, 0.7) * r,
+                y + alea.uniform(-0.6, 0.4) * r,
+                0.22,
+                0.22,
+                QColor("#FFF3DC"),
+            )
+
+    # Allées de cyprès
+    for t in (0.04, 0.16, 0.32, 0.53, 0.80):
+        base = HORIZON + 1.2 + 25 * t
+        for s in (-1, 1):
+            x = 50 + s * (50 - _bord_bassin(base) + 9.5 + 6 * t)
+            _cypres(painter, x, base, 4.0 + 11.0 * t, 1.6 + 3.0 * t)
+
+
+# 6 -- Premier plan ------------------------------------------------------------
+
+
+def _feuille(painter, x, y, angle, longueur, couleur):
+    painter.save()
+    painter.translate(x, y)
+    painter.rotate(angle)
+    l = longueur
+    forme = _courbe(
+        (0, 0),
+        (l * 0.2, -l * 0.36, l * 0.7, -l * 0.28, l, 0),
+        (l * 0.7, l * 0.24, l * 0.2, l * 0.32, 0, 0),
+    )
+    _forme(painter, forme, QColor(couleur))
+    _trait(
+        painter,
+        _arc(0, 0, l * 0.5, -l * 0.05, l * 0.92, 0),
+        _alpha("#C3D97A", 160),
+        0.22,
+    )
+    painter.restore()
+
+
+def _branche(painter, densite):
+    """Branche de manguier et bougainvillier retombant dans l'angle."""
+    _trait(painter, _courbe((103, 5), (92, 5, 85, 2, 73, 4)), "#4A2F2A", 1.3)
+    _trait(painter, _courbe((98, 5), (94, 10, 95, 16, 91, 21)), "#4A2F2A", 0.7)
+    alea = random.Random(27)
+    attaches = [(74 + i * 2.2, 3.6 + math.sin(i) * 0.8) for i in range(13)]
+    attaches += [(97, 8), (95.5, 11), (94.5, 14), (93, 17), (91.5, 20)]
+    for x, y in attaches:
+        for _ in range(3):
+            _feuille(
+                painter,
+                x,
+                y,
+                alea.uniform(20, 165),
+                alea.uniform(3.5, 6.5),
+                alea.choice(("#123F30", "#1D5A36", "#2F7440", "#4C8A3D")),
+            )
+    for cx, cy in ((99, 6), (87, 6.5), (93, 19), (77, 5), (98, 14)):
+        for _ in range(int(14 * densite) + 6):
+            x, y = cx + alea.gauss(0, 1.5), cy + alea.gauss(0, 1.2)
+            couleur = alea.choice(("#D6216F", "#F0448C", "#B5175F", "#FF77A8"))
+            for a in (0, 120, 240):
+                _feuille_petale(painter, x, y, a + alea.uniform(-30, 30), 1.3, couleur)
+            _disque(painter, x, y, 0.22, 0.22, QColor("#FFF2B0"))
+
+
+def _feuille_petale(painter, x, y, angle, longueur, couleur):
+    painter.save()
+    painter.translate(x, y)
+    painter.rotate(angle)
+    l = longueur
+    _forme(
+        painter,
+        _courbe(
+            (0, 0),
+            (l * 0.2, -l * 0.6, l * 0.8, -l * 0.5, l, 0),
+            (l * 0.8, l * 0.5, l * 0.2, l * 0.6, 0, 0),
+        ),
+        QColor(couleur),
+    )
+    painter.restore()
+
+
+def _nenuphar(painter, x, y, rx):
+    ry = rx * 0.36
+    chemin = QPainterPath(QPointF(x, y))
+    chemin.arcTo(QRectF(x - rx, y - ry, 2 * rx, 2 * ry), 115, 330)
+    chemin.closeSubpath()
+    _forme(
+        painter,
+        chemin,
+        _degrade(x - rx, y - ry, x + rx, y + ry, QColor("#6FA64A"), QColor("#1F5B3D")),
+        QColor("#A8C968"),
+        0.22,
+    )
+    for dx, dy in ((-0.7, 0.1), (-0.35, 0.65), (0.3, 0.7), (0.72, 0.1), (0.45, -0.55)):
+        _ligne(painter, x, y, x + dx * rx, y + dy * ry, _alpha("#C9DE8C", 120), 0.18)
+
+
+def _lotus_rose(painter, x, y, r):
+    """Lotus, fleur nationale de l'Inde."""
+
+    def petale(angle, l, largeur, couleur):
+        painter.save()
+        painter.translate(x, y)
+        painter.rotate(angle)
+        forme = _courbe(
+            (0, 0),
+            (-largeur, -l * 0.25, -largeur * 0.75, -l * 0.7, 0, -l),
+            (largeur * 0.75, -l * 0.7, largeur, -l * 0.25, 0, 0),
         )
-        forme.cubicTo(
-            x + l * 0.7, y + e * 0.3,
-            x + l * 0.3, y + e * 0.4,
-            x, y,
+        _forme(
+            painter,
+            forme,
+            _degrade(
+                0, -l, 0, 0, QColor(couleur), QColor("#FFC9DA"), QColor("#FFF4E4")
+            ),
+            _alpha("#B73F74", 170),
+            0.18,
         )
-        forme.closeSubpath()
-        painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(QColor(c))
-        painter.drawPath(forme)
-        # Ombre douce du nuage
-        ombre = forme.translated(0.3, 0.5)
-        painter.setBrush(QColor(200, 216, 232, 60))
-        painter.drawPath(forme.subtracted(ombre))
+        painter.restore()
 
-    # Oiseaux lointains
-    for x, y, e in ((20, 18, 0.4), (35, 14, 0.35), (82, 22, 0.3)):
-        _ligne(painter, x - 1.5 * e, y, x, y - 1.0 * e, QColor("#FFFFFF"), 0.25 * e)
-        _ligne(painter, x, y - 1.0 * e, x + 1.5 * e, y, QColor("#FFFFFF"), 0.25 * e)
+    for a in (-80, 80, -55, 55):
+        petale(a, r * 1.05, r * 0.38, "#D9477F")
+    for a in (-30, 30, 0):
+        petale(a, r * 1.2, r * 0.42, "#E8598F")
+    _disque(painter, x, y - r * 0.38, r * 0.26, r * 0.16, QColor("#FFD34D"))
+    for a in (-60, 60, -22, 22):
+        petale(a, r * 0.75, r * 0.34, "#F27BA6")
 
 
-# 5 -- Fonction de création du dessin ------------------------------------------
+def _coin_aux_lotus(painter):
+    eau = _courbe((-2, 85), (10, 83, 27, 89, 29, 102))
+    eau.lineTo(-2, 102)
+    eau.closeSubpath()
+    _forme(
+        painter,
+        eau,
+        _degrade(0, 84, 0, 101, QColor("#6D86A8"), QColor("#173C52")),
+        PIERRE,
+        1.3,
+    )
+    for x, y, rx in ((6, 89, 4.6), (18, 92, 5.0), (5, 97.5, 6.0), (21, 98.5, 4.4)):
+        _nenuphar(painter, x, y, rx)
+    _ligne(painter, 22, 92, 22.5, 87.5, QColor("#3F7A45"), 0.6)
+    _forme(
+        painter,
+        _bulbe(22.5, 88, 0.7, 1.5, 4.0),
+        _degrade(21, 0, 24, 0, QColor("#FF9BBE"), QColor("#C73D74")),
+    )
+    _lotus_rose(painter, 9, 92, 5.4)
+    _lotus_rose(painter, 17.5, 97.5, 3.8)
 
 
-def draw_india_icon(painter: QPainter, centre: QPointF, taille: float):
+def _oeil_de_plume(painter, x, y, r, angle):
+    painter.save()
+    painter.translate(x, y)
+    painter.rotate(angle)
+    _disque(painter, 0, 0, r * 1.3, r, QColor("#B7A23E"))
+    _disque(painter, 0, 0, r * 0.98, r * 0.76, QColor("#2F9C7A"))
+    _disque(painter, -r * 0.1, 0, r * 0.66, r * 0.54, QColor("#C9822E"))
+    _disque(painter, -r * 0.2, 0, r * 0.42, r * 0.38, QColor("#14A0C8"))
+    _disque(painter, -r * 0.3, 0, r * 0.23, r * 0.23, QColor("#14235A"))
+    painter.restore()
+
+
+def _paon(painter, densite):
+    """Paon bleu, oiseau national de l'Inde, perché sur une balustrade."""
+
+    # Balustrade en grès ajouré
+    _rect(painter, 68, 93, 34, 9, _degrade(0, 93, 0, 101, GRES, GRES_OMBRE))
+    for i in range(7):
+        x = 71 + i * 4.8
+        _forme(painter, _arc_moghol(x, 101, 3.2, 6.2), QColor("#5F3540"), PIERRE, 0.25)
+        _ligne(painter, x, 96, x, 101, PIERRE, 0.2)
+        _ligne(painter, x - 1.5, 98.5, x + 1.5, 98.5, PIERRE, 0.2)
+    _rect(painter, 66.5, 91.6, 36, 1.8, PIERRE, CONTOUR)
+
+    # Pattes
+    for x in (80.0, 83.5):
+        _ligne(painter, x + 0.6, 87, x, 91.4, QColor("#A8917A"), 0.7)
+        for dx in (-1.5, -0.6, 1.0):
+            _ligne(painter, x, 91.2, x + dx, 92, QColor("#A8917A"), 0.35)
+
+    # Traîne : une nappe puis des plumes ocellées
+    traine = _courbe((82, 80), (91, 79, 97, 84, 103, 90))
+    traine.lineTo(103, 102)
+    traine.cubicTo(98, 103, 93, 102, 91, 99)
+    traine.cubicTo(89, 93, 86, 89, 82, 87)
+    traine.closeSubpath()
+    _forme(
+        painter,
+        traine,
+        _degrade(
+            82, 80, 100, 101, QColor("#176C73"), QColor("#2C7A45"), QColor("#14483C")
+        ),
+    )
+    painter.save()
+    painter.setClipPath(traine, Qt.ClipOperation.IntersectClip)
+    alea = random.Random(41)
+    for _ in range(int(170 * densite) + 40):
+        x, y = alea.uniform(82, 101), alea.uniform(79, 101)
+        _trait(
+            painter,
+            _arc(x, y, x + 2.4, y + 0.6, x + 4, y + 3.2),
+            alea.choice(("#4FA65A", "#1C8C86", "#8FA83E", "#0F3B46")),
+            0.3,
+        )
+    painter.restore()
+    for x, y, r in (
+        (89.5, 83.5, 1.25),
+        (94, 85.5, 1.35),
+        (98.5, 89, 1.4),
+        (89, 88.5, 1.35),
+        (93.5, 90.5, 1.5),
+        (98, 94.5, 1.6),
+        (92.5, 95.5, 1.55),
+        (96.5, 99, 1.7),
+    ):
+        _oeil_de_plume(painter, x, y, r, 42)
+
+    # Corps
+    corps = _courbe((76, 79), (76, 87, 84, 90.5, 88, 86), (90, 82, 84, 77.5, 79, 78))
+    corps.closeSubpath()
+    _forme(
+        painter,
+        corps,
+        _degrade(
+            76, 78, 87, 89, QColor("#1E78C8"), QColor("#14489A"), QColor("#123A5E")
+        ),
+    )
+    aile = _courbe((80, 81), (85, 79, 91, 82.5, 93, 87.5), (87, 88.5, 81, 86.5, 80, 81))
+    _forme(
+        painter, aile, _degrade(80, 80, 92, 88, QColor("#D9C79E"), QColor("#8C6A45"))
+    )
+    painter.save()
+    painter.setClipPath(aile, Qt.ClipOperation.IntersectClip)
+    for i in range(9):
+        x = 80 + i * 1.5
+        _trait(
+            painter, _arc(x, 79, x + 1.6, 83, x - 0.4, 89), _alpha("#3D2C22", 190), 0.45
+        )
+    painter.restore()
+
+    # Cou en S
+    cou = _courbe((76.5, 82), (73.5, 78, 77.5, 75, 74.6, 70.6))
+    cou.cubicTo(75.5, 68.6, 78.2, 69.2, 77.8, 71.4)
+    cou.cubicTo(79.8, 75, 78.2, 77.5, 82, 80.5)
+    cou.cubicTo(81, 84, 78, 84, 76.5, 82)
+    _forme(
+        painter,
+        cou,
+        _degrade(74, 0, 80, 0, QColor("#22A0D8"), QColor("#1553B0"), QColor("#12306E")),
+    )
+    for i in range(int(22 * densite) + 6):
+        x = 76.2 + (i % 3) * 1.1 + (i // 6) * 0.2
+        y = 73 + (i % 8) * 1.15
+        _trait(
+            painter,
+            _arc(x - 0.5, y, x, y + 0.7, x + 0.5, y),
+            _alpha("#6FE0D8", 150),
+            0.2,
+        )
+
+    # Tête, masque blanc, bec et aigrette
+    for x, y in ((73.8, 65.6), (75.2, 64.8), (76.7, 64.7), (78.1, 65.3), (79.2, 66.5)):
+        _ligne(painter, 76.4, 69.6, x, y, QColor("#1C3D6E"), 0.22)
+        _disque(painter, x, y, 0.55, 0.55, QColor("#1A8CC0"))
+    _disque(painter, 75.9, 71, 2.15, 1.8, QColor("#1761B5"))
+    _polygone(
+        painter,
+        [(74.2, 70.4), (71.6, 71.9), (74.3, 72.0)],
+        QColor("#C9B89A"),
+        QColor("#6B5A48"),
+        0.18,
+    )
+    _disque(painter, 75.5, 70.3, 1.15, 0.42, QColor("#FFFFFF"))
+    _disque(painter, 75.7, 71.7, 1.0, 0.38, QColor("#FFFFFF"))
+    _disque(painter, 75.4, 70.95, 0.48, 0.48, QColor("#120C0A"))
+    _disque(painter, 75.25, 70.8, 0.15, 0.15, QColor("#FFFFFF"))
+
+
+def _drapeau(painter):
+    """Tiranga et ses 24 rayons du chakra d'Ashoka."""
+    cadre = QPainterPath()
+    cadre.addRoundedRect(QRectF(4, 4, 19.5, 13), 1.3, 1.3)
+    painter.strokePath(cadre, _stylo(QColor("#FFF1D6"), 1.6))
+    painter.save()
+    painter.setClipPath(cadre, Qt.ClipOperation.IntersectClip)
+    for i, couleur in enumerate(("#FF9933", "#FFFFFF", "#138808")):
+        painter.fillRect(
+            QRectF(4, 4 + i * 13 / 3, 19.5, 13 / 3 + 0.05), QColor(couleur)
+        )
+    painter.restore()
+    cx, cy, r = 13.75, 10.5, 1.8
+    bleu = QColor("#000080")
+    painter.setPen(_stylo(bleu, 0.28))
+    painter.setBrush(Qt.BrushStyle.NoBrush)
+    painter.drawEllipse(QPointF(cx, cy), r, r)
+    for i in range(24):
+        a = math.radians(i * 15)
+        _ligne(painter, cx, cy, cx + r * math.cos(a), cy + r * math.sin(a), bleu, 0.09)
+    _disque(painter, cx, cy, 0.35, 0.35, bleu)
+
+
+# 7 -- Fonction de création du dessin ------------------------------------------
+
+
+def draw_india_icon(
+    painter: QPainter,
+    centre: QPointF,
+    taille: float,
+    avec_ciel: bool = True,
+):
+    """
+    Dessine une illustration de l'Inde dans une zone locale de 100 x 100.
+
+    Le Taj Mahal à l'aube et son reflet, la mosquée et le jawab en grès rouge,
+    les jardins, les lotus, le paon et le drapeau. La densité des détails suit
+    la taille demandée. avec_ciel=False conserve la transparence du ciel.
+    """
 
     painter.save()
-    painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+    try:
+        painter.translate(centre.x() - taille / 2, centre.y() - taille / 2)
+        painter.scale(taille / 100, taille / 100)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+        painter.setClipRect(QRectF(0, 0, 100, 100), Qt.ClipOperation.IntersectClip)
 
-    # Mise à l'échelle du dessin
-    facteur = taille / 100
-    painter.translate(centre.x() - taille / 2, centre.y() - taille / 2)
-    painter.scale(facteur, facteur)
+        # Niveau de détail selon la taille réellement affichée (zoom compris)
+        transformation = painter.worldTransform()
+        pixels = 100 * math.hypot(transformation.m11(), transformation.m12())
+        densite = max(0.25, min(1.0, pixels / 600))
+        fin = pixels >= 260
 
-    # Niveau de détail selon la taille réellement affichée (zoom compris) :
-    # en petit, les motifs les plus fins ne feraient que brouiller l'icône.
-    transformation = painter.worldTransform()
-    pixels = 100 * math.hypot(transformation.m11(), transformation.m12())
-    fin = pixels >= 220
+        if avec_ciel:
+            _ciel(painter)
+        _lointains(painter, densite, fin)
 
-    _ciel(painter, fin)
-    _monument(painter, fin)
-    _jardin(painter, fin)
+        painter.save()
+        _placer_monument(painter)
+        _monument(painter, fin)
+        painter.restore()
 
-    painter.restore()
+        _jardin(painter, densite, fin)
+        _coin_aux_lotus(painter)
+        _paon(painter, densite)
+        _branche(painter, densite)
+        _drapeau(painter)
+    finally:
+        painter.restore()

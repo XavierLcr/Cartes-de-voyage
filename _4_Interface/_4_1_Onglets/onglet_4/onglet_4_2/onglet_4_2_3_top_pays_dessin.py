@@ -66,7 +66,7 @@ class TableauPays:
     L'illustration est présentée dans un cadre carré doré, sans masque circulaire.
     """
 
-    def __init__(self, pays, rang=None, chemin_drapeau=None):
+    def __init__(self, pays, rang=None, drapeau=None):
         self.pays = dict(pays or {})
         self.nom = str(self.pays.get("nom_pays") or "Pays inconnu")
         self.rang = rang
@@ -85,11 +85,8 @@ class TableauPays:
             except Exception:
                 self.fonction_icone = None
 
-        chemin = chemin_drapeau or self.pays.get("chemin_drapeau")
-        self.chemin_drapeau = str(chemin) if chemin else None
-        self.pixmap_drapeau = (
-            QPixmap(self.chemin_drapeau) if self.chemin_drapeau else QPixmap()
-        )
+        drapeau_temp = drapeau or self.pays.get("drapeau", None)
+        self.pixmap_drapeau = QPixmap(drapeau_temp) if drapeau_temp else QPixmap()
 
     # -- API de dessin ----------------------------------------------------
 

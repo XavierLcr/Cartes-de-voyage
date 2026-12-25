@@ -135,7 +135,7 @@ class Podium(QWidget):
         self.setCursor(Qt.CursorShape.PointingHandCursor)
 
         self._donnees = []
-        self._chemins_drapeaux = {}
+        self._drapeaux_dict = {}
         self._tableaux_verso = []
         self._fenetre_agrandie = False
 
@@ -154,16 +154,25 @@ class Podium(QWidget):
 
     # -- API publique -----------------------------------------------------
 
-    def set_donnees(self, donnees, chemins_drapeaux=None):
+    def set_donnees(self, donnees, drapeaux_dict=None):
         """donnees : dictionnaires avec nom_pays et pct_superficie_pays."""
+
         self._donnees = sorted(donnees or [], key=self._pourcentage, reverse=True)[:3]
-        self._chemins_drapeaux = chemins_drapeaux or {}
+
+        # Ne conserver que les drapeaux des trois pays affichés.
+        drapeaux_dict = drapeaux_dict or {}
+        noms_pays = {str(pays.get("pays", "")) for pays in self._donnees}
+
+        self._drapeaux_dict = {
+            nom: chemin for nom, chemin in drapeaux_dict.items() if nom in noms_pays
+        }
+
         tableaux = {}
 
         for rang, pays in enumerate(self._donnees, start=1):
-            nom = str(pays.get("nom_pays", ""))
-            chemin = self._chemins_drapeaux.get(nom) or pays.get("chemin_drapeau")
-            tableaux[rang] = TableauPays(pays, rang=rang, chemin_drapeau=chemin)
+            nom = str(pays.get("pays", ""))
+            drapeau_temp = self._drapeaux_dict.get(nom, None)
+            tableaux[rang] = TableauPays(pays, rang=rang, drapeau=drapeau_temp)
 
         self._tableaux_verso = [(r, tableaux[r]) for r in (2, 1, 3) if r in tableaux]
         self.update()
@@ -174,7 +183,7 @@ class Podium(QWidget):
 
     def copier_etat(self, source):
         """Reprend les données et la face d'un autre podium."""
-        self.set_donnees(source._donnees, source._chemins_drapeaux)
+        self.set_donnees(source._donnees, source._drapeaux_dict)
         self._angle = source._angle
         self._angle_cible = source._angle_cible
         if self._angle != self._angle_cible:
@@ -500,14 +509,14 @@ class GaleriePaysTermines(QWidget):
 
     # -- API publique -----------------------------------------------------
 
-    def set_donnees(self, donnees, chemins_drapeaux=None):
+    def set_donnees(self, donnees, drapeaux_dict: dict | None = None):
         """Prépare les illustrations des pays à afficher.
 
         donnees : liste de dictionnaires contenant notamment
                   nom_pays et pct_superficie_pays.
 
-        chemins_drapeaux : dictionnaire facultatif associant un pays
-                           à son chemin de drapeau.
+        drapeau : dictionnaire facultatif associant un pays
+                           à son drapeau.
         """
 
         # Arrêt et remise à zéro d'une éventuelle animation précédente
@@ -521,19 +530,18 @@ class GaleriePaysTermines(QWidget):
         self._index_depart = 0
         self._decalage = 0.0
 
-        chemins_drapeaux = chemins_drapeaux or {}
+        drapeaux_dict = drapeaux_dict or {}
 
         # Création des tableaux une seule fois, jamais pendant la peinture
         for pays in self._donnees:
 
-            nom = str(pays.get("nom_pays") or "")
-
-            chemin = chemins_drapeaux.get(nom) or pays.get("chemin_drapeau")
+            nom = str(pays.get("pays") or "")
+            drapeau_temp = drapeaux_dict.get(nom) or pays.get("drapeau")
 
             tableau = TableauPays(
                 pays,
                 rang=None,
-                chemin_drapeau=chemin,
+                drapeau=drapeau_temp,
             )
 
             self._tableaux.append(tableau)

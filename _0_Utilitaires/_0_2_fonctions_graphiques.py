@@ -138,21 +138,27 @@ def couleur_depuis_drapeau(drapeau):
 
 
 def recuperer_drapeau_icon(
-    chemin: str, pays: str, taille: int = 16, fallback_onu: bool = False
+    chemin: str,
+    pays: str,
+    taille: int | None = 16,
+    fallback_onu: bool = False,
+    icone: bool = True,
 ):
     fichier = f"{pays}.png"
     chemin_complet = os.path.join(chemin, fichier)
 
     if os.path.isfile(chemin_complet):
         pixmap = QPixmap(chemin_complet)
+
         # Redimensionner en gardant un rendu net
-        pixmap = pixmap.scaled(
-            taille,
-            taille,
-            Qt.AspectRatioMode.KeepAspectRatio,
-            Qt.TransformationMode.SmoothTransformation,
-        )
-        return QIcon(pixmap)
+        if taille is not None:
+            pixmap = pixmap.scaled(
+                taille,
+                taille,
+                Qt.AspectRatioMode.KeepAspectRatio,
+                Qt.TransformationMode.SmoothTransformation,
+            )
+        return QIcon(pixmap) if icone else pixmap
 
     if fallback_onu == True:
 
@@ -167,7 +173,11 @@ def recuperer_drapeau_icon(
 
 
 def creer_dictionnaire_drapeaux(
-    chemin: str, liste_pays: list | None, taille: int, fallback_onu: bool
+    chemin: str,
+    liste_pays: list | None,
+    taille: int | None,
+    fallback_onu: bool,
+    icone: bool = True,
 ):
 
     # Initialisation du résultat
@@ -185,7 +195,11 @@ def creer_dictionnaire_drapeaux(
 
         # Ajout au dictionnaire
         dict_temp[pays_temp] = recuperer_drapeau_icon(
-            chemin=chemin, pays=pays_temp, taille=taille, fallback_onu=fallback_onu
+            chemin=chemin,
+            pays=pays_temp,
+            taille=taille,
+            fallback_onu=fallback_onu,
+            icone=icone,
         )
 
     # Renvoi

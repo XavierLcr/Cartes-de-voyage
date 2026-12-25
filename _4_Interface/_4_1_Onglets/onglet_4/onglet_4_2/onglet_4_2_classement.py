@@ -121,8 +121,7 @@ class ClassementPays(QWidget):
         fct_traduction,
         table_superficie,
         parent=None,
-        min_changement_mise_en_forme: int = 4,
-        adapter_mise_en_forme: bool = True,
+        drapeaux_dict: dict | None = None,
     ):
         super().__init__(parent)
 
@@ -135,10 +134,8 @@ class ClassementPays(QWidget):
         self.fonction_traduction = fct_traduction
         self.dicts_granu = {"granu_1": {}, "granu_2": {}}
         self.langue_utilisee = "français"
-        self.min_changement_mise_en_forme = min_changement_mise_en_forme
-        self.adapter_mise_en_forme = adapter_mise_en_forme
         self.n_colonnes = 3
-        self.chemin_drapeaux = constantes.direction_donnees_drapeaux
+        self.drapeaux_dict = drapeaux_dict
         self.masquer_partie_non_visitee = True
 
         # === Layout principal === #
@@ -177,6 +174,7 @@ class ClassementPays(QWidget):
 
             podium_temp.set_donnees(
                 donnees=df_temp.head(n=3).to_dict(orient="records"),
+                drapeaux_dict=self.drapeaux_dict,
             )
 
             # Ajout au layout
@@ -192,6 +190,7 @@ class ClassementPays(QWidget):
 
             galerie_temp.set_donnees(
                 donnees=df_temp.loc[masque_pays_termines].to_dict(orient="records"),
+                drapeaux_dict=self.drapeaux_dict,
             )
 
             # Ajout au layout
@@ -263,7 +262,6 @@ class ClassementPays(QWidget):
             )
 
         except Exception as e:
-            print(e)
             return None
 
         layout_final.addStretch()

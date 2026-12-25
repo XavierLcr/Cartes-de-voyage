@@ -8,7 +8,14 @@
 # 0 -- Initialisation ----------------------------------------------------------
 
 
-import os, pickle, yaml, numba, subprocess, platform, json
+import os
+import pickle
+import yaml
+import numba
+import subprocess
+import platform
+import json
+
 import pandas as pd
 import geopandas as gpd
 import numpy as np
@@ -38,8 +45,7 @@ def tronquer_dict(d, n):
     """
     if n == 1:
         return list(d.keys())
-    else:
-        return {k: tronquer_dict(v, n - 1) for k, v in d.items()}
+    return {k: tronquer_dict(v, n - 1) for k, v in d.items()}
 
 
 ## 1.3 -- Aplanir un dictionnaire imbriqué -------------------------------------
@@ -75,7 +81,7 @@ def reordonner_dict(dictionnaire: dict, clefs: list | None):
     """
 
     if clefs is None:
-        clefs = sorted(dictionnaire)
+        clefs = sorted(dictionnaire.keys())
     return {k: dictionnaire[k] for k in clefs if k in dictionnaire}
 
 
@@ -83,29 +89,33 @@ def reordonner_dict(dictionnaire: dict, clefs: list | None):
 
 
 def separer_combinaisons(dico1, dico2):
-    """Filtrer un dictionnaire en deux : les entrées présentes dans un second dictionnaire, et celles qui n’y sont pas."""
+    """Sépare les régions selon leur présence dans un second dictionnaire.
+
+    Retourne ``{True: ..., False: ...}``. Les pays sans régions, y compris
+    ceux dont la valeur est ``None`` ou une liste vide, restent dans ``False``.
+    """
 
     result = {True: {}, False: {}}
 
     for pays in dico1:
-        if pays not in result[True]:
-            result[True][pays] = []
-        if pays not in result[False]:
-            result[False][pays] = []
+        regions_pays = dico1[pays]
+        # Initialise les deux groupes ; le filtrage final retire les entrées vides.
+        result[True].setdefault(pays, [])
+        result[False].setdefault(pays, [])
 
-        if dico1[pays] is not None:
-            for region in dico1[pays]:
+        if regions_pays is not None:
+            for region in regions_pays:
                 if pays in dico2 and region in dico2[pays]:
                     result[True][pays].append(region)
                 else:
                     result[False][pays].append(region)
 
-    # Supprimer les pays sans régions
+    # Retirer les entrées vides en conservant les pays sans régions dans False.
     result[True] = {pays: regions for pays, regions in result[True].items() if regions}
     result[False] = {
         pays: regions
         for pays, regions in result[False].items()
-        if regions or (dico1[pays] is None or not dico1[pays])
+        if regions or not dico1[pays]
     }
 
     return result
@@ -128,21 +138,14 @@ def construire_dictionnaire_imbrique(df, niveaux, colonne_valeur):
 
         # Parcours des niveaux intermédiaires
         for niveau in niveaux[:-1]:
-
             cle = ligne[niveau]
-
-            if cle not in niveau_courant:
-                niveau_courant[cle] = {}
-
-            niveau_courant = niveau_courant[cle]
+            niveau_courant = niveau_courant.setdefault(cle, {})
 
         # Dernier niveau : stockage des valeurs dans une liste
         derniere_cle = ligne[niveaux[-1]]
-
-        if derniere_cle not in niveau_courant:
-            niveau_courant[derniere_cle] = []
-
-        niveau_courant[derniere_cle].append(ligne[colonne_valeur])
+        niveau_courant.setdefault(derniere_cle, []).append(
+            ligne[colonne_valeur]
+        )
 
     return resultat
 
@@ -189,7 +192,7 @@ def voyages_vers_destinations(dict_voyages: dict):
     }
 
 
-# 2 -- Fonctions spaciales -----------------------------------------------------
+# 2 -- Fonctions spatiales -----------------------------------------------------
 
 
 ## 2.1 -- Fonction calculant la distance de Haversine --------------------------
@@ -220,7 +223,10 @@ def distance_haversine(lat1, lon1, lat2, lon2):
 def ouvrir_fichier(
     direction_fichier, nom_fichier, defaut, afficher_erreur: str | None = None
 ):
-    """Ouvre un fichier de type YAML ou pickle."""
+    """Ouvre un fichier YAML, pickle, Parquet ou GeoJSON.
+
+    Retourne `defaut` si une erreur est interceptée.
+    """
 
     nom_fichier = os.path.join(direction_fichier, nom_fichier)
     _, extention = os.path.splitext(nom_fichier)
@@ -301,7 +307,7 @@ def charger_gdfs(direction_base, max_niveau):
 
 
 def exporter_fichier(objet, direction_fichier, nom_fichier, sort_keys: bool = True):
-    """Exporte un fichier de type YAML ou pickle."""
+    """Exporte un objet en YAML, pickle, Parquet, CSV ou Excel."""
 
     nom_fichier = os.path.join(direction_fichier, nom_fichier)
     _, extention = os.path.splitext(nom_fichier)
@@ -355,13 +361,18 @@ def cree_yaml_un_pays(
     nom_pays: None | list = None,
     granularite: int = 1,
 ):
-    """Crée le yaml pour un pays à un niveau de granularité donné
+    """Crée les combinaisons pays × subdivision et les exporte en YAML.
 
     Args:
-        gdf: la base geopandas.
-        nom_pays (str): nom du pays dans la dataframe geopandas.
-        granularite (int): 1 (faible) à 5 (forte). Sera réduite si inexistante.
-        nom (str): nom du document.
+        gdf: GeoDataFrame avec les colonnes `name_0` et
+            `name_{granularite}`.
+        direction_fichier: Dossier de destination.
+        nom_fichier: Nom du fichier YAML, ou None pour retourner le dictionnaire.
+        nom_pays (list | None): Pays à filtrer ; None conserve tous les pays.
+        granularite (int): Niveau de subdivision, de 1 (faible) à 5 (forte).
+
+    Returns:
+        dict | None: Combinaisons groupées par pays si `nom_fichier` est None.
     """
 
     if nom_pays is not None:

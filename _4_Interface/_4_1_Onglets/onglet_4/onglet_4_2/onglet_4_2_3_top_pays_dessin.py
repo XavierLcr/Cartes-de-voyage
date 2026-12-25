@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_1_Onglets/onglet_4/onglet_4_2                                #
-# Onglet 4.2.3 – Dessin réutilisable des tableaux de pays                       #
+# Onglet 4.2.3 – Tableau du dessin d'un pays                                   #
 ################################################################################
 
 
@@ -51,22 +51,6 @@ ANNEAU_DEFAUT = (OR_CLAIR, OR)
 RECT_NOM = QRectF(13, 8, 118, 48)
 RECT_CADRE_ILLUSTRATION = QRectF(17, 61, 110, 110)
 RECT_ZONE_ILLUSTRATION = QRectF(24, 68, 96, 96)
-
-
-def _boiserie(rect, r):
-    """Contour aux angles creusés, comme un panneau de boiserie."""
-    g, h, d, b = rect.left(), rect.top(), rect.right(), rect.bottom()
-    p = QPainterPath()
-    p.moveTo(g + r, h)
-    p.lineTo(d - r, h)
-    p.quadTo(d - r, h + r, d, h + r)
-    p.lineTo(d, b - r)
-    p.quadTo(d - r, b - r, d - r, b)
-    p.lineTo(g + r, b)
-    p.quadTo(g + r, b - r, g, b - r)
-    p.lineTo(g, h + r)
-    p.quadTo(g + r, h + r, g + r, h)
-    return p
 
 
 # 1 -- Classe de dessin --------------------------------------------------------
@@ -128,10 +112,7 @@ class TableauPays:
             painter.setOpacity(painter.opacity() * max(0.0, min(1.0, alpha)))
 
             # Mise à l'échelle uniforme : aucune déformation du tableau.
-            echelle = min(
-                rect.width() / LARGEUR,
-                rect.height() / HAUTEUR,
-            )
+            echelle = min(rect.width() / LARGEUR, rect.height() / HAUTEUR)
             painter.translate(rect.center())
             painter.scale(echelle, echelle)
             painter.translate(-LARGEUR / 2, -HAUTEUR / 2)
@@ -139,9 +120,14 @@ class TableauPays:
             self._dessiner_cadre(painter)
             self._dessiner_nom(painter, RECT_NOM)
             self._dessiner_cadre_illustration(painter)
+            self._dessiner_laurier(painter)
 
             if afficher_rang and self.rang is not None:
                 self._dessiner_rang(painter)
+            else:
+                painter.setPen(QPen(OR_SOMBRE, 0.5))
+                painter.setBrush(OR)
+                painter.drawEllipse(QPointF(72, 187), 2.4, 2.4)
 
         finally:
             painter.restore()
@@ -149,12 +135,12 @@ class TableauPays:
     # -- Cadre et ornements -----------------------------------------------
 
     def _dessiner_cadre(self, painter):
-        """Dessine le papier ivoire, le double filet et les ornements."""
+        """Papier ivoire à pans coupés, double filet et soleils d'angle."""
 
         # Ombre légère.
         painter.setPen(Qt.PenStyle.NoPen)
         painter.setBrush(QColor(80, 60, 20, 28))
-        painter.drawPath(_boiserie(QRectF(3, 4.5, 140, 200), 10))
+        painter.drawPath(self._chemin_cadre(QRectF(3, 4.5, 140, 200), coupe=12))
 
         # Fond papier en léger dégradé.
         papier = QLinearGradient(0, 0, 0, HAUTEUR)
@@ -163,12 +149,12 @@ class TableauPays:
 
         painter.setPen(QPen(OR, 1.5))
         painter.setBrush(papier)
-        painter.drawPath(_boiserie(QRectF(2, 2, 140, 200), 10))
+        painter.drawPath(self._chemin_cadre(QRectF(2, 2, 140, 200), coupe=12))
 
         # Filet intérieur.
         painter.setPen(QPen(OR, 0.6))
         painter.setBrush(Qt.BrushStyle.NoBrush)
-        painter.drawPath(_boiserie(QRectF(7, 7, 130, 190), 8))
+        painter.drawPath(self._chemin_cadre(QRectF(6.5, 6.5, 131, 191), coupe=9))
 
         # Ornements symétriques dans les quatre angles.
         for x, sx in ((2, 1), (142, -1)):
@@ -181,37 +167,43 @@ class TableauPays:
 
     @staticmethod
     def _dessiner_dorure(painter):
-        """Petite volute et palmette d'angle (angle haut gauche)."""
+        """Quart de soleil rayonnant (angle haut gauche)."""
 
-        volute = QPainterPath(QPointF(8, 8))
-        volute.cubicTo(13, 5, 18, 5, 23, 7.5)
-        volute.cubicTo(26, 9.5, 24.5, 13, 21.5, 11)
-        volute.moveTo(8, 8)
-        volute.cubicTo(5, 13, 5, 18, 7.5, 23)
-        volute.cubicTo(9.5, 26, 13, 24.5, 11, 21.5)
-
-        painter.setPen(
-            QPen(
-                OR,
-                1.1,
-                Qt.PenStyle.SolidLine,
-                Qt.PenCapStyle.RoundCap,
-            )
-        )
-        painter.setBrush(Qt.BrushStyle.NoBrush)
-        painter.drawPath(volute)
-
-        painter.setPen(QPen(OR_SOMBRE, 0.4))
-        painter.setBrush(OR_CLAIR)
-        for angle, longueur in ((12, 6.5), (45, 9.5), (78, 6.5)):
+        painter.setPen(QPen(OR, 0.9, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+        for angle, longueur in ((0, 13), (22.5, 8.5), (45, 12), (67.5, 8.5), (90, 13)):
             painter.save()
-            painter.translate(8, 8)
+            painter.translate(8.5, 8.5)
             painter.rotate(angle)
-            painter.drawEllipse(QRectF(1.2, -1.3, longueur, 2.6))
+            painter.drawLine(QPointF(5, 0), QPointF(longueur, 0))
             painter.restore()
 
-        painter.setBrush(OR)
-        painter.drawEllipse(QPointF(8, 8), 1.9, 1.9)
+        # Cœur du soleil : quart de disque tourné vers le centre.
+        painter.setPen(QPen(OR_SOMBRE, 0.5))
+        painter.setBrush(OR_CLAIR)
+        painter.drawPie(QRectF(4.5, 4.5, 8, 8), 270 * 16, 90 * 16)
+
+    def _dessiner_laurier(self, painter):
+        """Deux brins de laurier qui encadrent le bas du tableau."""
+
+        for sens in (-1, 1):
+            tige = QPainterPath(QPointF(72 + sens * 14, 190))
+            tige.quadTo(72 + sens * 34, 191, 72 + sens * 47, 179)
+
+            painter.setPen(QPen(OR_SOMBRE, 0.7))
+            painter.setBrush(Qt.BrushStyle.NoBrush)
+            painter.drawPath(tige)
+
+            painter.setPen(QPen(OR_SOMBRE, 0.35))
+            painter.setBrush(OR_CLAIR)
+            for position in (0.2, 0.45, 0.7, 0.95):
+                point = tige.pointAtPercent(position)
+                direction = -tige.angleAtPercent(position)
+                for ecart in (-36, 36):
+                    painter.save()
+                    painter.translate(point)
+                    painter.rotate(direction + ecart)
+                    painter.drawEllipse(QRectF(0.4, -1.1, 5.4, 2.2))
+                    painter.restore()
 
     # -- Nom, médaillon, rang ----------------------------------------------
 
@@ -227,11 +219,7 @@ class TableauPays:
         # Réduit progressivement la taille pour les noms longs.
         for taille in range(17, 8, -1):
             police.setPixelSize(taille)
-            occupe = QFontMetricsF(police).boundingRect(
-                rect,
-                options,
-                self.nom,
-            )
+            occupe = QFontMetricsF(police).boundingRect(rect, options, self.nom)
             if occupe.width() <= rect.width() and occupe.height() <= rect.height():
                 break
 
@@ -257,10 +245,7 @@ class TableauPays:
 
         # 2. Large bordure métallique : sa teinte rappelle le rang
         #    (or, argent ou bronze) lorsque le tableau appartient au podium.
-        metal = QLinearGradient(
-            rect.topLeft(),
-            rect.bottomRight(),
-        )
+        metal = QLinearGradient(rect.topLeft(), rect.bottomRight())
         metal.setColorAt(0.0, clair)
         metal.setColorAt(0.48, fonce)
         metal.setColorAt(1.0, clair)
@@ -273,10 +258,7 @@ class TableauPays:
         interieur = rect.adjusted(3.5, 3.5, -3.5, -3.5)
         chemin_interieur = self._chemin_cadre(interieur, coupe=6)
 
-        papier = QLinearGradient(
-            interieur.topLeft(),
-            interieur.bottomLeft(),
-        )
+        papier = QLinearGradient(interieur.topLeft(), interieur.bottomLeft())
         papier.setColorAt(0.0, PAPIER_HAUT)
         papier.setColorAt(1.0, PAPIER_BAS)
 
@@ -288,10 +270,7 @@ class TableauPays:
         #    pour ne pas masquer les éléments importants du dessin.
         chemin_image = self._chemin_cadre(zone, coupe=4)
 
-        fond_image = QLinearGradient(
-            zone.topLeft(),
-            zone.bottomLeft(),
-        )
+        fond_image = QLinearGradient(zone.topLeft(), zone.bottomLeft())
         fond_image.setColorAt(0.0, QColor("#FFFEFA"))
         fond_image.setColorAt(1.0, QColor("#F8F3E8"))
 
@@ -303,7 +282,9 @@ class TableauPays:
         #    l'illustration n'est plus rognée en cercle.
         painter.save()
         try:
-            painter.setClipPath(chemin_image)
+            # IntersectClip conserve la découpe de la galerie pendant le
+            # défilement (le mode par défaut la remplaçait).
+            painter.setClipPath(chemin_image, Qt.ClipOperation.IntersectClip)
             self._dessiner_illustration(painter, zone)
         finally:
             painter.restore()
@@ -316,10 +297,8 @@ class TableauPays:
         """Renvoie un rectangle aux quatre coins légèrement coupés."""
 
         rect = QRectF(rect)
-        gauche = rect.left()
-        haut = rect.top()
-        droite = rect.right()
-        bas = rect.bottom()
+        gauche, haut = rect.left(), rect.top()
+        droite, bas = rect.right(), rect.bottom()
         coupe = min(coupe, rect.width() / 4, rect.height() / 4)
 
         chemin = QPainterPath()
@@ -349,12 +328,7 @@ class TableauPays:
             painter.scale(sx, sy)
 
             painter.setPen(
-                QPen(
-                    OR_SOMBRE,
-                    0.65,
-                    Qt.PenStyle.SolidLine,
-                    Qt.PenCapStyle.RoundCap,
-                )
+                QPen(OR_SOMBRE, 0.65, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap)
             )
             painter.setBrush(Qt.BrushStyle.NoBrush)
 
@@ -381,13 +355,7 @@ class TableauPays:
             painter.save()
             try:
                 # La taille transmise est proche de la largeur disponible.
-                # Le clip rectangulaire empêche tout débordement visuel.
-                taille_icone = cote * 0.92
-                self.fonction_icone(
-                    painter,
-                    centre,
-                    taille_icone,
-                )
+                self.fonction_icone(painter, centre, cote * 0.92)
                 return
             except Exception:
                 # Une icône défaillante ne doit pas empêcher le fallback.
@@ -414,11 +382,7 @@ class TableauPays:
                 hauteur,
             )
 
-            painter.drawPixmap(
-                cible,
-                pix,
-                QRectF(pix.rect()),
-            )
+            painter.drawPixmap(cible, pix, QRectF(pix.rect()))
             painter.setPen(QPen(QColor(60, 45, 20, 75), 0.65))
             painter.setBrush(Qt.BrushStyle.NoBrush)
             painter.drawRect(cible)
@@ -435,25 +399,10 @@ class TableauPays:
 
         painter.setFont(police)
         painter.setPen(OR_SOMBRE)
-        painter.drawText(
-            rect,
-            Qt.AlignmentFlag.AlignCenter,
-            initiales,
-        )
+        painter.drawText(rect, Qt.AlignmentFlag.AlignCenter, initiales)
 
     def _dessiner_rang(self, painter):
-        """Chiffre romain entre deux filets dorés, en bas du tableau."""
-
-        painter.setPen(QPen(OR, 0.8))
-        for x1, x2 in ((22, 54), (90, 122)):
-            painter.drawLine(
-                QPointF(x1, 183),
-                QPointF(x2, 183),
-            )
-
-        painter.setBrush(OR)
-        for x in (58, 86):
-            painter.drawEllipse(QPointF(x, 183), 1.3, 1.3)
+        """Chiffre romain au creux du laurier."""
 
         police = QFont()
         police.setFamilies(["Cormorant Garamond", "Palatino Linotype", "Georgia"])
@@ -463,7 +412,7 @@ class TableauPays:
         painter.setFont(police)
         painter.setPen(OR_SOMBRE)
         painter.drawText(
-            QRectF(54, 168, 36, 30),
+            QRectF(54, 171, 36, 28),
             Qt.AlignmentFlag.AlignCenter,
             CHIFFRES.get(self.rang, str(self.rang)),
         )

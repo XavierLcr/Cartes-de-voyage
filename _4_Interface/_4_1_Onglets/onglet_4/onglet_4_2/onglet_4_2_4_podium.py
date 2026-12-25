@@ -8,7 +8,7 @@
 # 0 -- Initialisation ----------------------------------------------------------
 
 
-from math import cos, radians
+from math import ceil, cos, radians
 
 from PyQt6.QtWidgets import QWidget, QDialog, QVBoxLayout, QApplication, QSizePolicy
 from PyQt6.QtCore import (
@@ -19,6 +19,7 @@ from PyQt6.QtCore import (
     QTimer,
     QVariantAnimation,
     QEasingCurve,
+    QAbstractAnimation,
 )
 from PyQt6.QtGui import (
     QPainter,
@@ -28,6 +29,7 @@ from PyQt6.QtGui import (
     QPen,
     QLinearGradient,
     QPainterPath,
+    QPixmap,
 )
 
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_2.onglet_4_2_3_top_pays_dessin import (
@@ -73,6 +75,45 @@ def boiserie(rect, r):
     p.lineTo(g, h + r)
     p.quadTo(g + r, h + r, g + r, h)
     return p
+
+
+def losange(painter, x, y, rx, ry):
+    p = QPainterPath(QPointF(x - rx, y))
+    p.lineTo(x, y - ry)
+    p.lineTo(x + rx, y)
+    p.lineTo(x, y + ry)
+    p.closeSubpath()
+    painter.drawPath(p)
+
+
+def dessiner_separateur(painter, y=54):
+    """Filet sous le titre : losange central et deux perles."""
+    painter.save()
+    painter.setPen(QPen(OR, 1.2))
+    for s in (-1, 1):
+        painter.drawLine(QPointF(240 + s * 10, y), QPointF(240 + s * 90, y))
+    painter.setPen(QPen(OR_SOMBRE, 0.7))
+    painter.setBrush(OR_CLAIR)
+    losange(painter, 240, y, 6, 4)
+    for x in (147, 333):
+        painter.drawEllipse(QPointF(x, y), 2, 2)
+    painter.restore()
+
+
+def dessiner_frise(painter, y=328):
+    """Ornement de pied : deux rinceaux symétriques."""
+    painter.save()
+    painter.setPen(QPen(OR, 1.3, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+    painter.setBrush(Qt.BrushStyle.NoBrush)
+    for s in (-1, 1):
+        r = QPainterPath(QPointF(240 + s * 9, y))
+        r.cubicTo(240 + s * 22, y - 9, 240 + s * 38, y - 7, 240 + s * 44, y)
+        r.cubicTo(240 + s * 48, y + 6, 240 + s * 38, y + 8, 240 + s * 37, y + 2)
+        painter.drawPath(r)
+        painter.drawLine(QPointF(240 + s * 44, y), QPointF(240 + s * 78, y))
+    painter.setBrush(OR_CLAIR)
+    losange(painter, 240, y, 5, 7)
+    painter.restore()
 
 
 # 1 -- Widget principal --------------------------------------------------------
@@ -169,7 +210,9 @@ class Podium(QWidget):
             return
         self._timer_clic.stop()
         if not self._fenetre_agrandie:
-            FenetrePodium(self).exec()
+            fenetre = FenetrePodium(self)
+            fenetre.exec()
+            fenetre.deleteLater()  # évite d'accumuler les fenêtres fermées
         event.accept()
 
     # -- Peinture ----------------------------------------------------------
@@ -221,6 +264,8 @@ class Podium(QWidget):
                 self._dessiner_dorure(painter)
                 painter.restore()
 
+        dessiner_frise(painter)
+
     def _dessiner_dorure(self, painter):
         """Volutes et palmette, dessinées pour l'angle haut gauche."""
         volute = QPainterPath(QPointF(17, 17))
@@ -251,8 +296,7 @@ class Podium(QWidget):
         self._texte(
             painter, QRectF(30, 20, 420, 28), "Les pays les plus visités", 22, True
         )
-        painter.setPen(QPen(OR, 1.2))
-        painter.drawLine(QPointF(150, 54), QPointF(330, 54))
+        dessiner_separateur(painter)
 
         self._dessiner_soleil(painter, QPointF(CENTRES_X[1], 83))
 
@@ -428,6 +472,8 @@ class GaleriePaysTermines(QWidget):
         # === Données === #
         self._donnees = []
         self._tableaux = []
+        self._images = {}
+        self._survol = False
 
         # Index du premier pays affiché
         self._index_depart = 0
@@ -471,6 +517,7 @@ class GaleriePaysTermines(QWidget):
         self._donnees = [dict(pays or {}) for pays in (donnees or [])]
 
         self._tableaux = []
+        self._images.clear()
         self._index_depart = 0
         self._decalage = 0.0
 
@@ -492,8 +539,7 @@ class GaleriePaysTermines(QWidget):
             self._tableaux.append(tableau)
 
         # Activation du défilement uniquement si nécessaire
-        if len(self._tableaux) > self.NB_VISIBLES:
-            self._timer.start()
+        self._relancer()
 
         self.update()
 
@@ -541,7 +587,7 @@ class GaleriePaysTermines(QWidget):
         self.update()
 
         # Attente avant le prochain déplacement
-        self._timer.start()
+        self._relancer()
 
     # -- Peinture ---------------------------------------------------------
 
@@ -609,11 +655,7 @@ class GaleriePaysTermines(QWidget):
         )
 
         # Séparation décorative
-        painter.setPen(QPen(OR, 1.2))
-        painter.drawLine(
-            QPointF(150, 54),
-            QPointF(330, 54),
-        )
+        dessiner_separateur(painter)
 
         # Message éventuel en l'absence de données
         if not self._tableaux:
@@ -648,29 +690,74 @@ class GaleriePaysTermines(QWidget):
         painter.restore()
 
     def _dessiner_tableau(self, painter, tableau, x):
-        """Dessine une illustration sans débordement sur les cartes voisines."""
+        """Colle l'image du tableau : rien ne peut sortir de la découpe."""
+        rect = QRectF(x, 82, self.LARGEUR_CARTE, self.HAUTEUR_CARTE)
+        image = self._image_tableau(tableau)
+        painter.drawPixmap(rect, image, QRectF(image.rect()))
 
-        rect = QRectF(
-            x,
-            82,
-            self.LARGEUR_CARTE,
-            self.HAUTEUR_CARTE,
+    def _image_tableau(self, tableau):
+        echelle = min(self.width() / self.LARGEUR, self.height() / self.HAUTEUR)
+        echelle *= self.devicePixelRatioF()  # net sur les écrans haute densité
+        taille = QSize(
+            ceil(self.LARGEUR_CARTE * echelle), ceil(self.HAUTEUR_CARTE * echelle)
         )
+        image = self._images.get(id(tableau))
+        if image is None or image.size() != taille:
+            image = QPixmap(taille)
+            image.fill(Qt.GlobalColor.transparent)
+            p = QPainter(image)
+            p.setRenderHints(
+                QPainter.RenderHint.Antialiasing
+                | QPainter.RenderHint.TextAntialiasing
+                | QPainter.RenderHint.SmoothPixmapTransform
+            )
+            p.scale(
+                taille.width() / self.LARGEUR_CARTE,
+                taille.height() / self.HAUTEUR_CARTE,
+            )
+            carte = QRectF(0, 0, self.LARGEUR_CARTE, self.HAUTEUR_CARTE)
+            tableau.dessiner_dans(p, carte, afficher_rang=False)
+            p.end()
+            self._images[id(tableau)] = image
+        return image
 
-        painter.save()
+    # -- Pause du défilement (survol, onglet caché, fenêtre ouverte) ------
 
-        painter.setClipRect(
-            rect,
-            Qt.ClipOperation.IntersectClip,
-        )
+    def _relancer(self):
+        if (
+            len(self._tableaux) > self.NB_VISIBLES
+            and self.isVisible()
+            and not self._survol
+            and QApplication.activeModalWidget() is None
+            and self._animation.state() != QAbstractAnimation.State.Running
+        ):
+            self._timer.start()
 
-        tableau.dessiner_dans(
-            painter,
-            rect,
-            afficher_rang=False,
-        )
+    def enterEvent(self, event):
+        self._survol = True
+        self._timer.stop()
+        super().enterEvent(event)
 
-        painter.restore()
+    def leaveEvent(self, event):
+        self._survol = False
+        self._relancer()
+        super().leaveEvent(event)
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        self._relancer()
+
+    def hideEvent(self, event):
+        self._timer.stop()
+        super().hideEvent(event)
+
+    def _ouvrir_tableau(self, tableau):
+        self._timer.stop()
+        fenetre = FenetreTableauPays(tableau=tableau, parent=self)
+        fenetre.exec()
+        fenetre.deleteLater()
+        self._survol = self.underMouse()
+        self._relancer()
 
     # -- Décor -----------------------------------------------------------------
 
@@ -761,13 +848,8 @@ class GaleriePaysTermines(QWidget):
             )
 
             if rect.contains(position):
-
-                FenetreTableauPays(
-                    tableau=self._tableaux[index],
-                    parent=self,
-                ).exec()
-
                 event.accept()
+                self._ouvrir_tableau(self._tableaux[index])
                 return
 
         super().mousePressEvent(event)

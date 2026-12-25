@@ -91,7 +91,7 @@ def creer_classement_pays(
 ## 1.2 -- Fonction de création d'une carte pour une ligne du classement --------
 
 
-def creer_label_pays(ligne):
+def creer_label_pays(ligne, masquer_partie_non_visitee: bool = False):
     """
     Renvoie une carte (CarteClassementPays) pour une ligne du classement
     située au-delà du podium (rang 4 et plus), dans le même style que
@@ -107,6 +107,7 @@ def creer_label_pays(ligne):
         fonction_icone=charger_icone_pays(ligne["pays"]),
         autoriser_rotation=True,
         duree_affichage_icone=10.0,
+        masquer_partie_non_visitee=masquer_partie_non_visitee,
     )
 
 
@@ -138,6 +139,7 @@ class ClassementPays(QWidget):
         self.adapter_mise_en_forme = adapter_mise_en_forme
         self.n_colonnes = 3
         self.chemin_drapeaux = constantes.direction_donnees_drapeaux
+        self.masquer_partie_non_visitee = True
 
         # === Layout principal === #
         self.layout = QHBoxLayout(self)
@@ -211,7 +213,10 @@ class ClassementPays(QWidget):
 
             # Ajout du label
             layout_temp.addWidget(
-                creer_label_pays(ligne=ligne),
+                creer_label_pays(
+                    ligne=ligne,
+                    masquer_partie_non_visitee=self.masquer_partie_non_visitee,
+                ),
                 i // n_col_temp,
                 i % n_col_temp,
             )

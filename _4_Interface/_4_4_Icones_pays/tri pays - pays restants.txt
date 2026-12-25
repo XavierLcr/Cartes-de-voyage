@@ -1,0 +1,207 @@
+1  :  Afghanistan
+2  :  Akrotiri and Dhekelia
+3  :  Aksai Chin
+4  :  Albania
+5  :  Algeria
+6  :  American Samoa
+7  :  Andorra
+8  :  Angola
+9  :  Anguilla
+10  :  Antarctica
+11  :  Antigua and Barbuda
+12  :  Argentina
+13  :  Armenia
+14  :  Aruba
+15  :  Arunachal Pradesh
+16  :  Australia
+17  :  Austria
+18  :  Azad Kashmir
+19  :  Azerbaijan
+20  :  Bahamas
+21  :  Bahrain
+22  :  Bangladesh
+23  :  Barbados
+24  :  Belarus
+25  :  Belgium
+26  :  Belize
+27  :  Benin
+28  :  Bermuda
+29  :  Bhutan
+30  :  Bolivia
+31  :  Bonaire, Sint Eustatius and Saba
+32  :  Bosnia and Herzegovina
+33  :  Botswana
+34  :  Bouvet Island
+35  :  Brazil
+36  :  British Indian Ocean Territory
+37  :  British Virgin Islands
+38  :  Brunei
+39  :  Bulgaria
+40  :  Burkina Faso
+41  :  Burundi
+42  :  Cabo Verde
+44  :  Cameroon
+45  :  Canada
+46  :  Caspian Sea
+47  :  Cayman Islands
+48  :  Central African Republic
+49  :  Chad
+50  :  Chile
+51  :  China
+52  :  Christmas Island
+53  :  Clipperton Island
+54  :  Cocos Islands
+55  :  Colombia
+56  :  Comoros
+57  :  Cook Islands
+58  :  Costa Rica
+59  :  Croatia
+60  :  Cuba
+61  :  Curaçao
+63  :  Czechia
+64  :  Côte d'Ivoire
+65  :  Democratic Republic of the Congo
+66  :  Denmark
+67  :  Djibouti
+68  :  Dominica
+69  :  Dominican Republic
+70  :  Ecuador
+71  :  Egypt
+72  :  El Salvador
+73  :  Equatorial Guinea
+74  :  Eritrea
+75  :  Estonia
+76  :  Ethiopia
+77  :  Falkland Islands
+79  :  Fiji
+80  :  Finland
+81  :  France
+84  :  French Southern Territories
+85  :  Gabon
+86  :  Gambia
+87  :  Georgia
+88  :  Germany
+89  :  Ghana
+90  :  Gibraltar
+91  :  Greece
+92  :  Greenland
+93  :  Grenada
+94  :  Guadeloupe
+95  :  Guam
+96  :  Guatemala
+98  :  Guinea
+99  :  Guinea-Bissau
+101  :  Haiti
+102  :  Heard Island and McDonald Island
+103  :  Honduras
+104  :  Hungary
+105  :  Iceland
+107  :  Indonesia
+108  :  Iran
+110  :  Ireland
+111  :  Isle of Man
+112  :  Israel
+113  :  Italy
+114  :  Jamaica
+115  :  Jammu and Kashmir
+116  :  Japan
+117  :  Jersey
+118  :  Jordan
+119  :  Kaurik
+120  :  Kazakhstan
+121  :  Kenya
+122  :  Kiribati
+123  :  Kosovo
+125  :  Kyrgyzstan
+126  :  Laos
+127  :  Lapthal
+128  :  Latvia
+129  :  Lebanon
+130  :  Lesotho
+131  :  Liberia
+132  :  Libya
+134  :  Lithuania
+135  :  Luxembourg
+136  :  Madagascar
+137  :  Malawi
+138  :  Malaysia
+139  :  Maldives
+140  :  Mali
+141  :  Malta
+142  :  Marshall Islands
+143  :  Martinique
+144  :  Mauritania
+145  :  Mauritius
+146  :  Mayotte
+147  :  Micronesia
+148  :  Moldova
+151  :  Montenegro
+152  :  Montserrat
+153  :  Morocco
+155  :  Myanmar
+156  :  México
+157  :  Namibia
+159  :  Nepal
+161  :  New Caledonia
+162  :  New Zealand
+163  :  Nicaragua
+164  :  Niger
+165  :  Nigeria
+166  :  Niue
+167  :  Norfolk Island
+168  :  North Korea
+171  :  Northern Mariana Islands
+174  :  Pa-li-chia-ssu
+177  :  Palestine
+178  :  Panama
+179  :  Papua New Guinea
+180  :  Paracel Islands
+182  :  Peru
+184  :  Pitcairn Islands
+185  :  Poland
+187  :  Puerto Rico
+189  :  Republic of the Congo
+191  :  Russia
+192  :  Rwanda
+193  :  Réunion
+194  :  Saint Helena, Ascension and Tris
+195  :  Saint Kitts and Nevis
+198  :  Saint Vincent and the Grenadines
+199  :  Saint-Barthélemy
+200  :  Saint-Martin
+203  :  Sang
+204  :  Saudi Arabia
+205  :  Senegal
+206  :  Serbia
+207  :  Seychelles
+208  :  Shaksgam Valley
+211  :  Sint Maarten
+213  :  Slovenia
+214  :  Solomon Islands
+216  :  South Africa
+217  :  South Georgia and the South Sand
+218  :  South Korea
+220  :  Spain
+221  :  Spratly Islands
+226  :  Swaziland
+232  :  Tajikistan
+233  :  Tanzania
+234  :  Thailand
+235  :  Timor-Leste
+236  :  Togo
+237  :  Tokelau
+238  :  Tonga
+239  :  Trinidad and Tobago
+241  :  Turkey
+243  :  Turks and Caicos Islands
+244  :  Tuvalu
+245  :  Uganda
+246  :  Ukraine
+248  :  United Kingdom
+249  :  United States
+250  :  United States Minor Outlying Isl
+252  :  Uzbekistan
+255  :  Venezuela
+256  :  Vietnam
+257  :  Virgin Islands, US
+263  :  Åland

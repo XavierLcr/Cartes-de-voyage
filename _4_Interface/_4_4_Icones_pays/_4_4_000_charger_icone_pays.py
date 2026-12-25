@@ -30,8 +30,8 @@ BORD = OR
 PAPIER_HAUT = QColor("#FFFEFA")
 FOND_TOILE = QColor("#FBF8F0")
 
-# Grille de masquage : 50 x 50 = 2 500 cases (0,04 point de pourcentage par case).
-TAILLE_GRILLE_MASQUAGE = 50
+# Grille de masquage : 100 x 100 = 10 000 cases (0,01 point de pourcentage par case).
+TAILLE_GRILLE_MASQUAGE = 100
 NOMBRE_CASES_MASQUAGE = TAILLE_GRILLE_MASQUAGE**2
 
 
@@ -40,9 +40,11 @@ NOMBRE_CASES_MASQUAGE = TAILLE_GRILLE_MASQUAGE**2
 
 def normaliser_nom_pays(nom: str) -> str:
     """Normalise un nom de pays pour retrouver son module."""
-    nom = nom.lower().strip()
-    nom = re.sub(r"[^a-z0-9]+", "_", nom)
-    return nom.strip("_")
+    nom_temp = nom.lower().strip()
+    nom_temp = re.sub(r"[^a-z0-9]+", "_", nom_temp)
+    nom_temp = re.sub(r"_+", "_", nom_temp)
+    nom_temp = nom_temp.strip("_")
+    return nom_temp
 
 
 # 2 -- Récupération de la fonction ---------------------------------------------

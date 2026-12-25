@@ -4,7 +4,6 @@
 4  :  Albania
 5  :  Algeria
 6  :  American Samoa
-7  :  Andorra
 8  :  Angola
 9  :  Anguilla
 10  :  Antarctica

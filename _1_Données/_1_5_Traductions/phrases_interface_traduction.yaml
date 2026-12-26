@@ -22,8 +22,8 @@
   basque: <b>Lehentasuna departamenduei:</b> herrialde jakin batean, departamenduak
     hautatuta badaude, bisitatutako eskualdeak automatikoki eratortzen dira horietatik.
     Eskuz hautatutako eskualdeak ez dira kontuan hartzen.
-  bengali: <b>বিভাগগুলির অগ্রাধিকার:</b> একটি নির্দিষ্ট দেশের জন্য, যদি विभागগুলি
-    টিক দেওয়া থাকে, তবে পরিদর্শিত অঞ্চলগুলি স্বয়ংক্রিয়ভাবে সেগুলি থেকে অনুমিত হয়।
+  bengali: <b>বিভাগগুলিকে অগ্রাধিকার:</b> কোনো নির্দিষ্ট দেশের জন্য, বিভাগগুলি টিক
+    দেওয়া থাকলে, পরিদর্শিত অঞ্চলগুলি স্বয়ংক্রিয়ভাবে সেগুলি থেকে নির্ধারিত হয়।
     ম্যানুয়ালি টিক দেওয়া অঞ্চলগুলি তখন বিবেচনায় নেওয়া হয় না।
   birman: <b>ခရိုင်များကို ဦးစားပေးရန် -</b> ပေးထားသောနိုင်ငံတစ်ခုအတွက် ခရိုင်များကို
     အမှันခြစ်ထားပါက လည်ပတ်ခဲ့သော တိုင်းဒေသကြီးများကို ၎င်းတို့မှ အလိုအလျောက် တွက်ချက်ယူပါမည်။
@@ -55,8 +55,8 @@
     märgitud, tuletatakse külastatud piirkonnad automaatselt nendest. Käsitsi märgitud
     piirkondi siis arvesse ei võeta.
   finnois: <b>Etusija departementeille:</b> jos maalle on valittu departementteja,
-    vieraillut alueet johdetaan automaattisesti niistä. Manuaalisementti valittuja
-    alueita ei tällöin oteta huomioon.
+    vieraillut alueet johdetaan automaattisesti niistä. Manuaalisesti valittuja alueita
+    ei tällöin oteta huomioon.
   français: <b>Priorité aux départements :</b> pour un pays donné, si des départements
     sont cochés, les régions visitées sont automatiquement déduites de ceux-ci. Les
     régions cochées manuellement ne sont alors pas prises en compte
@@ -90,7 +90,7 @@
   italien: <b>Priorità ai dipartimenti:</b> per un dato paese, se i dipartimenti sono
     selezionati, le regioni visitate vengono detratte automaticamente da questi. Le
     regioni selezionate manualmente non vengono quindi prese in considerazione.
-  japonais: <b>県（デパルトマン）を優先：</b>指定された国において、県がチェックされている場合、訪問した地域はそれらから自動的に推出されます。手動でチェックされた地域は考慮されません。
+  japonais: <b>県（デパルトマン）を優先：</b>指定された国で県が選択されている場合、訪問した地域は県の選択内容から自動的に導き出されます。手動で選択した地域は考慮されません。
   kazakh: <b>Департаменттерге басымдық:</b> берілген ел үшін, егер департаменттер
     белгіленсе, барылған аймақтар олардан автоматты түрде анықталады. Қолмен белгіленген
     аймақтар бұл жағдайда ескерілмейді.
@@ -115,9 +115,9 @@
   macédonien: <b>Приоритет на департманите:</b> за дадена земја, ако се означени департманите,
     посетените региони автоматски се изведуваат од нив. Рачно означените региони тогаш
     не се земаат предвид.
-  malais: <b>Keutamaan kepada jabatan:</b> untuk negara tertentu, jika jabatan ditanda,
-    wilayah yang dilawati akan ditolak secara automatik daripadanya. Wilayah yang
-    ditanda secara manual tidak akan diambil kira.
+  malais: <b>Keutamaan kepada jabatan:</b> bagi negara tertentu, jika jabatan ditandakan,
+    wilayah yang dilawati akan ditentukan secara automatik berdasarkan jabatan tersebut.
+    Wilayah yang ditandakan secara manual tidak akan diambil kira.
   malgache: <b>Laharam-pahamehana ho an'ny departemanta:</b> ho an'ny firenena iray,
     raha voasafidy ny departemanta, dia alaina ho azy avy amin'izany ny faritra notsidihina.
     Tsy raisina an-tanana kosa ny faritra nosafidiana tamin'ny tanana.
@@ -185,8 +185,8 @@
   tchèque: <b>Priorita pro departementy:</b> pro danou zemi, pokud jsou zaškrtnuty
     departementy, navštívené regiony jsou z nich automaticky odvozeny. Na ručně zaškrtnuté
     regiony se pak nebere ohled.
-  thaï: <b>ให้ความสำคัญกับแผนกก่อน:</b> สำหรับประเทศที่กำหนด หากมีการเลือกแผนก ภูมิภาคที่เข้าชมจะถูกหักออกโดยอัตโนมัติจากแผนกเหล่านั้น
-    ภูมิภาคที่เลือกด้วยตนเองจะไม่ถูกนำมาพิจารณา
+  thaï: <b>ให้ความสำคัญกับแผนก:</b> สำหรับประเทศที่กำหนด หากเลือกแผนกไว้ พื้นที่ที่เข้าชมจะถูกอนุมานจากแผนกเหล่านั้นโดยอัตโนมัติ
+    พื้นที่ที่เลือกด้วยตนเองจะไม่ถูกนำมาพิจารณา
   tibétain: <b>ས་གནས་སྡེ་ཚན་ལ་གཙོ་གནད།</b> རྒྱལ་ཁབ་བྱེ་བྲག་པ་ཞིག་གི་ཆེད་དུ། གལ་ཏེ་ས་གནས་སྡེ་ཚན་ཁག་རྟགས་བརྒྱབ་ཡོད་ན།
     ལྟ་སྐོར་བྱས་པའི་ས་ཁུལ་ཁག་དེ་དག་ལས་རང་བཞིན་གྱིས་འདྲེན་པ་རེད། ལག་པས་རྟགས་བརྒྱབ་པའི་ས་ཁུལ་ཁག་དེ་དུས་རྩིས་སུ་མི་བགྲང་།
   turc: <b>Departmanlara öncelik:</b> Belirli bir ülke için, departmanlar işaretlenmişse,
@@ -198,9 +198,9 @@
   ukrainien: <b>Пріоритет департаментам:</b> для вибраної країни, якщо позначено департаменти,
     відвідані регіони автоматично виводяться з них. Вручну позначені регіони в такому
     разі не враховуються.
-  vietnamien: <b>Ưu tiên các bộ phận:</b> đối với một quốc gia nhất định, nếu các
-    bộ phận được chọn, các khu vực đã ghé thăm sẽ tự động được suy ra từ chúng. Các
-    khu vực được chọn thủ công sẽ không được tính đến.
+  vietnamien: <b>Ưu tiên các tỉnh:</b> đối với một quốc gia nhất định, nếu các tỉnh
+    được chọn, các khu vực đã ghé thăm sẽ tự động được suy ra từ các tỉnh đó. Các khu
+    vực được chọn thủ công sẽ không được tính đến.
   zoulou: <b>Okubalulekile eminyangweni:</b> ezweni elithile, uma iminyango imakwe,
     izifunda ezivakashelwe zithathwa kuzo ngokuzenzakalelayo. Izifunda ezimakwe ngesandla
     azibe saticatshangelwa.
@@ -215,7 +215,7 @@
 
   <li>Créez votre profil et personnalisez vos paramètres.</li>
 
-  <li>Ajoutez l''nsemble des voyages que vous avez effectués en sélectionnant les
+  <li>Ajoutez l''ensemble des voyages que vous avez effectués en sélectionnant les
   lieux visités.</li>
 
   <li>Customisez et créez vos cartes ! La sauvegarde de vos visites et de vos paramètres
@@ -876,7 +876,7 @@
 
     <li>Créez votre profil et personnalisez vos paramètres.</li>
 
-    <li>Ajoutez l''nsemble des voyages que vous avez effectués en sélectionnant les
+    <li>Ajoutez l''ensemble des voyages que vous avez effectués en sélectionnant les
     lieux visités.</li>
 
     <li>Customisez et créez vos cartes ! La sauvegarde de vos visites et de vos paramètres

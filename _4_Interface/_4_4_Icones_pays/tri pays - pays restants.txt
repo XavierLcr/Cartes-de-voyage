@@ -41,7 +41,6 @@
 42  :  Cabo Verde
 44  :  Cameroon
 45  :  Canada
-46  :  Caspian Sea
 47  :  Cayman Islands
 48  :  Central African Republic
 49  :  Chad

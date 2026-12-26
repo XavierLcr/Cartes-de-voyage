@@ -10,11 +10,11 @@
 
 from PyQt6.QtCore import QPointF, Qt
 from PyQt6.QtGui import (
+    QBrush,
     QColor,
     QPainter,
-    QBrush,
-    QPen,
     QPainterPath,
+    QPen,
 )
 
 from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import _dessiner_badge_validation

@@ -57,7 +57,6 @@ class Olivier:
         mois: int = 8,
         graine: int | None = 42,
     ) -> None:
-
         self.n_feuilles = n_feuilles
         self.n_olives = n_olives
 
@@ -104,74 +103,63 @@ class Olivier:
 
         # Hiver
         if self.mois in (1, 2):
-
             self.densite_feuillage = 0.82
             self.densite_olives = 0.05
             self.maturite_olives = 1.0
 
         # Début du printemps
         elif self.mois in (3, 4):
-
             self.densite_feuillage = 0.90
             self.densite_olives = 0.0
             self.maturite_olives = 0.0
 
         # Floraison / nouaison
         elif self.mois == 5:
-
             self.densite_feuillage = 1.0
             self.densite_olives = 0.05
             self.maturite_olives = 0.0
 
         # Jeunes olives
         elif self.mois == 6:
-
             self.densite_feuillage = 1.0
             self.densite_olives = 0.45
             self.maturite_olives = 0.05
 
         elif self.mois == 7:
-
             self.densite_feuillage = 1.0
             self.densite_olives = 0.75
             self.maturite_olives = 0.15
 
         # Été
         elif self.mois == 8:
-
             self.densite_feuillage = 1.0
             self.densite_olives = 1.0
             self.maturite_olives = 0.30
 
         elif self.mois == 9:
-
             self.densite_feuillage = 0.98
             self.densite_olives = 1.0
             self.maturite_olives = 0.50
 
         # Automne : maturation
         elif self.mois == 10:
-
             self.densite_feuillage = 0.95
             self.densite_olives = 1.0
             self.maturite_olives = 0.70
 
         elif self.mois == 11:
-
             self.densite_feuillage = 0.90
             self.densite_olives = 0.85
             self.maturite_olives = 0.90
 
         # Fin de récolte
         else:
-
             self.densite_feuillage = 0.85
             self.densite_olives = 0.35
             self.maturite_olives = 1.0
 
         # Mise à jour de la maturité de chaque fruit
         for olive in self.olives:
-
             maturite = self.maturite_olives + olive["decalage_maturite"]
 
             olive["objet"].maturite = max(
@@ -211,7 +199,6 @@ class Olivier:
         ]
 
         for i, (x_fin, y_fin) in enumerate(destinations):
-
             x_depart = rng.uniform(
                 -0.055,
                 0.055,
@@ -254,7 +241,6 @@ class Olivier:
         ]
 
         for _ in range(self.n_feuilles):
-
             cx, cy, rx, ry = rng.choice(masses)
 
             # Répartition approximativement elliptique
@@ -316,7 +302,6 @@ class Olivier:
             return
 
         for _ in range(self.n_olives):
-
             feuille_ref = rng.choice(self.feuilles)
 
             x = feuille_ref["x"] + rng.uniform(-0.018, 0.018)
@@ -553,7 +538,6 @@ class Olivier:
         painter.setClipPath(forme)
 
         for _ in range(22):
-
             x = (
                 cx
                 + rng.uniform(
@@ -640,7 +624,6 @@ class Olivier:
         cx = rect.center().x()
 
         for branche in self.branches:
-
             depart = QPointF(
                 cx + rect.width() * branche["x_depart"],
                 rect.top() + rect.height() * branche["y_depart"],
@@ -724,13 +707,11 @@ class Olivier:
         painter: QPainter,
         rect: QRectF,
     ) -> None:
-
         largeur_base = rect.width() * 0.025
 
         hauteur_base = rect.height() * 0.070
 
         for infos in self.feuilles:
-
             if infos["visible"] > self.densite_feuillage:
                 continue
 
@@ -761,13 +742,11 @@ class Olivier:
         painter: QPainter,
         rect: QRectF,
     ) -> None:
-
         largeur_base = rect.width() * 0.020
 
         hauteur_base = rect.height() * 0.038
 
         for infos in self.olives:
-
             if infos["visible"] > self.densite_olives:
                 continue
 

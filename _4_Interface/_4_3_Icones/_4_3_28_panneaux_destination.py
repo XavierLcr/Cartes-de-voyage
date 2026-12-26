@@ -9,13 +9,13 @@
 
 from PyQt6.QtCore import QPointF, Qt
 from PyQt6.QtGui import (
-    QColor,
-    QPainter,
     QBrush,
-    QPen,
+    QColor,
     QLinearGradient,
-    QRadialGradient,
+    QPainter,
+    QPen,
     QPolygonF,
+    QRadialGradient,
 )
 
 # 1 -- Pictogrammes internes aux panneaux --------------------------------------

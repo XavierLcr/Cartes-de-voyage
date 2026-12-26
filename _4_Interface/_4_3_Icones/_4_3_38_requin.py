@@ -10,8 +10,8 @@
 
 import math
 
-from PyQt6.QtCore import Qt, QPointF
-from PyQt6.QtGui import QPainter, QPainterPath, QBrush, QPen, QColor, QRadialGradient
+from PyQt6.QtCore import QPointF, Qt
+from PyQt6.QtGui import QBrush, QColor, QPainter, QPainterPath, QPen, QRadialGradient
 
 # 1 -- Fonction de création du requin (dédiée) ---------------------------------
 
@@ -128,7 +128,8 @@ def _dessiner_requin(
     anale.closeSubpath()
     painter.drawPath(anale)
 
-    # --- ouïes : 5 fentes courbes derrière la tête (trait caractéristique du requin) ---
+    # --- ouïes : 5 fentes courbes derrière la tête
+    # (trait caractéristique du requin) ---
     ouies_pen = QPen(trait)
     ouies_pen.setWidthF(max(0.6, taille * 0.018))
     painter.setPen(ouies_pen)

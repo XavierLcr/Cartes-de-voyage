@@ -8,7 +8,7 @@
 # 0 -- Initialisation ----------------------------------------------------------
 
 
-from PyQt6.QtCore import Qt, QPointF, QRectF
+from PyQt6.QtCore import QPointF, QRectF, Qt
 from PyQt6.QtGui import (
     QBrush,
     QColor,
@@ -86,7 +86,7 @@ class VoitureTGV:
 
             if len(pays_allumes) != self.nb_pays:
                 raise ValueError(
-                    "pays_allumes doit contenir exactement " f"{self.nb_pays} valeurs."
+                    f"pays_allumes doit contenir exactement {self.nb_pays} valeurs."
                 )
 
             self.pays_allumes = list(pays_allumes)
@@ -409,13 +409,13 @@ class VoitureTGV:
             fenetre = FenetreTrain(
                 couleur=self.couleur_fenetres,
                 double=double,
-                gauche_allumee=(self.pays_allumes[indice_gauche]),
+                gauche_allumee=self.pays_allumes[indice_gauche],
                 droite_allumee=(
                     self.pays_allumes[indice_droite]
                     if indice_droite is not None
                     else False
                 ),
-                couleur_cadre=(self.couleur_cadre_fenetres),
+                couleur_cadre=self.couleur_cadre_fenetres,
                 halo=self.halo_fenetres,
                 reflets=self.reflets_fenetres,
             )

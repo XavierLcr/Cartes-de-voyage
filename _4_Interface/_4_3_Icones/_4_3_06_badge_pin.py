@@ -35,7 +35,12 @@ def _dessiner_badge_pin(
     rayon_tete = s * 0.20
     cy_tete = cy - s * 0.08
     chemin_pin.addEllipse(
-        QRectF(cx - rayon_tete, cy_tete - rayon_tete, rayon_tete * 2, rayon_tete * 2)
+        QRectF(
+            cx - rayon_tete,
+            cy_tete - rayon_tete,
+            rayon_tete * 2,
+            rayon_tete * 2,
+        )
     )
 
     pointe = (cx, cy + s * 0.28)
@@ -55,5 +60,10 @@ def _dessiner_badge_pin(
     rayon_trou = rayon_tete * 0.4
     painter.setBrush(QBrush(badge_debut))
     painter.drawEllipse(
-        QRectF(cx - rayon_trou, cy_tete - rayon_trou, rayon_trou * 2, rayon_trou * 2)
+        QRectF(
+            cx - rayon_trou,
+            cy_tete - rayon_trou,
+            rayon_trou * 2,
+            rayon_trou * 2,
+        )
     )

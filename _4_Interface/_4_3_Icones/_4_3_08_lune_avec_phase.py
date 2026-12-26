@@ -8,11 +8,12 @@
 # 0 -- Initialisation ----------------------------------------------------------
 
 
-import math, random
+import math
+import random
 from datetime import date
 
-from PyQt6.QtCore import Qt, QPointF
-from PyQt6.QtGui import QPainter, QColor, QRadialGradient
+from PyQt6.QtCore import QPointF, Qt
+from PyQt6.QtGui import QColor, QPainter, QRadialGradient
 
 # 1 -- Calcul de la phase de la Lune -------------------------------------------
 

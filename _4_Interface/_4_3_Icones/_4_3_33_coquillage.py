@@ -9,10 +9,11 @@
 
 
 from __future__ import annotations
+
 import math
 
-from PyQt6.QtCore import Qt, QPointF
-from PyQt6.QtGui import QPainter, QPainterPath, QBrush, QPen, QColor
+from PyQt6.QtCore import QPointF, Qt
+from PyQt6.QtGui import QBrush, QColor, QPainter, QPainterPath, QPen
 
 # 1 -- Fonction de création de l'icône ------------------------------------------
 
@@ -43,7 +44,8 @@ def _dessiner_coquillage(
     painter.rotate(angle_deg)
 
     rayon_x = taille
-    rayon_y = taille * 0.92  # dôme légèrement aplati, plus proche d'une vraie coquille
+    # Dôme légèrement aplati, plus proche d'une vraie coquille.
+    rayon_y = taille * 0.92
 
     pen = QPen(trait)
     pen.setWidthF(max(0.6, taille * 0.07))

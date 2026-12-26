@@ -10,8 +10,8 @@
 
 from PyQt6.QtCore import QPointF, QRectF, Qt
 from PyQt6.QtGui import (
-    QColor,
     QBrush,
+    QColor,
     QLinearGradient,
     QPainter,
     QPainterPath,
@@ -39,7 +39,6 @@ class Olive:
         maturite: float = 0.0,
         inclinaison: float = 0.0,
     ) -> None:
-
         self.maturite = max(0.0, min(1.0, maturite))
         self.inclinaison = inclinaison
 
@@ -49,7 +48,6 @@ class Olive:
         self,
         maturite: float,
     ) -> None:
-
         self.maturite = max(
             0.0,
             min(1.0, maturite),

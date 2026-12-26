@@ -10,15 +10,15 @@
 
 import math
 
+from PyQt6.QtCore import QPointF, Qt
 from PyQt6.QtGui import (
-    QPainter,
-    QPainterPath,
     QBrush,
-    QPen,
     QColor,
     QLinearGradient,
+    QPainter,
+    QPainterPath,
+    QPen,
 )
-from PyQt6.QtCore import Qt, QPointF
 
 # 1 -- Fonction de création de l'encre -----------------------------------------
 

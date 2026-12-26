@@ -1116,7 +1116,8 @@ class GareBalneaireBritannique:
 
         self._dessiner_bloc_bas_avant(painter, rect, y_quai)
 
-        # Deux poteaux très proches en premier plan, très fins pour ne pas écraser la scène.
+        # Deux poteaux très proches en premier plan, très fins pour ne pas
+        # écraser la scène.
         largeur = h * 0.030
         for x in (rect.left() + h * 0.030, rect.right() - h * 0.030 - largeur):
             rect_pilier = QRectF(x, rect.top(), largeur, y_quai - rect.top())

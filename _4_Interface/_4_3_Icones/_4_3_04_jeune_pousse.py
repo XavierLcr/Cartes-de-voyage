@@ -9,9 +9,10 @@
 
 
 from __future__ import annotations
+
 import math
 
-from PyQt6.QtCore import Qt, QPointF
+from PyQt6.QtCore import QPointF, Qt
 from PyQt6.QtGui import QBrush, QColor, QPainter, QPainterPath, QPen
 
 # 1 -- Fonction de création de la jeune pousse ---------------------------------

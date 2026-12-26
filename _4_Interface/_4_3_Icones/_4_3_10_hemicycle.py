@@ -1,17 +1,18 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_3_Icones                                                     #
-# 4.3.10 – Script de création d'un hémicycle miniature    '                    #
+# 4.3.10 – Script de création d'un hémicycle miniature                         #
 ################################################################################
 
 
 # 0 -- Initialisation ----------------------------------------------------------
 
 
-import math, random
+import math
+import random
 
 from PyQt6.QtCore import QPointF, Qt
-from PyQt6.QtGui import QColor, QPainter, QBrush
+from PyQt6.QtGui import QBrush, QColor, QPainter
 
 # 1 -- Génération des points ---------------------------------------------------
 
@@ -49,7 +50,8 @@ def _dessiner_icone_hemicycle(
     """Icône hémicycle : points disposés en arc (façon hémicycle parlementaire),
     un point = un pays, coloré par continent, plus foncé/opaque si visité."""
 
-    # Couleurs de base par continent (teinte moyenne, avant assombrissement/éclaircissement)
+    # Couleurs de base par continent (teinte moyenne, avant
+    # assombrissement/éclaircissement)
     COULEURS_CONTINENTS = [
         QColor("#9A0EE6"),  # Europe
         QColor("#968914"),  # Afrique

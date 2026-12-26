@@ -10,15 +10,15 @@
 
 import math
 
+from PyQt6.QtCore import QPointF, Qt
 from PyQt6.QtGui import (
+    QBrush,
+    QColor,
     QPainter,
     QPainterPath,
-    QBrush,
     QPen,
-    QColor,
     QRadialGradient,
 )
-from PyQt6.QtCore import Qt, QPointF
 
 # 1 -- Utilitaires -------------------------------------------------------------
 

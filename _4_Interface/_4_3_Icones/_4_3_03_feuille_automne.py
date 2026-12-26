@@ -10,7 +10,7 @@
 
 from __future__ import annotations
 
-from PyQt6.QtCore import Qt, QPointF
+from PyQt6.QtCore import QPointF, Qt
 from PyQt6.QtGui import QBrush, QColor, QPainter, QPainterPath, QPen
 
 # 1 -- Fonction de dessin d'une feuille isolée ---------------------------------

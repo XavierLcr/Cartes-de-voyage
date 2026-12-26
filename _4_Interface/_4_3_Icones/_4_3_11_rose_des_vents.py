@@ -10,15 +10,15 @@
 
 import math
 
-from PyQt6.QtCore import QPointF, Qt, QRectF
+from PyQt6.QtCore import QPointF, QRectF, Qt
 from PyQt6.QtGui import (
-    QColor,
-    QPainter,
     QBrush,
+    QColor,
+    QFont,
+    QPainter,
     QPen,
     QPolygonF,
     QRadialGradient,
-    QFont,
 )
 
 # 1 -- Fonction de création de la rose des vents -------------------------------

@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_3_Icones                                                     #
-# 4.3.9 – Script de création d'un podium miniature    '                        #
+# 4.3.9 – Script de création d'un podium miniature                             #
 ################################################################################
 
 
@@ -10,8 +10,8 @@
 
 import math
 
-from PyQt6.QtCore import Qt, QPointF, QRectF
-from PyQt6.QtGui import QColor, QLinearGradient, QBrush, QPainter
+from PyQt6.QtCore import QPointF, QRectF, Qt
+from PyQt6.QtGui import QBrush, QColor, QLinearGradient, QPainter
 
 # 1 -- Fonction de création du podium miniature --------------------------------
 

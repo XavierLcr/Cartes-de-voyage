@@ -12,12 +12,12 @@ import math
 
 from PyQt6.QtCore import QPointF, Qt
 from PyQt6.QtGui import (
+    QBrush,
     QColor,
     QPainter,
-    QBrush,
+    QPainterPath,
     QPen,
     QRadialGradient,
-    QPainterPath,
 )
 
 COULEUR_EVENTAIL = "#4FBAD8"

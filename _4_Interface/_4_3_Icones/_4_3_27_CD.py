@@ -10,12 +10,12 @@
 
 from PyQt6.QtCore import QPointF, QRectF, Qt
 from PyQt6.QtGui import (
-    QColor,
-    QPainter,
     QBrush,
+    QColor,
+    QConicalGradient,
+    QPainter,
     QPen,
     QRadialGradient,
-    QConicalGradient,
 )
 
 from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import _dessiner_badge_validation
@@ -81,7 +81,8 @@ def _dessiner_icone_cd(
         )
     )
 
-    # -- Le centre est redessiné par-dessus pour ne garder l'irisation qu'en périphérie --
+    # -- Le centre est redessiné par-dessus pour ne garder l'irisation
+    # qu'en périphérie --
     degrade_disque_centre = QRadialGradient(QPointF(cx, cy), rayon_disque * 0.72)
     degrade_disque_centre.setColorAt(0.0, COULEUR_DISQUE_CLAIR)
     degrade_disque_centre.setColorAt(1.0, COULEUR_DISQUE_CLAIR)

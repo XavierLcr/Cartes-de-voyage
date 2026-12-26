@@ -10,12 +10,12 @@
 
 from PyQt6.QtCore import QPointF, QRectF, Qt
 from PyQt6.QtGui import (
-    QColor,
-    QPainter,
     QBrush,
-    QPen,
+    QColor,
     QFont,
+    QPainter,
     QPainterPath,
+    QPen,
 )
 
 # 1 -- Fonction de création de l'icône ------------------------------------------

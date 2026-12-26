@@ -11,7 +11,14 @@
 import math
 
 from PyQt6.QtCore import QPointF, QRectF, Qt
-from PyQt6.QtGui import QColor, QPainter, QBrush, QPen, QPainterPath, QLinearGradient
+from PyQt6.QtGui import (
+    QBrush,
+    QColor,
+    QLinearGradient,
+    QPainter,
+    QPainterPath,
+    QPen,
+)
 
 # 1 -- Classe de création de l'icône -------------------------------------------
 
@@ -167,14 +174,12 @@ def _dessiner_icone_parchemin(
 
             # Barbes de chaque côté de la nervure
             for t in (0.13, 0.23, 0.33, 0.43, 0.53, 0.63, 0.73, 0.83, 0.91):
-
                 y = -L * (0.18 + 0.78 * t)
 
                 # Largeur variable selon la position sur la plume
                 largeur_locale = W * math.sin(math.pi * t) ** 0.85
 
                 for cote in (-1, 1):
-
                     debut = QPointF(0, y)
 
                     fin = QPointF(cote * largeur_locale * 0.88, y + L * 0.075)

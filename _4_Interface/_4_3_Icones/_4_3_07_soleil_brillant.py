@@ -10,14 +10,13 @@
 
 import math
 
-from PyQt6.QtCore import Qt, QPointF
+from PyQt6.QtCore import QPointF, Qt
 from PyQt6.QtGui import QColor, QPen, QRadialGradient
 
 # 1 -- Fonction de création du Soleil brillant ---------------------------------
 
 
 def _dessiner_soleil(painter, centre, taille):
-
     # =========================================================
     # PARAMÈTRES
     # =========================================================
@@ -45,7 +44,6 @@ def _dessiner_soleil(painter, centre, taille):
     # =========================================================
 
     for i in range(12):
-
         angle = (2 * math.pi / 12) * i
 
         x1 = centre.x() + math.cos(angle) * rayon_interieur

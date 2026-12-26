@@ -104,7 +104,6 @@ def _dessiner_icone_calendrier(
     hauteur_attache = taille * 0.19
 
     for ratio in (0.28, 0.72):
-
         ax = x + largeur * ratio
 
         # Petit cercle blanc autour de l'attache
@@ -190,7 +189,6 @@ def _dessiner_icone_calendrier(
     jour_selectionne = (2, 1)
 
     for colonne, ligne in jours:
-
         px = debut_x + colonne * espacement_x
         py = debut_y + ligne * espacement_y
 

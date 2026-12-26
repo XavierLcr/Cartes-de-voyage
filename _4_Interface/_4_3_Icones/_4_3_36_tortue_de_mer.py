@@ -10,8 +10,8 @@
 
 import math
 
-from PyQt6.QtCore import Qt, QPointF
-from PyQt6.QtGui import QPainter, QPainterPath, QBrush, QPen, QColor, QRadialGradient
+from PyQt6.QtCore import QPointF, Qt
+from PyQt6.QtGui import QBrush, QColor, QPainter, QPainterPath, QPen, QRadialGradient
 
 # 1 -- Fonction de création de la tortue de mer --------------------------------
 
@@ -81,7 +81,8 @@ def _dessiner_tortue(
         chemin.closeSubpath()
         return chemin
 
-    # avant-gauche + arrière-droite en phase ; avant-droite + arrière-gauche en opposition
+    # avant-gauche + arrière-droite en phase ;
+    # avant-droite + arrière-gauche en opposition
     painter.drawPath(_nageoire(carapace_l * 0.30, -carapace_h * 0.55, True, battement))
     painter.drawPath(_nageoire(-carapace_l * 0.30, carapace_h * 0.50, False, battement))
     painter.drawPath(_nageoire(carapace_l * 0.30, carapace_h * 0.55, True, -battement))

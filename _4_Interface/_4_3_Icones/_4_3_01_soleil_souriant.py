@@ -9,9 +9,10 @@
 
 
 from __future__ import annotations
+
 import math
 
-from PyQt6.QtCore import QRectF, Qt, QPointF
+from PyQt6.QtCore import QPointF, QRectF, Qt
 from PyQt6.QtGui import QBrush, QColor, QLinearGradient, QPainter, QPen
 
 # 1 -- Fonction de création du Soleil souriant ---------------------------------

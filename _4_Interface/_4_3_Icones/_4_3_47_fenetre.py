@@ -53,7 +53,6 @@ class FenetreTrain:
         halo: bool = True,
         reflets: bool = True,
     ):
-
         self.couleur = QColor(couleur)
         self.double = bool(double)
 
@@ -109,7 +108,6 @@ class FenetreTrain:
         survol_gauche: bool = False,
         survol_droite: bool = False,
     ) -> None:
-
         if rect.width() <= 0 or rect.height() <= 0:
             return
 
@@ -203,7 +201,6 @@ class FenetreTrain:
         painter: QPainter,
         rect: QRectF,
     ) -> None:
-
         rayon = rect.height() * 0.16
 
         degrade = QLinearGradient(
@@ -250,7 +247,6 @@ class FenetreTrain:
         painter: QPainter,
         rect: QRectF,
     ) -> None:
-
         couleur_sombre = self._couleur_eteinte()
 
         degrade = QLinearGradient(
@@ -321,7 +317,6 @@ class FenetreTrain:
 
         # Chaque moitié allumée produit sa propre source lumineuse.
         if self.gauche_allumee:
-
             centre_x = (
                 rect.center().x()
                 if not self.double
@@ -338,7 +333,6 @@ class FenetreTrain:
             )
 
         if self.double and self.droite_allumee:
-
             self._dessiner_source_lumineuse(
                 painter=painter,
                 rect=rect,
@@ -420,7 +414,6 @@ class FenetreTrain:
         painter: QPainter,
         rect: QRectF,
     ) -> None:
-
         couleur_haut = QColor(self.couleur)
         couleur_centre = QColor(self.couleur)
         couleur_bas = QColor(self.couleur)
@@ -468,7 +461,6 @@ class FenetreTrain:
         painter: QPainter,
         rect: QRectF,
     ) -> None:
-
         nb_allumees = int(self.gauche_allumee)
 
         if self.double:
@@ -485,7 +477,6 @@ class FenetreTrain:
         )
 
         for proportion, alpha in couches:
-
             marge = rect.height() * proportion
 
             rect_halo = rect.adjusted(
@@ -523,7 +514,6 @@ class FenetreTrain:
         painter: QPainter,
         rect: QRectF,
     ) -> None:
-
         largeur = max(
             rect.width() * 0.026,
             rect.height() * 0.055,
@@ -600,7 +590,6 @@ class FenetreTrain:
         painter: QPainter,
         rect: QRectF,
     ) -> None:
-
         chemin_vitre = QPainterPath()
 
         chemin_vitre.addRoundedRect(
@@ -749,7 +738,6 @@ class FenetreTrain:
         painter: QPainter,
         rect: QRectF,
     ) -> None:
-
         if rect.isEmpty():
             return
 
@@ -796,9 +784,7 @@ class FenetreTrain:
         self,
         rect_vitre: QRectF,
     ) -> None:
-
         if not self.double:
-
             self.zone_gauche = QRectF(rect_vitre)
 
             self.zone_droite = QRectF()

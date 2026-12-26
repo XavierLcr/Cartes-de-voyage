@@ -10,14 +10,14 @@
 
 from PyQt6.QtCore import QPointF, QRectF, Qt
 from PyQt6.QtGui import (
-    QColor,
-    QPainter,
     QBrush,
-    QPen,
+    QColor,
     QFont,
     QLinearGradient,
-    QRadialGradient,
+    QPainter,
     QPainterPath,
+    QPen,
+    QRadialGradient,
 )
 
 # 1 -- Fonction de création de l'icône ------------------------------------------
@@ -123,7 +123,6 @@ def _dessiner_icone_email(
     )
 
     if arobase:
-
         # ============================================================
         # BADGE "@" (bas droite), glossy comme le reste du set
         # ============================================================

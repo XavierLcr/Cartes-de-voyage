@@ -103,7 +103,7 @@ class TGV:
 
             if len(pays_allumes) != self.nb_pays:
                 raise ValueError(
-                    "pays_allumes doit contenir exactement " f"{self.nb_pays} éléments."
+                    f"pays_allumes doit contenir exactement {self.nb_pays} éléments."
                 )
 
             self.pays_allumes = list(pays_allumes)
@@ -149,7 +149,7 @@ class TGV:
 
             if self.nb_pays > 0 and self.nb_wagons > self.nb_pays:
                 raise ValueError(
-                    "Le nombre de wagons ne peut pas dépasser " "le nombre de pays."
+                    "Le nombre de wagons ne peut pas dépasser le nombre de pays."
                 )
 
             self.repartition = self._calculer_repartition()

@@ -10,8 +10,8 @@
 
 from PyQt6.QtCore import QPointF, QRectF, Qt
 from PyQt6.QtGui import (
-    QColor,
     QBrush,
+    QColor,
     QLinearGradient,
     QPainter,
     QPainterPath,
@@ -38,7 +38,6 @@ class FeuilleOlivier:
         courbure: float = 0.0,
         face_dessous: bool = False,
     ) -> None:
-
         self.couleur = QColor(couleur)
         self.couleur_dessous = QColor(couleur_dessous)
 
@@ -122,7 +121,6 @@ class FeuilleOlivier:
         rect: QRectF,
         couleur: QColor,
     ) -> None:
-
         cx = rect.center().x()
 
         haut = rect.top()
@@ -204,7 +202,6 @@ class FeuilleOlivier:
             0.64,
             0.77,
         ):
-
             y = haut + hauteur * t
 
             centre_x = cx + courbure_x * t
@@ -281,7 +278,6 @@ class FeuilleOlivier:
         )
 
         if self.face_dessous:
-
             gradient.setColorAt(
                 0.0,
                 sombre,
@@ -298,7 +294,6 @@ class FeuilleOlivier:
             )
 
         else:
-
             gradient.setColorAt(
                 0.0,
                 sombre,

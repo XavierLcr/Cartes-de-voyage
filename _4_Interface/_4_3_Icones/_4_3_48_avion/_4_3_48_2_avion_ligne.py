@@ -8,7 +8,7 @@
 # 0 -- Initialisation ----------------------------------------------------------
 
 
-from PyQt6.QtCore import QPointF, QRectF, Qt
+from PyQt6.QtCore import QPointF, Qt
 from PyQt6.QtGui import (
     QBrush,
     QColor,
@@ -57,13 +57,6 @@ def _dessiner_avion_ligne(
     # L'A380 possède une très grande envergure.
     longueur = taille
     envergure = taille * 0.90
-
-    rect = QRectF(
-        centre.x() - longueur / 2,
-        centre.y() - envergure / 2,
-        longueur,
-        envergure,
-    )
 
     painter.save()
 

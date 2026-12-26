@@ -12,8 +12,8 @@ import math
 import random
 import time
 
-from PyQt6.QtCore import Qt, QPointF, QRectF
-from PyQt6.QtGui import QColor, QBrush, QPainter, QPainterPath
+from PyQt6.QtCore import QPointF, QRectF, Qt
+from PyQt6.QtGui import QBrush, QColor, QPainter, QPainterPath
 
 # 1 -- Fonction de création d'une étoile ---------------------------------------
 

@@ -10,8 +10,8 @@
 
 import math
 
-from PyQt6.QtCore import Qt, QPointF
-from PyQt6.QtGui import QPainter, QPainterPath, QBrush, QPen, QColor, QRadialGradient
+from PyQt6.QtCore import QPointF, Qt
+from PyQt6.QtGui import QBrush, QColor, QPainter, QPainterPath, QPen, QRadialGradient
 
 # 1 -- Fonction de création du poisson-globe -----------------------------------
 
@@ -61,7 +61,8 @@ def _dessiner_poisson_globe(
         pinceau_corps = QBrush(couleur)
     painter.setBrush(pinceau_corps)
 
-    # --- épines (dessinées avant le corps pour être partiellement recouvertes à la base) ---
+    # --- épines (dessinées avant le corps pour être partiellement
+    # recouvertes à la base) ---
     epine_longueur = taille * 0.06 * (0.85 + math.sin(phase * 0.6) * 0.15)
     epine_pen = QPen(trait)
     epine_pen.setWidthF(max(0.6, taille * 0.015))

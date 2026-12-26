@@ -8,8 +8,8 @@
 # 0 -- Initialisation ----------------------------------------------------------
 
 
-from PyQt6.QtCore import QPointF, Qt, QRectF
-from PyQt6.QtGui import QColor, QPainter, QBrush, QPen, QPolygonF
+from PyQt6.QtCore import QPointF, QRectF, Qt
+from PyQt6.QtGui import QBrush, QColor, QPainter, QPen, QPolygonF
 
 # 1 -- Classe de création de l'icône -------------------------------------------
 
@@ -127,5 +127,6 @@ def _dessiner_icone_tableau_de_bord(
     pen_segment.setCapStyle(Qt.PenCapStyle.RoundCap)
     painter.setPen(pen_segment)
     rect_arc = QRectF(dcx - r_donut, dcy - r_donut, r_donut * 2, r_donut * 2)
-    # Qt : angles en 1/16e de degré, sens antihoraire depuis 3h ; on démarre en haut (90°)
+    # Qt : angles en 1/16e de degré, sens antihoraire depuis 3h ;
+    # on démarre en haut (90°)
     painter.drawArc(rect_arc, 90 * 16, -110 * 16)

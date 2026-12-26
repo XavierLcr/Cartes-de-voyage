@@ -198,6 +198,5 @@
 250  :  United States Minor Outlying Isl
 252  :  Uzbekistan
 255  :  Venezuela
-256  :  Vietnam
 257  :  Virgin Islands, US
 263  :  Åland

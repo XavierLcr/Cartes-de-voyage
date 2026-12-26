@@ -34,7 +34,11 @@ from _0_Utilitaires._0_2_fonctions_graphiques import generer_couleur_aleatoire_h
 
 @dataclass(frozen=True, slots=True)
 class Voyage:
-    """Voyage nettoyé : le widget graphique n'a plus rien à valider."""
+    """Voyage normalisé, prêt à être filtré et dessiné.
+
+    Les dates sont des instances de ``datetime.date`` ; les entrées invalides
+    sont écartées lors de la normalisation.
+    """
 
     id: object
     label: str
@@ -123,14 +127,22 @@ def filtrer_voyages(
 
 
 class DiagrammeGantt(QWidget):
-    """Widget PyQt6 natif qui dessine un diagramme de Gantt via QPainter."""
+    """Widget PyQt6 qui dessine les voyages sous forme de diagramme de Gantt.
+
+    Les dimensions sont exprimées en pixels. La géométrie est recalculée à la
+    demande pour rester synchronisée avec le redimensionnement du widget.
+    """
 
     MARGE_GAUCHE = 30
     MARGE_DROITE = 30
     MARGE_HAUT = 50
     MARGE_BAS = 40
 
-    # Barre + espace "confortables" quand la place ne manque pas
+    # Sommes réutilisées par les calculs de géométrie et de hauteur minimale.
+    MARGE_HORIZONTALE = MARGE_GAUCHE + MARGE_DROITE
+    MARGE_VERTICALE = MARGE_HAUT + MARGE_BAS
+
+    # Barre + espace « confortable » quand la place ne manque pas
     HAUTEUR_BARRE_MAX = 22
     ESPACE_BARRE_MAX = 10
 
@@ -147,6 +159,7 @@ class DiagrammeGantt(QWidget):
     # 2.1 -- Initialisation ----------------------------------------------------
 
     def __init__(self, parent=None):
+        """Initialise le widget et les ressources de dessin réutilisables."""
 
         super().__init__(parent=parent)
 
@@ -194,7 +207,12 @@ class DiagrammeGantt(QWidget):
         date_max: date | None = None,
         titre: str = "",
     ):
-        """Charge des voyages déjà normalisés et leurs couleurs (QColor)."""
+        """Remplace les données et recalcule les grandeurs dépendantes.
+
+        Si une borne de période est omise, elle est déduite des voyages, ou
+        prend la date du jour lorsqu'il n'y en a pas. Les voyages sans couleur
+        associée utilisent la couleur d'accent.
+        """
 
         couleurs = couleurs or {}
 
@@ -213,14 +231,13 @@ class DiagrammeGantt(QWidget):
             default=aujourdhui,
         )
 
-        # Calculs qui ne dépendent que des données : faits ici, pas au rendu
+        # Ces valeurs ne changent que lorsque les données ou la période changent.
+        # Le minimum d'un jour évite une division par zéro dans _x_pour_date.
         self._nb_jours = max((self.date_max - self.date_min).days, 1)
         self._graduations = self._calculer_graduations()
 
         self.setMinimumHeight(
-            self.MARGE_HAUT
-            + self.MARGE_BAS
-            + max(len(self._barres), 1) * self.UNITE_MIN
+            self.MARGE_VERTICALE + max(len(self._barres), 1) * self.UNITE_MIN
         )
 
         self.update()
@@ -228,54 +245,65 @@ class DiagrammeGantt(QWidget):
     # 2.3 -- Graduations mensuelles --------------------------------------------
 
     def _calculer_graduations(self) -> list[tuple[date, str]]:
-        """Premiers de chaque mois compris dans la période (~6 maximum)."""
+        """Renvoie les premiers de mois à afficher, avec au plus six libellés.
+
+        L'indice absolu d'un mois ``year * 12 + month - 1`` simplifie le
+        passage d'une année à l'autre. Le pas est choisi avant la génération :
+        les mois non affichés ne sont donc jamais construits.
+        """
 
         d_min, d_max = self.date_min, self.date_max
 
-        # Indice absolu de mois : premier mois dont le 1er est >= date_min
+        # Premier mois dont le 1er est supérieur ou égal à date_min.
         premier = d_min.year * 12 + d_min.month - 1 + (d_min.day != 1)
         dernier = d_max.year * 12 + d_max.month - 1
+        nb_mois = max(dernier - premier + 1, 0)
 
-        graduations = [
-            (
-                date(indice // 12, indice % 12 + 1, 1),
-                date(indice // 12, indice % 12 + 1, 1).strftime("%b %Y"),
-            )
-            for indice in range(premier, dernier + 1)
-        ]
+        # Division entière arrondie au supérieur, avec un pas minimal de 1.
+        pas = max(
+            1,
+            (nb_mois + self.NB_GRADUATIONS_MAX - 1) // self.NB_GRADUATIONS_MAX,
+        )
 
-        pas = -(-len(graduations) // self.NB_GRADUATIONS_MAX) or 1
+        graduations = []
+        for indice in range(premier, dernier + 1, pas):
+            jour = date(indice // 12, indice % 12 + 1, 1)
+            graduations.append((jour, jour.strftime("%b %Y")))
 
-        return graduations[::pas]
+        return graduations
 
     # 2.4 -- Géométrie ---------------------------------------------------------
 
     def _geometrie(self) -> tuple[float, float, float]:
-        """
-        Renvoie ``(hauteur_barre, pas_vertical, largeur_zone)``.
+        """Renvoie ``(hauteur_barre, pas_vertical, largeur_zone)``.
 
-        Calculé à la demande (opération arithmétique triviale) : aucun état
-        à synchroniser lors des redimensionnements.
+        La hauteur et le pas vertical sont bornés pour garder les barres
+        lisibles. Ce calcul est effectué à la demande afin de rester
+        synchronisé avec le redimensionnement, sans état supplémentaire.
         """
 
-        unite = (self.height() - self.MARGE_HAUT - self.MARGE_BAS) / max(
-            len(self._barres),
-            1,
-        )
+        nb_barres = max(len(self._barres), 1)
+        unite = (self.height() - self.MARGE_VERTICALE) / nb_barres
         unite = min(max(unite, self.UNITE_MIN), self.UNITE_MAX)
 
         hauteur = max(
             unite * self.HAUTEUR_BARRE_MAX / self.UNITE_MAX,
             self.HAUTEUR_BARRE_MIN,
         )
-        espace = max(unite - hauteur, self.ESPACE_BARRE_MIN)
 
-        largeur_zone = self.width() - self.MARGE_GAUCHE - self.MARGE_DROITE
+        # Équivalent à hauteur + max(unite - hauteur, ESPACE_BARRE_MIN),
+        # sans avoir à calculer puis additionner une variable d'espace.
+        pas_vertical = max(unite, hauteur + self.ESPACE_BARRE_MIN)
+        largeur_zone = self.width() - self.MARGE_HORIZONTALE
 
-        return hauteur, hauteur + espace, largeur_zone
+        return hauteur, pas_vertical, largeur_zone
 
     def _x_pour_date(self, d: date, largeur_zone: float) -> float:
-        """Position X d'une date, bornée à la zone affichée."""
+        """Position X d'une date, bornée aux extrémités de la zone affichée.
+
+        La limitation des dates aux bords de la période permet de dessiner des
+        voyages qui la débordent sans modifier leurs dates normalisées.
+        """
 
         offset = min(max((d - self.date_min).days, 0), self._nb_jours)
 
@@ -304,6 +332,7 @@ class DiagrammeGantt(QWidget):
     # 2.5 -- Rendu -------------------------------------------------------------
 
     def paintEvent(self, event):
+        """Dessine le titre, la grille mensuelle et les barres des voyages."""
 
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
@@ -320,11 +349,13 @@ class DiagrammeGantt(QWidget):
         painter.end()
 
     def _dessiner_titre(self, painter: QPainter):
+        """Dessine le titre et son trait décoratif centré."""
 
         if not self.titre:
             return
 
         largeur = self.width()
+        centre = largeur / 2
 
         painter.setFont(self._font_titre)
         painter.drawText(
@@ -336,11 +367,12 @@ class DiagrammeGantt(QWidget):
         # Petit trait décoratif
         painter.setPen(self._pen_accent)
         painter.drawLine(
-            QPointF(largeur / 2 - 22, 34),
-            QPointF(largeur / 2 + 22, 34),
+            QPointF(centre - 22, 34),
+            QPointF(centre + 22, 34),
         )
 
     def _dessiner_graduations(self, painter: QPainter, largeur_zone: float):
+        """Dessine les lignes de grille puis leurs libellés mensuels."""
 
         bas = self.height() - self.MARGE_BAS
 
@@ -369,8 +401,10 @@ class DiagrammeGantt(QWidget):
             )
 
     def _dessiner_barres(self, painter: QPainter, geometrie):
+        """Dessine chaque barre avec la couleur de son voyage."""
 
-        rayon = min(4, geometrie[0] / 2)
+        hauteur, _, _ = geometrie
+        rayon = min(4, hauteur / 2)
 
         painter.setPen(Qt.PenStyle.NoPen)
 
@@ -394,8 +428,9 @@ class DiagrammeGantt(QWidget):
         """
 
         geometrie = self._geometrie()
+        _, pas_vertical, _ = geometrie
 
-        i = int((pos.y() - self.MARGE_HAUT) // geometrie[1])
+        i = int((pos.y() - self.MARGE_HAUT) // pas_vertical)
 
         if not 0 <= i < len(self._barres):
             return None
@@ -405,6 +440,7 @@ class DiagrammeGantt(QWidget):
         return i if rect.contains(pos) else None
 
     def mouseMoveEvent(self, event: QMouseEvent):
+        """Affiche l'infobulle du voyage survolé et actualise sa couleur."""
 
         i = self._barre_sous_curseur(event.position())
 
@@ -418,7 +454,7 @@ class DiagrammeGantt(QWidget):
 
             QToolTip.showText(
                 event.globalPosition().toPoint(),
-                f"{voyage.label}\n" f"{voyage.deb:%d/%m/%Y} - {voyage.fin:%d/%m/%Y}",
+                (f"{voyage.label}\n" f"{voyage.deb:%d/%m/%Y} - {voyage.fin:%d/%m/%Y}"),
                 self,
             )
 
@@ -428,6 +464,7 @@ class DiagrammeGantt(QWidget):
             self.update()
 
     def leaveEvent(self, event):
+        """Efface l'infobulle et le survol lorsque la souris quitte le widget."""
 
         QToolTip.hideText()
 
@@ -443,6 +480,7 @@ class DiagrammeGantt(QWidget):
 
 
 class CalendrierVisite(QWidget):
+    """Onglet de calendrier combinant sélecteurs de dates et diagramme de Gantt."""
 
     # 3.1 -- Initialisation ----------------------------------------------------
 
@@ -451,6 +489,7 @@ class CalendrierVisite(QWidget):
         fct_traduction,
         parent=None,
     ):
+        """Construit les sélecteurs de période et le diagramme associé."""
 
         super().__init__(parent=parent)
 
@@ -512,6 +551,7 @@ class CalendrierVisite(QWidget):
     # 3.2 -- Mise à jour de la langue -----------------------------------------
 
     def set_langue(self, langue: str):
+        """Met à jour les libellés traduits puis reconstruit le graphique."""
 
         self.langue = langue
 
@@ -527,6 +567,10 @@ class CalendrierVisite(QWidget):
     # 3.3 -- Mise à jour des voyages ------------------------------------------
 
     def set_voyages(self, voyages: dict):
+        """Normalise les voyages et actualise leur représentation graphique.
+
+        Les couleurs des voyages déjà connus sont conservées.
+        """
 
         self.voyages_traites = traiter_voyages(voyages)
 
@@ -538,6 +582,7 @@ class CalendrierVisite(QWidget):
     # 3.4 -- Mise à jour du style ---------------------------------------------
 
     def set_style(self, style, teinte, nuances):
+        """Applique un nouveau thème en recréant les couleurs des voyages."""
 
         self.style = style
         self.teinte = teinte
@@ -577,6 +622,10 @@ class CalendrierVisite(QWidget):
     # 3.6 -- Création du graphique --------------------------------------------
 
     def creer_graphique(self):
+        """Filtre les voyages sur la période sélectionnée et met à jour le Gantt.
+
+        Une date invalide laisse le graphique inchangé.
+        """
 
         try:
             date_min = convertir_date(self.debut_voyage.obtenir_date_str())

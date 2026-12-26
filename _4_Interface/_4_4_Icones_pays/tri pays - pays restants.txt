@@ -58,7 +58,6 @@
 61  :  Curaçao
 63  :  Czechia
 64  :  Côte d'Ivoire
-65  :  Democratic Republic of the Congo
 66  :  Denmark
 67  :  Djibouti
 68  :  Dominica
@@ -155,7 +154,6 @@
 184  :  Pitcairn Islands
 185  :  Poland
 187  :  Puerto Rico
-189  :  Republic of the Congo
 191  :  Russia
 192  :  Rwanda
 193  :  Réunion

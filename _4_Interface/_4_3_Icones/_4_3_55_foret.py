@@ -32,36 +32,23 @@ def _qcolor(couleur: QColor | str) -> QColor:
     return couleur if isinstance(couleur, QColor) else QColor(couleur)
 
 
-def _avec_alpha(
-    couleur: QColor | str,
-    alpha: int,
-) -> QColor:
+def _avec_alpha(couleur: QColor | str, alpha: int) -> QColor:
     """Retourne une copie de la couleur avec l'alpha demandé."""
     couleur = QColor(_qcolor(couleur))
 
-    couleur.setAlpha(
-        max(
-            0,
-            min(255, alpha),
-        )
-    )
+    couleur.setAlpha(max(0, min(255, alpha)))
 
     return couleur
 
 
 def _melanger(
-    couleur_1: QColor | str,
-    couleur_2: QColor | str,
-    proportion: float,
+    couleur_1: QColor | str, couleur_2: QColor | str, proportion: float
 ) -> QColor:
     """Interpole deux couleurs en RGB."""
     c1 = _qcolor(couleur_1)
     c2 = _qcolor(couleur_2)
 
-    p = max(
-        0.0,
-        min(1.0, proportion),
-    )
+    p = max(0.0, min(1.0, proportion))
 
     return QColor(
         round(c1.red() * (1 - p) + c2.red() * p),
@@ -71,28 +58,14 @@ def _melanger(
     )
 
 
-def _eclaircir(
-    couleur: QColor | str,
-    proportion: float = 0.20,
-) -> QColor:
+def _eclaircir(couleur: QColor | str, proportion: float = 0.20) -> QColor:
     """Éclaircit une couleur."""
-    return _melanger(
-        couleur,
-        "#FFFFFF",
-        proportion,
-    )
+    return _melanger(couleur, "#FFFFFF", proportion)
 
 
-def _assombrir(
-    couleur: QColor | str,
-    proportion: float = 0.20,
-) -> QColor:
+def _assombrir(couleur: QColor | str, proportion: float = 0.20) -> QColor:
     """Assombrit une couleur."""
-    return _melanger(
-        couleur,
-        "#000000",
-        proportion,
-    )
+    return _melanger(couleur, "#000000", proportion)
 
 
 # 2 -- Classe du paysage -------------------------------------------------------
@@ -163,10 +136,7 @@ class PaysageForet:
     # --------------------------------------------------------------------------
 
     @staticmethod
-    def _y_horizon(
-        rect_scene: QRectF,
-        y_rail: float,
-    ) -> float:
+    def _y_horizon(rect_scene: QRectF, y_rail: float) -> float:
         """Altitude de l'horizon."""
         return rect_scene.top() + (y_rail - rect_scene.top()) * 0.50
 
@@ -175,10 +145,7 @@ class PaysageForet:
     # --------------------------------------------------------------------------
 
     def _dessiner_ciel(
-        self,
-        painter: QPainter,
-        rect_scene: QRectF,
-        y_horizon: float,
+        self, painter: QPainter, rect_scene: QRectF, y_horizon: float
     ) -> None:
         """Dessine le ciel forestier."""
 
@@ -189,20 +156,11 @@ class PaysageForet:
             y_horizon - rect_scene.top(),
         )
 
-        gradient = QLinearGradient(
-            rect_ciel.topLeft(),
-            rect_ciel.bottomLeft(),
-        )
+        gradient = QLinearGradient(rect_ciel.topLeft(), rect_ciel.bottomLeft())
 
-        gradient.setColorAt(
-            0.0,
-            self.couleur_ciel_haut,
-        )
+        gradient.setColorAt(0.0, self.couleur_ciel_haut)
 
-        gradient.setColorAt(
-            1.0,
-            self.couleur_ciel_bas,
-        )
+        gradient.setColorAt(1.0, self.couleur_ciel_bas)
 
         painter.setPen(Qt.PenStyle.NoPen)
 
@@ -215,11 +173,7 @@ class PaysageForet:
     # --------------------------------------------------------------------------
 
     def _dessiner_collines(
-        self,
-        painter: QPainter,
-        rect_scene: QRectF,
-        y_horizon: float,
-        distance: float,
+        self, painter: QPainter, rect_scene: QRectF, y_horizon: float, distance: float
     ) -> None:
         """Dessine de grandes collines très lointaines."""
 
@@ -235,10 +189,7 @@ class PaysageForet:
 
         x_debut = rect_scene.left() - largeur_motif - decalage
 
-        path.moveTo(
-            x_debut,
-            y_base,
-        )
+        path.moveTo(x_debut, y_base)
 
         x = x_debut
 
@@ -248,41 +199,22 @@ class PaysageForet:
 
             rng = random.Random(self.graine + 500 + index)
 
-            largeur = largeur_motif * rng.uniform(
-                0.70,
-                1.15,
-            )
+            largeur = largeur_motif * rng.uniform(0.70, 1.15)
 
-            hauteur_locale = hauteur * rng.uniform(
-                0.55,
-                1.0,
-            )
+            hauteur_locale = hauteur * rng.uniform(0.55, 1.0)
 
             x_centre = x + largeur / 2
 
             path.quadTo(
-                QPointF(
-                    x_centre,
-                    y_base - hauteur_locale,
-                ),
-                QPointF(
-                    x + largeur,
-                    y_base,
-                ),
+                QPointF(x_centre, y_base - hauteur_locale), QPointF(x + largeur, y_base)
             )
 
             x += largeur
             index += 1
 
-        path.lineTo(
-            rect_scene.right() + largeur_motif,
-            y_base + rect_scene.height(),
-        )
+        path.lineTo(rect_scene.right() + largeur_motif, y_base + rect_scene.height())
 
-        path.lineTo(
-            x_debut,
-            y_base + rect_scene.height(),
-        )
+        path.lineTo(x_debut, y_base + rect_scene.height())
 
         path.closeSubpath()
 
@@ -298,11 +230,7 @@ class PaysageForet:
 
     @staticmethod
     def _point_axe_arbre(
-        x_sol: float,
-        y_sol: float,
-        hauteur: float,
-        ratio: float,
-        inclinaison: float,
+        x_sol: float, y_sol: float, hauteur: float, ratio: float, inclinaison: float
     ) -> QPointF:
         """
         Retourne un point situé sur l'axe central de l'arbre.
@@ -317,10 +245,7 @@ class PaysageForet:
         exprimé relativement à la hauteur de l'arbre.
         """
 
-        return QPointF(
-            x_sol + hauteur * inclinaison * ratio,
-            y_sol - hauteur * ratio,
-        )
+        return QPointF(x_sol + hauteur * inclinaison * ratio, y_sol - hauteur * ratio)
 
     @staticmethod
     def _creer_masse_feuillage(
@@ -344,10 +269,7 @@ class PaysageForet:
 
             angle = 2.0 * math.pi * i / n_points
 
-            facteur = rng.uniform(
-                1.0 - irregularite,
-                1.0 + irregularite,
-            )
+            facteur = rng.uniform(1.0 - irregularite, 1.0 + irregularite)
 
             points.append(
                 QPointF(
@@ -362,8 +284,7 @@ class PaysageForet:
         premier = points[0]
 
         milieu = QPointF(
-            (dernier.x() + premier.x()) / 2,
-            (dernier.y() + premier.y()) / 2,
+            (dernier.x() + premier.x()) / 2, (dernier.y() + premier.y()) / 2
         )
 
         path.moveTo(milieu)
@@ -373,14 +294,10 @@ class PaysageForet:
             suivant = points[(i + 1) % len(points)]
 
             milieu_suivant = QPointF(
-                (point.x() + suivant.x()) / 2,
-                (point.y() + suivant.y()) / 2,
+                (point.x() + suivant.x()) / 2, (point.y() + suivant.y()) / 2
             )
 
-            path.quadTo(
-                point,
-                milieu_suivant,
-            )
+            path.quadTo(point, milieu_suivant)
 
         path.closeSubpath()
 
@@ -412,29 +329,11 @@ class PaysageForet:
 
         rng = random.Random(graine)
 
-        p_haut = self._point_axe_arbre(
-            x,
-            y_sol,
-            hauteur,
-            ratio_haut,
-            inclinaison,
-        )
+        p_haut = self._point_axe_arbre(x, y_sol, hauteur, ratio_haut, inclinaison)
 
-        p_25 = self._point_axe_arbre(
-            x,
-            y_sol,
-            hauteur,
-            ratio_haut * 0.25,
-            inclinaison,
-        )
+        p_25 = self._point_axe_arbre(x, y_sol, hauteur, ratio_haut * 0.25, inclinaison)
 
-        p_70 = self._point_axe_arbre(
-            x,
-            y_sol,
-            hauteur,
-            ratio_haut * 0.70,
-            inclinaison,
-        )
+        p_70 = self._point_axe_arbre(x, y_sol, hauteur, ratio_haut * 0.70, inclinaison)
 
         largeur_haut = largeur_base * 0.43
 
@@ -445,21 +344,10 @@ class PaysageForet:
         if niveau_details >= 0.45:
 
             pen_racines = QPen(
-                _avec_alpha(
-                    _assombrir(
-                        self.couleur_tronc,
-                        0.14,
-                    ),
-                    int(opacite * 0.84),
-                )
+                _avec_alpha(_assombrir(self.couleur_tronc, 0.14), int(opacite * 0.84))
             )
 
-            pen_racines.setWidthF(
-                max(
-                    0.8,
-                    largeur_base * 0.18,
-                )
-            )
+            pen_racines.setWidthF(max(0.8, largeur_base * 0.18))
 
             pen_racines.setCapStyle(Qt.PenCapStyle.RoundCap)
 
@@ -468,20 +356,13 @@ class PaysageForet:
 
             for sens in (-1, 1):
 
-                longueur = largeur_base * rng.uniform(
-                    0.75,
-                    1.25,
-                )
+                longueur = largeur_base * rng.uniform(0.75, 1.25)
 
                 painter.drawLine(
                     QPointF(
-                        x + sens * largeur_base * 0.18,
-                        y_sol - largeur_base * 0.04,
+                        x + sens * largeur_base * 0.18, y_sol - largeur_base * 0.04
                     ),
-                    QPointF(
-                        x + sens * longueur,
-                        y_sol + largeur_base * 0.07,
-                    ),
+                    QPointF(x + sens * longueur, y_sol + largeur_base * 0.07),
                 )
 
         # ------------------------------------------------------------------
@@ -490,44 +371,20 @@ class PaysageForet:
 
         path = QPainterPath()
 
-        path.moveTo(
-            x - largeur_base / 2,
-            y_sol,
-        )
+        path.moveTo(x - largeur_base / 2, y_sol)
 
         path.cubicTo(
-            QPointF(
-                p_25.x() - largeur_base * 0.45,
-                p_25.y(),
-            ),
-            QPointF(
-                p_70.x() - largeur_base * 0.29,
-                p_70.y(),
-            ),
-            QPointF(
-                p_haut.x() - largeur_haut / 2,
-                p_haut.y(),
-            ),
+            QPointF(p_25.x() - largeur_base * 0.45, p_25.y()),
+            QPointF(p_70.x() - largeur_base * 0.29, p_70.y()),
+            QPointF(p_haut.x() - largeur_haut / 2, p_haut.y()),
         )
 
-        path.lineTo(
-            p_haut.x() + largeur_haut / 2,
-            p_haut.y(),
-        )
+        path.lineTo(p_haut.x() + largeur_haut / 2, p_haut.y())
 
         path.cubicTo(
-            QPointF(
-                p_70.x() + largeur_base * 0.29,
-                p_70.y(),
-            ),
-            QPointF(
-                p_25.x() + largeur_base * 0.45,
-                p_25.y(),
-            ),
-            QPointF(
-                x + largeur_base / 2,
-                y_sol,
-            ),
+            QPointF(p_70.x() + largeur_base * 0.29, p_70.y()),
+            QPointF(p_25.x() + largeur_base * 0.45, p_25.y()),
+            QPointF(x + largeur_base / 2, y_sol),
         )
 
         path.closeSubpath()
@@ -536,52 +393,20 @@ class PaysageForet:
         # Volume du bois
         # ------------------------------------------------------------------
 
-        gradient = QLinearGradient(
-            x - largeur_base / 2,
-            0,
-            x + largeur_base / 2,
-            0,
+        gradient = QLinearGradient(x - largeur_base / 2, 0, x + largeur_base / 2, 0)
+
+        gradient.setColorAt(
+            0.0, _avec_alpha(_assombrir(self.couleur_tronc, 0.29), opacite)
         )
 
         gradient.setColorAt(
-            0.0,
-            _avec_alpha(
-                _assombrir(
-                    self.couleur_tronc,
-                    0.29,
-                ),
-                opacite,
-            ),
+            0.34, _avec_alpha(_eclaircir(self.couleur_tronc, 0.10), opacite)
         )
 
-        gradient.setColorAt(
-            0.34,
-            _avec_alpha(
-                _eclaircir(
-                    self.couleur_tronc,
-                    0.10,
-                ),
-                opacite,
-            ),
-        )
+        gradient.setColorAt(0.68, _avec_alpha(self.couleur_tronc, opacite))
 
         gradient.setColorAt(
-            0.68,
-            _avec_alpha(
-                self.couleur_tronc,
-                opacite,
-            ),
-        )
-
-        gradient.setColorAt(
-            1.0,
-            _avec_alpha(
-                _assombrir(
-                    self.couleur_tronc,
-                    0.24,
-                ),
-                opacite,
-            ),
+            1.0, _avec_alpha(_assombrir(self.couleur_tronc, 0.24), opacite)
         )
 
         painter.setPen(Qt.PenStyle.NoPen)
@@ -597,21 +422,10 @@ class PaysageForet:
         if niveau_details >= 0.65 and hauteur >= 80:
 
             pen_ecorce = QPen(
-                _avec_alpha(
-                    _assombrir(
-                        self.couleur_tronc,
-                        0.34,
-                    ),
-                    int(opacite * 0.33),
-                )
+                _avec_alpha(_assombrir(self.couleur_tronc, 0.34), int(opacite * 0.33))
             )
 
-            pen_ecorce.setWidthF(
-                max(
-                    0.65,
-                    largeur_base * 0.065,
-                )
-            )
+            pen_ecorce.setWidthF(max(0.65, largeur_base * 0.065))
 
             pen_ecorce.setCapStyle(Qt.PenCapStyle.RoundCap)
 
@@ -619,50 +433,19 @@ class PaysageForet:
 
             for _ in range(3):
 
-                ratio_1 = rng.uniform(
-                    0.08,
-                    ratio_haut * 0.67,
-                )
+                ratio_1 = rng.uniform(0.08, ratio_haut * 0.67)
 
-                ratio_2 = min(
-                    ratio_haut * 0.88,
-                    ratio_1
-                    + rng.uniform(
-                        0.07,
-                        0.15,
-                    ),
-                )
+                ratio_2 = min(ratio_haut * 0.88, ratio_1 + rng.uniform(0.07, 0.15))
 
-                p1 = self._point_axe_arbre(
-                    x,
-                    y_sol,
-                    hauteur,
-                    ratio_1,
-                    inclinaison,
-                )
+                p1 = self._point_axe_arbre(x, y_sol, hauteur, ratio_1, inclinaison)
 
-                p2 = self._point_axe_arbre(
-                    x,
-                    y_sol,
-                    hauteur,
-                    ratio_2,
-                    inclinaison,
-                )
+                p2 = self._point_axe_arbre(x, y_sol, hauteur, ratio_2, inclinaison)
 
-                decalage = largeur_base * rng.uniform(
-                    -0.18,
-                    0.18,
-                )
+                decalage = largeur_base * rng.uniform(-0.18, 0.18)
 
                 painter.drawLine(
-                    QPointF(
-                        p1.x() + decalage,
-                        p1.y(),
-                    ),
-                    QPointF(
-                        p2.x() + decalage * 0.55,
-                        p2.y(),
-                    ),
+                    QPointF(p1.x() + decalage, p1.y()),
+                    QPointF(p2.x() + decalage * 0.55, p2.y()),
                 )
 
     # --------------------------------------------------------------------------
@@ -687,111 +470,48 @@ class PaysageForet:
         rng = random.Random(graine + 113)
 
         branches = (
-            (
-                0.42,
-                -1,
-                0.19,
-                0.16,
-            ),
-            (
-                0.48,
-                +1,
-                0.22,
-                0.20,
-            ),
-            (
-                0.55,
-                -1,
-                0.15,
-                0.15,
-            ),
-            (
-                0.60,
-                +1,
-                0.14,
-                0.14,
-            ),
+            (0.42, -1, 0.19, 0.16),
+            (0.48, +1, 0.22, 0.20),
+            (0.55, -1, 0.15, 0.15),
+            (0.60, +1, 0.14, 0.14),
         )
 
         pen = QPen(
-            _avec_alpha(
-                _assombrir(
-                    self.couleur_tronc,
-                    0.10,
-                ),
-                int(opacite * 0.91),
-            )
+            _avec_alpha(_assombrir(self.couleur_tronc, 0.10), int(opacite * 0.91))
         )
 
         pen.setCapStyle(Qt.PenCapStyle.RoundCap)
 
         painter.setBrush(Qt.BrushStyle.NoBrush)
 
-        for i, (
-            ratio,
-            sens,
-            dx,
-            dy,
-        ) in enumerate(branches):
+        for i, (ratio, sens, dx, dy) in enumerate(branches):
 
             if i >= 2 and niveau_details < 0.60:
                 break
 
-            origine = self._point_axe_arbre(
-                x,
-                y_sol,
-                hauteur,
-                ratio,
-                inclinaison,
-            )
+            origine = self._point_axe_arbre(x, y_sol, hauteur, ratio, inclinaison)
 
             largeur = hauteur * (0.016 if i < 2 else 0.010)
 
-            pen.setWidthF(
-                max(
-                    0.8,
-                    largeur,
-                )
-            )
+            pen.setWidthF(max(0.8, largeur))
 
             painter.setPen(pen)
 
-            longueur_x = (
-                hauteur
-                * dx
-                * rng.uniform(
-                    0.88,
-                    1.10,
-                )
-            )
+            longueur_x = hauteur * dx * rng.uniform(0.88, 1.10)
 
-            montee = (
-                hauteur
-                * dy
-                * rng.uniform(
-                    0.90,
-                    1.10,
-                )
-            )
+            montee = hauteur * dy * rng.uniform(0.90, 1.10)
 
-            destination = QPointF(
-                origine.x() + sens * longueur_x,
-                origine.y() - montee,
-            )
+            destination = QPointF(origine.x() + sens * longueur_x, origine.y() - montee)
 
             controle = QPointF(
-                origine.x() + sens * longueur_x * 0.46,
-                origine.y() - montee * 0.23,
+                origine.x() + sens * longueur_x * 0.46, origine.y() - montee * 0.23
             )
 
             path = QPainterPath()
 
             path.moveTo(origine)
 
-            path.quadTo(
-                controle,
-                destination,
-            )
+            path.quadTo(controle, destination)
 
             painter.drawPath(path)
 
@@ -823,15 +543,9 @@ class PaysageForet:
 
         rng = random.Random(self.graine + 9000 + variante)
 
-        couleur = _avec_alpha(
-            couleur,
-            opacite,
-        )
+        couleur = _avec_alpha(couleur, opacite)
 
-        largeur_tronc = hauteur * rng.uniform(
-            0.060,
-            0.078,
-        )
+        largeur_tronc = hauteur * rng.uniform(0.060, 0.078)
 
         # ------------------------------------------------------------------
         # Bois
@@ -865,13 +579,7 @@ class PaysageForet:
         # Axe du houppier
         # ------------------------------------------------------------------
 
-        centre_axe = self._point_axe_arbre(
-            x,
-            y_sol,
-            hauteur,
-            0.68,
-            inclinaison,
-        )
+        centre_axe = self._point_axe_arbre(x, y_sol, hauteur, 0.68, inclinaison)
 
         # Toutes les masses sont calculées autour de ce point :
         # le feuillage suit donc naturellement l'inclinaison du tronc.
@@ -891,40 +599,25 @@ class PaysageForet:
         # Masses principales
         # ------------------------------------------------------------------
 
-        for i, (
-            dx,
-            dy,
-            rayon_x,
-            rayon_y,
-        ) in enumerate(masses):
+        for i, (dx, dy, rayon_x, rayon_y) in enumerate(masses):
 
             centre = QPointF(
-                centre_axe.x() + dx * hauteur,
-                centre_axe.y() + dy * hauteur,
+                centre_axe.x() + dx * hauteur, centre_axe.y() + dy * hauteur
             )
 
             if i in (0, 2):
 
-                couleur_locale = _assombrir(
-                    couleur,
-                    0.085,
-                )
+                couleur_locale = _assombrir(couleur, 0.085)
 
             elif i == 1:
 
-                couleur_locale = _eclaircir(
-                    couleur,
-                    0.035,
-                )
+                couleur_locale = _eclaircir(couleur, 0.035)
 
             else:
 
                 couleur_locale = couleur
 
-            couleur_locale = _avec_alpha(
-                couleur_locale,
-                opacite,
-            )
+            couleur_locale = _avec_alpha(couleur_locale, opacite)
 
             painter.setBrush(couleur_locale)
 
@@ -946,46 +639,21 @@ class PaysageForet:
         if niveau_details >= 0.55 and hauteur >= 75:
 
             couleur_lumiere = _avec_alpha(
-                _eclaircir(
-                    couleur,
-                    0.13,
-                ),
-                int(opacite * 0.72),
+                _eclaircir(couleur, 0.13), int(opacite * 0.72)
             )
 
             painter.setBrush(couleur_lumiere)
 
             reflets = (
-                (
-                    -0.11,
-                    -0.13,
-                    0.10,
-                    0.065,
-                ),
-                (
-                    0.07,
-                    -0.18,
-                    0.11,
-                    0.070,
-                ),
-                (
-                    0.17,
-                    -0.06,
-                    0.075,
-                    0.050,
-                ),
+                (-0.11, -0.13, 0.10, 0.065),
+                (0.07, -0.18, 0.11, 0.070),
+                (0.17, -0.06, 0.075, 0.050),
             )
 
-            for (
-                dx,
-                dy,
-                rayon_x,
-                rayon_y,
-            ) in reflets:
+            for dx, dy, rayon_x, rayon_y in reflets:
 
                 centre = QPointF(
-                    centre_axe.x() + dx * hauteur,
-                    centre_axe.y() + dy * hauteur,
+                    centre_axe.x() + dx * hauteur, centre_axe.y() + dy * hauteur
                 )
 
                 path = self._creer_masse_feuillage(
@@ -1027,15 +695,9 @@ class PaysageForet:
 
         rng = random.Random(self.graine + 12000 + variante)
 
-        couleur = _avec_alpha(
-            couleur,
-            opacite,
-        )
+        couleur = _avec_alpha(couleur, opacite)
 
-        largeur_tronc = hauteur * rng.uniform(
-            0.045,
-            0.060,
-        )
+        largeur_tronc = hauteur * rng.uniform(0.045, 0.060)
 
         # ------------------------------------------------------------------
         # Tronc
@@ -1072,55 +734,24 @@ class PaysageForet:
 
         painter.setPen(Qt.PenStyle.NoPen)
 
-        for i, (
-            ratio_haut,
-            ratio_bas,
-            demi_largeur,
-        ) in enumerate(etages):
+        for i, (ratio_haut, ratio_bas, demi_largeur) in enumerate(etages):
 
             sommet = self._point_axe_arbre(
-                x,
-                y_sol,
-                hauteur,
-                1.0 - ratio_haut,
-                inclinaison,
+                x, y_sol, hauteur, 1.0 - ratio_haut, inclinaison
             )
 
             base = self._point_axe_arbre(
-                x,
-                y_sol,
-                hauteur,
-                1.0 - ratio_bas,
-                inclinaison,
+                x, y_sol, hauteur, 1.0 - ratio_bas, inclinaison
             )
 
-            largeur = (
-                hauteur
-                * demi_largeur
-                * rng.uniform(
-                    0.94,
-                    1.06,
-                )
-            )
+            largeur = hauteur * demi_largeur * rng.uniform(0.94, 1.06)
 
             gauche = QPointF(
-                base.x() - largeur,
-                base.y()
-                + hauteur
-                * rng.uniform(
-                    -0.008,
-                    0.008,
-                ),
+                base.x() - largeur, base.y() + hauteur * rng.uniform(-0.008, 0.008)
             )
 
             droite = QPointF(
-                base.x() + largeur,
-                base.y()
-                + hauteur
-                * rng.uniform(
-                    -0.008,
-                    0.008,
-                ),
+                base.x() + largeur, base.y() + hauteur * rng.uniform(-0.008, 0.008)
             )
 
             path = QPainterPath()
@@ -1134,30 +765,18 @@ class PaysageForet:
                     sommet.x() - largeur * 0.20,
                     sommet.y() + (base.y() - sommet.y()) * 0.42,
                 ),
-                QPointF(
-                    gauche.x() + largeur * 0.12,
-                    gauche.y() - hauteur * 0.025,
-                ),
+                QPointF(gauche.x() + largeur * 0.12, gauche.y() - hauteur * 0.025),
                 gauche,
             )
 
             # Bas de la branche : légèrement retombant.
 
-            path.quadTo(
-                QPointF(
-                    base.x(),
-                    base.y() + hauteur * 0.030,
-                ),
-                droite,
-            )
+            path.quadTo(QPointF(base.x(), base.y() + hauteur * 0.030), droite)
 
             # Côté droit.
 
             path.cubicTo(
-                QPointF(
-                    droite.x() - largeur * 0.12,
-                    droite.y() - hauteur * 0.025,
-                ),
+                QPointF(droite.x() - largeur * 0.12, droite.y() - hauteur * 0.025),
                 QPointF(
                     sommet.x() + largeur * 0.20,
                     sommet.y() + (base.y() - sommet.y()) * 0.42,
@@ -1172,28 +791,17 @@ class PaysageForet:
 
             if i <= 1:
 
-                couleur_locale = _eclaircir(
-                    couleur,
-                    0.025,
-                )
+                couleur_locale = _eclaircir(couleur, 0.025)
 
             elif i >= 4:
 
-                couleur_locale = _assombrir(
-                    couleur,
-                    0.05,
-                )
+                couleur_locale = _assombrir(couleur, 0.05)
 
             else:
 
                 couleur_locale = couleur
 
-            painter.setBrush(
-                _avec_alpha(
-                    couleur_locale,
-                    opacite,
-                )
-            )
+            painter.setBrush(_avec_alpha(couleur_locale, opacite))
 
             painter.drawPath(path)
 
@@ -1203,44 +811,19 @@ class PaysageForet:
 
         if niveau_details >= 0.60 and hauteur >= 80:
 
-            pen = QPen(
-                _avec_alpha(
-                    _eclaircir(
-                        couleur,
-                        0.18,
-                    ),
-                    int(opacite * 0.32),
-                )
-            )
+            pen = QPen(_avec_alpha(_eclaircir(couleur, 0.18), int(opacite * 0.32)))
 
-            pen.setWidthF(
-                max(
-                    0.7,
-                    hauteur * 0.006,
-                )
-            )
+            pen.setWidthF(max(0.7, hauteur * 0.006))
 
             pen.setCapStyle(Qt.PenCapStyle.RoundCap)
 
             painter.setPen(pen)
 
-            p1 = self._point_axe_arbre(
-                x,
-                y_sol,
-                hauteur,
-                0.86,
-                inclinaison,
-            )
+            p1 = self._point_axe_arbre(x, y_sol, hauteur, 0.86, inclinaison)
 
-            p2 = QPointF(
-                p1.x() - hauteur * 0.075,
-                p1.y() + hauteur * 0.075,
-            )
+            p2 = QPointF(p1.x() - hauteur * 0.075, p1.y() + hauteur * 0.075)
 
-            painter.drawLine(
-                p1,
-                p2,
-            )
+            painter.drawLine(p1, p2)
 
     # --------------------------------------------------------------------------
     # Plans forestiers
@@ -1279,18 +862,9 @@ class PaysageForet:
         défilement.
         """
 
-        densite = max(
-            0.20,
-            densite,
-        )
+        densite = max(0.20, densite)
 
-        proportion_coniferes = max(
-            0.0,
-            min(
-                1.0,
-                proportion_coniferes,
-            ),
-        )
+        proportion_coniferes = max(0.0, min(1.0, proportion_coniferes))
 
         espacement_reel = espacement / densite
 
@@ -1304,10 +878,7 @@ class PaysageForet:
             (decalage_monde + rect_scene.width() * 2) / espacement_reel
         )
 
-        for indice in range(
-            premier_indice,
-            dernier_indice + 1,
-        ):
+        for indice in range(premier_indice, dernier_indice + 1):
 
             seed = self.graine + graine + indice * 7919
 
@@ -1318,8 +889,7 @@ class PaysageForet:
             # --------------------------------------------------------------
 
             x_monde = indice * espacement_reel + rng.uniform(
-                -espacement_reel * 0.27,
-                espacement_reel * 0.27,
+                -espacement_reel * 0.27, espacement_reel * 0.27
             )
 
             x = rect_scene.left() + x_monde - decalage_monde
@@ -1334,10 +904,7 @@ class PaysageForet:
             # Caractéristiques de l'arbre
             # --------------------------------------------------------------
 
-            hauteur = rect_scene.height() * rng.uniform(
-                hauteur_min,
-                hauteur_max,
-            )
+            hauteur = rect_scene.height() * rng.uniform(hauteur_min, hauteur_max)
 
             est_conifere = rng.random() < proportion_coniferes
 
@@ -1346,10 +913,7 @@ class PaysageForet:
             # ±0.035 signifie que le sommet ne se décale jamais de plus
             # d'environ 3.5 % de la hauteur totale.
 
-            inclinaison = rng.uniform(
-                -0.035,
-                0.035,
-            )
+            inclinaison = rng.uniform(-0.035, 0.035)
 
             # Les petits arbres ont volontairement moins de détails.
 
@@ -1402,42 +966,21 @@ class PaysageForet:
     # --------------------------------------------------------------------------
 
     def _dessiner_sol(
-        self,
-        painter: QPainter,
-        rect_scene: QRectF,
-        y_rail: float,
+        self, painter: QPainter, rect_scene: QRectF, y_rail: float
     ) -> None:
         """Dessine le sol forestier."""
 
         y_debut = y_rail - rect_scene.height() * 0.17
 
         rect_sol = QRectF(
-            rect_scene.left(),
-            y_debut,
-            rect_scene.width(),
-            y_rail - y_debut,
+            rect_scene.left(), y_debut, rect_scene.width(), y_rail - y_debut
         )
 
-        gradient = QLinearGradient(
-            rect_sol.topLeft(),
-            rect_sol.bottomLeft(),
-        )
+        gradient = QLinearGradient(rect_sol.topLeft(), rect_sol.bottomLeft())
 
-        gradient.setColorAt(
-            0.0,
-            _eclaircir(
-                self.couleur_sol,
-                0.10,
-            ),
-        )
+        gradient.setColorAt(0.0, _eclaircir(self.couleur_sol, 0.10))
 
-        gradient.setColorAt(
-            1.0,
-            _assombrir(
-                self.couleur_sol,
-                0.15,
-            ),
-        )
+        gradient.setColorAt(1.0, _assombrir(self.couleur_sol, 0.15))
 
         painter.setPen(Qt.PenStyle.NoPen)
 
@@ -1450,11 +993,7 @@ class PaysageForet:
     # --------------------------------------------------------------------------
 
     def _dessiner_sous_bois(
-        self,
-        painter: QPainter,
-        rect_scene: QRectF,
-        y_rail: float,
-        distance: float,
+        self, painter: QPainter, rect_scene: QRectF, y_rail: float, distance: float
     ) -> None:
         """Dessine une végétation basse très proche de la voie."""
 
@@ -1476,35 +1015,19 @@ class PaysageForet:
 
             rng = random.Random(self.graine + 16000 + index)
 
-            rayon_x = largeur_motif * rng.uniform(
-                0.55,
-                1.10,
-            )
+            rayon_x = largeur_motif * rng.uniform(0.55, 1.10)
 
-            rayon_y = hauteur * rng.uniform(
-                0.45,
-                0.90,
-            )
+            rayon_y = hauteur * rng.uniform(0.45, 0.90)
 
             couleur = _melanger(
                 self.couleur_sous_bois,
                 self.couleur_foret_proche,
-                rng.uniform(
-                    0.0,
-                    0.25,
-                ),
+                rng.uniform(0.0, 0.25),
             )
 
             painter.setBrush(couleur)
 
-            painter.drawEllipse(
-                QPointF(
-                    x,
-                    y_base,
-                ),
-                rayon_x,
-                rayon_y,
-            )
+            painter.drawEllipse(QPointF(x, y_base), rayon_x, rayon_y)
 
             x += largeur_motif
             index += 1
@@ -1514,21 +1037,11 @@ class PaysageForet:
     # --------------------------------------------------------------------------
 
     def _dessiner_brume(
-        self,
-        painter: QPainter,
-        rect_scene: QRectF,
-        y_horizon: float,
-        intensite: float,
+        self, painter: QPainter, rect_scene: QRectF, y_horizon: float, intensite: float
     ) -> None:
         """Ajoute une fine brume au fond de la forêt."""
 
-        intensite = max(
-            0.0,
-            min(
-                1.0,
-                intensite,
-            ),
-        )
+        intensite = max(0.0, min(1.0, intensite))
 
         if intensite <= 0:
             return
@@ -1536,47 +1049,16 @@ class PaysageForet:
         hauteur = rect_scene.height() * 0.26
 
         gradient = QLinearGradient(
-            QPointF(
-                0,
-                y_horizon - hauteur * 0.45,
-            ),
-            QPointF(
-                0,
-                y_horizon + hauteur,
-            ),
+            QPointF(0, y_horizon - hauteur * 0.45), QPointF(0, y_horizon + hauteur)
         )
 
         alpha_max = int(105 * intensite)
 
-        gradient.setColorAt(
-            0.0,
-            QColor(
-                230,
-                239,
-                235,
-                0,
-            ),
-        )
+        gradient.setColorAt(0.0, QColor(230, 239, 235, 0))
 
-        gradient.setColorAt(
-            0.45,
-            QColor(
-                230,
-                239,
-                235,
-                alpha_max,
-            ),
-        )
+        gradient.setColorAt(0.45, QColor(230, 239, 235, alpha_max))
 
-        gradient.setColorAt(
-            1.0,
-            QColor(
-                230,
-                239,
-                235,
-                0,
-            ),
-        )
+        gradient.setColorAt(1.0, QColor(230, 239, 235, 0))
 
         painter.setPen(Qt.PenStyle.NoPen)
 
@@ -1596,10 +1078,7 @@ class PaysageForet:
     # --------------------------------------------------------------------------
 
     def _dessiner_oiseaux(
-        self,
-        painter: QPainter,
-        rect_scene: QRectF,
-        distance: float,
+        self, painter: QPainter, rect_scene: QRectF, distance: float
     ) -> None:
         """Dessine quelques oiseaux très lointains."""
 
@@ -1607,29 +1086,15 @@ class PaysageForet:
 
         painter.setBrush(Qt.BrushStyle.NoBrush)
 
-        pen = QPen(
-            _avec_alpha(
-                "#4E5D60",
-                115,
-            )
-        )
+        pen = QPen(_avec_alpha("#4E5D60", 115))
 
-        pen.setWidthF(
-            max(
-                1.0,
-                rect_scene.height() * 0.0035,
-            )
-        )
+        pen.setWidthF(max(1.0, rect_scene.height() * 0.0035))
 
         pen.setCapStyle(Qt.PenCapStyle.RoundCap)
 
         painter.setPen(pen)
 
-        positions = (
-            (0.18, 0.20, 0.018),
-            (0.22, 0.17, 0.014),
-            (0.26, 0.21, 0.013),
-        )
+        positions = ((0.18, 0.20, 0.018), (0.22, 0.17, 0.014), (0.26, 0.21, 0.013))
 
         for px, py, taille in positions:
 
@@ -1645,31 +1110,12 @@ class PaysageForet:
 
             path = QPainterPath()
 
-            path.moveTo(
-                x - largeur,
-                y,
-            )
+            path.moveTo(x - largeur, y)
+
+            path.quadTo(QPointF(x - largeur * 0.45, y - hauteur), QPointF(x, y))
 
             path.quadTo(
-                QPointF(
-                    x - largeur * 0.45,
-                    y - hauteur,
-                ),
-                QPointF(
-                    x,
-                    y,
-                ),
-            )
-
-            path.quadTo(
-                QPointF(
-                    x + largeur * 0.45,
-                    y - hauteur,
-                ),
-                QPointF(
-                    x + largeur,
-                    y,
-                ),
+                QPointF(x + largeur * 0.45, y - hauteur), QPointF(x + largeur, y)
             )
 
             painter.drawPath(path)
@@ -1702,59 +1148,33 @@ class PaysageForet:
         densite = max(0.20, float(kwargs.get("densite", 1.0)))
 
         proportion_coniferes = max(
-            0.0,
-            min(1.0, float(kwargs.get("proportion_coniferes", 0.35))),
+            0.0, min(1.0, float(kwargs.get("proportion_coniferes", 0.35)))
         )
 
-        brume = max(
-            0.0,
-            min(
-                1.0,
-                float(kwargs.get("brume", 0.15)),
-            ),
-        )
+        brume = max(0.0, min(1.0, float(kwargs.get("brume", 0.15))))
 
         oiseaux = bool(kwargs.get("oiseaux", True))
 
         painter.save()
 
-        painter.setRenderHint(
-            QPainter.RenderHint.Antialiasing,
-            True,
-        )
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
 
-        y_horizon = self._y_horizon(
-            rect_scene,
-            y_rail,
-        )
+        y_horizon = self._y_horizon(rect_scene, y_rail)
 
         # ------------------------------------------------------------------
         # Ciel
         # ------------------------------------------------------------------
 
-        self._dessiner_ciel(
-            painter,
-            rect_scene,
-            y_horizon,
-        )
+        self._dessiner_ciel(painter, rect_scene, y_horizon)
 
         if oiseaux:
-            self._dessiner_oiseaux(
-                painter,
-                rect_scene,
-                distance,
-            )
+            self._dessiner_oiseaux(painter, rect_scene, distance)
 
         # ------------------------------------------------------------------
         # Collines
         # ------------------------------------------------------------------
 
-        self._dessiner_collines(
-            painter,
-            rect_scene,
-            y_horizon,
-            distance,
-        )
+        self._dessiner_collines(painter, rect_scene, y_horizon, distance)
 
         # ------------------------------------------------------------------
         # Forêt lointaine
@@ -1777,22 +1197,13 @@ class PaysageForet:
         )
 
         # Brume entre les couches
-        self._dessiner_brume(
-            painter,
-            rect_scene,
-            y_horizon,
-            brume,
-        )
+        self._dessiner_brume(painter, rect_scene, y_horizon, brume)
 
         # ------------------------------------------------------------------
         # Sol
         # ------------------------------------------------------------------
 
-        self._dessiner_sol(
-            painter,
-            rect_scene,
-            y_rail,
-        )
+        self._dessiner_sol(painter, rect_scene, y_rail)
 
         # ------------------------------------------------------------------
         # Forêt intermédiaire
@@ -1838,11 +1249,6 @@ class PaysageForet:
         # Sous-bois très proche
         # ------------------------------------------------------------------
 
-        self._dessiner_sous_bois(
-            painter,
-            rect_scene,
-            y_rail,
-            distance,
-        )
+        self._dessiner_sous_bois(painter, rect_scene, y_rail, distance)
 
         painter.restore()

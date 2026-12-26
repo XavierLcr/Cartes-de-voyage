@@ -31,10 +31,7 @@ def _qcolor(couleur: QColor | str) -> QColor:
     return couleur if isinstance(couleur, QColor) else QColor(couleur)
 
 
-def _avec_alpha(
-    couleur: QColor | str,
-    alpha: int,
-) -> QColor:
+def _avec_alpha(couleur: QColor | str, alpha: int) -> QColor:
     """Retourne une copie de la couleur avec l'alpha demandé."""
     c = QColor(_qcolor(couleur))
     c.setAlpha(max(0, min(255, alpha)))
@@ -42,9 +39,7 @@ def _avec_alpha(
 
 
 def _melanger(
-    couleur_1: QColor | str,
-    couleur_2: QColor | str,
-    proportion: float,
+    couleur_1: QColor | str, couleur_2: QColor | str, proportion: float
 ) -> QColor:
     """Interpole deux couleurs en RGB."""
     c1 = _qcolor(couleur_1)
@@ -60,18 +55,12 @@ def _melanger(
     )
 
 
-def _eclaircir(
-    couleur: QColor | str,
-    proportion: float = 0.20,
-) -> QColor:
+def _eclaircir(couleur: QColor | str, proportion: float = 0.20) -> QColor:
     """Éclaircit une couleur."""
     return _melanger(couleur, "#FFFFFF", proportion)
 
 
-def _assombrir(
-    couleur: QColor | str,
-    proportion: float = 0.20,
-) -> QColor:
+def _assombrir(couleur: QColor | str, proportion: float = 0.20) -> QColor:
     """Assombrit une couleur."""
     return _melanger(couleur, "#000000", proportion)
 
@@ -95,10 +84,7 @@ class PanneauGare:
         self.couleur_poteau = _qcolor(couleur_poteau)
 
     def _police_adaptee(
-        self,
-        texte: str,
-        largeur_max: float,
-        taille_max: float,
+        self, texte: str, largeur_max: float, taille_max: float
     ) -> QFont:
         """Réduit automatiquement la police pour les noms longs."""
         taille = taille_max
@@ -118,12 +104,7 @@ class PanneauGare:
         police.setBold(True)
         return police
 
-    def peindre(
-        self,
-        painter: QPainter,
-        rect: QRectF,
-        nom: str,
-    ) -> None:
+    def peindre(self, painter: QPainter, rect: QRectF, nom: str) -> None:
         """Dessine le panneau dans `rect`."""
         if rect.width() <= 0 or rect.height() <= 0:
             return
@@ -133,12 +114,7 @@ class PanneauGare:
 
         hauteur_panneau = rect.height() * 0.46
 
-        panneau = QRectF(
-            rect.left(),
-            rect.top(),
-            rect.width(),
-            hauteur_panneau,
-        )
+        panneau = QRectF(rect.left(), rect.top(), rect.width(), hauteur_panneau)
 
         # Poteaux
         largeur_poteau = max(2.0, rect.width() * 0.025)
@@ -152,30 +128,17 @@ class PanneauGare:
         painter.setPen(pen_poteau)
 
         for x in (x1, x2):
-            painter.drawLine(
-                QPointF(x, panneau.bottom()),
-                QPointF(x, rect.bottom()),
-            )
+            painter.drawLine(QPointF(x, panneau.bottom()), QPointF(x, rect.bottom()))
 
         # Ombre
-        ombre = panneau.translated(
-            rect.width() * 0.012,
-            rect.height() * 0.025,
-        )
+        ombre = panneau.translated(rect.width() * 0.012, rect.height() * 0.025)
 
         painter.setPen(Qt.PenStyle.NoPen)
         painter.setBrush(_avec_alpha("#000000", 35))
-        painter.drawRoundedRect(
-            ombre,
-            panneau.height() * 0.15,
-            panneau.height() * 0.15,
-        )
+        painter.drawRoundedRect(ombre, panneau.height() * 0.15, panneau.height() * 0.15)
 
         # Plaque
-        gradient = QLinearGradient(
-            panneau.topLeft(),
-            panneau.bottomLeft(),
-        )
+        gradient = QLinearGradient(panneau.topLeft(), panneau.bottomLeft())
         gradient.setColorAt(0.0, _eclaircir(self.couleur_fond, 0.15))
         gradient.setColorAt(1.0, _assombrir(self.couleur_fond, 0.05))
 
@@ -186,27 +149,21 @@ class PanneauGare:
         painter.setBrush(QBrush(gradient))
 
         painter.drawRoundedRect(
-            panneau,
-            panneau.height() * 0.15,
-            panneau.height() * 0.15,
+            panneau, panneau.height() * 0.15, panneau.height() * 0.15
         )
 
         # Texte
         marge = panneau.width() * 0.08
 
         police = self._police_adaptee(
-            nom,
-            panneau.width() - 2 * marge,
-            panneau.height() * 0.32,
+            nom, panneau.width() - 2 * marge, panneau.height() * 0.32
         )
 
         painter.setFont(police)
         painter.setPen(self.couleur_texte)
 
         painter.drawText(
-            panneau.adjusted(marge, 0, -marge, 0),
-            Qt.AlignmentFlag.AlignCenter,
-            nom,
+            panneau.adjusted(marge, 0, -marge, 0), Qt.AlignmentFlag.AlignCenter, nom
         )
 
         painter.restore()
@@ -235,20 +192,11 @@ class BorneProgression:
         self.couleur_texte = _qcolor(couleur_texte)
         self.couleur_tige = _qcolor(couleur_tige)
 
-    def peindre(
-        self,
-        painter: QPainter,
-        rect: QRectF,
-        i: int,
-        n: int,
-    ) -> None:
+    def peindre(self, painter: QPainter, rect: QRectF, i: int, n: int) -> None:
         """Dessine la plaque et sa tige métallique."""
 
         painter.save()
-        painter.setRenderHint(
-            QPainter.RenderHint.Antialiasing,
-            True,
-        )
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
 
         # ------------------------------------------------------------------
         # Plaque
@@ -256,12 +204,7 @@ class BorneProgression:
 
         hauteur_plaque = rect.height() * 0.42
 
-        rect_plaque = QRectF(
-            rect.left(),
-            rect.top(),
-            rect.width(),
-            hauteur_plaque,
-        )
+        rect_plaque = QRectF(rect.left(), rect.top(), rect.width(), hauteur_plaque)
 
         # ------------------------------------------------------------------
         # Tige
@@ -269,45 +212,17 @@ class BorneProgression:
 
         x_tige = rect.center().x()
 
-        largeur_tige = max(
-            2.0,
-            rect.width() * 0.065,
-        )
+        largeur_tige = max(2.0, rect.width() * 0.065)
 
         gradient_tige = QLinearGradient(
-            QPointF(
-                x_tige - largeur_tige,
-                0,
-            ),
-            QPointF(
-                x_tige + largeur_tige,
-                0,
-            ),
+            QPointF(x_tige - largeur_tige, 0), QPointF(x_tige + largeur_tige, 0)
         )
 
-        gradient_tige.setColorAt(
-            0.0,
-            _assombrir(
-                self.couleur_tige,
-                0.28,
-            ),
-        )
+        gradient_tige.setColorAt(0.0, _assombrir(self.couleur_tige, 0.28))
 
-        gradient_tige.setColorAt(
-            0.42,
-            _eclaircir(
-                self.couleur_tige,
-                0.34,
-            ),
-        )
+        gradient_tige.setColorAt(0.42, _eclaircir(self.couleur_tige, 0.34))
 
-        gradient_tige.setColorAt(
-            1.0,
-            _assombrir(
-                self.couleur_tige,
-                0.20,
-            ),
-        )
+        gradient_tige.setColorAt(1.0, _assombrir(self.couleur_tige, 0.20))
 
         rect_tige = QRectF(
             x_tige - largeur_tige / 2,
@@ -320,32 +235,18 @@ class BorneProgression:
 
         painter.setBrush(QBrush(gradient_tige))
 
-        painter.drawRoundedRect(
-            rect_tige,
-            largeur_tige / 2,
-            largeur_tige / 2,
-        )
+        painter.drawRoundedRect(rect_tige, largeur_tige / 2, largeur_tige / 2)
 
         # ------------------------------------------------------------------
         # Ombre de la plaque
         # ------------------------------------------------------------------
 
-        ombre = rect_plaque.translated(
-            rect.width() * 0.025,
-            rect.height() * 0.018,
-        )
+        ombre = rect_plaque.translated(rect.width() * 0.025, rect.height() * 0.018)
 
-        painter.setBrush(
-            _avec_alpha(
-                "#000000",
-                45,
-            )
-        )
+        painter.setBrush(_avec_alpha("#000000", 45))
 
         painter.drawRoundedRect(
-            ombre,
-            rect_plaque.height() * 0.13,
-            rect_plaque.height() * 0.13,
+            ombre, rect_plaque.height() * 0.13, rect_plaque.height() * 0.13
         )
 
         # ------------------------------------------------------------------
@@ -353,94 +254,49 @@ class BorneProgression:
         # ------------------------------------------------------------------
 
         gradient_plaque = QLinearGradient(
-            rect_plaque.topLeft(),
-            rect_plaque.bottomRight(),
+            rect_plaque.topLeft(), rect_plaque.bottomRight()
         )
 
-        gradient_plaque.setColorAt(
-            0.0,
-            _eclaircir(
-                self.couleur_plaque,
-                0.27,
-            ),
-        )
+        gradient_plaque.setColorAt(0.0, _eclaircir(self.couleur_plaque, 0.27))
 
-        gradient_plaque.setColorAt(
-            0.35,
-            self.couleur_plaque,
-        )
+        gradient_plaque.setColorAt(0.35, self.couleur_plaque)
 
-        gradient_plaque.setColorAt(
-            1.0,
-            _assombrir(
-                self.couleur_plaque,
-                0.23,
-            ),
-        )
+        gradient_plaque.setColorAt(1.0, _assombrir(self.couleur_plaque, 0.23))
 
         pen = QPen(self.couleur_bord)
 
-        pen.setWidthF(
-            max(
-                1.0,
-                rect.width() * 0.025,
-            )
-        )
+        pen.setWidthF(max(1.0, rect.width() * 0.025))
 
         painter.setPen(pen)
 
         painter.setBrush(QBrush(gradient_plaque))
 
         painter.drawRoundedRect(
-            rect_plaque,
-            rect_plaque.height() * 0.13,
-            rect_plaque.height() * 0.13,
+            rect_plaque, rect_plaque.height() * 0.13, rect_plaque.height() * 0.13
         )
 
         # ------------------------------------------------------------------
         # Petits rivets
         # ------------------------------------------------------------------
 
-        rayon_rivet = max(
-            1.0,
-            rect.width() * 0.025,
-        )
+        rayon_rivet = max(1.0, rect.width() * 0.025)
 
         painter.setPen(Qt.PenStyle.NoPen)
 
-        painter.setBrush(
-            _eclaircir(
-                self.couleur_plaque,
-                0.45,
-            )
-        )
+        painter.setBrush(_eclaircir(self.couleur_plaque, 0.45))
 
         marge = rect.width() * 0.10
 
-        for x in (
-            rect_plaque.left() + marge,
-            rect_plaque.right() - marge,
-        ):
+        for x in (rect_plaque.left() + marge, rect_plaque.right() - marge):
             painter.drawEllipse(
-                QPointF(
-                    x,
-                    rect_plaque.top() + marge,
-                ),
-                rayon_rivet,
-                rayon_rivet,
+                QPointF(x, rect_plaque.top() + marge), rayon_rivet, rayon_rivet
             )
 
         # ------------------------------------------------------------------
         # Texte
         # ------------------------------------------------------------------
 
-        police = QFont(
-            "Segoe UI",
-            max(
-                7,
-                int(rect_plaque.height() * 0.30),
-            ),
-        )
+        police = QFont("Segoe UI", max(7, int(rect_plaque.height() * 0.30)))
 
         police.setBold(True)
 
@@ -448,11 +304,7 @@ class BorneProgression:
 
         painter.setPen(self.couleur_texte)
 
-        painter.drawText(
-            rect_plaque,
-            Qt.AlignmentFlag.AlignCenter,
-            f"{i}/{n}",
-        )
+        painter.drawText(rect_plaque, Qt.AlignmentFlag.AlignCenter, f"{i}/{n}")
 
         painter.restore()
 
@@ -497,11 +349,7 @@ class MaisonGare:
     # Dessin principal
     # --------------------------------------------------------------------------
 
-    def peindre(
-        self,
-        painter: QPainter,
-        rect: QRectF,
-    ) -> None:
+    def peindre(self, painter: QPainter, rect: QRectF) -> None:
 
         painter.save()
         painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
@@ -517,32 +365,13 @@ class MaisonGare:
         # Corps du bâtiment
         # ----------------------------------------------------------------------
 
-        corps = QRectF(
-            x + w * 0.07,
-            y + h * 0.34,
-            w * 0.86,
-            h * 0.66,
-        )
+        corps = QRectF(x + w * 0.07, y + h * 0.34, w * 0.86, h * 0.66)
 
-        grad_mur = QLinearGradient(
-            corps.topLeft(),
-            corps.bottomLeft(),
-        )
-        grad_mur.setColorAt(
-            0.0,
-            _eclaircir(self.couleur_mur, 0.10),
-        )
-        grad_mur.setColorAt(
-            1.0,
-            _assombrir(self.couleur_mur, 0.07),
-        )
+        grad_mur = QLinearGradient(corps.topLeft(), corps.bottomLeft())
+        grad_mur.setColorAt(0.0, _eclaircir(self.couleur_mur, 0.10))
+        grad_mur.setColorAt(1.0, _assombrir(self.couleur_mur, 0.07))
 
-        painter.setPen(
-            QPen(
-                _assombrir(self.couleur_mur, 0.25),
-                ep,
-            )
-        )
+        painter.setPen(QPen(_assombrir(self.couleur_mur, 0.25), ep))
         painter.setBrush(QBrush(grad_mur))
         painter.drawRect(corps)
 
@@ -557,50 +386,29 @@ class MaisonGare:
             corps.height() * 0.14,
         )
 
-        grad_pierre = QLinearGradient(
-            soubassement.topLeft(),
-            soubassement.bottomLeft(),
-        )
-        grad_pierre.setColorAt(
-            0.0,
-            _eclaircir(self.couleur_soubassement, 0.10),
-        )
-        grad_pierre.setColorAt(
-            1.0,
-            _assombrir(self.couleur_soubassement, 0.12),
-        )
+        grad_pierre = QLinearGradient(soubassement.topLeft(), soubassement.bottomLeft())
+        grad_pierre.setColorAt(0.0, _eclaircir(self.couleur_soubassement, 0.10))
+        grad_pierre.setColorAt(1.0, _assombrir(self.couleur_soubassement, 0.12))
 
         painter.setPen(Qt.PenStyle.NoPen)
         painter.setBrush(QBrush(grad_pierre))
         painter.drawRect(soubassement)
 
         # Quelques joints de pierre très discrets
-        painter.setPen(
-            QPen(
-                _assombrir(self.couleur_soubassement, 0.16),
-                ep * 0.45,
-            )
-        )
+        painter.setPen(QPen(_assombrir(self.couleur_soubassement, 0.16), ep * 0.45))
 
         largeur_bloc = corps.width() * 0.12
 
         xx = corps.left()
         while xx < corps.right():
             painter.drawLine(
-                QPointF(xx, soubassement.top()),
-                QPointF(xx, soubassement.bottom()),
+                QPointF(xx, soubassement.top()), QPointF(xx, soubassement.bottom())
             )
             xx += largeur_bloc
 
         painter.drawLine(
-            QPointF(
-                soubassement.left(),
-                soubassement.center().y(),
-            ),
-            QPointF(
-                soubassement.right(),
-                soubassement.center().y(),
-            ),
+            QPointF(soubassement.left(), soubassement.center().y()),
+            QPointF(soubassement.right(), soubassement.center().y()),
         )
 
         # ----------------------------------------------------------------------
@@ -614,48 +422,22 @@ class MaisonGare:
 
         toit = QPainterPath()
 
-        toit.moveTo(
-            x + w * 0.01,
-            y + h * 0.32,
-        )
+        toit.moveTo(x + w * 0.01, y + h * 0.32)
 
-        toit.lineTo(
-            x + w * 0.09,
-            y + h * 0.08,
-        )
+        toit.lineTo(x + w * 0.09, y + h * 0.08)
 
-        toit.lineTo(
-            x + w * 0.91,
-            y + h * 0.08,
-        )
+        toit.lineTo(x + w * 0.91, y + h * 0.08)
 
-        toit.lineTo(
-            x + w * 0.99,
-            y + h * 0.32,
-        )
+        toit.lineTo(x + w * 0.99, y + h * 0.32)
 
         toit.closeSubpath()
 
-        grad_toit = QLinearGradient(
-            QPointF(x, y + h * 0.08),
-            QPointF(x, y + h * 0.32),
-        )
+        grad_toit = QLinearGradient(QPointF(x, y + h * 0.08), QPointF(x, y + h * 0.32))
 
-        grad_toit.setColorAt(
-            0.0,
-            _eclaircir(self.couleur_toit, 0.10),
-        )
-        grad_toit.setColorAt(
-            1.0,
-            _assombrir(self.couleur_toit, 0.12),
-        )
+        grad_toit.setColorAt(0.0, _eclaircir(self.couleur_toit, 0.10))
+        grad_toit.setColorAt(1.0, _assombrir(self.couleur_toit, 0.12))
 
-        painter.setPen(
-            QPen(
-                _assombrir(self.couleur_toit, 0.25),
-                ep,
-            )
-        )
+        painter.setPen(QPen(_assombrir(self.couleur_toit, 0.25), ep))
         painter.setBrush(QBrush(grad_toit))
         painter.drawPath(toit)
 
@@ -665,12 +447,7 @@ class MaisonGare:
 
         painter.save()
 
-        painter.setPen(
-            QPen(
-                _assombrir(self.couleur_toit, 0.16),
-                max(0.5, ep * 0.40),
-            )
-        )
+        painter.setPen(QPen(_assombrir(self.couleur_toit, 0.16), max(0.5, ep * 0.40)))
 
         for fraction in (0.28, 0.46, 0.64, 0.82):
 
@@ -679,14 +456,7 @@ class MaisonGare:
             retrait = w * 0.08 * (1.0 - fraction)
 
             painter.drawLine(
-                QPointF(
-                    x + w * 0.09 - retrait,
-                    yy,
-                ),
-                QPointF(
-                    x + w * 0.91 + retrait,
-                    yy,
-                ),
+                QPointF(x + w * 0.09 - retrait, yy), QPointF(x + w * 0.91 + retrait, yy)
             )
 
         painter.restore()
@@ -695,41 +465,19 @@ class MaisonGare:
         # Bordure / gouttière
         # ----------------------------------------------------------------------
 
-        painter.setPen(
-            QPen(
-                _assombrir(self.couleur_toit, 0.38),
-                ep * 1.5,
-            )
-        )
+        painter.setPen(QPen(_assombrir(self.couleur_toit, 0.38), ep * 1.5))
 
         painter.drawLine(
-            QPointF(
-                x + w * 0.01,
-                y + h * 0.32,
-            ),
-            QPointF(
-                x + w * 0.99,
-                y + h * 0.32,
-            ),
+            QPointF(x + w * 0.01, y + h * 0.32), QPointF(x + w * 0.99, y + h * 0.32)
         )
 
         # ----------------------------------------------------------------------
         # Cheminée
         # ----------------------------------------------------------------------
 
-        cheminee = QRectF(
-            x + w * 0.28,
-            y + h * 0.055,
-            w * 0.055,
-            h * 0.105,
-        )
+        cheminee = QRectF(x + w * 0.28, y + h * 0.055, w * 0.055, h * 0.105)
 
-        painter.setPen(
-            QPen(
-                _assombrir(self.couleur_pierre, 0.28),
-                ep * 0.8,
-            )
-        )
+        painter.setPen(QPen(_assombrir(self.couleur_pierre, 0.28), ep * 0.8))
         painter.setBrush(_assombrir(self.couleur_pierre, 0.04))
         painter.drawRect(cheminee)
 
@@ -761,27 +509,15 @@ class MaisonGare:
         # Deux portes et une fenêtre :
         # cela casse immédiatement la lecture "petite maison".
         self._dessiner_porte_cintree(
-            painter,
-            QPointF(centres[0], centre_y),
-            largeur,
-            hauteur,
-            ep,
+            painter, QPointF(centres[0], centre_y), largeur, hauteur, ep
         )
 
         self._dessiner_fenetre_cintree(
-            painter,
-            QPointF(centres[1], centre_y),
-            largeur,
-            hauteur * 0.78,
-            ep,
+            painter, QPointF(centres[1], centre_y), largeur, hauteur * 0.78, ep
         )
 
         self._dessiner_porte_cintree(
-            painter,
-            QPointF(centres[2], centre_y),
-            largeur,
-            hauteur,
-            ep,
+            painter, QPointF(centres[2], centre_y), largeur, hauteur, ep
         )
 
         # ----------------------------------------------------------------------
@@ -795,36 +531,18 @@ class MaisonGare:
             corps.height() * 0.095,
         )
 
-        painter.setPen(
-            QPen(
-                _assombrir(self.couleur_pierre, 0.24),
-                ep * 0.65,
-            )
-        )
+        painter.setPen(QPen(_assombrir(self.couleur_pierre, 0.24), ep * 0.65))
         painter.setBrush(_eclaircir(self.couleur_pierre, 0.10))
-        painter.drawRoundedRect(
-            plaque,
-            plaque.height() * 0.10,
-            plaque.height() * 0.10,
-        )
+        painter.drawRoundedRect(plaque, plaque.height() * 0.10, plaque.height() * 0.10)
 
         font = painter.font()
         font.setBold(True)
-        font.setPixelSize(
-            max(
-                5,
-                int(plaque.height() * 0.53),
-            )
-        )
+        font.setPixelSize(max(5, int(plaque.height() * 0.53)))
 
         painter.setFont(font)
         painter.setPen(_assombrir(self.couleur_bois, 0.20))
 
-        painter.drawText(
-            plaque,
-            Qt.AlignmentFlag.AlignCenter,
-            "GARE",
-        )
+        painter.drawText(plaque, Qt.AlignmentFlag.AlignCenter, "GARE")
 
         # ----------------------------------------------------------------------
         # Consoles soutenant le grand débord de toiture
@@ -839,25 +557,16 @@ class MaisonGare:
             corps.right() - corps.width() * 0.08,
         )
 
-        painter.setPen(
-            QPen(
-                self.couleur_bois,
-                max(1.0, ep * 1.15),
-            )
-        )
+        painter.setPen(QPen(self.couleur_bois, max(1.0, ep * 1.15)))
 
         for cx in positions_consoles:
 
             # Montant vertical
-            painter.drawLine(
-                QPointF(cx, y_toit),
-                QPointF(cx, y_toit + h * 0.105),
-            )
+            painter.drawLine(QPointF(cx, y_toit), QPointF(cx, y_toit + h * 0.105))
 
             # Renfort diagonal
             painter.drawLine(
-                QPointF(cx, y_toit + h * 0.105),
-                QPointF(cx + w * 0.045, y_toit),
+                QPointF(cx, y_toit + h * 0.105), QPointF(cx + w * 0.045, y_toit)
             )
 
         painter.restore()
@@ -866,10 +575,7 @@ class MaisonGare:
     # Ouvertures
     # --------------------------------------------------------------------------
 
-    def _path_cintre(
-        self,
-        rect: QRectF,
-    ) -> QPainterPath:
+    def _path_cintre(self, rect: QRectF) -> QPainterPath:
         """
         Crée une ouverture verticale avec sommet arrondi.
         """
@@ -878,42 +584,19 @@ class MaisonGare:
 
         path = QPainterPath()
 
-        path.moveTo(
-            rect.left(),
-            rect.bottom(),
-        )
+        path.moveTo(rect.left(), rect.bottom())
 
-        path.lineTo(
-            rect.left(),
-            rect.top() + rayon,
+        path.lineTo(rect.left(), rect.top() + rayon)
+
+        path.quadTo(
+            QPointF(rect.left(), rect.top()), QPointF(rect.center().x(), rect.top())
         )
 
         path.quadTo(
-            QPointF(
-                rect.left(),
-                rect.top(),
-            ),
-            QPointF(
-                rect.center().x(),
-                rect.top(),
-            ),
+            QPointF(rect.right(), rect.top()), QPointF(rect.right(), rect.top() + rayon)
         )
 
-        path.quadTo(
-            QPointF(
-                rect.right(),
-                rect.top(),
-            ),
-            QPointF(
-                rect.right(),
-                rect.top() + rayon,
-            ),
-        )
-
-        path.lineTo(
-            rect.right(),
-            rect.bottom(),
-        )
+        path.lineTo(rect.right(), rect.bottom())
 
         path.closeSubpath()
 
@@ -931,20 +614,12 @@ class MaisonGare:
     ) -> None:
 
         rect = QRectF(
-            centre.x() - largeur / 2,
-            centre.y() - hauteur * 0.42,
-            largeur,
-            hauteur,
+            centre.x() - largeur / 2, centre.y() - hauteur * 0.42, largeur, hauteur
         )
 
         marge = largeur * 0.13
 
-        encadrement = rect.adjusted(
-            -marge,
-            -marge,
-            marge,
-            marge * 0.35,
-        )
+        encadrement = rect.adjusted(-marge, -marge, marge, marge * 0.35)
 
         # Pierre claire
         painter.setPen(Qt.PenStyle.NoPen)
@@ -952,43 +627,21 @@ class MaisonGare:
         painter.drawPath(self._path_cintre(encadrement))
 
         # Porte
-        painter.setPen(
-            QPen(
-                _assombrir(self.couleur_bois, 0.20),
-                epaisseur * 0.75,
-            )
-        )
+        painter.setPen(QPen(_assombrir(self.couleur_bois, 0.20), epaisseur * 0.75))
         painter.setBrush(self.couleur_bois)
         painter.drawPath(self._path_cintre(rect))
 
         # Panneaux verticaux
-        painter.setPen(
-            QPen(
-                _eclaircir(self.couleur_bois, 0.10),
-                epaisseur * 0.55,
-            )
+        painter.setPen(QPen(_eclaircir(self.couleur_bois, 0.10), epaisseur * 0.55))
+
+        painter.drawLine(
+            QPointF(rect.center().x(), rect.top() + rect.width() * 0.50),
+            QPointF(rect.center().x(), rect.bottom()),
         )
 
         painter.drawLine(
-            QPointF(
-                rect.center().x(),
-                rect.top() + rect.width() * 0.50,
-            ),
-            QPointF(
-                rect.center().x(),
-                rect.bottom(),
-            ),
-        )
-
-        painter.drawLine(
-            QPointF(
-                rect.left() + rect.width() * 0.12,
-                rect.center().y(),
-            ),
-            QPointF(
-                rect.right() - rect.width() * 0.12,
-                rect.center().y(),
-            ),
+            QPointF(rect.left() + rect.width() * 0.12, rect.center().y()),
+            QPointF(rect.right() - rect.width() * 0.12, rect.center().y()),
         )
 
     # --------------------------------------------------------------------------
@@ -1003,20 +656,12 @@ class MaisonGare:
     ) -> None:
 
         rect = QRectF(
-            centre.x() - largeur / 2,
-            centre.y() - hauteur * 0.40,
-            largeur,
-            hauteur,
+            centre.x() - largeur / 2, centre.y() - hauteur * 0.40, largeur, hauteur
         )
 
         marge = largeur * 0.13
 
-        encadrement = rect.adjusted(
-            -marge,
-            -marge,
-            marge,
-            marge,
-        )
+        encadrement = rect.adjusted(-marge, -marge, marge, marge)
 
         # Encadrement clair
         painter.setPen(Qt.PenStyle.NoPen)
@@ -1024,52 +669,26 @@ class MaisonGare:
         painter.drawPath(self._path_cintre(encadrement))
 
         # Vitre
-        grad = QLinearGradient(
-            rect.topLeft(),
-            rect.bottomLeft(),
-        )
+        grad = QLinearGradient(rect.topLeft(), rect.bottomLeft())
 
-        grad.setColorAt(
-            0.0,
-            _eclaircir(self.couleur_vitre, 0.20),
-        )
+        grad.setColorAt(0.0, _eclaircir(self.couleur_vitre, 0.20))
 
-        grad.setColorAt(
-            1.0,
-            _assombrir(self.couleur_vitre, 0.15),
-        )
+        grad.setColorAt(1.0, _assombrir(self.couleur_vitre, 0.15))
 
-        painter.setPen(
-            QPen(
-                self.couleur_bois,
-                epaisseur * 0.8,
-            )
-        )
+        painter.setPen(QPen(self.couleur_bois, epaisseur * 0.8))
         painter.setBrush(QBrush(grad))
 
         painter.drawPath(self._path_cintre(rect))
 
         # Montants
         painter.drawLine(
-            QPointF(
-                rect.center().x(),
-                rect.top() + rect.width() * 0.5,
-            ),
-            QPointF(
-                rect.center().x(),
-                rect.bottom(),
-            ),
+            QPointF(rect.center().x(), rect.top() + rect.width() * 0.5),
+            QPointF(rect.center().x(), rect.bottom()),
         )
 
         painter.drawLine(
-            QPointF(
-                rect.left(),
-                rect.top() + rect.height() * 0.55,
-            ),
-            QPointF(
-                rect.right(),
-                rect.top() + rect.height() * 0.55,
-            ),
+            QPointF(rect.left(), rect.top() + rect.height() * 0.55),
+            QPointF(rect.right(), rect.top() + rect.height() * 0.55),
         )
 
 
@@ -1116,16 +735,10 @@ class BarriereGare:
     ) -> None:
         """Dessine la barrière autour de son pivot."""
 
-        ouverture = max(
-            0.0,
-            min(1.0, ouverture),
-        )
+        ouverture = max(0.0, min(1.0, ouverture))
 
         painter.save()
-        painter.setRenderHint(
-            QPainter.RenderHint.Antialiasing,
-            True,
-        )
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
 
         # ------------------------------------------------------------------
         # Pied vertical
@@ -1141,38 +754,19 @@ class BarriereGare:
             hauteur_socle,
         )
 
-        gradient_socle = QLinearGradient(
-            rect_socle.topLeft(),
-            rect_socle.topRight(),
-        )
+        gradient_socle = QLinearGradient(rect_socle.topLeft(), rect_socle.topRight())
 
-        gradient_socle.setColorAt(
-            0.0,
-            _assombrir(self.couleur_socle, 0.20),
-        )
-        gradient_socle.setColorAt(
-            0.45,
-            _eclaircir(self.couleur_socle, 0.15),
-        )
-        gradient_socle.setColorAt(
-            1.0,
-            _assombrir(self.couleur_socle, 0.25),
-        )
+        gradient_socle.setColorAt(0.0, _assombrir(self.couleur_socle, 0.20))
+        gradient_socle.setColorAt(0.45, _eclaircir(self.couleur_socle, 0.15))
+        gradient_socle.setColorAt(1.0, _assombrir(self.couleur_socle, 0.25))
 
         painter.setPen(
-            QPen(
-                _assombrir(self.couleur_socle, 0.30),
-                max(1.0, hauteur_scene * 0.005),
-            )
+            QPen(_assombrir(self.couleur_socle, 0.30), max(1.0, hauteur_scene * 0.005))
         )
 
         painter.setBrush(QBrush(gradient_socle))
 
-        painter.drawRoundedRect(
-            rect_socle,
-            largeur_socle * 0.20,
-            largeur_socle * 0.20,
-        )
+        painter.drawRoundedRect(rect_socle, largeur_socle * 0.20, largeur_socle * 0.20)
 
         # ------------------------------------------------------------------
         # Bras
@@ -1186,32 +780,17 @@ class BarriereGare:
 
         painter.rotate(angle)
 
-        epaisseur = max(
-            5.0,
-            hauteur_scene * 0.028,
-        )
+        epaisseur = max(5.0, hauteur_scene * 0.028)
 
-        rect_bras = QRectF(
-            -longueur,
-            -epaisseur / 2,
-            longueur,
-            epaisseur,
-        )
+        rect_bras = QRectF(-longueur, -epaisseur / 2, longueur, epaisseur)
 
         painter.setPen(
-            QPen(
-                _assombrir(self.couleur_claire, 0.28),
-                max(1.0, epaisseur * 0.08),
-            )
+            QPen(_assombrir(self.couleur_claire, 0.28), max(1.0, epaisseur * 0.08))
         )
 
         painter.setBrush(self.couleur_claire)
 
-        painter.drawRoundedRect(
-            rect_bras,
-            epaisseur * 0.30,
-            epaisseur * 0.30,
-        )
+        painter.drawRoundedRect(rect_bras, epaisseur * 0.30, epaisseur * 0.30)
 
         # Bandes rouges
         largeur_bande = longueur / 7
@@ -1241,18 +820,9 @@ class BarriereGare:
 
         painter.setPen(Qt.PenStyle.NoPen)
 
-        painter.setBrush(
-            _eclaircir(
-                self.couleur_socle,
-                0.30,
-            )
-        )
+        painter.setBrush(_eclaircir(self.couleur_socle, 0.30))
 
-        painter.drawEllipse(
-            pivot,
-            rayon,
-            rayon,
-        )
+        painter.drawEllipse(pivot, rayon, rayon)
 
         painter.restore()
 
@@ -1304,18 +874,11 @@ class GareCampagne:
     # Géométrie
     # --------------------------------------------------------------------------
 
-    def largeur_recommandee(
-        self,
-        hauteur_scene: float,
-    ) -> float:
+    def largeur_recommandee(self, hauteur_scene: float) -> float:
         """Largeur approximative idéale de la gare."""
         return hauteur_scene * 2.35
 
-    def _y_quai(
-        self,
-        rect: QRectF,
-        y_rail: float | None,
-    ) -> float:
+    def _y_quai(self, rect: QRectF, y_rail: float | None) -> float:
         """Altitude du dessus du quai."""
         if y_rail is not None:
             return y_rail - rect.height() * 0.055
@@ -1364,19 +927,10 @@ class GareCampagne:
             hauteur_quai,
         )
 
-        gradient = QLinearGradient(
-            rect_quai.topLeft(),
-            rect_quai.bottomLeft(),
-        )
+        gradient = QLinearGradient(rect_quai.topLeft(), rect_quai.bottomLeft())
 
-        gradient.setColorAt(
-            0.0,
-            _eclaircir(self.couleur_quai, 0.10),
-        )
-        gradient.setColorAt(
-            1.0,
-            _assombrir(self.couleur_quai, 0.15),
-        )
+        gradient.setColorAt(0.0, _eclaircir(self.couleur_quai, 0.10))
+        gradient.setColorAt(1.0, _assombrir(self.couleur_quai, 0.15))
 
         painter.setPen(Qt.PenStyle.NoPen)
         painter.setBrush(QBrush(gradient))
@@ -1384,10 +938,7 @@ class GareCampagne:
 
         # Bord clair du quai
         bord = QRectF(
-            rect_quai.left(),
-            rect_quai.top(),
-            rect_quai.width(),
-            max(3.0, h * 0.018),
+            rect_quai.left(), rect_quai.top(), rect_quai.width(), max(3.0, h * 0.018)
         )
 
         painter.setBrush(self.couleur_bord_quai)
@@ -1408,16 +959,10 @@ class GareCampagne:
                 x_maison = rect.right() - rect.width() * 0.07 - largeur_maison
 
             rect_maison = QRectF(
-                x_maison,
-                y_quai - hauteur_maison,
-                largeur_maison,
-                hauteur_maison,
+                x_maison, y_quai - hauteur_maison, largeur_maison, hauteur_maison
             )
 
-            self.maison.peindre(
-                painter,
-                rect_maison,
-            )
+            self.maison.peindre(painter, rect_maison)
 
         # ------------------------------------------------------------------
         # Panneau de gare
@@ -1432,17 +977,10 @@ class GareCampagne:
             x_panneau = rect.left() + rect.width() * 0.48
 
         rect_panneau = QRectF(
-            x_panneau,
-            y_quai - hauteur_panneau,
-            largeur_panneau,
-            hauteur_panneau,
+            x_panneau, y_quai - hauteur_panneau, largeur_panneau, hauteur_panneau
         )
 
-        self.panneau.peindre(
-            painter,
-            rect_panneau,
-            nom_pays,
-        )
+        self.panneau.peindre(painter, rect_panneau, nom_pays)
 
         # ------------------------------------------------------------------
         # Plaque de progression
@@ -1460,12 +998,7 @@ class GareCampagne:
                 hauteur_borne,
             )
 
-            self.borne.peindre(
-                painter,
-                rect_borne,
-                i,
-                n,
-            )
+            self.borne.peindre(painter, rect_borne, i, n)
 
         # ------------------------------------------------------------------
         # Lampadaire
@@ -1480,93 +1013,35 @@ class GareCampagne:
 
             rayon_halo = h * 0.115
 
-            halo = QRadialGradient(
-                QPointF(
-                    x_lampe,
-                    y_lampe,
-                ),
-                rayon_halo,
-            )
+            halo = QRadialGradient(QPointF(x_lampe, y_lampe), rayon_halo)
 
-            halo.setColorAt(
-                0.0,
-                QColor(
-                    255,
-                    222,
-                    145,
-                    110,
-                ),
-            )
+            halo.setColorAt(0.0, QColor(255, 222, 145, 110))
 
-            halo.setColorAt(
-                0.35,
-                QColor(
-                    255,
-                    218,
-                    135,
-                    55,
-                ),
-            )
+            halo.setColorAt(0.35, QColor(255, 218, 135, 55))
 
-            halo.setColorAt(
-                1.0,
-                QColor(
-                    255,
-                    210,
-                    120,
-                    0,
-                ),
-            )
+            halo.setColorAt(1.0, QColor(255, 210, 120, 0))
 
             painter.setPen(Qt.PenStyle.NoPen)
 
             painter.setBrush(QBrush(halo))
 
-            painter.drawEllipse(
-                QPointF(
-                    x_lampe,
-                    y_lampe,
-                ),
-                rayon_halo,
-                rayon_halo,
-            )
+            painter.drawEllipse(QPointF(x_lampe, y_lampe), rayon_halo, rayon_halo)
 
         # Mât
         pen_mat = QPen(QColor("#4C5152"))
 
-        pen_mat.setWidthF(
-            max(
-                2.0,
-                h * 0.012,
-            )
-        )
+        pen_mat.setWidthF(max(2.0, h * 0.012))
 
         painter.setPen(pen_mat)
 
-        painter.drawLine(
-            QPointF(
-                x_lampe,
-                y_quai,
-            ),
-            QPointF(
-                x_lampe,
-                y_lampe,
-            ),
-        )
+        painter.drawLine(QPointF(x_lampe, y_quai), QPointF(x_lampe, y_lampe))
 
         # Petite tête métallique
         painter.setPen(Qt.PenStyle.NoPen)
 
         painter.setBrush(QColor("#454C50"))
 
-        painter.drawEllipse(
-            QPointF(
-                x_lampe,
-                y_lampe,
-            ),
-            h * 0.032,
-            h * 0.032,
-        )
+        painter.drawEllipse(QPointF(x_lampe, y_lampe), h * 0.032, h * 0.032)
 
         # Ampoule
         if self.lampadaire_allume:
@@ -1579,14 +1054,7 @@ class GareCampagne:
 
         painter.setBrush(couleur_ampoule)
 
-        painter.drawEllipse(
-            QPointF(
-                x_lampe,
-                y_lampe,
-            ),
-            h * 0.020,
-            h * 0.020,
-        )
+        painter.drawEllipse(QPointF(x_lampe, y_lampe), h * 0.020, h * 0.020)
 
         painter.restore()
 
@@ -1595,11 +1063,7 @@ class GareCampagne:
     # --------------------------------------------------------------------------
 
     def peindre_avant(
-        self,
-        painter: QPainter,
-        rect: QRectF,
-        y_rail: float | None = None,
-        **kwargs,
+        self, painter: QPainter, rect: QRectF, y_rail: float | None = None, **kwargs
     ) -> None:
         """Dessine la borne et la barrière devant le train."""
         if rect.width() <= 0 or rect.height() <= 0:
@@ -1615,10 +1079,7 @@ class GareCampagne:
         # Barrière de sortie
         # ------------------------------------------------------------------
 
-        pivot = QPointF(
-            rect.right() - rect.width() * 0.035,
-            y_quai - h * 0.015,
-        )
+        pivot = QPointF(rect.right() - rect.width() * 0.035, y_quai - h * 0.015)
 
         self.barriere.peindre(
             painter=painter,
@@ -1651,12 +1112,7 @@ class GareCampagne:
         finale, préférer `peindre_arriere` puis `peindre_avant`.
         """
         self.peindre_arriere(
-            painter=painter,
-            rect=rect,
-            nom_pays=nom_pays,
-            i=i,
-            n=n,
-            y_rail=y_rail,
+            painter=painter, rect=rect, nom_pays=nom_pays, i=i, n=n, y_rail=y_rail
         )
 
         self.peindre_avant(painter=painter, rect=rect, y_rail=y_rail, **kwargs)

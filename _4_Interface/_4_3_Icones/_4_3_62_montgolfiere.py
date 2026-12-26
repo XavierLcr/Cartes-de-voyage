@@ -11,14 +11,13 @@
 import math
 import time
 
-from PyQt6.QtCore import Qt, QRectF, QPointF
+from PyQt6.QtCore import QPointF, QRectF, Qt
 from PyQt6.QtGui import (
     QColor,
+    QLinearGradient,
     QPainter,
     QPainterPath,
     QPen,
-    QBrush,
-    QLinearGradient,
     QRadialGradient,
 )
 
@@ -296,8 +295,6 @@ class Montgolfiere:
     def _dessiner_ballon(self, painter, centre_x, haut, largeur, hauteur):
         # Travailler dans ce repère permet de garder les panneaux cohérents
         # lorsque largeur et hauteur sont modifiées indépendamment.
-        import math
-
         contour = self._creer_chemin_ballon(0, 0, 1, 1)
         painter.save()
         painter.translate(centre_x, haut)
@@ -879,15 +876,16 @@ class Montgolfiere:
 if __name__ == "__main__":
 
     import sys
+
     from PyQt6.QtCore import QTimer
     from PyQt6.QtWidgets import (
         QApplication,
-        QWidget,
-        QVBoxLayout,
+        QCheckBox,
         QHBoxLayout,
         QLabel,
         QSlider,
-        QCheckBox,
+        QVBoxLayout,
+        QWidget,
     )
 
     class Apercu(QWidget):

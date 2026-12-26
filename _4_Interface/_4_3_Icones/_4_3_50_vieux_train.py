@@ -12,8 +12,8 @@ import math
 
 from PyQt6.QtCore import QPointF, QRectF, Qt
 from PyQt6.QtGui import (
-    QColor,
     QBrush,
+    QColor,
     QLinearGradient,
     QPainter,
     QPainterPath,
@@ -38,11 +38,7 @@ def _avec_alpha(couleur: QColor | str, alpha: int) -> QColor:
     return c
 
 
-def _melanger(
-    couleur_1: QColor | str,
-    couleur_2: QColor | str,
-    t: float,
-) -> QColor:
+def _melanger(couleur_1: QColor | str, couleur_2: QColor | str, t: float) -> QColor:
     """
     Mélange deux couleurs en RGB.
 
@@ -246,11 +242,7 @@ class VoitureRegionale:
         """Largeur recommandée pour conserver de bonnes proportions."""
         return 210 + self.nb_fenetres * 54
 
-    def _dessiner_ombre(
-        self,
-        painter: QPainter,
-        rect: QRectF,
-    ) -> None:
+    def _dessiner_ombre(self, painter: QPainter, rect: QRectF) -> None:
         """Dessine une ombre légère sous la voiture."""
         ombre = QRectF(
             rect.left() + rect.width() * 0.10,
@@ -259,10 +251,7 @@ class VoitureRegionale:
             rect.height() * 0.12,
         )
 
-        grad = QRadialGradient(
-            ombre.center(),
-            ombre.width() * 0.55,
-        )
+        grad = QRadialGradient(ombre.center(), ombre.width() * 0.55)
         grad.setColorAt(0.0, _avec_alpha("#000000", 55))
         grad.setColorAt(1.0, _avec_alpha("#000000", 0))
 
@@ -270,11 +259,7 @@ class VoitureRegionale:
         painter.setBrush(QBrush(grad))
         painter.drawEllipse(ombre)
 
-    def _dessiner_bande_bois(
-        self,
-        painter: QPainter,
-        rect: QRectF,
-    ) -> None:
+    def _dessiner_bande_bois(self, painter: QPainter, rect: QRectF) -> None:
         """Dessine une bande faux bois discrète sur la caisse."""
         grad_bois = QLinearGradient(rect.topLeft(), rect.bottomLeft())
         grad_bois.setColorAt(0.0, _eclaircir(self.couleur_bois, 0.18))
@@ -302,10 +287,7 @@ class VoitureRegionale:
         )
 
     def peindre(
-        self,
-        painter: QPainter,
-        rect: QRectF,
-        phase_roues: float = 0.0,
+        self, painter: QPainter, rect: QRectF, phase_roues: float = 0.0
     ) -> None:
         """Dessine la voiture dans `rect`."""
         if rect.width() <= 0 or rect.height() <= 0:
@@ -497,12 +479,7 @@ class VoitureRegionale:
 
         for i, fenetre in enumerate(self.fenetres):
             x = zone_fenetres.left() + i * (largeur_fen + espacement)
-            rect_fen = QRectF(
-                x,
-                zone_fenetres.top(),
-                largeur_fen,
-                hauteur_fen,
-            )
+            rect_fen = QRectF(x, zone_fenetres.top(), largeur_fen, hauteur_fen)
             fenetre.peindre(painter, rect_fen)
 
         # ------------------------------------------------------------------
@@ -518,9 +495,7 @@ class VoitureRegionale:
         painter.setPen(Qt.PenStyle.NoPen)
         painter.setBrush(_avec_alpha("#FFFFFF", 34))
         painter.drawRoundedRect(
-            rect_reflet,
-            rect_reflet.height() * 0.50,
-            rect_reflet.height() * 0.50,
+            rect_reflet, rect_reflet.height() * 0.50, rect_reflet.height() * 0.50
         )
 
         # ------------------------------------------------------------------
@@ -577,10 +552,7 @@ class VoitureRegionale:
 
         for x in x_roues:
             self.roue.peindre(
-                painter,
-                QPointF(x, y_roue),
-                rayon_roue,
-                rotation_deg=rotation_deg,
+                painter, QPointF(x, y_roue), rayon_roue, rotation_deg=rotation_deg
             )
 
         # Attelage
@@ -639,11 +611,7 @@ class MotriceRegionale:
         return 275
 
     def peindre(
-        self,
-        painter: QPainter,
-        rect: QRectF,
-        sens: int = 1,
-        phase_roues: float = 0.0,
+        self, painter: QPainter, rect: QRectF, sens: int = 1, phase_roues: float = 0.0
     ) -> None:
         """
         Dessine la motrice.
@@ -687,19 +655,9 @@ class MotriceRegionale:
         w = rect.width()
         h = rect.height()
 
-        rect_chassis = QRectF(
-            x + w * 0.10,
-            y + h * 0.58,
-            w * 0.78,
-            h * 0.22,
-        )
+        rect_chassis = QRectF(x + w * 0.10, y + h * 0.58, w * 0.78, h * 0.22)
 
-        rect_cabine = QRectF(
-            x + w * 0.14,
-            y + h * 0.24,
-            w * 0.23,
-            h * 0.34,
-        )
+        rect_cabine = QRectF(x + w * 0.14, y + h * 0.24, w * 0.23, h * 0.34)
 
         rect_toit_cabine = QRectF(
             rect_cabine.left() - w * 0.01,
@@ -712,19 +670,9 @@ class MotriceRegionale:
         path_capot = QPainterPath()
         path_capot.moveTo(x + w * 0.33, y + h * 0.60)
         path_capot.lineTo(x + w * 0.33, y + h * 0.36)
-        path_capot.quadTo(
-            x + w * 0.44,
-            y + h * 0.24,
-            x + w * 0.60,
-            y + h * 0.28,
-        )
+        path_capot.quadTo(x + w * 0.44, y + h * 0.24, x + w * 0.60, y + h * 0.28)
         path_capot.lineTo(x + w * 0.83, y + h * 0.31)
-        path_capot.quadTo(
-            x + w * 0.91,
-            y + h * 0.42,
-            x + w * 0.89,
-            y + h * 0.60,
-        )
+        path_capot.quadTo(x + w * 0.91, y + h * 0.42, x + w * 0.89, y + h * 0.60)
         path_capot.closeSubpath()
 
         # Châssis
@@ -737,9 +685,7 @@ class MotriceRegionale:
         painter.setPen(Qt.PenStyle.NoPen)
         painter.setBrush(QBrush(grad_chassis))
         painter.drawRoundedRect(
-            rect_chassis,
-            rect_chassis.height() * 0.30,
-            rect_chassis.height() * 0.30,
+            rect_chassis, rect_chassis.height() * 0.30, rect_chassis.height() * 0.30
         )
 
         # Cabine
@@ -753,9 +699,7 @@ class MotriceRegionale:
         painter.setPen(pen_cabine)
         painter.setBrush(QBrush(grad_cabine))
         painter.drawRoundedRect(
-            rect_cabine,
-            rect_cabine.width() * 0.10,
-            rect_cabine.width() * 0.10,
+            rect_cabine, rect_cabine.width() * 0.10, rect_cabine.width() * 0.10
         )
 
         # Toit cabine
@@ -774,10 +718,7 @@ class MotriceRegionale:
         )
 
         # Capot
-        grad_capot = QLinearGradient(
-            QPointF(0, y + h * 0.26),
-            QPointF(0, y + h * 0.60),
-        )
+        grad_capot = QLinearGradient(QPointF(0, y + h * 0.26), QPointF(0, y + h * 0.60))
         grad_capot.setColorAt(0.0, _eclaircir(self.couleur_caisse, 0.10))
         grad_capot.setColorAt(0.55, self.couleur_caisse)
         grad_capot.setColorAt(1.0, _assombrir(self.couleur_caisse, 0.16))
@@ -787,12 +728,7 @@ class MotriceRegionale:
         painter.drawPath(path_capot)
 
         # Bandeau crème sur capot
-        rect_bandeau = QRectF(
-            x + w * 0.37,
-            y + h * 0.34,
-            w * 0.42,
-            h * 0.08,
-        )
+        rect_bandeau = QRectF(x + w * 0.37, y + h * 0.34, w * 0.42, h * 0.08)
         grad_bandeau = QLinearGradient(
             rect_bandeau.topLeft(), rect_bandeau.bottomLeft()
         )
@@ -801,27 +737,18 @@ class MotriceRegionale:
         painter.setPen(Qt.PenStyle.NoPen)
         painter.setBrush(QBrush(grad_bandeau))
         painter.drawRoundedRect(
-            rect_bandeau,
-            rect_bandeau.height() * 0.45,
-            rect_bandeau.height() * 0.45,
+            rect_bandeau, rect_bandeau.height() * 0.45, rect_bandeau.height() * 0.45
         )
 
         # Bande faux bois
-        rect_bois = QRectF(
-            x + w * 0.38,
-            y + h * 0.50,
-            w * 0.32,
-            h * 0.09,
-        )
+        rect_bois = QRectF(x + w * 0.38, y + h * 0.50, w * 0.32, h * 0.09)
         grad_bois = QLinearGradient(rect_bois.topLeft(), rect_bois.bottomLeft())
         grad_bois.setColorAt(0.0, _eclaircir(self.couleur_bois, 0.18))
         grad_bois.setColorAt(0.5, self.couleur_bois)
         grad_bois.setColorAt(1.0, _assombrir(self.couleur_bois, 0.22))
         painter.setBrush(QBrush(grad_bois))
         painter.drawRoundedRect(
-            rect_bois,
-            rect_bois.height() * 0.20,
-            rect_bois.height() * 0.20,
+            rect_bois, rect_bois.height() * 0.20, rect_bois.height() * 0.20
         )
 
         # Filets décoratifs
@@ -829,18 +756,15 @@ class MotriceRegionale:
         pen_filet.setWidthF(max(1.0, h * 0.008))
         painter.setPen(pen_filet)
         painter.drawLine(
-            QPointF(x + w * 0.16, y + h * 0.44),
-            QPointF(x + w * 0.80, y + h * 0.44),
+            QPointF(x + w * 0.16, y + h * 0.44), QPointF(x + w * 0.80, y + h * 0.44)
         )
         painter.drawLine(
-            QPointF(x + w * 0.16, y + h * 0.60),
-            QPointF(x + w * 0.83, y + h * 0.60),
+            QPointF(x + w * 0.16, y + h * 0.60), QPointF(x + w * 0.83, y + h * 0.60)
         )
 
         # Fenêtres cabine
         grad_vitre = QLinearGradient(
-            QPointF(0, rect_cabine.top()),
-            QPointF(0, rect_cabine.bottom()),
+            QPointF(0, rect_cabine.top()), QPointF(0, rect_cabine.bottom())
         )
         grad_vitre.setColorAt(0.0, _eclaircir("#9BC5D7", 0.35))
         grad_vitre.setColorAt(1.0, _assombrir("#9BC5D7", 0.20))
@@ -862,40 +786,23 @@ class MotriceRegionale:
             rect_cabine.width() * 0.28,
             rect_cabine.height() * 0.28,
         )
-        rect_vitre_avant = QRectF(
-            x + w * 0.79,
-            y + h * 0.35,
-            w * 0.07,
-            h * 0.12,
-        )
+        rect_vitre_avant = QRectF(x + w * 0.79, y + h * 0.35, w * 0.07, h * 0.12)
 
         for rect_vitre in (rect_vitre_1, rect_vitre_2, rect_vitre_avant):
             painter.drawRoundedRect(
-                rect_vitre,
-                rect_vitre.width() * 0.16,
-                rect_vitre.width() * 0.16,
+                rect_vitre, rect_vitre.width() * 0.16, rect_vitre.width() * 0.16
             )
 
         # Reflet
-        rect_reflet = QRectF(
-            x + w * 0.20,
-            y + h * 0.22,
-            w * 0.26,
-            h * 0.08,
-        )
+        rect_reflet = QRectF(x + w * 0.20, y + h * 0.22, w * 0.26, h * 0.08)
         painter.setPen(Qt.PenStyle.NoPen)
         painter.setBrush(_avec_alpha("#FFFFFF", 34))
         painter.drawRoundedRect(
-            rect_reflet,
-            rect_reflet.height() * 0.50,
-            rect_reflet.height() * 0.50,
+            rect_reflet, rect_reflet.height() * 0.50, rect_reflet.height() * 0.50
         )
 
         # Phare avant
-        centre_phare = QPointF(
-            x + w * 0.88,
-            y + h * 0.48,
-        )
+        centre_phare = QPointF(x + w * 0.88, y + h * 0.48)
         grad_phare = QRadialGradient(centre_phare, h * 0.05)
         grad_phare.setColorAt(0.0, QColor("#FFF7D1"))
         grad_phare.setColorAt(0.55, QColor("#EBCB7A"))
@@ -915,9 +822,7 @@ class MotriceRegionale:
 
         for dy in (-h * 0.025, h * 0.025):
             painter.drawEllipse(
-                QPointF(x_tampons, y_tampons + dy),
-                rayon_tampon,
-                rayon_tampon,
+                QPointF(x_tampons, y_tampons + dy), rayon_tampon, rayon_tampon
             )
 
         # Roues
@@ -938,12 +843,10 @@ class MotriceRegionale:
         # Bielle motrice
         pin_r = rayon_grand * 0.55
         p1 = QPointF(
-            c_1.x() + math.cos(theta) * pin_r,
-            c_1.y() + math.sin(theta) * pin_r,
+            c_1.x() + math.cos(theta) * pin_r, c_1.y() + math.sin(theta) * pin_r
         )
         p2 = QPointF(
-            c_2.x() + math.cos(theta) * pin_r,
-            c_2.y() + math.sin(theta) * pin_r,
+            c_2.x() + math.cos(theta) * pin_r, c_2.y() + math.sin(theta) * pin_r
         )
 
         pen_bielle = QPen(QColor("#C9CED3"))
@@ -964,8 +867,7 @@ class MotriceRegionale:
         painter.setPen(pen_attelage)
         y_attelage = y + h * 0.63
         painter.drawLine(
-            QPointF(x + w * 0.04, y_attelage),
-            QPointF(x + w * 0.12, y_attelage),
+            QPointF(x + w * 0.04, y_attelage), QPointF(x + w * 0.12, y_attelage)
         )
 
         painter.restore()
@@ -1039,11 +941,7 @@ class TrainRegional:
         return self.wagon.largeur_recommandee()
 
     def peindre(
-        self,
-        painter: QPainter,
-        rect: QRectF,
-        sens: int = 1,
-        phase_roues: float = 0.0,
+        self, painter: QPainter, rect: QRectF, sens: int = 1, phase_roues: float = 0.0
     ) -> None:
         """
         Dessine le train complet.
@@ -1081,12 +979,7 @@ class TrainRegional:
             largeur_motrice = self.motrice.largeur_recommandee() * echelle
             espace = 4 * echelle
 
-            rect_wagon = QRectF(
-                x0,
-                y0,
-                largeur_wagon,
-                hauteur_utilisee,
-            )
+            rect_wagon = QRectF(x0, y0, largeur_wagon, hauteur_utilisee)
 
             rect_motrice = QRectF(
                 rect_wagon.right() + espace - largeur_motrice * 0.075,
@@ -1097,12 +990,7 @@ class TrainRegional:
 
             # Wagon puis motrice : lecture visuelle bien plus claire
             self.wagon.peindre(painter, rect_wagon, phase_roues=phase_roues)
-            self.motrice.peindre(
-                painter,
-                rect_motrice,
-                sens=1,
-                phase_roues=phase_roues,
-            )
+            self.motrice.peindre(painter, rect_motrice, sens=1, phase_roues=phase_roues)
 
             # Attelage compact
             y_attelage = y0 + hauteur_utilisee * 0.63
@@ -1115,10 +1003,7 @@ class TrainRegional:
             x_g = rect_wagon.right()
             x_d = rect_motrice.left()
 
-            painter.drawLine(
-                QPointF(x_g, y_attelage),
-                QPointF(x_d, y_attelage),
-            )
+            painter.drawLine(QPointF(x_g, y_attelage), QPointF(x_d, y_attelage))
 
         else:
             self.wagon.peindre(

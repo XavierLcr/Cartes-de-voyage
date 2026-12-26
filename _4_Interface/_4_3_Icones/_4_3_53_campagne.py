@@ -14,14 +14,7 @@ import math
 import random
 
 from PyQt6.QtCore import QPointF, QRectF, Qt
-from PyQt6.QtGui import (
-    QBrush,
-    QColor,
-    QLinearGradient,
-    QPainter,
-    QPainterPath,
-    QPen,
-)
+from PyQt6.QtGui import QBrush, QColor, QLinearGradient, QPainter, QPainterPath, QPen
 
 # 1 -- Fonctions utilitaires ---------------------------------------------------
 
@@ -31,34 +24,21 @@ def _qcolor(couleur: QColor | str) -> QColor:
     return couleur if isinstance(couleur, QColor) else QColor(couleur)
 
 
-def _avec_alpha(
-    couleur: QColor | str,
-    alpha: int,
-) -> QColor:
+def _avec_alpha(couleur: QColor | str, alpha: int) -> QColor:
     """Retourne une copie de la couleur avec l'alpha demandé."""
     couleur = QColor(_qcolor(couleur))
-    couleur.setAlpha(
-        max(
-            0,
-            min(255, alpha),
-        )
-    )
+    couleur.setAlpha(max(0, min(255, alpha)))
     return couleur
 
 
 def _melanger(
-    couleur_1: QColor | str,
-    couleur_2: QColor | str,
-    proportion: float,
+    couleur_1: QColor | str, couleur_2: QColor | str, proportion: float
 ) -> QColor:
     """Interpole deux couleurs en RGB."""
     c1 = _qcolor(couleur_1)
     c2 = _qcolor(couleur_2)
 
-    p = max(
-        0.0,
-        min(1.0, proportion),
-    )
+    p = max(0.0, min(1.0, proportion))
 
     return QColor(
         round(c1.red() * (1 - p) + c2.red() * p),
@@ -68,28 +48,14 @@ def _melanger(
     )
 
 
-def _eclaircir(
-    couleur: QColor | str,
-    proportion: float = 0.20,
-) -> QColor:
+def _eclaircir(couleur: QColor | str, proportion: float = 0.20) -> QColor:
     """Éclaircit une couleur."""
-    return _melanger(
-        couleur,
-        "#FFFFFF",
-        proportion,
-    )
+    return _melanger(couleur, "#FFFFFF", proportion)
 
 
-def _assombrir(
-    couleur: QColor | str,
-    proportion: float = 0.20,
-) -> QColor:
+def _assombrir(couleur: QColor | str, proportion: float = 0.20) -> QColor:
     """Assombrit une couleur."""
-    return _melanger(
-        couleur,
-        "#000000",
-        proportion,
-    )
+    return _melanger(couleur, "#000000", proportion)
 
 
 # 2 -- Classe de paysage -------------------------------------------------------
@@ -152,10 +118,7 @@ class PaysageCampagne:
     # --------------------------------------------------------------------------
 
     @staticmethod
-    def _y_horizon(
-        rect_scene: QRectF,
-        y_rail: float,
-    ) -> float:
+    def _y_horizon(rect_scene: QRectF, y_rail: float) -> float:
         """Position approximative de l'horizon."""
         return rect_scene.top() + (y_rail - rect_scene.top()) * 0.58
 
@@ -164,10 +127,7 @@ class PaysageCampagne:
     # --------------------------------------------------------------------------
 
     def _dessiner_ciel(
-        self,
-        painter: QPainter,
-        rect_scene: QRectF,
-        y_horizon: float,
+        self, painter: QPainter, rect_scene: QRectF, y_horizon: float
     ) -> None:
         """Dessine le ciel."""
         rect_ciel = QRectF(
@@ -177,20 +137,11 @@ class PaysageCampagne:
             y_horizon - rect_scene.top(),
         )
 
-        gradient = QLinearGradient(
-            rect_ciel.topLeft(),
-            rect_ciel.bottomLeft(),
-        )
+        gradient = QLinearGradient(rect_ciel.topLeft(), rect_ciel.bottomLeft())
 
-        gradient.setColorAt(
-            0.0,
-            self.couleur_ciel_haut,
-        )
+        gradient.setColorAt(0.0, self.couleur_ciel_haut)
 
-        gradient.setColorAt(
-            1.0,
-            self.couleur_ciel_bas,
-        )
+        gradient.setColorAt(1.0, self.couleur_ciel_bas)
 
         painter.setPen(Qt.PenStyle.NoPen)
 
@@ -215,18 +166,9 @@ class PaysageCampagne:
         rng = random.Random(graine)
 
         # On génère suffisamment de points pour couvrir largement l'écran.
-        n_points = max(
-            8,
-            int(rect_scene.width() / largeur_bloc) + 5,
-        )
+        n_points = max(8, int(rect_scene.width() / largeur_bloc) + 5)
 
-        valeurs = [
-            rng.uniform(
-                0.35,
-                1.0,
-            )
-            for _ in range(n_points)
-        ]
+        valeurs = [rng.uniform(0.35, 1.0) for _ in range(n_points)]
 
         # La première et la dernière valeur sont identiques pour rendre
         # le motif plus facile à répéter.
@@ -235,10 +177,7 @@ class PaysageCampagne:
 
         chemin = QPainterPath()
 
-        chemin.moveTo(
-            rect_scene.left(),
-            y_base,
-        )
+        chemin.moveTo(rect_scene.left(), y_base)
 
         premier = True
 
@@ -249,10 +188,7 @@ class PaysageCampagne:
             y = y_base - hauteur * valeurs[i]
 
             if premier:
-                chemin.lineTo(
-                    x,
-                    y,
-                )
+                chemin.lineTo(x, y)
                 premier = False
 
             else:
@@ -261,32 +197,16 @@ class PaysageCampagne:
 
                 x_milieu = (precedent_x + x) / 2
 
-                chemin.quadTo(
-                    QPointF(
-                        x_milieu,
-                        y,
-                    ),
-                    QPointF(
-                        x,
-                        y,
-                    ),
-                )
+                chemin.quadTo(QPointF(x_milieu, y), QPointF(x, y))
 
-        chemin.lineTo(
-            rect_scene.right(),
-            y_base,
-        )
+        chemin.lineTo(rect_scene.right(), y_base)
 
         chemin.closeSubpath()
 
         return chemin
 
     def _dessiner_collines(
-        self,
-        painter: QPainter,
-        rect_scene: QRectF,
-        y_horizon: float,
-        distance: float,
+        self, painter: QPainter, rect_scene: QRectF, y_horizon: float, distance: float
     ) -> None:
         """Dessine deux niveaux de collines."""
 
@@ -345,29 +265,14 @@ class PaysageCampagne:
 
         # Fond principal
         rect_champ = QRectF(
-            rect_scene.left(),
-            y_horizon,
-            rect_scene.width(),
-            y_rail - y_horizon,
+            rect_scene.left(), y_horizon, rect_scene.width(), y_rail - y_horizon
         )
 
-        gradient = QLinearGradient(
-            rect_champ.topLeft(),
-            rect_champ.bottomLeft(),
-        )
+        gradient = QLinearGradient(rect_champ.topLeft(), rect_champ.bottomLeft())
 
-        gradient.setColorAt(
-            0.0,
-            _eclaircir(
-                self.couleur_champ_1,
-                0.12,
-            ),
-        )
+        gradient.setColorAt(0.0, _eclaircir(self.couleur_champ_1, 0.12))
 
-        gradient.setColorAt(
-            1.0,
-            self.couleur_champ_2,
-        )
+        gradient.setColorAt(1.0, self.couleur_champ_2)
 
         painter.setPen(Qt.PenStyle.NoPen)
 
@@ -390,34 +295,17 @@ class PaysageCampagne:
 
             path = QPainterPath()
 
-            path.moveTo(
-                x,
-                y_horizon + hauteur_zone * 0.50,
-            )
+            path.moveTo(x, y_horizon + hauteur_zone * 0.50)
 
-            path.lineTo(
-                x + largeur_parcelle * 0.65,
-                y_horizon + hauteur_zone * 0.46,
-            )
+            path.lineTo(x + largeur_parcelle * 0.65, y_horizon + hauteur_zone * 0.46)
 
-            path.lineTo(
-                x + largeur_parcelle,
-                y_rail,
-            )
+            path.lineTo(x + largeur_parcelle, y_rail)
 
-            path.lineTo(
-                x - largeur_parcelle * 0.15,
-                y_rail,
-            )
+            path.lineTo(x - largeur_parcelle * 0.15, y_rail)
 
             path.closeSubpath()
 
-            painter.setBrush(
-                _avec_alpha(
-                    couleur,
-                    120,
-                )
-            )
+            painter.setBrush(_avec_alpha(couleur, 120))
 
             painter.drawPath(path)
 
@@ -429,11 +317,7 @@ class PaysageCampagne:
     # --------------------------------------------------------------------------
 
     def _dessiner_arbre(
-        self,
-        painter: QPainter,
-        centre_x: float,
-        y_sol: float,
-        taille: float,
+        self, painter: QPainter, centre_x: float, y_sol: float, taille: float
     ) -> None:
         """Dessine un petit arbre stylisé."""
 
@@ -447,44 +331,19 @@ class PaysageCampagne:
             hauteur_tronc,
         )
 
-        gradient_tronc = QLinearGradient(
-            rect_tronc.topLeft(),
-            rect_tronc.topRight(),
-        )
+        gradient_tronc = QLinearGradient(rect_tronc.topLeft(), rect_tronc.topRight())
 
-        gradient_tronc.setColorAt(
-            0.0,
-            _assombrir(
-                self.couleur_tronc,
-                0.18,
-            ),
-        )
+        gradient_tronc.setColorAt(0.0, _assombrir(self.couleur_tronc, 0.18))
 
-        gradient_tronc.setColorAt(
-            0.5,
-            _eclaircir(
-                self.couleur_tronc,
-                0.10,
-            ),
-        )
+        gradient_tronc.setColorAt(0.5, _eclaircir(self.couleur_tronc, 0.10))
 
-        gradient_tronc.setColorAt(
-            1.0,
-            _assombrir(
-                self.couleur_tronc,
-                0.20,
-            ),
-        )
+        gradient_tronc.setColorAt(1.0, _assombrir(self.couleur_tronc, 0.20))
 
         painter.setPen(Qt.PenStyle.NoPen)
 
         painter.setBrush(QBrush(gradient_tronc))
 
-        painter.drawRoundedRect(
-            rect_tronc,
-            largeur_tronc * 0.30,
-            largeur_tronc * 0.30,
-        )
+        painter.drawRoundedRect(rect_tronc, largeur_tronc * 0.30, largeur_tronc * 0.30)
 
         # Feuillage composé de plusieurs masses rondes.
         centres = (
@@ -499,28 +358,19 @@ class PaysageCampagne:
             rayon = taille * proportion
 
             couleur = _melanger(
-                self.couleur_feuillage,
-                "#FFFFFF",
-                0.05 + max(0.0, -dy) * 0.10,
+                self.couleur_feuillage, "#FFFFFF", 0.05 + max(0.0, -dy) * 0.10
             )
 
             painter.setBrush(couleur)
 
             painter.drawEllipse(
-                QPointF(
-                    centre_x + dx * taille,
-                    y_sol - hauteur_tronc + dy * taille,
-                ),
+                QPointF(centre_x + dx * taille, y_sol - hauteur_tronc + dy * taille),
                 rayon,
                 rayon * 0.80,
             )
 
     def _dessiner_premier_plan(
-        self,
-        painter: QPainter,
-        rect_scene: QRectF,
-        y_rail: float,
-        distance: float,
+        self, painter: QPainter, rect_scene: QRectF, y_rail: float, distance: float
     ) -> None:
         """Dessine les haies, arbres et poteaux proches."""
 
@@ -537,22 +387,14 @@ class PaysageCampagne:
         painter.setBrush(self.couleur_haie)
 
         painter.drawRect(
-            QRectF(
-                rect_scene.left(),
-                y_haie,
-                rect_scene.width(),
-                hauteur_haie,
-            )
+            QRectF(rect_scene.left(), y_haie, rect_scene.width(), hauteur_haie)
         )
 
         # ------------------------------------------------------------------
         # Arbres
         # ------------------------------------------------------------------
 
-        espacement = max(
-            210.0,
-            rect_scene.width() * 0.20,
-        )
+        espacement = max(210.0, rect_scene.width() * 0.20)
 
         decalage = (distance * 0.25) % espacement
 
@@ -564,16 +406,10 @@ class PaysageCampagne:
 
             rng = random.Random(self.graine + 100 + index)
 
-            taille = rect_scene.height() * rng.uniform(
-                0.075,
-                0.12,
-            )
+            taille = rect_scene.height() * rng.uniform(0.075, 0.12)
 
             self._dessiner_arbre(
-                painter=painter,
-                centre_x=x,
-                y_sol=y_haie + hauteur_haie,
-                taille=taille,
+                painter=painter, centre_x=x, y_sol=y_haie + hauteur_haie, taille=taille
             )
 
             x += espacement
@@ -598,12 +434,7 @@ class PaysageCampagne:
 
         pen = QPen(self.couleur_poteau)
 
-        pen.setWidthF(
-            max(
-                1.5,
-                rect_scene.height() * 0.008,
-            )
-        )
+        pen.setWidthF(max(1.5, rect_scene.height() * 0.008))
 
         painter.setPen(pen)
 
@@ -612,29 +443,14 @@ class PaysageCampagne:
             y_haut = y_sol - hauteur
 
             # Mât
-            painter.drawLine(
-                QPointF(
-                    x,
-                    y_sol,
-                ),
-                QPointF(
-                    x,
-                    y_haut,
-                ),
-            )
+            painter.drawLine(QPointF(x, y_sol), QPointF(x, y_haut))
 
             # Traverse
             largeur = rect_scene.height() * 0.065
 
             painter.drawLine(
-                QPointF(
-                    x - largeur / 2,
-                    y_haut + hauteur * 0.12,
-                ),
-                QPointF(
-                    x + largeur / 2,
-                    y_haut + hauteur * 0.12,
-                ),
+                QPointF(x - largeur / 2, y_haut + hauteur * 0.12),
+                QPointF(x + largeur / 2, y_haut + hauteur * 0.12),
             )
 
             x += espacement_poteaux
@@ -667,42 +483,16 @@ class PaysageCampagne:
 
         painter.save()
 
-        painter.setRenderHint(
-            QPainter.RenderHint.Antialiasing,
-            True,
-        )
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
 
-        y_horizon = self._y_horizon(
-            rect_scene,
-            y_rail,
-        )
+        y_horizon = self._y_horizon(rect_scene, y_rail)
 
-        self._dessiner_ciel(
-            painter,
-            rect_scene,
-            y_horizon,
-        )
+        self._dessiner_ciel(painter, rect_scene, y_horizon)
 
-        self._dessiner_collines(
-            painter,
-            rect_scene,
-            y_horizon,
-            distance,
-        )
+        self._dessiner_collines(painter, rect_scene, y_horizon, distance)
 
-        self._dessiner_champs(
-            painter,
-            rect_scene,
-            y_horizon,
-            y_rail,
-            distance,
-        )
+        self._dessiner_champs(painter, rect_scene, y_horizon, y_rail, distance)
 
-        self._dessiner_premier_plan(
-            painter,
-            rect_scene,
-            y_rail,
-            distance,
-        )
+        self._dessiner_premier_plan(painter, rect_scene, y_rail, distance)
 
         painter.restore()

@@ -33,10 +33,7 @@ def _qcolor(couleur: QColor | str) -> QColor:
     return couleur if isinstance(couleur, QColor) else QColor(couleur)
 
 
-def _avec_alpha(
-    couleur: QColor | str,
-    alpha: int,
-) -> QColor:
+def _avec_alpha(couleur: QColor | str, alpha: int) -> QColor:
     """Retourne une copie de la couleur avec l'alpha demandé."""
     c = QColor(_qcolor(couleur))
     c.setAlpha(max(0, min(255, alpha)))
@@ -44,9 +41,7 @@ def _avec_alpha(
 
 
 def _melanger(
-    couleur_1: QColor | str,
-    couleur_2: QColor | str,
-    proportion: float,
+    couleur_1: QColor | str, couleur_2: QColor | str, proportion: float
 ) -> QColor:
     """Interpole deux couleurs en RGB."""
     c1 = _qcolor(couleur_1)
@@ -62,18 +57,12 @@ def _melanger(
     )
 
 
-def _eclaircir(
-    couleur: QColor | str,
-    proportion: float = 0.20,
-) -> QColor:
+def _eclaircir(couleur: QColor | str, proportion: float = 0.20) -> QColor:
     """Éclaircit une couleur."""
     return _melanger(couleur, "#FFFFFF", proportion)
 
 
-def _assombrir(
-    couleur: QColor | str,
-    proportion: float = 0.20,
-) -> QColor:
+def _assombrir(couleur: QColor | str, proportion: float = 0.20) -> QColor:
     """Assombrit une couleur."""
     return _melanger(couleur, "#000000", proportion)
 
@@ -97,10 +86,7 @@ class PanneauGareAncienne:
         self.couleur_metal = _qcolor(couleur_metal)
 
     def _police_adaptee(
-        self,
-        texte: str,
-        largeur_max: float,
-        taille_max: float,
+        self, texte: str, largeur_max: float, taille_max: float
     ) -> QFont:
         """Réduit automatiquement la police si nécessaire."""
         taille = max(7, int(taille_max))
@@ -118,12 +104,7 @@ class PanneauGareAncienne:
         police.setBold(True)
         return police
 
-    def peindre(
-        self,
-        painter: QPainter,
-        rect: QRectF,
-        nom: str,
-    ) -> None:
+    def peindre(self, painter: QPainter, rect: QRectF, nom: str) -> None:
         """Dessine le panneau."""
         if rect.width() <= 0 or rect.height() <= 0:
             return
@@ -136,8 +117,7 @@ class PanneauGareAncienne:
         x_tige = rect.center().x()
 
         gradient_tige = QLinearGradient(
-            QPointF(x_tige - largeur_tige, 0),
-            QPointF(x_tige + largeur_tige, 0),
+            QPointF(x_tige - largeur_tige, 0), QPointF(x_tige + largeur_tige, 0)
         )
         gradient_tige.setColorAt(0.0, _assombrir(self.couleur_metal, 0.22))
         gradient_tige.setColorAt(0.5, _eclaircir(self.couleur_metal, 0.20))
@@ -152,31 +132,21 @@ class PanneauGareAncienne:
 
         painter.setPen(Qt.PenStyle.NoPen)
         painter.setBrush(QBrush(gradient_tige))
-        painter.drawRoundedRect(
-            rect_tige,
-            largeur_tige * 0.45,
-            largeur_tige * 0.45,
-        )
+        painter.drawRoundedRect(rect_tige, largeur_tige * 0.45, largeur_tige * 0.45)
 
         # Plaque
         rect_plaque = QRectF(
-            rect.left(),
-            rect.top(),
-            rect.width(),
-            rect.height() * 0.38,
+            rect.left(), rect.top(), rect.width(), rect.height() * 0.38
         )
 
         ombre = rect_plaque.translated(rect.width() * 0.018, rect.height() * 0.025)
         painter.setBrush(_avec_alpha("#000000", 35))
         painter.drawRoundedRect(
-            ombre,
-            rect_plaque.height() * 0.16,
-            rect_plaque.height() * 0.16,
+            ombre, rect_plaque.height() * 0.16, rect_plaque.height() * 0.16
         )
 
         gradient_plaque = QLinearGradient(
-            rect_plaque.topLeft(),
-            rect_plaque.bottomLeft(),
+            rect_plaque.topLeft(), rect_plaque.bottomLeft()
         )
         gradient_plaque.setColorAt(0.0, _eclaircir(self.couleur_fond, 0.16))
         gradient_plaque.setColorAt(1.0, _assombrir(self.couleur_fond, 0.06))
@@ -187,9 +157,7 @@ class PanneauGareAncienne:
         painter.setPen(pen)
         painter.setBrush(QBrush(gradient_plaque))
         painter.drawRoundedRect(
-            rect_plaque,
-            rect_plaque.height() * 0.16,
-            rect_plaque.height() * 0.16,
+            rect_plaque, rect_plaque.height() * 0.16, rect_plaque.height() * 0.16
         )
 
         # Petits rivets
@@ -199,10 +167,7 @@ class PanneauGareAncienne:
         marge = rect_plaque.width() * 0.10
         rayon = max(1.0, rect_plaque.height() * 0.06)
 
-        for x in (
-            rect_plaque.left() + marge,
-            rect_plaque.right() - marge,
-        ):
+        for x in (rect_plaque.left() + marge, rect_plaque.right() - marge):
             for y in (
                 rect_plaque.top() + marge * 0.55,
                 rect_plaque.bottom() - marge * 0.55,
@@ -213,9 +178,7 @@ class PanneauGareAncienne:
         marge_texte = rect_plaque.width() * 0.08
 
         police = self._police_adaptee(
-            nom,
-            rect_plaque.width() - 2 * marge_texte,
-            rect_plaque.height() * 0.36,
+            nom, rect_plaque.width() - 2 * marge_texte, rect_plaque.height() * 0.36
         )
 
         painter.setFont(police)
@@ -247,13 +210,7 @@ class PlaqueProgressionAncienne:
         self.couleur_texte = _qcolor(couleur_texte)
         self.couleur_tige = _qcolor(couleur_tige)
 
-    def peindre(
-        self,
-        painter: QPainter,
-        rect: QRectF,
-        i: int,
-        n: int,
-    ) -> None:
+    def peindre(self, painter: QPainter, rect: QRectF, i: int, n: int) -> None:
         """Dessine la plaque et sa tige."""
         if rect.width() <= 0 or rect.height() <= 0:
             return
@@ -262,18 +219,14 @@ class PlaqueProgressionAncienne:
         painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
 
         rect_plaque = QRectF(
-            rect.left(),
-            rect.top(),
-            rect.width(),
-            rect.height() * 0.42,
+            rect.left(), rect.top(), rect.width(), rect.height() * 0.42
         )
 
         x_tige = rect.center().x()
         largeur_tige = max(2.0, rect.width() * 0.08)
 
         gradient_tige = QLinearGradient(
-            QPointF(x_tige - largeur_tige, 0),
-            QPointF(x_tige + largeur_tige, 0),
+            QPointF(x_tige - largeur_tige, 0), QPointF(x_tige + largeur_tige, 0)
         )
         gradient_tige.setColorAt(0.0, _assombrir(self.couleur_tige, 0.25))
         gradient_tige.setColorAt(0.5, _eclaircir(self.couleur_tige, 0.28))
@@ -292,10 +245,7 @@ class PlaqueProgressionAncienne:
             largeur_tige * 0.45,
         )
 
-        gradient = QLinearGradient(
-            rect_plaque.topLeft(),
-            rect_plaque.bottomRight(),
-        )
+        gradient = QLinearGradient(rect_plaque.topLeft(), rect_plaque.bottomRight())
         gradient.setColorAt(0.0, _eclaircir(self.couleur_plaque, 0.26))
         gradient.setColorAt(0.40, self.couleur_plaque)
         gradient.setColorAt(1.0, _assombrir(self.couleur_plaque, 0.22))
@@ -306,9 +256,7 @@ class PlaqueProgressionAncienne:
         painter.setPen(pen)
         painter.setBrush(QBrush(gradient))
         painter.drawRoundedRect(
-            rect_plaque,
-            rect_plaque.height() * 0.16,
-            rect_plaque.height() * 0.16,
+            rect_plaque, rect_plaque.height() * 0.16, rect_plaque.height() * 0.16
         )
 
         # Rivets
@@ -318,26 +266,15 @@ class PlaqueProgressionAncienne:
         r = max(1.0, rect.width() * 0.025)
         marge = rect.width() * 0.12
 
-        for x in (
-            rect_plaque.left() + marge,
-            rect_plaque.right() - marge,
-        ):
-            painter.drawEllipse(
-                QPointF(x, rect_plaque.top() + marge * 0.8),
-                r,
-                r,
-            )
+        for x in (rect_plaque.left() + marge, rect_plaque.right() - marge):
+            painter.drawEllipse(QPointF(x, rect_plaque.top() + marge * 0.8), r, r)
 
         police = QFont("Segoe UI", max(7, int(rect_plaque.height() * 0.30)))
         police.setBold(True)
 
         painter.setFont(police)
         painter.setPen(self.couleur_texte)
-        painter.drawText(
-            rect_plaque,
-            Qt.AlignmentFlag.AlignCenter,
-            f"{i}/{n}",
-        )
+        painter.drawText(rect_plaque, Qt.AlignmentFlag.AlignCenter, f"{i}/{n}")
 
         painter.restore()
 
@@ -382,8 +319,7 @@ class FeuFerroviaire:
         painter.drawEllipse(centre, rayon * 1.27, rayon * 1.27)
 
         grad = QRadialGradient(
-            QPointF(centre.x() - rayon * 0.20, centre.y() - rayon * 0.22),
-            rayon * 1.15,
+            QPointF(centre.x() - rayon * 0.20, centre.y() - rayon * 0.22), rayon * 1.15
         )
         grad.setColorAt(0.0, _eclaircir(couleur, 0.42 if allume else 0.12))
         grad.setColorAt(0.58, couleur if allume else _assombrir(couleur, 0.44))
@@ -403,10 +339,7 @@ class FeuFerroviaire:
         painter.restore()
 
     def _dessiner_casquette(
-        self,
-        painter: QPainter,
-        centre: QPointF,
-        rayon: float,
+        self, painter: QPainter, centre: QPointF, rayon: float
     ) -> None:
         """Dessine la petite visière métallique au-dessus d'une optique."""
         path = QPainterPath()
@@ -426,12 +359,7 @@ class FeuFerroviaire:
         painter.setBrush(_assombrir(self.couleur_metal, 0.18))
         painter.drawPath(path)
 
-    def peindre(
-        self,
-        painter: QPainter,
-        rect: QRectF,
-        etat: str = "rouge",
-    ) -> None:
+    def peindre(self, painter: QPainter, rect: QRectF, etat: str = "rouge") -> None:
         """Dessine le feu complet, parfaitement centré dans ``rect``."""
         if rect.width() <= 0 or rect.height() <= 0:
             return
@@ -453,10 +381,7 @@ class FeuFerroviaire:
         y_boite = rect.top() + h * 0.015
 
         rect_boite = QRectF(
-            cx - largeur_boite / 2,
-            y_boite,
-            largeur_boite,
-            hauteur_boite,
+            cx - largeur_boite / 2, y_boite, largeur_boite, hauteur_boite
         )
 
         # Mât, strictement centré sous le coffret.
@@ -469,8 +394,7 @@ class FeuFerroviaire:
         )
 
         gradient_mat = QLinearGradient(
-            QPointF(rect_mat.left(), 0),
-            QPointF(rect_mat.right(), 0),
+            QPointF(rect_mat.left(), 0), QPointF(rect_mat.right(), 0)
         )
         gradient_mat.setColorAt(0.0, _assombrir(self.couleur_support, 0.28))
         gradient_mat.setColorAt(0.48, _eclaircir(self.couleur_support, 0.18))
@@ -478,31 +402,19 @@ class FeuFerroviaire:
 
         painter.setPen(Qt.PenStyle.NoPen)
         painter.setBrush(QBrush(gradient_mat))
-        painter.drawRoundedRect(
-            rect_mat,
-            largeur_mat * 0.42,
-            largeur_mat * 0.42,
-        )
+        painter.drawRoundedRect(rect_mat, largeur_mat * 0.42, largeur_mat * 0.42)
 
         # Socle vissé au sol.
         rect_socle = QRectF(
-            cx - h * 0.075,
-            rect.bottom() - h * 0.060,
-            h * 0.150,
-            h * 0.045,
+            cx - h * 0.075, rect.bottom() - h * 0.060, h * 0.150, h * 0.045
         )
         painter.setBrush(_assombrir(self.couleur_support, 0.22))
         painter.drawRoundedRect(
-            rect_socle,
-            rect_socle.height() * 0.22,
-            rect_socle.height() * 0.22,
+            rect_socle, rect_socle.height() * 0.22, rect_socle.height() * 0.22
         )
 
         # Coffret.
-        gradient_boite = QLinearGradient(
-            rect_boite.topLeft(),
-            rect_boite.bottomRight(),
-        )
+        gradient_boite = QLinearGradient(rect_boite.topLeft(), rect_boite.bottomRight())
         gradient_boite.setColorAt(0.0, _eclaircir(self.couleur_metal, 0.15))
         gradient_boite.setColorAt(0.45, self.couleur_metal)
         gradient_boite.setColorAt(1.0, _assombrir(self.couleur_metal, 0.22))
@@ -511,11 +423,7 @@ class FeuFerroviaire:
         pen_boite.setWidthF(max(1.0, h * 0.017))
         painter.setPen(pen_boite)
         painter.setBrush(QBrush(gradient_boite))
-        painter.drawRoundedRect(
-            rect_boite,
-            largeur_boite * 0.12,
-            largeur_boite * 0.12,
-        )
+        painter.drawRoundedRect(rect_boite, largeur_boite * 0.12, largeur_boite * 0.12)
 
         # Charnières / petites attaches latérales.
         painter.setPen(Qt.PenStyle.NoPen)
@@ -526,10 +434,7 @@ class FeuFerroviaire:
         ):
             painter.drawRoundedRect(
                 QRectF(
-                    rect_boite.right() - h * 0.014,
-                    y - h * 0.010,
-                    h * 0.020,
-                    h * 0.020,
+                    rect_boite.right() - h * 0.014, y - h * 0.010, h * 0.020, h * 0.020
                 ),
                 h * 0.004,
                 h * 0.004,
@@ -546,18 +451,12 @@ class FeuFerroviaire:
 
         for centre, couleur, nom_etat in zip(centres, couleurs, etats):
             self._dessiner_casquette(painter, centre, rayon)
-            self._dessiner_optique(
-                painter,
-                centre,
-                rayon,
-                couleur,
-                etat == nom_etat,
-            )
+            self._dessiner_optique(painter, centre, rayon, couleur, etat == nom_etat)
 
         painter.restore()
 
 
-# 5 -- Horloge# 5 -- Horloge ----------------------------------------------------------------
+# 5 -- Horloge ----------------------------------------------------------------
 
 
 class HorlogeGare:
@@ -573,12 +472,7 @@ class HorlogeGare:
         self.couleur_fond = _qcolor(couleur_fond)
         self.couleur_trait = _qcolor(couleur_trait)
 
-    def peindre(
-        self,
-        painter: QPainter,
-        centre: QPointF,
-        rayon: float,
-    ) -> None:
+    def peindre(self, painter: QPainter, centre: QPointF, rayon: float) -> None:
         """Dessine une horloge simple."""
         if rayon <= 0:
             return
@@ -589,9 +483,7 @@ class HorlogeGare:
         painter.setPen(Qt.PenStyle.NoPen)
         painter.setBrush(_avec_alpha("#000000", 35))
         painter.drawEllipse(
-            QPointF(centre.x() + rayon * 0.06, centre.y() + rayon * 0.09),
-            rayon,
-            rayon,
+            QPointF(centre.x() + rayon * 0.06, centre.y() + rayon * 0.09), rayon, rayon
         )
 
         grad = QRadialGradient(centre, rayon)
@@ -611,10 +503,7 @@ class HorlogeGare:
         for i in range(12):
             painter.save()
             painter.rotate(i * 30)
-            painter.drawLine(
-                QPointF(0, -rayon * 0.76),
-                QPointF(0, -rayon * 0.90),
-            )
+            painter.drawLine(QPointF(0, -rayon * 0.76), QPointF(0, -rayon * 0.90))
             painter.restore()
 
         # Aiguilles : 10h10, visuellement sympa
@@ -702,18 +591,11 @@ class GareAncienne:
     # Géométrie
     # --------------------------------------------------------------------------
 
-    def largeur_recommandee(
-        self,
-        hauteur_scene: float,
-    ) -> float:
+    def largeur_recommandee(self, hauteur_scene: float) -> float:
         """Largeur idéale approximative."""
         return hauteur_scene * 3.20
 
-    def _y_quai(
-        self,
-        rect: QRectF,
-        y_rail: float | None,
-    ) -> float:
+    def _y_quai(self, rect: QRectF, y_rail: float | None) -> float:
         """Altitude du quai."""
         if y_rail is not None:
             return y_rail - rect.height() * 0.055
@@ -724,25 +606,14 @@ class GareAncienne:
     # --------------------------------------------------------------------------
 
     def _dessiner_fond_mural(
-        self,
-        painter: QPainter,
-        rect: QRectF,
-        y_quai: float,
+        self, painter: QPainter, rect: QRectF, y_quai: float
     ) -> None:
         """Dessine le mur de fond, son soubassement et ses moulures."""
         h = rect.height()
 
-        rect_mur = QRectF(
-            rect.left(),
-            rect.top(),
-            rect.width(),
-            y_quai - rect.top(),
-        )
+        rect_mur = QRectF(rect.left(), rect.top(), rect.width(), y_quai - rect.top())
 
-        gradient_mur = QLinearGradient(
-            rect_mur.topLeft(),
-            rect_mur.bottomLeft(),
-        )
+        gradient_mur = QLinearGradient(rect_mur.topLeft(), rect_mur.bottomLeft())
         gradient_mur.setColorAt(0.0, _eclaircir(self.couleur_mur, 0.14))
         gradient_mur.setColorAt(0.62, self.couleur_mur)
         gradient_mur.setColorAt(1.0, _assombrir(self.couleur_mur, 0.055))
@@ -753,17 +624,9 @@ class GareAncienne:
 
         # Soubassement plus robuste et légèrement plus froid.
         hauteur_bas = h * 0.18
-        rect_bas = QRectF(
-            rect.left(),
-            y_quai - hauteur_bas,
-            rect.width(),
-            hauteur_bas,
-        )
+        rect_bas = QRectF(rect.left(), y_quai - hauteur_bas, rect.width(), hauteur_bas)
 
-        grad_bas = QLinearGradient(
-            rect_bas.topLeft(),
-            rect_bas.bottomLeft(),
-        )
+        grad_bas = QLinearGradient(rect_bas.topLeft(), rect_bas.bottomLeft())
         grad_bas.setColorAt(0.0, _eclaircir(self.couleur_mur_bas, 0.10))
         grad_bas.setColorAt(0.45, self.couleur_mur_bas)
         grad_bas.setColorAt(1.0, _assombrir(self.couleur_mur_bas, 0.14))
@@ -845,9 +708,7 @@ class GareAncienne:
             path.moveTo(gauche, y_quai)
             path.lineTo(gauche, naissance)
             path.cubicTo(
-                QPointF(gauche, haut),
-                QPointF(droite, haut),
-                QPointF(droite, naissance),
+                QPointF(gauche, haut), QPointF(droite, haut), QPointF(droite, naissance)
             )
             path.lineTo(droite, y_quai)
             path.closeSubpath()
@@ -870,8 +731,7 @@ class GareAncienne:
             c_interieur = QColor(67, 74, 79)
 
         gradient = QLinearGradient(
-            QPointF(x0 if sens > 0 else x1, y0),
-            QPointF(x1 if sens > 0 else x0, y_quai),
+            QPointF(x0 if sens > 0 else x1, y0), QPointF(x1 if sens > 0 else x0, y_quai)
         )
         gradient.setColorAt(0.0, c_exterieur)
         gradient.setColorAt(0.52, _melanger(c_exterieur, c_interieur, 0.55))
@@ -921,10 +781,7 @@ class GareAncienne:
         )
 
     def _dessiner_baie_murale(
-        self,
-        painter: QPainter,
-        rect_baie: QRectF,
-        type_baie: str = "fenetre",
+        self, painter: QPainter, rect_baie: QRectF, type_baie: str = "fenetre"
     ) -> None:
         """Dessine une fenêtre ou une porte ancienne avec la même grille."""
         if rect_baie.width() <= 0 or rect_baie.height() <= 0:
@@ -974,15 +831,13 @@ class GareAncienne:
             # Imposte vitrée et deux vantaux bien alignés.
             y_imposte = vitrage.top() + vitrage.height() * 0.24
             painter.drawLine(
-                QPointF(vitrage.left(), y_imposte),
-                QPointF(vitrage.right(), y_imposte),
+                QPointF(vitrage.left(), y_imposte), QPointF(vitrage.right(), y_imposte)
             )
 
             # Panneaux bas plus opaques.
             y_panneau = vitrage.top() + vitrage.height() * 0.67
             painter.drawLine(
-                QPointF(vitrage.left(), y_panneau),
-                QPointF(vitrage.right(), y_panneau),
+                QPointF(vitrage.left(), y_panneau), QPointF(vitrage.right(), y_panneau)
             )
             painter.setBrush(
                 _avec_alpha(_assombrir(self.couleur_metal_fonce, 0.02), 78)
@@ -1008,8 +863,7 @@ class GareAncienne:
             for p in (0.34, 0.68):
                 y = vitrage.top() + vitrage.height() * p
                 painter.drawLine(
-                    QPointF(vitrage.left(), y),
-                    QPointF(vitrage.right(), y),
+                    QPointF(vitrage.left(), y), QPointF(vitrage.right(), y)
                 )
 
             # Appui de fenêtre saillant.
@@ -1039,12 +893,7 @@ class GareAncienne:
             ),
         )
 
-    def _dessiner_piliers(
-        self,
-        painter: QPainter,
-        rect: QRectF,
-        y_quai: float,
-    ) -> None:
+    def _dessiner_piliers(self, painter: QPainter, rect: QRectF, y_quai: float) -> None:
         """Dessine des piliers métalliques sur une grille symétrique."""
         h = rect.height()
 
@@ -1059,12 +908,7 @@ class GareAncienne:
         y_top = rect.top() + h * 0.105
 
         for x in positions:
-            rect_pilier = QRectF(
-                x - largeur / 2,
-                y_top,
-                largeur,
-                y_quai - y_top,
-            )
+            rect_pilier = QRectF(x - largeur / 2, y_top, largeur, y_quai - y_top)
 
             # Ombre portée vers la droite.
             painter.setPen(Qt.PenStyle.NoPen)
@@ -1076,8 +920,7 @@ class GareAncienne:
             )
 
             grad = QLinearGradient(
-                QPointF(rect_pilier.left(), 0),
-                QPointF(rect_pilier.right(), 0),
+                QPointF(rect_pilier.left(), 0), QPointF(rect_pilier.right(), 0)
             )
             grad.setColorAt(0.0, _assombrir(self.couleur_metal, 0.28))
             grad.setColorAt(0.22, self.couleur_metal)
@@ -1085,11 +928,7 @@ class GareAncienne:
             grad.setColorAt(1.0, _assombrir(self.couleur_metal, 0.24))
 
             painter.setBrush(QBrush(grad))
-            painter.drawRoundedRect(
-                rect_pilier,
-                largeur * 0.16,
-                largeur * 0.16,
-            )
+            painter.drawRoundedRect(rect_pilier, largeur * 0.16, largeur * 0.16)
 
             # Nervure centrale.
             painter.setBrush(_avec_alpha(_eclaircir(self.couleur_metal, 0.30), 95))
@@ -1111,23 +950,16 @@ class GareAncienne:
             )
             painter.setBrush(_assombrir(self.couleur_metal, 0.10))
             painter.drawRoundedRect(
-                rect_tete,
-                rect_tete.height() * 0.18,
-                rect_tete.height() * 0.18,
+                rect_tete, rect_tete.height() * 0.18, rect_tete.height() * 0.18
             )
 
             # Pied boulonné, aligné exactement sur le quai.
             rect_pied = QRectF(
-                x - largeur * 0.80,
-                y_quai - h * 0.028,
-                largeur * 1.60,
-                h * 0.028,
+                x - largeur * 0.80, y_quai - h * 0.028, largeur * 1.60, h * 0.028
             )
             painter.setBrush(_assombrir(self.couleur_metal, 0.16))
             painter.drawRoundedRect(
-                rect_pied,
-                rect_pied.height() * 0.20,
-                rect_pied.height() * 0.20,
+                rect_pied, rect_pied.height() * 0.20, rect_pied.height() * 0.20
             )
 
             painter.setBrush(_eclaircir(self.couleur_metal, 0.28))
@@ -1136,10 +968,7 @@ class GareAncienne:
                 painter.drawEllipse(QPointF(x + dx, y_quai - h * 0.014), r, r)
 
     def _dessiner_verriere(
-        self,
-        painter: QPainter,
-        rect: QRectF,
-        y_quai: float,
+        self, painter: QPainter, rect: QRectF, y_quai: float
     ) -> None:
         """Dessine une vraie verrière cintrée avec charpente et contreventements."""
         h = rect.height()
@@ -1165,8 +994,7 @@ class GareAncienne:
         path_verriere.closeSubpath()
 
         grad_verre = QLinearGradient(
-            rect_verriere.topLeft(),
-            rect_verriere.bottomLeft(),
+            rect_verriere.topLeft(), rect_verriere.bottomLeft()
         )
         grad_verre.setColorAt(0.0, _eclaircir(self.couleur_verre, 0.34))
         grad_verre.setColorAt(0.55, self.couleur_verre)
@@ -1201,8 +1029,7 @@ class GareAncienne:
         for proportion in (0.38, 0.66, 0.86):
             y = rect_verriere.top() + rect_verriere.height() * proportion
             painter.drawLine(
-                QPointF(rect_verriere.left(), y),
-                QPointF(rect_verriere.right(), y),
+                QPointF(rect_verriere.left(), y), QPointF(rect_verriere.right(), y)
             )
 
         # Contreventements en X dans une travée sur deux.
@@ -1237,10 +1064,7 @@ class GareAncienne:
         painter.drawPath(path_verriere)
 
     def _dessiner_lampes_suspendues(
-        self,
-        painter: QPainter,
-        rect: QRectF,
-        y_quai: float,
+        self, painter: QPainter, rect: QRectF, y_quai: float
     ) -> None:
         """Dessine trois lampes suspendues alignées sur les travées."""
         h = rect.height()
@@ -1271,9 +1095,7 @@ class GareAncienne:
                 halo.setColorAt(1.0, QColor(255, 214, 130, 0))
                 painter.setBrush(QBrush(halo))
                 painter.drawEllipse(
-                    QPointF(x, y_lampe + h * 0.020),
-                    h * 0.095,
-                    h * 0.095,
+                    QPointF(x, y_lampe + h * 0.020), h * 0.095, h * 0.095
                 )
 
             largeur = h * 0.060
@@ -1302,16 +1124,10 @@ class GareAncienne:
                 QColor("#F6DDA2") if self.lampes_allumees else QColor("#B3AEA3")
             )
             painter.drawEllipse(
-                QPointF(x, y_lampe + hauteur * 0.72),
-                h * 0.0115,
-                h * 0.0115,
+                QPointF(x, y_lampe + hauteur * 0.72), h * 0.0115, h * 0.0115
             )
 
-    def _dessiner_banc(
-        self,
-        painter: QPainter,
-        rect: QRectF,
-    ) -> None:
+    def _dessiner_banc(self, painter: QPainter, rect: QRectF) -> None:
         """Dessine un petit banc de quai."""
         if rect.width() <= 0 or rect.height() <= 0:
             return
@@ -1320,10 +1136,7 @@ class GareAncienne:
         painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
 
         # Assise
-        grad_assise = QLinearGradient(
-            rect.topLeft(),
-            rect.bottomLeft(),
-        )
+        grad_assise = QLinearGradient(rect.topLeft(), rect.bottomLeft())
         grad_assise.setColorAt(0.0, QColor("#936C4A"))
         grad_assise.setColorAt(1.0, QColor("#6F513A"))
 
@@ -1337,9 +1150,7 @@ class GareAncienne:
             rect.height() * 0.18,
         )
         painter.drawRoundedRect(
-            rect_assise,
-            rect_assise.height() * 0.20,
-            rect_assise.height() * 0.20,
+            rect_assise, rect_assise.height() * 0.20, rect_assise.height() * 0.20
         )
 
         # Dossier
@@ -1350,9 +1161,7 @@ class GareAncienne:
             rect.height() * 0.18,
         )
         painter.drawRoundedRect(
-            rect_dossier,
-            rect_dossier.height() * 0.20,
-            rect_dossier.height() * 0.20,
+            rect_dossier, rect_dossier.height() * 0.20, rect_dossier.height() * 0.20
         )
 
         # Pieds métalliques
@@ -1366,30 +1175,16 @@ class GareAncienne:
             rect.right() - rect.width() * 0.20,
         ):
             painter.drawLine(
-                QPointF(x, rect_assise.bottom()),
-                QPointF(x, rect.bottom()),
+                QPointF(x, rect_assise.bottom()), QPointF(x, rect.bottom())
             )
 
         painter.restore()
 
-    def _dessiner_quai(
-        self,
-        painter: QPainter,
-        rect: QRectF,
-        y_quai: float,
-    ) -> None:
+    def _dessiner_quai(self, painter: QPainter, rect: QRectF, y_quai: float) -> None:
         """Dessine le quai intérieur."""
-        rect_quai = QRectF(
-            rect.left(),
-            y_quai,
-            rect.width(),
-            rect.height() * 0.15,
-        )
+        rect_quai = QRectF(rect.left(), y_quai, rect.width(), rect.height() * 0.15)
 
-        grad_quai = QLinearGradient(
-            rect_quai.topLeft(),
-            rect_quai.bottomLeft(),
-        )
+        grad_quai = QLinearGradient(rect_quai.topLeft(), rect_quai.bottomLeft())
         grad_quai.setColorAt(0.0, _eclaircir(self.couleur_quai, 0.08))
         grad_quai.setColorAt(1.0, _assombrir(self.couleur_quai, 0.14))
 
@@ -1417,16 +1212,12 @@ class GareAncienne:
         x = rect.left()
         while x < rect.right():
             painter.drawLine(
-                QPointF(x, rect_quai.top()),
-                QPointF(x, rect_quai.bottom()),
+                QPointF(x, rect_quai.top()), QPointF(x, rect_quai.bottom())
             )
             x += largeur_dalle
 
     def _dessiner_sol_avant(
-        self,
-        painter: QPainter,
-        rect: QRectF,
-        y_rail: float,
+        self, painter: QPainter, rect: QRectF, y_rail: float
     ) -> None:
         """Dessine le sol avant du hall, sous les rails."""
         rect_sol = QRectF(
@@ -1439,10 +1230,7 @@ class GareAncienne:
         if rect_sol.height() <= 0:
             return
 
-        grad = QLinearGradient(
-            rect_sol.topLeft(),
-            rect_sol.bottomLeft(),
-        )
+        grad = QLinearGradient(rect_sol.topLeft(), rect_sol.bottomLeft())
         grad.setColorAt(0.0, _eclaircir(self.couleur_plancher, 0.08))
         grad.setColorAt(1.0, _assombrir(self.couleur_plancher, 0.14))
 
@@ -1523,11 +1311,7 @@ class GareAncienne:
                 largeur_fenetre,
                 hauteur_fenetre,
             )
-            self._dessiner_baie_murale(
-                painter,
-                rect_fenetre,
-                type_baie="fenetre",
-            )
+            self._dessiner_baie_murale(painter, rect_fenetre, type_baie="fenetre")
 
         largeur_porte = h * 0.19
         hauteur_porte = h * 0.315
@@ -1537,11 +1321,7 @@ class GareAncienne:
             largeur_porte,
             hauteur_porte,
         )
-        self._dessiner_baie_murale(
-            painter,
-            rect_porte,
-            type_baie="porte",
-        )
+        self._dessiner_baie_murale(painter, rect_porte, type_baie="porte")
 
         # ------------------------------------------------------------------
         # Verrière, charpente et piliers
@@ -1566,10 +1346,7 @@ class GareAncienne:
         # ------------------------------------------------------------------
 
         rect_panneau = QRectF(
-            rect.left() + w * 0.305,
-            y_quai - h * 0.285,
-            w * 0.195,
-            h * 0.245,
+            rect.left() + w * 0.305, y_quai - h * 0.285, w * 0.195, h * 0.245
         )
         self.panneau.peindre(painter, rect_panneau, nom_pays)
 
@@ -1587,10 +1364,7 @@ class GareAncienne:
         # ------------------------------------------------------------------
 
         rect_banc = QRectF(
-            rect.left() + w * 0.605,
-            y_quai - h * 0.108,
-            h * 0.34,
-            h * 0.103,
+            rect.left() + w * 0.605, y_quai - h * 0.108, h * 0.34, h * 0.103
         )
         self._dessiner_banc(painter, rect_banc)
 
@@ -1605,10 +1379,7 @@ class GareAncienne:
         x_feu = rect.left() + w * 0.770
 
         rect_feu = QRectF(
-            x_feu - largeur_feu / 2,
-            y_quai - hauteur_feu,
-            largeur_feu,
-            hauteur_feu,
+            x_feu - largeur_feu / 2, y_quai - hauteur_feu, largeur_feu, hauteur_feu
         )
         self.feu.peindre(painter, rect_feu, etat=self.etat_feu)
 
@@ -1619,10 +1390,7 @@ class GareAncienne:
     # --------------------------------------------------------------------------
 
     def _dessiner_bloc_bas_avant(
-        self,
-        painter: QPainter,
-        rect: QRectF,
-        y_quai: float,
+        self, painter: QPainter, rect: QRectF, y_quai: float
     ) -> None:
         """
         Dessine toute la partie basse de la gare devant le train.
@@ -1641,38 +1409,15 @@ class GareAncienne:
         # Masse principale
         # ----------------------------------------------------------------------
 
-        rect_bas = QRectF(
-            rect.left(),
-            y_quai,
-            rect.width(),
-            rect.bottom() - y_quai,
-        )
+        rect_bas = QRectF(rect.left(), y_quai, rect.width(), rect.bottom() - y_quai)
 
-        gradient = QLinearGradient(
-            rect_bas.topLeft(),
-            rect_bas.bottomLeft(),
-        )
+        gradient = QLinearGradient(rect_bas.topLeft(), rect_bas.bottomLeft())
 
-        gradient.setColorAt(
-            0.0,
-            _eclaircir(
-                self.couleur_quai,
-                0.08,
-            ),
-        )
+        gradient.setColorAt(0.0, _eclaircir(self.couleur_quai, 0.08))
 
-        gradient.setColorAt(
-            0.18,
-            self.couleur_quai,
-        )
+        gradient.setColorAt(0.18, self.couleur_quai)
 
-        gradient.setColorAt(
-            1.0,
-            _assombrir(
-                self.couleur_plancher,
-                0.15,
-            ),
-        )
+        gradient.setColorAt(1.0, _assombrir(self.couleur_plancher, 0.15))
 
         painter.setPen(Qt.PenStyle.NoPen)
 
@@ -1684,17 +1429,9 @@ class GareAncienne:
         # Bord clair du quai
         # ----------------------------------------------------------------------
 
-        hauteur_bord = max(
-            4.0,
-            h * 0.020,
-        )
+        hauteur_bord = max(4.0, h * 0.020)
 
-        rect_bord = QRectF(
-            rect.left(),
-            y_quai,
-            rect.width(),
-            hauteur_bord,
-        )
+        rect_bord = QRectF(rect.left(), y_quai, rect.width(), hauteur_bord)
 
         painter.setBrush(self.couleur_bord_quai)
 
@@ -1707,67 +1444,27 @@ class GareAncienne:
         hauteur_ombre = h * 0.030
 
         ombre = QLinearGradient(
-            QPointF(
-                0,
-                y_quai + hauteur_bord,
-            ),
-            QPointF(
-                0,
-                y_quai + hauteur_bord + hauteur_ombre,
-            ),
+            QPointF(0, y_quai + hauteur_bord),
+            QPointF(0, y_quai + hauteur_bord + hauteur_ombre),
         )
 
-        ombre.setColorAt(
-            0.0,
-            QColor(
-                0,
-                0,
-                0,
-                65,
-            ),
-        )
+        ombre.setColorAt(0.0, QColor(0, 0, 0, 65))
 
-        ombre.setColorAt(
-            1.0,
-            QColor(
-                0,
-                0,
-                0,
-                0,
-            ),
-        )
+        ombre.setColorAt(1.0, QColor(0, 0, 0, 0))
 
         painter.setBrush(QBrush(ombre))
 
         painter.drawRect(
-            QRectF(
-                rect.left(),
-                y_quai + hauteur_bord,
-                rect.width(),
-                hauteur_ombre,
-            )
+            QRectF(rect.left(), y_quai + hauteur_bord, rect.width(), hauteur_ombre)
         )
 
         # ----------------------------------------------------------------------
         # Dalles
         # ----------------------------------------------------------------------
 
-        pen_dalles = QPen(
-            _avec_alpha(
-                _assombrir(
-                    self.couleur_quai,
-                    0.30,
-                ),
-                80,
-            )
-        )
+        pen_dalles = QPen(_avec_alpha(_assombrir(self.couleur_quai, 0.30), 80))
 
-        pen_dalles.setWidthF(
-            max(
-                1.0,
-                h * 0.003,
-            )
-        )
+        pen_dalles.setWidthF(max(1.0, h * 0.003))
 
         painter.setPen(pen_dalles)
 
@@ -1777,37 +1474,16 @@ class GareAncienne:
 
         while x <= rect.right():
 
-            painter.drawLine(
-                QPointF(
-                    x,
-                    y_quai,
-                ),
-                QPointF(
-                    x,
-                    rect.bottom(),
-                ),
-            )
+            painter.drawLine(QPointF(x, y_quai), QPointF(x, rect.bottom()))
 
             x += largeur_dalle
 
         # Quelques lignes horizontales discrètes
-        for proportion in (
-            0.34,
-            0.67,
-        ):
+        for proportion in (0.34, 0.67):
 
             y = y_quai + rect_bas.height() * proportion
 
-            painter.drawLine(
-                QPointF(
-                    rect.left(),
-                    y,
-                ),
-                QPointF(
-                    rect.right(),
-                    y,
-                ),
-            )
+            painter.drawLine(QPointF(rect.left(), y), QPointF(rect.right(), y))
 
     # --------------------------------------------------------------------------
     # Dessin avant
@@ -1828,25 +1504,15 @@ class GareAncienne:
 
         painter.save()
 
-        painter.setRenderHint(
-            QPainter.RenderHint.Antialiasing,
-            True,
-        )
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
 
-        y_quai = self._y_quai(
-            rect,
-            y_rail,
-        )
+        y_quai = self._y_quai(rect, y_rail)
 
         # ------------------------------------------------------------------
         # Bloc bas devant le train
         # ------------------------------------------------------------------
 
-        self._dessiner_bloc_bas_avant(
-            painter,
-            rect,
-            y_quai,
-        )
+        self._dessiner_bloc_bas_avant(painter, rect, y_quai)
 
         # ------------------------------------------------------------------
         # Piliers très proches
@@ -1861,43 +1527,15 @@ class GareAncienne:
             rect.right() - rect.width() * 0.02 - largeur,
         ):
 
-            rect_pilier = QRectF(
-                x,
-                rect.top(),
-                largeur,
-                y_quai - rect.top(),
-            )
+            rect_pilier = QRectF(x, rect.top(), largeur, y_quai - rect.top())
 
-            gradient = QLinearGradient(
-                rect_pilier.left(),
-                0,
-                rect_pilier.right(),
-                0,
-            )
+            gradient = QLinearGradient(rect_pilier.left(), 0, rect_pilier.right(), 0)
 
-            gradient.setColorAt(
-                0.0,
-                _assombrir(
-                    self.couleur_metal_fonce,
-                    0.28,
-                ),
-            )
+            gradient.setColorAt(0.0, _assombrir(self.couleur_metal_fonce, 0.28))
 
-            gradient.setColorAt(
-                0.45,
-                _eclaircir(
-                    self.couleur_metal_fonce,
-                    0.06,
-                ),
-            )
+            gradient.setColorAt(0.45, _eclaircir(self.couleur_metal_fonce, 0.06))
 
-            gradient.setColorAt(
-                1.0,
-                _assombrir(
-                    self.couleur_metal_fonce,
-                    0.20,
-                ),
-            )
+            gradient.setColorAt(1.0, _assombrir(self.couleur_metal_fonce, 0.20))
 
             painter.setPen(Qt.PenStyle.NoPen)
 
@@ -1923,19 +1561,9 @@ class GareAncienne:
     ) -> None:
         """Dessine la gare complète."""
         self.peindre_arriere(
-            painter=painter,
-            rect=rect,
-            nom_pays=nom_pays,
-            i=i,
-            n=n,
-            y_rail=y_rail,
+            painter=painter, rect=rect, nom_pays=nom_pays, i=i, n=n, y_rail=y_rail
         )
 
         self.peindre_avant(
-            painter=painter,
-            rect=rect,
-            i=i,
-            n=n,
-            y_rail=y_rail,
-            **kwargs,
+            painter=painter, rect=rect, i=i, n=n, y_rail=y_rail, **kwargs
         )

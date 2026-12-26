@@ -9,14 +9,7 @@
 
 
 from PyQt6.QtCore import QPointF, QRectF, Qt
-from PyQt6.QtGui import (
-    QBrush,
-    QColor,
-    QLinearGradient,
-    QPainter,
-    QPainterPath,
-    QPen,
-)
+from PyQt6.QtGui import QBrush, QColor, QLinearGradient, QPainter, QPainterPath, QPen
 
 # 1 -- Fonctions utilitaires ---------------------------------------------------
 
@@ -26,10 +19,7 @@ def _qcolor(couleur: QColor | str) -> QColor:
     return couleur if isinstance(couleur, QColor) else QColor(couleur)
 
 
-def _avec_alpha(
-    couleur: QColor | str,
-    alpha: int,
-) -> QColor:
+def _avec_alpha(couleur: QColor | str, alpha: int) -> QColor:
     """Retourne une copie de la couleur avec l'alpha demandé."""
     couleur = _qcolor(couleur)
     couleur.setAlpha(max(0, min(255, alpha)))
@@ -37,9 +27,7 @@ def _avec_alpha(
 
 
 def _melanger(
-    couleur_1: QColor | str,
-    couleur_2: QColor | str,
-    proportion: float,
+    couleur_1: QColor | str, couleur_2: QColor | str, proportion: float
 ) -> QColor:
     """Mélange deux couleurs en RGB."""
     c1 = _qcolor(couleur_1)
@@ -55,18 +43,12 @@ def _melanger(
     )
 
 
-def _eclaircir(
-    couleur: QColor | str,
-    proportion: float = 0.20,
-) -> QColor:
+def _eclaircir(couleur: QColor | str, proportion: float = 0.20) -> QColor:
     """Éclaircit une couleur."""
     return _melanger(couleur, "#FFFFFF", proportion)
 
 
-def _assombrir(
-    couleur: QColor | str,
-    proportion: float = 0.20,
-) -> QColor:
+def _assombrir(couleur: QColor | str, proportion: float = 0.20) -> QColor:
     """Assombrit une couleur."""
     return _melanger(couleur, "#000000", proportion)
 
@@ -121,10 +103,7 @@ class Rails:
     # Animation
     # --------------------------------------------------------------------------
 
-    def avancer(
-        self,
-        distance: float,
-    ) -> None:
+    def avancer(self, distance: float) -> None:
         """
         Fait avancer visuellement la voie.
 
@@ -141,9 +120,7 @@ class Rails:
     # --------------------------------------------------------------------------
 
     @staticmethod
-    def y_roulement(
-        rect: QRectF,
-    ) -> float:
+    def y_roulement(rect: QRectF) -> float:
         """
         Retourne l'altitude à laquelle doit toucher le bas des roues.
 
@@ -155,11 +132,7 @@ class Rails:
     # Ballast
     # --------------------------------------------------------------------------
 
-    def _dessiner_ballast(
-        self,
-        painter: QPainter,
-        rect: QRectF,
-    ) -> None:
+    def _dessiner_ballast(self, painter: QPainter, rect: QRectF) -> None:
         """Dessine un lit de ballast sous la voie."""
         if not self.ballast:
             return
@@ -174,49 +147,23 @@ class Rails:
         path.lineTo(rect.left(), y_bas)
         path.closeSubpath()
 
-        gradient = QLinearGradient(
-            QPointF(0, y_haut),
-            QPointF(0, y_bas),
-        )
+        gradient = QLinearGradient(QPointF(0, y_haut), QPointF(0, y_bas))
 
-        gradient.setColorAt(
-            0.0,
-            _eclaircir(self.couleur_ballast, 0.10),
-        )
-        gradient.setColorAt(
-            0.50,
-            self.couleur_ballast,
-        )
-        gradient.setColorAt(
-            1.0,
-            _assombrir(self.couleur_ballast, 0.14),
-        )
+        gradient.setColorAt(0.0, _eclaircir(self.couleur_ballast, 0.10))
+        gradient.setColorAt(0.50, self.couleur_ballast)
+        gradient.setColorAt(1.0, _assombrir(self.couleur_ballast, 0.14))
 
         painter.setPen(Qt.PenStyle.NoPen)
         painter.setBrush(QBrush(gradient))
         painter.drawPath(path)
 
         # Une petite ombre sous la voie donne davantage de profondeur.
-        ombre = QRectF(
-            rect.left(),
-            y_haut,
-            rect.width(),
-            rect.height() * 0.12,
-        )
+        ombre = QRectF(rect.left(), y_haut, rect.width(), rect.height() * 0.12)
 
-        gradient_ombre = QLinearGradient(
-            ombre.topLeft(),
-            ombre.bottomLeft(),
-        )
+        gradient_ombre = QLinearGradient(ombre.topLeft(), ombre.bottomLeft())
 
-        gradient_ombre.setColorAt(
-            0.0,
-            _avec_alpha("#000000", 40),
-        )
-        gradient_ombre.setColorAt(
-            1.0,
-            _avec_alpha("#000000", 0),
-        )
+        gradient_ombre.setColorAt(0.0, _avec_alpha("#000000", 40))
+        gradient_ombre.setColorAt(1.0, _avec_alpha("#000000", 0))
 
         painter.setBrush(QBrush(gradient_ombre))
         painter.drawRect(ombre)
@@ -225,12 +172,7 @@ class Rails:
     # Traverses
     # --------------------------------------------------------------------------
 
-    def _dessiner_traverse(
-        self,
-        painter: QPainter,
-        rect: QRectF,
-        x: float,
-    ) -> None:
+    def _dessiner_traverse(self, painter: QPainter, rect: QRectF, x: float) -> None:
         """Dessine une traverse légèrement en perspective."""
         h = rect.height()
 
@@ -245,45 +187,19 @@ class Rails:
 
         path = QPainterPath()
 
-        path.moveTo(
-            x - largeur_haut / 2,
-            y_haut,
-        )
-        path.lineTo(
-            x + largeur_haut / 2,
-            y_haut,
-        )
-        path.lineTo(
-            x + largeur_bas / 2 + decalage_perspective,
-            y_bas,
-        )
-        path.lineTo(
-            x - largeur_bas / 2 + decalage_perspective,
-            y_bas,
-        )
+        path.moveTo(x - largeur_haut / 2, y_haut)
+        path.lineTo(x + largeur_haut / 2, y_haut)
+        path.lineTo(x + largeur_bas / 2 + decalage_perspective, y_bas)
+        path.lineTo(x - largeur_bas / 2 + decalage_perspective, y_bas)
         path.closeSubpath()
 
-        gradient = QLinearGradient(
-            QPointF(x, y_haut),
-            QPointF(x, y_bas),
-        )
+        gradient = QLinearGradient(QPointF(x, y_haut), QPointF(x, y_bas))
 
-        gradient.setColorAt(
-            0.0,
-            _eclaircir(self.couleur_traverse, 0.13),
-        )
-        gradient.setColorAt(
-            0.55,
-            self.couleur_traverse,
-        )
-        gradient.setColorAt(
-            1.0,
-            _assombrir(self.couleur_traverse, 0.22),
-        )
+        gradient.setColorAt(0.0, _eclaircir(self.couleur_traverse, 0.13))
+        gradient.setColorAt(0.55, self.couleur_traverse)
+        gradient.setColorAt(1.0, _assombrir(self.couleur_traverse, 0.22))
 
-        pen = QPen(
-            _assombrir(self.couleur_traverse, 0.28),
-        )
+        pen = QPen(_assombrir(self.couleur_traverse, 0.28))
         pen.setWidthF(max(0.8, h * 0.012))
 
         painter.setPen(pen)
@@ -293,12 +209,7 @@ class Rails:
         # Quelques veines très discrètes donnent l'impression de bois.
         if self.texture_bois:
 
-            pen_bois = QPen(
-                _avec_alpha(
-                    _assombrir(self.couleur_traverse, 0.35),
-                    70,
-                )
-            )
+            pen_bois = QPen(_avec_alpha(_assombrir(self.couleur_traverse, 0.35), 70))
             pen_bois.setWidthF(max(0.6, h * 0.007))
 
             painter.setPen(pen_bois)
@@ -310,14 +221,7 @@ class Rails:
                 largeur = largeur_haut + (largeur_bas - largeur_haut) * proportion
 
                 painter.drawLine(
-                    QPointF(
-                        x - largeur * 0.34,
-                        yy,
-                    ),
-                    QPointF(
-                        x + largeur * 0.34,
-                        yy,
-                    ),
+                    QPointF(x - largeur * 0.34, yy), QPointF(x + largeur * 0.34, yy)
                 )
 
     # --------------------------------------------------------------------------
@@ -336,45 +240,18 @@ class Rails:
         couleur = QColor(self.couleur_rail)
         couleur.setAlpha(opacite)
 
-        rect_rail = QRectF(
-            rect.left(),
-            y,
-            rect.width(),
-            epaisseur,
-        )
+        rect_rail = QRectF(rect.left(), y, rect.width(), epaisseur)
 
-        gradient = QLinearGradient(
-            rect_rail.topLeft(),
-            rect_rail.bottomLeft(),
-        )
+        gradient = QLinearGradient(rect_rail.topLeft(), rect_rail.bottomLeft())
 
-        gradient.setColorAt(
-            0.0,
-            _avec_alpha(
-                _eclaircir(couleur, 0.32),
-                opacite,
-            ),
-        )
-        gradient.setColorAt(
-            0.30,
-            couleur,
-        )
-        gradient.setColorAt(
-            1.0,
-            _avec_alpha(
-                _assombrir(couleur, 0.35),
-                opacite,
-            ),
-        )
+        gradient.setColorAt(0.0, _avec_alpha(_eclaircir(couleur, 0.32), opacite))
+        gradient.setColorAt(0.30, couleur)
+        gradient.setColorAt(1.0, _avec_alpha(_assombrir(couleur, 0.35), opacite))
 
         painter.setPen(Qt.PenStyle.NoPen)
         painter.setBrush(QBrush(gradient))
 
-        painter.drawRoundedRect(
-            rect_rail,
-            epaisseur * 0.18,
-            epaisseur * 0.18,
-        )
+        painter.drawRoundedRect(rect_rail, epaisseur * 0.18, epaisseur * 0.18)
 
         # Bord supérieur poli.
         pen_reflet = QPen(_avec_alpha("#FFFFFF", int(opacite * 0.30)))
@@ -383,14 +260,8 @@ class Rails:
         painter.setPen(pen_reflet)
 
         painter.drawLine(
-            QPointF(
-                rect.left(),
-                y + epaisseur * 0.12,
-            ),
-            QPointF(
-                rect.right(),
-                y + epaisseur * 0.12,
-            ),
+            QPointF(rect.left(), y + epaisseur * 0.12),
+            QPointF(rect.right(), y + epaisseur * 0.12),
         )
 
     # --------------------------------------------------------------------------
@@ -398,11 +269,7 @@ class Rails:
     # --------------------------------------------------------------------------
 
     def _dessiner_boulons(
-        self,
-        painter: QPainter,
-        rect: QRectF,
-        positions_x: list[float],
-        y: float,
+        self, painter: QPainter, rect: QRectF, positions_x: list[float], y: float
     ) -> None:
         """Dessine de petits boulons à la jonction rail / traverses."""
         if not self.boulons:
@@ -415,21 +282,14 @@ class Rails:
 
         for x in positions_x:
 
-            painter.drawEllipse(
-                QPointF(x, y),
-                rayon,
-                rayon,
-            )
+            painter.drawEllipse(QPointF(x, y), rayon, rayon)
 
     # --------------------------------------------------------------------------
     # Dessin principal
     # --------------------------------------------------------------------------
 
     def peindre(
-        self,
-        painter: QPainter,
-        rect: QRectF,
-        decalage: float | None = None,
+        self, painter: QPainter, rect: QRectF, decalage: float | None = None
     ) -> None:
         """
         Dessine la voie ferrée dans `rect`.
@@ -445,10 +305,7 @@ class Rails:
             return
 
         painter.save()
-        painter.setRenderHint(
-            QPainter.RenderHint.Antialiasing,
-            True,
-        )
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
 
         if decalage is None:
             decalage = self.decalage
@@ -459,10 +316,7 @@ class Rails:
         # Ballast
         # ------------------------------------------------------------------
 
-        self._dessiner_ballast(
-            painter,
-            rect,
-        )
+        self._dessiner_ballast(painter, rect)
 
         # ------------------------------------------------------------------
         # Positions principales
@@ -472,26 +326,16 @@ class Rails:
 
         y_rail_arriere = rect.top() + h * 0.36
 
-        epaisseur_avant = max(
-            3.0,
-            h * 0.095,
-        )
+        epaisseur_avant = max(3.0, h * 0.095)
 
-        epaisseur_arriere = max(
-            2.0,
-            h * 0.065,
-        )
+        epaisseur_arriere = max(2.0, h * 0.065)
 
         # ------------------------------------------------------------------
         # Rail arrière
         # ------------------------------------------------------------------
 
         self._dessiner_rail(
-            painter,
-            rect,
-            y_rail_arriere,
-            epaisseur_arriere,
-            opacite=150,
+            painter, rect, y_rail_arriere, epaisseur_arriere, opacite=150
         )
 
         # ------------------------------------------------------------------
@@ -510,11 +354,7 @@ class Rails:
 
         while x <= rect.right() + espacement:
 
-            self._dessiner_traverse(
-                painter,
-                rect,
-                x,
-            )
+            self._dessiner_traverse(painter, rect, x)
 
             positions_x.append(x)
 
@@ -524,23 +364,14 @@ class Rails:
         # Rail avant
         # ------------------------------------------------------------------
 
-        self._dessiner_rail(
-            painter,
-            rect,
-            y_rail_avant,
-            epaisseur_avant,
-            opacite=255,
-        )
+        self._dessiner_rail(painter, rect, y_rail_avant, epaisseur_avant, opacite=255)
 
         # ------------------------------------------------------------------
         # Boulons
         # ------------------------------------------------------------------
 
         self._dessiner_boulons(
-            painter,
-            rect,
-            positions_x,
-            y_rail_avant + epaisseur_avant * 0.64,
+            painter, rect, positions_x, y_rail_avant + epaisseur_avant * 0.64
         )
 
         painter.restore()

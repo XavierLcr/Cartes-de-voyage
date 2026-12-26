@@ -33,6 +33,7 @@ class CarteRecommandationSimple(QWidget):
         region: str,
         parent=None,
     ):
+        """Crée un billet compact pour une recommandation simple."""
         super().__init__(parent)
 
         self.rang = str(rang)
@@ -82,6 +83,7 @@ class CarteRecommandationSimple(QWidget):
     # --------------------------------------------------------------------------
 
     def paintEvent(self, event):
+        """Dessine le billet, son talon et les informations de destination."""
 
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
@@ -105,16 +107,19 @@ class CarteRecommandationSimple(QWidget):
         # Forme générale du billet
         # ----------------------------------------------------------------------
 
+        # Le même rayon sert aux coins arrondis et aux encoches du talon.
+        rayon_arrondi = cote * 0.045
+
         chemin_ticket = QPainterPath()
 
         chemin_ticket.addRoundedRect(
             rect,
-            cote * 0.045,
-            cote * 0.045,
+            rayon_arrondi,
+            rayon_arrondi,
         )
 
         # Encoches entre billet et talon
-        rayon_encoche = cote * 0.045
+        rayon_encoche = rayon_arrondi
 
         for y in (
             rect.top(),
@@ -495,6 +500,7 @@ class CarteRecommandationSimple(QWidget):
         centre: QPointF,
         taille: float,
     ):
+        """Dessine le petit train décoratif au centre indiqué."""
 
         x = centre.x()
         y = centre.y()
@@ -584,6 +590,7 @@ class CarteRecommandationSimple(QWidget):
         painter: QPainter,
         rect: QRectF,
     ):
+        """Dessine un code-barres décoratif dans le talon du billet."""
 
         painter.save()
 
@@ -640,6 +647,7 @@ class CarteRecommandationSimple(QWidget):
         texte,
         alignement=Qt.AlignmentFlag.AlignCenter,
     ):
+        """Répartit le texte sur au maximum deux lignes dans ``rect``."""
 
         metrics = painter.fontMetrics()
         largeur_max = rect.width() - 1
@@ -708,9 +716,10 @@ class CarteRecommandationSimple(QWidget):
         taille_max: int,
         taille_min: int,
     ):
-        """
-        Dessine un texte sur une ou deux lignes en réduisant automatiquement
-        la police jusqu'à ce que le texte tienne dans la zone disponible.
+        """Dessine le texte en réduisant la police ou en le tronquant.
+
+        La recherche privilégie une ligne, puis deux lignes. Si aucun format
+        ne tient dans la zone, le texte est élidé à la taille minimale.
         """
 
         for taille in range(taille_max, taille_min - 1, -1):
@@ -804,3 +813,24 @@ class CarteRecommandationSimple(QWidget):
                 y += metrics.height()
 
             return
+
+        # Dernier recours : élision si aucun format ne tient dans la zone.
+        police = QFont(
+            self.police_principale,
+            taille_min,
+            QFont.Weight.DemiBold,
+        )
+        painter.setFont(police)
+        metrics = painter.fontMetrics()
+        texte_elide = metrics.elidedText(
+            texte,
+            Qt.TextElideMode.ElideRight,
+            int(rect.width()),
+        )
+
+        painter.setPen(QColor("#282A29"))
+        painter.drawText(
+            rect,
+            Qt.AlignmentFlag.AlignCenter,
+            texte_elide,
+        )

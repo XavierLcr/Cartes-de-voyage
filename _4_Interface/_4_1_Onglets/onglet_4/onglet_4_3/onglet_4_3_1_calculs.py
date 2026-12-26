@@ -30,6 +30,11 @@ from _0_Utilitaires._0_07_fonctions_voyages import (
 
 
 def nombre_visites_par_region(dict_voyages: dict, df_superficie: pd.DataFrame):
+    """Combine les visites aux régions et aux départements.
+
+    Les deux comptages sont fusionnés sur le couple pays/région. Une région
+    présente dans un seul des comptages reçoit zéro pour l'autre contribution.
+    """
 
     # Création des tables départementales et régionales
     df_temp = compter_occurences_destinations_une_granu(
@@ -81,11 +86,22 @@ def calculer_score_region(
     alpha,
     beta,
 ):
+    """Calcule un score de similarité pour chaque région non visitée.
+
+    Les latitudes et longitudes sont attendues en radians. Le score combine
+    la proximité géographique et caractéristique, puis est normalisé par le
+    poids total des régions visitées.
+    """
     n_reste = lats_reste.shape[0]
     n_visite = lats_visite.shape[0]
     scores = np.zeros(n_reste)
     pond_visite = superficie_visite * N_visite**beta * (1 - na_visite)
     pond_visite_total = np.sum(pond_visite) / 100
+
+    # Sans visite ou sans poids positif, il n'y a pas de score à normaliser.
+    if n_visite == 0 or pond_visite_total <= 0:
+        return scores
+
     for i in numba.prange(n_reste):
         s = 0.0
         na_reste_i = 1 - na_reste[i]
@@ -108,8 +124,7 @@ def calculer_score_region(
                 * na_reste_i
             )
 
-            # Pondération par la superficie
-        scores[i] = (s / pond_visite_total) if n_visite > 0 else 0.0
+        scores[i] = s / pond_visite_total
     return scores
 
 
@@ -125,6 +140,12 @@ def calculer_recommandations(
     par_pays: bool = False,
     n_par_pays: int = 3,
 ):
+    """Classe les régions non visitées selon leur score de recommandation.
+
+    ``top_n`` limite le nombre total de résultats. Si ``par_pays`` est vrai,
+    au plus ``n_par_pays`` régions sont conservées pour chaque pays avant cette
+    limitation globale.
+    """
 
     # Tests de granularité
     assert isid(df=df_caracteristiques, colonnes=["name_0", "name_1"], blabla=1)
@@ -215,6 +236,8 @@ def calculer_recommandations(
 
 
 class WorkerRecommandation(QObject):
+    """Exécute les calculs de recommandations hors du thread graphique."""
+
     finished = pyqtSignal(object)  # Signal pour retourner le résultat
 
     def __init__(
@@ -228,6 +251,7 @@ class WorkerRecommandation(QObject):
         par_pays: bool,
         n_par_pays: int,
     ):
+        """Mémorise les données et les paramètres nécessaires au calcul."""
         super().__init__()
         self.df_caracteristiques = df_caracteristiques
         self.df_superficie = df_superficie
@@ -240,6 +264,7 @@ class WorkerRecommandation(QObject):
         self.n_par_pays = n_par_pays
 
     def creer_df_recommandations(self):
+        """Construit la table des visites puis celle des recommandations."""
 
         # Table de comptage des visites
         df_temp = nombre_visites_par_region(
@@ -261,7 +286,10 @@ class WorkerRecommandation(QObject):
         return df_temp
 
     def calculer(self):
-        """Méthode exécutée dans le thread."""
+        """Calcule le résultat et l'émet via ``finished``.
+
+        Sans voyage enregistré, ``None`` est émis pour vider l'affichage.
+        """
         self.finished.emit(
             self.creer_df_recommandations() if self.dict_voyages else None
         )  # Émet le résultat

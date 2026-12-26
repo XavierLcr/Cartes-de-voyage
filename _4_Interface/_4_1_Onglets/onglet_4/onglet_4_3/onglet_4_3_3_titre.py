@@ -37,6 +37,7 @@ class TitreRecommandations(QWidget):
         texte: str,
         parent=None,
     ):
+        """Crée le panneau de titre avec ses dimensions et sa police."""
         super().__init__(parent)
 
         self.texte = texte
@@ -63,6 +64,7 @@ class TitreRecommandations(QWidget):
     # --------------------------------------------------------------------------
 
     def paintEvent(self, event):
+        """Dessine le cadre en bois, la plaque émaillée et le texte."""
 
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)

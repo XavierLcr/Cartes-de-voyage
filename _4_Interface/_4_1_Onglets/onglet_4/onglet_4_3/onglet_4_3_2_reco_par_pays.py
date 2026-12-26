@@ -51,6 +51,7 @@ class CarteRecommandationPays(QWidget):
         parent=None,
         fonction_dessin_icone=None,
     ):
+        """Crée la carte d'un pays et ses dimensions selon son nombre de régions."""
         super().__init__(parent)
 
         self.pays_nom = pays_nom
@@ -118,6 +119,7 @@ class CarteRecommandationPays(QWidget):
     # --------------------------------------------------------------------------
 
     def paintEvent(self, event):
+        """Dessine le cadre, l'en-tête, les destinations et les rivets."""
 
         painter = QPainter(self)
 
@@ -255,6 +257,7 @@ class CarteRecommandationPays(QWidget):
         painter: QPainter,
         rect: QRectF,
     ):
+        """Dessine le bandeau du pays et les titres des colonnes."""
 
         degrade = QLinearGradient(
             rect.topLeft(),
@@ -385,11 +388,12 @@ class CarteRecommandationPays(QWidget):
 
         painter.setPen(QColor("#E9E2CF"))
 
-        texte = (
-            self.pays_nom
-            if self.fonction_dessin_icone is not None
-            else f"{self.emoji}  {self.pays_nom}" if self.emoji else self.pays_nom
-        )
+        if self.fonction_dessin_icone is not None:
+            texte = self.pays_nom
+        elif self.emoji:
+            texte = f"{self.emoji}  {self.pays_nom}"
+        else:
+            texte = self.pays_nom
 
         painter.drawText(
             QRectF(
@@ -444,6 +448,7 @@ class CarteRecommandationPays(QWidget):
         numero: int,
         region: str,
     ):
+        """Dessine une ligne de région avec son numéro, sa voie et son statut."""
 
         # ----------------------------------------------------------------------
         # Fond mécanique
@@ -753,6 +758,7 @@ class CarteRecommandationPays(QWidget):
         taille_max: int,
         taille_min: int,
     ):
+        """Réduit la police jusqu'à faire tenir le texte, puis l'élide si besoin."""
 
         for taille in range(
             taille_max,
@@ -824,6 +830,7 @@ class CarteRecommandationPays(QWidget):
         painter: QPainter,
         rect: QRectF,
     ):
+        """Dessine les deux rivets décoratifs du cadre."""
 
         positions = (
             QPointF(

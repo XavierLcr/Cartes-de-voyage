@@ -19,10 +19,10 @@ class SpinBoxGare(QSpinBox):
     SpinBox compact inspiré d'un petit compteur de pupitre ferroviaire.
 
     Le widget reste volontairement discret :
-        - fond émaillé sombre ;
-        - fine bordure en laiton vieilli ;
-        - chiffres crème ;
-        - boutons intégrés à droite.
+    - fond métallique clair semi-transparent ;
+    - fine bordure en laiton vieilli ;
+    - chiffres sombres ;
+    - boutons intégrés à droite.
     """
 
     def __init__(
@@ -33,6 +33,7 @@ class SpinBoxGare(QSpinBox):
         pas: int = 1,
         parent=None,
     ):
+        """Configure la plage, la valeur et l'apparence du compteur."""
         super().__init__(parent)
 
         self.setRange(
@@ -44,10 +45,8 @@ class SpinBoxGare(QSpinBox):
 
         self.setValue(valeur)
 
-        # Widget volontairement compact
+        # Widget volontairement compact, avec une largeur laissée libre.
         self.setFixedHeight(30)
-        # self.setMinimumWidth(68)
-        # # self.setMaximumWidth(82)
 
         self.setAlignment(Qt.AlignmentFlag.AlignCenter)
 

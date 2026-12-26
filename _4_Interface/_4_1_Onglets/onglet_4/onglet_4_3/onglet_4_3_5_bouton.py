@@ -48,6 +48,7 @@ class BoutonRecommandation(QPushButton):
         fonction_traduction,
         parent=None,
     ):
+        """Crée le bouton et son animation de survol."""
         super().__init__(parent)
 
         self.fonction_traduction = fonction_traduction
@@ -64,7 +65,7 @@ class BoutonRecommandation(QPushButton):
 
         self.setFlat(True)
 
-        # On dessine entièrement le bouton nous-mêmes
+        # Le bouton est entièrement dessiné par cette classe.
         self.setStyleSheet("""
             QPushButton {
                 background: transparent;
@@ -100,6 +101,7 @@ class BoutonRecommandation(QPushButton):
     # --------------------------------------------------------------------------
 
     def set_langue(self):
+        """Actualise le libellé et l'infobulle avec la langue courante."""
 
         self.setText(self.fonction_traduction("bouton_recommandations"))
         self.setToolTip(self.fonction_traduction("recommandation_passeport"))
@@ -109,10 +111,12 @@ class BoutonRecommandation(QPushButton):
     # --------------------------------------------------------------------------
 
     def _mettre_a_jour_survol(self, valeur):
+        """Applique une valeur d'animation entre 0 et 1 et redessine le bouton."""
         self._survol = float(valeur)
         self.update()
 
     def _animer_survol(self, destination: float):
+        """Lance ou remplace l'animation vers la valeur de survol demandée."""
 
         self._animation_survol.stop()
 
@@ -154,6 +158,7 @@ class BoutonRecommandation(QPushButton):
     # --------------------------------------------------------------------------
 
     def paintEvent(self, event):
+        """Dessine le bouton en tenant compte de son survol et de son appui."""
 
         painter = QPainter(self)
 
@@ -468,6 +473,14 @@ class BoutonRecommandation(QPushButton):
             )
         )
 
+        # Zone de texte commune à l'ombre gravée et au libellé principal.
+        rect_texte = rect_plaque.adjusted(
+            22,
+            0,
+            -22,
+            0,
+        )
+
         # Petite ombre gravée
         couleur_ombre_texte = QColor("#000000")
         couleur_ombre_texte.setAlpha(90)
@@ -475,14 +488,9 @@ class BoutonRecommandation(QPushButton):
         painter.setPen(couleur_ombre_texte)
 
         painter.drawText(
-            rect_plaque.translated(
+            rect_texte.translated(
                 0,
                 1,
-            ).adjusted(
-                22,
-                0,
-                -22,
-                0,
             ),
             Qt.AlignmentFlag.AlignCenter,
             self.text(),
@@ -497,12 +505,7 @@ class BoutonRecommandation(QPushButton):
         painter.setPen(couleur_texte)
 
         painter.drawText(
-            rect_plaque.adjusted(
-                22,
-                0,
-                -22,
-                0,
-            ),
+            rect_texte,
             Qt.AlignmentFlag.AlignCenter,
             self.text(),
         )

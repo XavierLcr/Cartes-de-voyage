@@ -23,6 +23,7 @@ class ScrollAreaGare(QScrollArea):
     """
 
     def __init__(self, parent=None):
+        """Configure le défilement vertical et applique la feuille de style."""
         super().__init__(parent)
 
         self.setObjectName("scrollAreaGare")

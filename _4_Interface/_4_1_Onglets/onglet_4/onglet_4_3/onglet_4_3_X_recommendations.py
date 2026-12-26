@@ -46,6 +46,7 @@ from _4_Interface._4_4_Icones_pays._4_4_000_charger_icone_pays import charger_ic
 
 
 class PaysAVisiter(QWidget):
+    """Interface des suggestions de destinations et de leur calcul."""
 
     def __init__(
         self,
@@ -55,6 +56,7 @@ class PaysAVisiter(QWidget):
         parent=None,
         par_pays: bool = True,
     ):
+        """Initialise les données, les paramètres et les widgets de l'onglet."""
         super().__init__(parent)
 
         # Données générales
@@ -88,6 +90,7 @@ class PaysAVisiter(QWidget):
     # 2 -- Création de l'interface ---------------------------------------------
 
     def _creer_interface(self):
+        """Crée le bouton, la zone de résultat et le sélecteur de taille."""
 
         layout_principal = QVBoxLayout(self)
 
@@ -104,15 +107,14 @@ class PaysAVisiter(QWidget):
         widget_scroll = QWidget()
         widget_scroll.setLayout(self.corps_recommandations)
 
+        # Les réglages du défilement sont centralisés dans ScrollAreaGare.
         scroll_area = ScrollAreaGare()
-        # scroll_area.setWidgetResizable(True)
         scroll_area.setWidget(widget_scroll)
 
         layout_principal.addWidget(scroll_area)
 
         # Nombre de recommandations
         self.recommandations_nb = SpinBoxGare(minimum=5, maximum=100, pas=1)
-        self.recommandations_nb.setSingleStep(1)
 
         layout_nb = QHBoxLayout()
         layout_nb.addStretch()
@@ -123,6 +125,7 @@ class PaysAVisiter(QWidget):
     # 3 -- Calcul des recommandations -----------------------------------------
 
     def calculer_prochaine_destination(self):
+        """Lance le calcul dans un thread et désactive le bouton pendant celui-ci."""
 
         self.vider_recommandations()
         self.bouton_recommandations.setEnabled(False)
@@ -152,7 +155,7 @@ class PaysAVisiter(QWidget):
         self.thread_temp.start()
 
     def on_calcul_fini(self, df):
-        """Méthode appelée lorsque le calcul des recommandations est terminé."""
+        """Affiche le résultat reçu et réactive le bouton de calcul."""
 
         self.df = df
         self.afficher_recommandation()
@@ -161,6 +164,7 @@ class PaysAVisiter(QWidget):
     # 4 -- Affichage -----------------------------------------------------------
 
     def afficher_recommandation(self):
+        """Reconstruit l'affichage à partir du dernier résultat disponible."""
 
         self.vider_recommandations()
 
@@ -184,6 +188,7 @@ class PaysAVisiter(QWidget):
         self.corps_recommandations.addStretch()
 
     def _afficher_recommandations_par_pays(self):
+        """Affiche une carte groupant les régions recommandées par pays."""
 
         for pays, df_pays in self.df.groupby("name_0", sort=False):
 
@@ -204,6 +209,7 @@ class PaysAVisiter(QWidget):
             self.corps_recommandations.addWidget(carte)
 
     def _afficher_recommandations_simples(self):
+        """Affiche les recommandations dans une grille de cartes compactes."""
 
         n_colonnes = self.recommandations_par_ligne
         n_recommandations = len(self.df)
@@ -255,6 +261,7 @@ class PaysAVisiter(QWidget):
             self.afficher_recommandation()
 
     def set_langue(self, langue: str):
+        """Met à jour les textes traduits et reconstructe l'affichage."""
 
         self.langue = langue
 
@@ -270,24 +277,29 @@ class PaysAVisiter(QWidget):
         self.afficher_recommandation()
 
     def get_recommandations_par_pays(self):
+        """Indique si les résultats sont groupés par pays."""
         return self.recommandations_par_pays
 
     def set_recommandations_par_pays(self, val: bool):
+        """Choisit l'affichage groupé par pays ou en cartes simples."""
         self.recommandations_par_pays = val
 
     def get_recommandations_nb(self):
+        """Renvoie le nombre maximal de recommandations demandées."""
         return self.recommandations_nb.value()
 
     def set_recommandations_nb(self, val: int):
+        """Renseigne le nombre maximal de recommandations demandées."""
         self.recommandations_nb.setValue(val)
 
     # 6 -- Utilitaires ---------------------------------------------------------
 
     def vider_recommandations(self):
+        """Supprime les widgets et sous-layouts de la zone de résultats."""
         vider_layout(self.corps_recommandations)
 
     def initialiser_onglet(self, **kwargs):
+        """Réinitialise l'onglet avec les paramètres de sauvegarde fournis."""
 
         self.vider_recommandations()
-
         self.set_recommandations_nb(kwargs.get("recommandations_nb", 20))

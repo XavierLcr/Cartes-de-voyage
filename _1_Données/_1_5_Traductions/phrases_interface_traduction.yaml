@@ -10,7 +10,7 @@
   allemand: <b>Priorität für Departements:</b> Wenn für ein bestimmtes Land Departements
     ausgewählt sind, werden die besuchten Regionen automatisch daraus abgeleitet.
     Manuell ausgewählte Regionen werden dann nicht berücksichtigt.
-  anglais: <b>Priority to departments:</b> for a given country, if departments are
+  anglais: <b>Departments take priority:</b> for a given country, if departments are
     checked, the visited regions are automatically derived from them. Manually checked
     regions are then not taken into account.
   arabe: <b>الأولوية للمقاطعات:</b> بالنسبة لبلد معين، إذا تم تحديد المقاطعات، فسيتم
@@ -732,7 +732,7 @@
   espagnol: '<h3>📌 Descripción:</h3>
 
     <p>Mes Voyages es una aplicación que permite crear mapas personalizados de los
-    lugares que hemos visitado.</p>
+    lugares que has visitado.</p>
 
     <h3>💻 Cómo utilizarla:</h3>
 
@@ -758,8 +758,8 @@
     <p>Las traducciones han sido generadas automáticamente y no han sido revisadas
     manualmente.
 
-    Para cualquier anomalía de traducción, error o si simplemente desea enviar sus
-    comentarios, no dude en contactarme.</p>
+    Para cualquier anomalía de traducción o error, o si simplemente quieres enviar
+    comentarios, no dudes en contactarme.</p>
 
     <hr />
 
@@ -4700,7 +4700,7 @@ Calendrier des visites:
   afrikaans: Besoekskedule
   albanais: Kalendari i vizitave
   allemand: Besuchskalender
-  anglais: Visit schedule
+  anglais: Visit calendar
   arabe: جدول الزيارات
   arménien: Այցերի ժամանակացույց։
   basque: Bisiten egutegia
@@ -4913,7 +4913,7 @@ Cartes:
   afrikaans: Kaarte
   albanais: Kartat
   allemand: Karten
-  anglais: Cards
+  anglais: Maps
   arabe: بطاقات
   arménien: Քարտեր
   basque: Kartak
@@ -4925,7 +4925,7 @@ Cartes:
   corse: Carte
   coréen: 카드
   danois: Kort
-  espagnol: Cartes
+  espagnol: Mapas
   esperanto: Kartoj
   estonien: Kaardid
   finnois: Kortit
@@ -4962,7 +4962,7 @@ Cartes:
   pachto: کارتونه
   persan: کارت‌ها
   polonais: Karty
-  portugais: Cartas
+  portugais: Mapas
   roumain: Cartes
   russe: Карты
   serbo-croate: Karte
@@ -4984,7 +4984,7 @@ Cartes de voyage:
   afrikaans: Reiskaarte
   albanais: Harta udhëtimi
   allemand: Reisekarten
-  anglais: Travel cards
+  anglais: Travel maps
   arabe: بطاقات سفر
   arménien: Երևելի քարտեր
   basque: Bidaia txartelak
@@ -4996,7 +4996,7 @@ Cartes de voyage:
   corse: Carti di viaghju
   coréen: 여행 카드
   danois: Rejsekort
-  espagnol: Tarjetas de viaje
+  espagnol: Mapas de viaje
   esperanto: Vojaĝkartoj
   estonien: Reisikaardid
   finnois: Matkakortit
@@ -5197,7 +5197,7 @@ Cartes à publier:
   afrikaans: Kaarte om te publiseer
   albanais: Kartat për publikim
   allemand: Karten zum Veröffentlichen
-  anglais: Cards to publish
+  anglais: Maps to publish
   arabe: بطاقات للنشر
   arménien: Հրապարակման քարտեր
   basque: Argitaratzeko txartelak
@@ -5209,7 +5209,7 @@ Cartes à publier:
   corse: Carte da publicà
   coréen: 발행할 카드들
   danois: Kort til udgivelse
-  espagnol: Tarjetas para publicar
+  espagnol: Mapas para publicar
   esperanto: Publikotaj kartoj
   estonien: Avaldatavad kaardid
   finnois: Julistettavat kortit
@@ -5246,7 +5246,7 @@ Cartes à publier:
   pachto: خپرېدو لپاره کارتونه
   persan: کارت‌های آماده انتشار
   polonais: Mapy do publikacji
-  portugais: Cartas para publicar
+  portugais: Mapas para publicar
   roumain: Cărți de publicat
   russe: Карты для публикации
   serbo-croate: Karte za objavljivanje
@@ -5623,7 +5623,7 @@ Choisir le dossier de stockage des cartes:
   afrikaans: Kies die stoorkêlder vir kaarte
   albanais: Zgjidh dosjen e ruajtjes së hartave
   allemand: Speicherort für Karten auswählen
-  anglais: Choose the card storage folder
+  anglais: Choose the map storage folder
   arabe: اختيار ملف تخزين البطاقات
   arménien: Քարտերի պահեստավորման ֆայլը ընտրել
   basque: Txartelen biltegiratze karpeta hautatu
@@ -5635,7 +5635,7 @@ Choisir le dossier de stockage des cartes:
   corse: Sceglie u cartulare di almacenamentu di e carte
   coréen: 카드 저장 폴더를 선택하십시오
   danois: Vælg mappe til kortlagring
-  espagnol: Elegir la carpeta de almacenamiento de las tarjetas
+  espagnol: Elegir la carpeta de almacenamiento de los mapas
   esperanto: Elekti la dosierujon por la kartoj
   estonien: Kaardide salvestuskausta valimine
   finnois: Valitse korttien tallennuspaikka
@@ -5765,7 +5765,7 @@ Cinq cartes:
   afrikaans: Vyf kaarte
   albanais: Pesë letra
   allemand: Fünf Karten
-  anglais: Five cards
+  anglais: Five maps
   arabe: خمس بطاقات
   arménien: Հինգ քարտեր
   basque: Bost txartel
@@ -5777,7 +5777,7 @@ Cinq cartes:
   corse: Cinque carte
   coréen: 다섯 장의 카드
   danois: Fem kort
-  espagnol: Cinco cartas
+  espagnol: Cinco mapas
   esperanto: Kvin kartoj
   estonien: Viis kaarti
   finnois: Viisi korttia
@@ -5814,7 +5814,7 @@ Cinq cartes:
   pachto: پنځه کارټونه
   persan: پنج کارت
   polonais: Pięć kart
-  portugais: Cinco cartas
+  portugais: Cinco mapas
   roumain: Cinci cărți
   russe: Пять карт
   serbo-croate: Pet karata
@@ -6333,7 +6333,7 @@ Création des cartes:
   afrikaans: Kaarte skep
   albanais: Krijimi i hartave
   allemand: Kartenerstellung
-  anglais: Card creation
+  anglais: Map creation
   arabe: إنشاء الخرائط
   arménien: Քարտեզների ստեղծում։
   basque: Txartelen sorkuntza
@@ -6939,7 +6939,7 @@ Dix cartes:
   afrikaans: Tien kaarte
   albanais: Dhjetë letra
   allemand: Zehn Karten
-  anglais: Ten cards
+  anglais: Ten maps
   arabe: عشر بطاقات
   arménien: Տասը քարտ
   basque: Hamar karta
@@ -6951,7 +6951,7 @@ Dix cartes:
   corse: Dieci carte
   coréen: 카드 열 장
   danois: Ti kort
-  espagnol: Diez cartas
+  espagnol: Diez mapas
   esperanto: Dek kartoj
   estonien: Kümme kaarti
   finnois: Kymmenen korttia
@@ -6988,7 +6988,7 @@ Dix cartes:
   pachto: لس لس لس کارتونه
   persan: ده کارت
   polonais: Dziesięć kart
-  portugais: Dez cartas
+  portugais: Dez mapas
   roumain: Zece cărți
   russe: Десять карт
   serbo-croate: Deset karata
@@ -7010,7 +7010,7 @@ Dossier de stockage des cartes:
   afrikaans: Kaartstoorslêer
   albanais: Dosja e ruajtjes së kartave
   allemand: Kartenlagermappe
-  anglais: Card storage case
+  anglais: Map storage folder
   arabe: ملف تخزين البطاقات
   arménien: Քարտերի պահեստման գործիք
   basque: Txartak gordetzeko karpeta
@@ -7022,7 +7022,7 @@ Dossier de stockage des cartes:
   corse: Cartella di almacenamentu di e carte
   coréen: 카드 보관 파일
   danois: Kortopbevaringsmappe
-  espagnol: Carpeta para guardar tarjetas
+  espagnol: Carpeta de almacenamiento de mapas
   esperanto: Mapkartoteko
   estonien: Kaardihoidja
   finnois: Korttien säilytyskotelo
@@ -7297,7 +7297,7 @@ Déplier:
   afrikaans: uitvou
   albanais: Zhpalos
   allemand: Aufklappen
-  anglais: Unfold
+  anglais: Expand
   arabe: بَسَطَ
   arménien: Բացել
   basque: Zapatu
@@ -7368,7 +7368,7 @@ En termes de pourcentage de la superficie visitée pour chaque pays:
   afrikaans: In terme van persentasie van die besoekte oppervlakte vir elke land
   albanais: Në përqindje të sipërfaqes së vizituar për çdo vend
   allemand: Prozentualer Anteil der besuchten Fläche pro Land
-  anglais: In terms of the percentage of the visited area for each country
+  anglais: As a percentage of the visited area for each country
   arabe: من حيث النسبة المئوية للمساحة التي تمت زيارتها لكل بلد
   arménien: Յուրաքանչյուր երկրի համար այցելված տարածքի տոկոսային հարաբերակցությամբ։
   basque: Herrialde bakoitzeko bisitatutako azalera ehunekoetan
@@ -7439,7 +7439,7 @@ Envoi complémentaire des cartes à l'adresse e-mail renseignée:
   afrikaans: Verdere stuur van die kaarte na die verskafde e-posadres
   albanais: Dërgim plotësues i kartave në adresën e postës elektronike të dhënë
   allemand: Zusätzlicher Versand der Karten an die angegebene E-Mail-Adresse
-  anglais: Further sending of the cards to the provided email address
+  anglais: Additional delivery of the maps to the provided email address
   arabe: إرسال إضافي للبطاقات إلى عنوان البريد الإلكتروني المُدخل
   arménien: Հետագծային ուղարկում էլեկտրոնային փոստի հասցեով, որը նշված է։
   basque: Helbide elektronikoan emandako helbidera txartelen bidalketa osagarria
@@ -7451,7 +7451,7 @@ Envoi complémentaire des cartes à l'adresse e-mail renseignée:
   corse: Invio supplementare di e carte à l'indirizzu e-mail indicatu
   coréen: 입력된 이메일 주소로 카드 추가 발송
   danois: Yderligere afsendelse af kort til den angivne e-mailadresse
-  espagnol: Envío adicional de las tarjetas a la dirección de correo electrónico proporcionada
+  espagnol: Envío adicional de los mapas a la dirección de correo electrónico proporcionada
   esperanto: Aldona sendo de la kartoj al la informita retpoŝtadreso
   estonien: Lisakartide saatmine e-posti aadressile, mis on märgitud
   finnois: Lisätietoja korteista lähetetään annettuun sähköpostiosoitteeseen
@@ -7511,7 +7511,7 @@ Envoi par e-mail:
   afrikaans: E-posversending
   albanais: Dërgim me e-mail
   allemand: Versand per E-Mail
-  anglais: Sent by email
+  anglais: Send by email
   arabe: إرسال عبر البريد الإلكتروني
   arménien: Էլեկտրոնային փոստով ուղարկում
   basque: E-postaz bidalketa
@@ -7736,7 +7736,7 @@ Faible:
   corse: Sottu
   coréen: 약한
   danois: Svag
-  espagnol: Débil
+  espagnol: Baja
   esperanto: Malforta
   estonien: Nõrk
   finnois: Heikko
@@ -8079,7 +8079,7 @@ Il est nécessaire de choisir un dossier de stockage des cartes:
   afrikaans: Dit is nodig om 'n gids te kies waarin kaarte gestoor word
   albanais: Është e nevojshme të zgjidhet një dosje për ruajtjen e hartave
   allemand: Es ist notwendig, einen Ordner zum Speichern der Karten auszuwählen
-  anglais: It is necessary to choose a folder to store the cards
+  anglais: It is necessary to choose a folder to store the maps
   arabe: من الضروري اختيار مجلد لتخزين الخرائط
   arménien: Անհրաժեշտ է ընտրել քարտերի պահպանման թղթապանակ։
   basque: Beharrezkoa da kartak gordetzeko karpeta bat aukeratzea
@@ -8091,7 +8091,7 @@ Il est nécessaire de choisir un dossier de stockage des cartes:
   corse: Hè necessariu di sceltu un cartulare di stoccagiu di e carte
   coréen: 카드를 저장할 폴더를 선택해야 합니다
   danois: Det er nødvendigt at vælge en mappe til lagring af kort
-  espagnol: Es necesario elegir una carpeta para guardar las tarjetas
+  espagnol: Es necesario elegir una carpeta para guardar los mapas
   esperanto: Necesas elekti dosieron por konservi la mapojn
   estonien: Kaartide salvestamiseks on vaja valida kaust
   finnois: On välttämätöntä valita karttojen tallennuskansio
@@ -8150,7 +8150,7 @@ Il est nécessaire de choisir un dossier de stockage des cartes valide:
   afrikaans: Dit is nodig om 'n geldige kaartbergingslêergids te kies
   albanais: Është e nevojshme të zgjidhet një dosje e vlefshme ruajtjeje për hartat
   allemand: Es ist notwendig, ein gültiges Karten-Speicherverzeichnis zu wählen
-  anglais: A valid card storage folder must be selected
+  anglais: A valid map storage folder must be selected
   arabe: يجب اختيار مجلد تخزين خرائط صالح
   arménien: Պետք է ընտրել քարտերի պահեստավորման համար վավեր գրացուցակ։
   basque: Karta biltegiratze karpeta baliozko bat hautatu behar da
@@ -11371,7 +11371,7 @@ Labelliser les territoires:
   corse: Labellizà i territorii
   coréen: 지역 인증
   danois: At mærke territorierne
-  espagnol: Certificar los territorios
+  espagnol: Etiquetar los territorios
   esperanto: Etiketigi la teritoriojn
   estonien: Territooriumide sertifitseerimine
   finnois: Sertifioida alueet
@@ -11572,7 +11572,7 @@ Les cartes ont été créées avec succès !:
   afrikaans: Die kaarte is suksesvol geskep!
   albanais: Kartat u krijuan me sukses!
   allemand: Die Karten wurden erfolgreich erstellt!
-  anglais: The cards were created successfully!
+  anglais: The maps were created successfully!
   arabe: تم إنشاء البطاقات بنجاح!
   arménien: 'Քարտեզները հաջողությամբ ստեղծվել են:'
   basque: Kartak ongi sortu dira!
@@ -11584,7 +11584,7 @@ Les cartes ont été créées avec succès !:
   corse: E carte sò state create cù successu !
   coréen: 카드가 성공적으로 만들어졌어요!
   danois: Kortene er oprettet med succes!
-  espagnol: ¡Las cartas se crearon con éxito!
+  espagnol: ¡Los mapas se crearon con éxito!
   esperanto: La mapoj sukcese kreiĝis!
   estonien: Kaardid on edukalt loodud!
   finnois: Kartat on luotu onnistuneesti!
@@ -12053,7 +12053,7 @@ Nombre de versions conservées pour chaque carte:
   afrikaans: Aantal weergawes behou vir elke kaart
   albanais: Numri i versioneve të ruajtura për çdo kartë
   allemand: Anzahl der erhaltenen Versionen pro Karte
-  anglais: Number of versions kept for each card
+  anglais: Number of versions kept for each map
   arabe: عدد النسخ المحفوظة لكل بطاقة
   arménien: Յուրաքանչյուր քարտի համար պահպանված տարբերակների քանակը։
   basque: Karta bakoitzeko gorde diren bertsio kopurua
@@ -12065,7 +12065,7 @@ Nombre de versions conservées pour chaque carte:
   corse: Numaru di versioni cunservate per ogni carta
   coréen: 각 카드별 보존된 버전 수
   danois: Antal bevarede versioner for hvert kort
-  espagnol: Número de versiones conservadas para cada carta
+  espagnol: Número de versiones conservadas para cada mapa
   esperanto: Nombro de konservitaj versioj por ĉiu karto
   estonien: Iga kaardi säilinud versioonide arv
   finnois: Jokaisesta kortista säilytettyjen versioiden lukumäärä
@@ -12102,7 +12102,7 @@ Nombre de versions conservées pour chaque carte:
   pachto: د هر کارت لپاره د ساتل شویو نسخو شمیر
   persan: تعداد نسخه‌های حفظ شده برای هر کارت
   polonais: Liczba zachowanych wersji dla każdej karty
-  portugais: Número de versões preservadas para cada carta
+  portugais: Número de versões preservadas para cada mapa
   roumain: Numărul versiunilor păstrate pentru fiecare carte
   russe: Количество сохранившихся версий для каждой карты
   serbo-croate: Broj sačuvanih verzija za svaku kartu
@@ -12846,7 +12846,7 @@ Ouvrir le dossier:
   corse: Apre a cartella
   coréen: 폴더를 열어
   danois: Åbn mappen
-  espagnol: Abrir el archivo
+  espagnol: Abrir la carpeta
   esperanto: Malfermu la dosieron
   estonien: Ava fail
   finnois: Avaa kansio
@@ -12905,7 +12905,7 @@ Ouvrir le dossier sélectionné après la publication de l'ensemble des cartes:
   afrikaans: Maak die gekose lêer oop ná die publikasie van al die kaarte
   albanais: Hapni dosjen e zgjedhur pasi të publikohen të gjitha kartat
   allemand: Den ausgewählten Ordner öffnen, nachdem alle Karten veröffentlicht wurden
-  anglais: Open the selected folder after the publication of all the maps
+  anglais: Open the selected folder after all maps have been published
   arabe: فتح الملف المحدد بعد نشر جميع الخرائط
   arménien: Ընդարձակել ընտրված ֆայլը բոլոր քարտեզների հրապարակումից հետո։
   basque: Argitaratu ondoren mapa guztiak ireki hautatutako karpeta
@@ -12917,7 +12917,7 @@ Ouvrir le dossier sélectionné après la publication de l'ensemble des cartes:
   corse: Aperturà u dossieru selezziunatu dopu à a publicazione di tutte e carte
   coréen: 모든 카드가 게시된 후 선택한 폴더를 엽니다
   danois: Åbn mappen efter offentliggørelsen af alle kortene
-  espagnol: Abrir el archivo seleccionado después de la publicación de todas las tarjetas
+  espagnol: Abrir la carpeta seleccionada después de la publicación de todos los mapas
   esperanto: Malfermu la dosieron elektitan post la publikigo de ĉiuj mapoj
   estonien: Vali valitud kaust pärast kõigi kaartide avaldamist
   finnois: Avaa valittu kansio kaikkien karttojen julkaisun jälkeen
@@ -13683,7 +13683,7 @@ Pays visités le plus grand nombre de fois:
   afrikaans: Meeste besoekte lande
   albanais: Vendet më së shpeshti të vizituara
   allemand: Am häufigsten besuchte Länder
-  anglais: Most visited countries
+  anglais: Countries visited most often
   arabe: الدول الأكثر زيارة
   arménien: Այցելված երկրների առավելագույն թիվը։
   basque: Bisitatutako herrialde gehien
@@ -13825,7 +13825,7 @@ Pays visités – Dernier voyage:
   afrikaans: Besoekte lande – Laaste reis
   albanais: Vendet e vizituara – Udhëtimi i fundit
   allemand: Besuchte Länder – Letzte Reise
-  anglais: Visited Countries – Last Trip
+  anglais: Countries visited – Last trip
   arabe: البلدان المزارة – الرحلة الأخيرة
   arménien: Այցելած երկրներ – Վերջին ճամփորդություն
   basque: Bisitatutako herrialdeak – Azken bidaia
@@ -15393,7 +15393,7 @@ Publier les cartes !:
   corse: Pupulate e carte!
   coréen: 지도를 공개하세요!
   danois: Offentliggør kortene!
-  espagnol: ¡Publicad los mapas!
+  espagnol: ¡Publique los mapas!
   esperanto: Eldonu la mapojn!
   estonien: Avaldage kaardid!
   finnois: Julkaiskaa kartat!
@@ -15665,7 +15665,7 @@ Quinze cartes:
   afrikaans: Vyftien kaarte
   albanais: Pesëmbëdhjetë letra
   allemand: Fünfzehn Karten
-  anglais: Fifteen cards
+  anglais: Fifteen maps
   arabe: خمسة عشر بطاقة
   arménien: Տասնհինգ քարտ։
   basque: Hamabost karta
@@ -15677,7 +15677,7 @@ Quinze cartes:
   corse: Quindici carte
   coréen: 열다섯 장
   danois: Femten kort
-  espagnol: Quince cartas
+  espagnol: Quince mapas
   esperanto: Dek kvin kartoj
   estonien: Viisteist kaarti
   finnois: Viisitoista korttia
@@ -15714,7 +15714,7 @@ Quinze cartes:
   pachto: پنځلس کارتونه
   persan: پانزده کارت
   polonais: Piętnaście kart
-  portugais: Quinze cartas
+  portugais: Quinze mapas
   roumain: Cincisprezece cărți
   russe: Пятнадцать карт
   serbo-croate: Petnaest karata
@@ -15949,7 +15949,7 @@ Replier:
   afrikaans: Vou
   albanais: Palos
   allemand: Zusammenfalten
-  anglais: Fold
+  anglais: Collapse
   arabe: طي
   arménien: ծալել
   basque: Tostu
@@ -16393,8 +16393,8 @@ S'il existe plus de versions d'une carte que la limite sélectionnée, alors la 
     harta më e vjetër do të fshihet
   allemand: Wenn es mehr Versionen einer Karte gibt als das ausgewählte Limit, dann
     wird die älteste Karte gelöscht
-  anglais: If there are more versions of a card than the selected limit, then the
-    oldest card will be deleted
+  anglais: If there are more versions of a map than the selected limit, then the
+    oldest map will be deleted
   arabe: إذا كان هناك عدد من نسخ البطاقة يتجاوز الحدّ المسموح به، فسيتم حذف أقدم بطاقة
   arménien: 'Եթե քարտեզի տարբերակների քանակը գերազանցում է ընտրված սահմանաչափը, ապա
     ամենահին քարտեզը կջնջվի:'
@@ -16415,8 +16415,8 @@ S'il existe plus de versions d'une carte que la limite sélectionnée, alors la 
   coréen: 선택된 제한보다 카드 버전 수가 많으면 가장 오래된 카드가 삭제됩니다
   danois: Hvis der findes flere versioner af et kort, end den valgte grænse tillader,
     vil det ældste kort blive slettet
-  espagnol: Si existen más versiones de una tarjeta que el límite seleccionado, entonces
-    se eliminará la tarjeta más antigua
+  espagnol: Si existen más versiones de un mapa que el límite seleccionado, entonces
+    se eliminará el mapa más antiguo
   esperanto: Se ekzistas pli da versioj de karto ol la elektita limo, tiam la plej
     malnova karto estos forigita
   estonien: Kui kaarte on rohkem kui valitud piirnorm, siis eemaldatakse kõige vanem
@@ -16485,8 +16485,8 @@ S'il existe plus de versions d'une carte que la limite sélectionnée, alors la 
     حذف خواهد شد
   polonais: Jeśli istnieje więcej wersji mapy niż wybrany limit, to najstarsza mapa
     zostanie usunięta
-  portugais: Se existirem mais versões de um cartão do que o limite selecionado, então
-    o cartão mais antigo será removido
+  portugais: Se existirem mais versões de um mapa do que o limite selecionado, então
+    o mapa mais antigo será removido
   roumain: Dacă există mai multe versiuni ale unei hărți decât limita selectată, atunci
     cea mai veche hartă va fi ștearsă
   russe: Если существует больше версий карты, чем выбранный лимит, то самая старая
@@ -16598,7 +16598,7 @@ Saisir le nom de profil souhaité:
   allemand: Das Eingeben der E-Mail-Adresse ermöglicht es, die Karten, falls gewünscht,
     per E-Mail zu erhalten. Dies ist praktisch, wenn Sie sie beispielsweise teilen
     möchten
-  anglais: Entering your email address allows you to receive cards by email, if you
+  anglais: Entering your email address allows you to receive maps by email, if you
     wish. This is convenient if you want to share them, for example
   arabe: إدخال عنوان بريده الإلكتروني يسمح باستقبال البطاقات عبر البريد الإلكتروني
     إذا رغب في ذلك. وهذا عملي إذا كنت ترغب في مشاركتها، على سبيل المثال
@@ -16622,9 +16622,9 @@ Saisir le nom de profil souhaité:
   coréen: 이메일 주소를 입력하면 원하시는 경우 이메일로 카드를 받을 수 있습니다. 예를 들어 공유하고 싶을 때 편리합니다
   danois: At indtaste sin e-mailadresse giver mulighed for at modtage kort via e-mail,
     hvis det ønskes. Det er praktisk, hvis du f.eks. vil dele dem
-  espagnol: Proporcionar su dirección de correo electrónico permite recibir las tarjetas
+  espagnol: Proporcionar su dirección de correo electrónico permite recibir los mapas
     por correo electrónico, si así lo desea. Esto es práctico si, por ejemplo, desea
-    compartirlas
+    compartirlos
   esperanto: Enspezi sian retpoŝtadreson ebligas ricevi, se deziratas, la kartojn
     per retpoŝto. Ĝi estas praktika se vi volas, ekzemple, dividi ilin
   estonien: Meiliadressi sisestamine võimaldab saada kaarte e-posti teel, kui seda
@@ -18109,7 +18109,7 @@ Trier par nom des voyages:
   corse: Ordinà per nome i viaggi
   coréen: 여행을 이름으로 정렬하기
   danois: Sorter efter rejse navne
-  espagnol: Ordenar por nombre los viajes
+  espagnol: Ordenar los viajes por nombre
   esperanto: Ordigu laŭ nomoj la vojaĝojn
   estonien: Reiside nimede sorteerimine
   finnois: Matkojen lajittelu nimen mukaan
@@ -18168,7 +18168,7 @@ Trier par ordre de création des voyages:
   afrikaans: Sorteer volgens reis-skeppingsdatum
   albanais: Renditni sipas datës së krijimit të udhëtimeve
   allemand: Nach Erstellungsdatum der Reisen sortieren
-  anglais: Sort by travel creation date
+  anglais: Sort by trip creation order
   arabe: فرز حسب تاريخ إنشاء الرحلات
   arménien: Որոշումը՝ ստեղծման ժամանակով։
   basque: Bidaiaren sorkuntza-ordena arabera sailkatu
@@ -18594,7 +18594,7 @@ Voie:
   afrikaans: spoor
   albanais: binar
   allemand: Gleis
-  anglais: track
+  anglais: Track
   arabe: مسار
   arménien: գիծ
   basque: trenbide
@@ -18736,7 +18736,7 @@ Vos paramètres ont bien été sauvegardés:
   afrikaans: Jou instellings is suksesvol gestoor
   albanais: Parametrat tuaj u ruajtën me sukses
   allemand: Ihre Einstellungen wurden gespeichert
-  anglais: Your settings have been saved successfully
+  anglais: Your settings have been saved
   arabe: تم حفظ إعداداتك بنجاح
   arménien: Ձեր պարամետրերը պահպանվել են։
   basque: Zure parametroak ongi gorde dira
@@ -19470,7 +19470,7 @@ voyage:
   afrikaans: reis
   albanais: udhëtim
   allemand: Reise
-  anglais: Travel
+  anglais: trip
   arabe: سفر
   arménien: ճանապարհորդություն
   basque: bidaia
@@ -19541,7 +19541,7 @@ voyages:
   afrikaans: reise
   albanais: udhëtime
   allemand: Reisen
-  anglais: Travels
+  anglais: trips
   arabe: رحلات
   arménien: ճանապարհորդություններ
   basque: bidaiak
@@ -19843,7 +19843,7 @@ voyages:
   corse: Pubblicà dinò e carte pè e quali a granularità vuluta ùn hè dispunibile
   coréen: 원하는 세분화 수준을 사용할 수 없는 지도도 게시하세요
   danois: Publicer også kortene, hvor den ønskede granularitet ikke er tilgængelig
-  espagnol: También publicar las tarjetas para las que la granularidad deseada no
+  espagnol: También publicar los mapas para los que la granularidad deseada no
     está disponible
   esperanto: Ankaŭ publikigu la mapojn por kiuj la dezirata grajneco ne estas havebla
   estonien: Samuti avaldage kaardid, mille jaoks soovitud detailsusastet pole saadaval

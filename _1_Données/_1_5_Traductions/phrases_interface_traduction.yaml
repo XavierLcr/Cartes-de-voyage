@@ -7254,7 +7254,7 @@ Départements visités:
   kazakh: Барылған бөлімдер
   kirghize: Кыдырылган бөлүмдөр
   kurde: Parêzgehên hatin ziyaretkirin
-  latin: '*   Departimenta visa*'
+  latin: Departimenta visa
   letton: Apmeklētie departamenti
   lituanien: Aplankyti departamentai
   luxembourgeois: Departementer besicht
@@ -8758,9 +8758,6 @@ L'export n'a pas fonctionné. Veuillez réessayer plus tard:
   zoulou: Ukwakhiwa komdwebo womhambi kwenziwa ngokusebenzisa i-Artificial Intelligence.
     Kudingeka ukuthi ube selande i-Ollama kanye nobuncane beyimodeli eyodwa. Nazi
     izimodeli ezicebiswayo
-? La création du portrait du voyageur se fait à l'aide de l'Intelligence artificielle.
-  Il est nécessaire d'avoir téléchargé sur Ollama un des modèles suivants
-: {}
 La génération de votre portrait peut prendre plusieurs minutes:
   afrikaans: Die generering van u portret kan verskeie minute neem
   albanais: Gjenerimi i portretit tuaj mund të zgjasë disa minuta
@@ -10162,9 +10159,6 @@ Ollama est détecté, mais aucun modèle ne semble installé. Voici une liste de
     đặt. Dưới đây là danh sách các mô hình được khuyên dùng
   zoulou: Kutholakale i-Ollama, kodwa akukho namodeli obonakala efakwe. Nansi uhlu
     lwemodeli ezilulekile
-? Ollama est détecté, mais il manque un modèle compatible. Installez l'un des modèles
-  suivants pour activer cette fonctionnalité
-: {}
 Oui:
   afrikaans: Ja
   albanais: Po
@@ -10836,7 +10830,7 @@ Paramètres esthétiques:
   kazakh: Сәндік параметрлері
   kirghize: Эстетикалык параметрлер
   kurde: پارامێترەکانی جوانکاری
-  latin: '*Formae aestheticae.*'
+  latin: Formae aestheticae
   letton: Estētiskie parametri
   lituanien: Estetiniai parametrai
   luxembourgeois: Ästhetesch Astellungen
@@ -11375,7 +11369,7 @@ Permet d'ajouter le nom des territoires sur la carte:
   allemand: Ermöglicht das Hinzufügen der Gebietsnamen auf der Karte
   anglais: Allows adding territory names to the map
   arabe: يتيح إضافة أسماء الأقاليم على الخريطة
-  arménien: 'Թույլ է տալիս ավելացնել տարածքների անվանումները քարտեզի վրա:'
+  arménien: Թույլ է տալիս ավելացնել տարածքների անվանումները քարտեզի վրա
   basque: Lurraldeen izenak mapan gehitzeko aukera ematen du
   bengali: মানচিত্রে অঞ্চলের নাম যোগ করার অনুমতি দেয়।
   birman: မြေပုံပေါ်တွင် နယ်မြေအမည်များကို ထည့်သွင်းနိုင်ပါသည်။
@@ -12498,7 +12492,6 @@ Pour les PC puissants:
     ezimakiwe. Kulokhu, uhlu lwezifunda ezivakashelwayo lwakhiwa kabusha ngokuzenzakalelayo
     kusuka ohlwini lweminyango. Ngakho-ke akusadingeki ukuthi kumakwe izifunda ezivakashelwayo
     (izifunda zingahlala zimakiwe kodwa ngeke zicatshangelwe)
-Pour utiliser cette fonctionnalité, Ollama doit être installé et au moins un des modèles suivants doit être disponible: {}
 Problème:
   afrikaans: Probleem
   albanais: Problem

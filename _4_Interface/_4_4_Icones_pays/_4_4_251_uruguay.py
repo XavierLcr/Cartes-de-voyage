@@ -32,8 +32,6 @@ def draw_uruguay_icon(
     avec_ciel: bool = True,
 ):
     """
-    Dessine l'Uruguay dans une zone locale de 100 x 100.
-
     Fin d'après-midi sur la rambla de Montevideo : le Palacio Salvo, la ville
     et le Cerro reflétés dans le Río de la Plata, puis sur le parapet de granit
     un mate, son thermos et une branche de ceibo, avec le drapeau.

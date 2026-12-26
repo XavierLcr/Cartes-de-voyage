@@ -32,8 +32,6 @@ def draw_kenya_icon(
     avec_drapeau: bool = True,
 ):
     """
-    Dessine le Kenya dans une zone locale de 100 x 100.
-
     Mont Kenya et ses glaciers, lac aux flamants roses, acacias parasols,
     girafe Masaï, éléphants, zèbres, lion sur son rocher, rollier à longs
     brins, montgolfière et drapeau (optionnel).

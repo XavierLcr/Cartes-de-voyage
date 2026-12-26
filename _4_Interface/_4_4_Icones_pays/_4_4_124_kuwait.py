@@ -27,8 +27,6 @@ from PyQt6.QtGui import (
 
 def draw_kuwait_icon(painter: QPainter, centre: QPointF, taille: float):
     """
-    Dessine le Koweït dans une zone locale de 100 x 100.
-
     Les tours du Koweït au crépuscule, sur leur presqu'île : sphères couvertes
     de pastilles émaillées bleues et vertes, flèche élancée. De l'autre côté de
     la baie, la ligne des gratte-ciel (tour Al Hamra, tour de la Libération) ;

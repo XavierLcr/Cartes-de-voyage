@@ -31,8 +31,6 @@ def draw_norfolk_island_icon(
     taille: float,
 ):
     """
-    Dessine l'île Norfolk dans une zone locale de 100 x 100.
-
     Lagon d'Emily Bay derrière son récif, îles Nepean et Phillip au large,
     bâtiments géorgiens et ruines de Kingston, jetée de pierre, pins de
     Norfolk (dont le Lone Pine), vaches, sternes blanches, perruche verte sur une branche de chêne blanc,

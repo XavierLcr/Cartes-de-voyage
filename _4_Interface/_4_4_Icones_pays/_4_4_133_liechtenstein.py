@@ -15,6 +15,7 @@ from PyQt6.QtGui import QColor, QPainter, QPolygonF
 
 
 def draw_liechtenstein_icon(painter: QPainter, centre: QPointF, taille: float):
+    """Château de Vaduz dans les Alpes, avec le drapeau du Liechtenstein."""
 
     painter.save()
 

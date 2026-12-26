@@ -34,8 +34,6 @@ def draw_iraq_icon(
     avec_ciel: bool = True,
 ):
     """
-    Dessine une illustration de l'Irak dans une zone locale de 100 x 100.
-
     La porte d'Ishtar (aurochs et dragons mušḫuššu) au bout de la voie
     processionnelle (lions), la ziggurat d'Ur, le minaret de Samarra et le
     drapeau. Sous 96 px, les détails trop fins sont omis.

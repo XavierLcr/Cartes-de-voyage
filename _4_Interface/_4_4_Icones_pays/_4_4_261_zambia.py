@@ -29,8 +29,6 @@ def draw_zambia_icon(
     painter: QPainter, centre: QPointF, taille: float, avec_ciel: bool = True
 ):
     """
-    Dessine la Zambie dans une zone locale de 100 x 100.
-
     Les chutes Victoria (Mosi-oa-Tunya, « la fumée qui gronde ») au soleil
     couchant : rideaux d'eau, colonnes de basalte, embruns et arc-en-ciel.
     Devant, le pont métallique des chutes Victoria enjambe la gorge du Zambèze,

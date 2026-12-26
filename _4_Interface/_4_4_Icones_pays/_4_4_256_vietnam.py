@@ -32,8 +32,6 @@ def draw_vietnam_icon(
     avec_drapeau: bool = True,
 ):
     """
-    Dessine le Vietnam dans une zone locale de 100 x 100.
-
     Pics karstiques de la baie d'Halong, jonque, rizières en terrasses,
     pagode au Pilier unique, sampan et rameuse au nón lá, buffle d'eau et
     son jeune flûtiste, lotus, bambous, lanternes de Hội An, aigrettes et

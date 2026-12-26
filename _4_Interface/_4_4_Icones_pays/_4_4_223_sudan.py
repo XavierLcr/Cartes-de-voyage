@@ -27,8 +27,6 @@ from PyQt6.QtGui import (
 
 def draw_sudan_icon(painter: QPainter, centre: QPointF, taille: float):
     """
-    Dessine le Soudan dans une zone locale de 100 x 100.
-
     La nécropole royale de Méroé, au royaume de Koush : pyramides étroites et
     très pentues, certaines décapitées, précédées de leur chapelle à pylône.
     Au loin, le Nil et sa palmeraie ; au premier plan, les dunes, deux

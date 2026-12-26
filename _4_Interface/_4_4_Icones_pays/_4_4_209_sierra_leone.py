@@ -27,8 +27,6 @@ from PyQt6.QtGui import (
 
 def draw_sierra_leone_icon(painter: QPainter, centre: QPointF, taille: float):
     """
-    Dessine la Sierra Leone dans une zone locale de 100 x 100.
-
     Une plage de la péninsule de Freetown : les montagnes boisées (la « Serra
     Lyoa » des navigateurs portugais) descendent jusqu'à l'eau turquoise, les
     maisons colorées s'étagent sur la colline, des pirogues peintes reposent sur

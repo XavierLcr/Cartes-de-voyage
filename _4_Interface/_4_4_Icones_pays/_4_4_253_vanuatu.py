@@ -32,8 +32,6 @@ def draw_vanuatu_icon(
     avec_ciel: bool = True,
 ):
     """
-    Dessine le Vanuatu dans une zone locale de 100 x 100.
-
     Crépuscule sur l'île de Tanna : le Yasur et son panache de cendres, leur
     reflet dans le lagon, une pirogue à balancier, une case sur la pointe,
     des tambours à fente inspirés de ceux d'Ambrym, des cocotiers et le

@@ -32,8 +32,6 @@ def draw_nauru_icon(
     avec_ciel: bool = True,
 ):
     """
-    Dessine une illustration de Nauru dans une zone locale de 100 x 100.
-
     Pinacles de calcaire corallien dans la mer au couchant (sujet principal),
     pointe boisée, frégates et drapeau. Sous 96 px, les détails trop fins sont omis.
     avec_ciel=False conserve la transparence du ciel.

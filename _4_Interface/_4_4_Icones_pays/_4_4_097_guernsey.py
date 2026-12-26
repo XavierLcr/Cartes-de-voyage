@@ -15,6 +15,7 @@ from PyQt6.QtGui import QColor, QPainter, QPolygonF, QPainterPath
 
 
 def draw_guernsey_icon(painter: QPainter, centre: QPointF, taille: float):
+    """Chapelle de Guernesey ornée de mosaïques, avec mer et végétation."""
 
     painter.save()
 

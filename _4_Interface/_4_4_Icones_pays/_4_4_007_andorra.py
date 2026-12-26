@@ -31,8 +31,6 @@ def draw_andorra_icon(
     taille: float,
 ):
     """
-    Dessine l'Andorre dans une zone locale de 100 x 100.
-
     Sommets des Pyrénées, forêts de pins, télécabine, drapeau, église romane
     de Sant Joan de Caselles, pont de la Margineda sur la rivière, gypaète
     barbu, isard, marmotte, truite et grandalles (fleur nationale).

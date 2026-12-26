@@ -15,6 +15,7 @@ from PyQt6.QtGui import QColor, QPainter, QPolygonF
 
 
 def draw_cambodia_icon(painter: QPainter, centre: QPointF, taille: float):
+    """Les cinq tours d'Angkor Wat, leurs galeries et leur reflet dans le bassin."""
 
     painter.save()
 

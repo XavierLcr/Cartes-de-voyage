@@ -32,8 +32,6 @@ def draw_zimbabwe_icon(
     avec_ciel: bool = True,
 ):
     """
-    Dessine le Zimbabwe dans une zone locale de 100 x 100.
-
     Fin d'après-midi : les chutes Victoria, leurs embruns et leur arc-en-ciel,
     la tour conique et la muraille de granit du Grand Zimbabwe, un baobab,
     un éléphant dans la savane et le drapeau.

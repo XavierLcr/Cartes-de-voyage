@@ -32,8 +32,6 @@ def draw_western_sahara_icon(
     avec_drapeau: bool = True,
 ):
     """
-    Dessine le Sahara occidental dans une zone locale de 100 x 100.
-
     La baie de Dakhla, là où le désert rejoint l'Atlantique : lagune turquoise,
     dune blanche, plateaux tabulaires, barques de pêche et cerf-volant de
     kitesurf. Une caravane de dromadaires suit la crête d'une dune ; au premier

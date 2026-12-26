@@ -24,6 +24,7 @@ from PyQt6.QtGui import (
 
 
 def draw_svalbard_and_jan_mayen_icon(painter: QPainter, centre: QPointF, taille: float):
+    """Maisons arctiques enneigées sous l'aurore boréale, avec un ours polaire."""
 
     painter.save()
 

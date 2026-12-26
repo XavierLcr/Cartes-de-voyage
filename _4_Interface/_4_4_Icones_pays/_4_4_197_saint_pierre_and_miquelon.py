@@ -32,8 +32,6 @@ def draw_saint_pierre_and_miquelon_icon(
     avec_ciel: bool = True,
 ):
     """
-    Dessine Saint-Pierre-et-Miquelon dans une zone locale de 100 x 100.
-
     Vue du port de Saint-Pierre au crépuscule : maisons colorées serrées au pied
     des collines, phare de la pointe aux Canons, rochers battus par l'Atlantique,
     chalutier de pêche, mouettes et fanion tricolore. La densité des détails

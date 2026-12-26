@@ -1435,8 +1435,6 @@ def draw_india_icon(
     avec_ciel: bool = True,
 ):
     """
-    Dessine une illustration de l'Inde dans une zone locale de 100 x 100.
-
     Le Taj Mahal à l'aube et son reflet, la mosquée et le jawab en grès rouge,
     les jardins, les lotus, le paon et le drapeau. La densité des détails suit
     la taille demandée. avec_ciel=False conserve la transparence du ciel.

@@ -27,8 +27,6 @@ from PyQt6.QtGui import (
 
 def draw_faroe_islands_icon(painter: QPainter, centre: QPointF, taille: float):
     """
-    Dessine les îles Féroé dans une zone locale de 100 x 100.
-
     Gásadalur et la cascade de Múlafossur, qui plonge de la falaise dans
     l'Atlantique : montagnes de basalte étagées, maisons aux toits de gazon,
     moutons, l'îlot dentelé de Tindhólmur, une barque féroïenne et une colonie

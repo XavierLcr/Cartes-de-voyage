@@ -32,8 +32,6 @@ def draw_portugal_icon(
     avec_ciel: bool = True,
 ):
     """
-    Dessine le palais de la Pena dans une zone locale de 100 x 100.
-
     Plans successifs : ciel et Atlantique, château des Maures, brume, palais
     sur ses rochers, forêt de Sintra (fougères, hortensias, camélias) et
     drapeau. La lumière vient de la droite. La densité suit la taille.

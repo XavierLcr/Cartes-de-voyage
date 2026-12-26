@@ -32,8 +32,6 @@ def draw_wallis_and_futuna_icon(
     avec_ciel: bool = True,
 ):
     """
-    Dessine Wallis-et-Futuna dans une zone locale de 100 x 100.
-
     Après-midi à Mata-Utu : la cathédrale de pierre et sa croix de Malte face
     au lagon, un motu et le récif, au loin les reliefs de Futuna, puis un
     plat à kava (tanoa) sur un tapa, des cocotiers et des frangipaniers.

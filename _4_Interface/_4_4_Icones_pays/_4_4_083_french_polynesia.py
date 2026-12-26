@@ -33,8 +33,6 @@ def draw_french_polynesia_icon(
     avec_drapeau: bool = True,
 ):
     """
-    Dessine la Polynésie française dans une zone locale de 100 x 100.
-
     Le mont Otemanu de Bora Bora domine le lagon et son motu. Fares sur
     pilotis, pirogue à balancier (va'a) et son rameur, raie manta, poissons,
     coraux, tiki de pierre, perle de Tahiti, cocotiers, tiaré et hibiscus,

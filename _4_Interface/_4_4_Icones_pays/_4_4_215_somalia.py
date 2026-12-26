@@ -32,8 +32,6 @@ def draw_somalia_icon(
     avec_ciel: bool = True,
 ):
     """
-    Dessine la Somalie dans une zone locale de 100 x 100.
-
     Vieux Mogadiscio à l'heure dorée, en trois plans : la ville de pierre
     corallienne et son minaret, le phare sur sa jetée, puis un grand boutre
     au premier plan. Le soleil couchant vient de la droite.

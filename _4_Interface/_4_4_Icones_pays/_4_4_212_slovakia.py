@@ -29,8 +29,6 @@ def draw_slovakia_icon(
     painter: QPainter, centre: QPointF, taille: float, avec_ciel: bool = True
 ):
     """
-    Dessine la Slovaquie dans une zone locale de 100 x 100.
-
     Vue panoramique du château de Spiš, posé sur son promontoire de travertin.
     Le donjon circulaire, le palais supérieur, les courtines ruinées et les
     enceintes successives sont traités comme un véritable ensemble médiéval.

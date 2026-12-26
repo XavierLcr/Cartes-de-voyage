@@ -29,8 +29,6 @@ def draw_sweden_icon(
     avec_ciel: bool = True,
 ):
     """
-    Dessine une illustration de la Suède dans une zone locale de 100 x 100.
-
     Le cheval de Dalécarlie est le sujet principal ; le chalet, le drapeau,
     le lac et les aurores forment le décor. Sous 96 px, les détails trop fins
     sont omis. avec_ciel=False conserve la transparence du ciel.

@@ -27,8 +27,6 @@ from PyQt6.QtGui import (
 
 def draw_syria_icon(painter: QPainter, centre: QPointF, taille: float):
     """
-    Dessine la Syrie dans une zone locale de 100 x 100.
-
     Les norias de Hama sur l'Oronte : grandes roues hydrauliques en bois qui
     élèvent l'eau jusqu'aux aqueducs de pierre aux arcs brisés. Derrière, la
     vieille ville aux maisons de calcaire et de basalte, ses coupoles, son

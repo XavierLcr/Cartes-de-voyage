@@ -32,8 +32,6 @@ def draw_mexico_icon(
     avec_cadre: bool = False,
 ):
     """
-    Dessine le Mexique dans une zone locale de 100 x 100.
-
     El Castillo (pyramide de Kukulcán) à Chichén Itzá, jungle du Yucatán,
     drapeau flottant, papel picado, nopal, agave bleu, cactus cierge,
     dahlias, cempasúchil, toucan, colibri, monarques et iguane,

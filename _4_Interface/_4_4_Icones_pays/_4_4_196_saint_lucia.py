@@ -32,8 +32,6 @@ def draw_saint_lucia_icon(
     avec_ciel: bool = True,
 ):
     """
-    Dessine une illustration de Sainte-Lucie dans une zone locale de 100 x 100.
-
     Les deux Pitons en perspective sous une lumière de fin d'après-midi, la
     baie de Soufrière, un voilier, la végétation tropicale, le perroquet
     Jacquot et le drapeau. La densité des détails suit la taille demandée.

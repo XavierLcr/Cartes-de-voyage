@@ -27,8 +27,6 @@ from PyQt6.QtGui import (
 
 def draw_pakistan_icon(painter: QPainter, centre: QPointF, taille: float):
     """
-    Dessine le Pakistan dans une zone locale de 100 x 100.
-
     La vallée de la Hunza au printemps : les aiguilles de Passu, l'Ultar Sar
     enneigé et le Ladyfinger ; le fort de Baltit sur son éperon ; les cultures
     en terrasses, les peupliers et les abricotiers en fleurs ; au bord de la

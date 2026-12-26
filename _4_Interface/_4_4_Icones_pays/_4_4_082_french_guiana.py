@@ -32,8 +32,6 @@ def draw_french_guiana_icon(
     avec_ciel: bool = True,
 ):
     """
-    Dessine la Guyane française dans une zone locale de 100 x 100.
-
     Décollage d'Ariane à Kourou à l'aube, forêt amazonienne éclairée par la
     flamme, fleuve et pirogue, jaguar, ibis rouges, morphos, nénuphars géants
     et drapeau. La densité des détails suit la taille demandée.

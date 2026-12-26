@@ -185,7 +185,6 @@
 238  :  Tonga
 239  :  Trinidad and Tobago
 241  :  Turkey
-243  :  Turks and Caicos Islands
 245  :  Uganda
 246  :  Ukraine
 248  :  United Kingdom

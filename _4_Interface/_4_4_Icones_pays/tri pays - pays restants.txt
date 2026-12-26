@@ -185,12 +185,10 @@
 234  :  Thailand
 235  :  Timor-Leste
 236  :  Togo
-237  :  Tokelau
 238  :  Tonga
 239  :  Trinidad and Tobago
 241  :  Turkey
 243  :  Turks and Caicos Islands
-244  :  Tuvalu
 245  :  Uganda
 246  :  Ukraine
 248  :  United Kingdom
@@ -198,5 +196,4 @@
 250  :  United States Minor Outlying Isl
 252  :  Uzbekistan
 255  :  Venezuela
-257  :  Virgin Islands, US
 263  :  Åland

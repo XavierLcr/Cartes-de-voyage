@@ -15,17 +15,31 @@ from _0_Utilitaires._0_2_fonctions_graphiques import (
     renvoyer_couleur_texte,
 )
 
+# Distingue un argument omis d'une valeur explicitement fournie, notamment None.
+_ARGUMENT_OMIS = object()
+
+
 # 1 -- Fonction de gestion des situations où deux couleurs doivent différer ----
 
 
 def renvoyer_couleur_widget_differente(
     style, teinte, nuances, clair, sombre, reference, essais=20
 ):
+    """Choisit une couleur différente d'une ou plusieurs couleurs de référence.
+
+    Effectue jusqu'à ``essais`` tirages. Si tous les résultats sont dans la
+    référence, le dernier est renvoyé pour conserver un résultat valide.
+    """
+
+    parametres_couleur = {
+        "style": style,
+        "teinte": teinte,
+        "nuances": nuances,
+    }
+
     for _ in range(essais):
         resultat = renvoyer_couleur_widget(
-            style=style,
-            teinte=teinte,
-            nuances=nuances,
+            **parametres_couleur,
             clair=clair,
             sombre=sombre,
         )
@@ -41,15 +55,33 @@ def renvoyer_couleur_widget_differente(
 
 def style_dynamique_application(
     style,
-    teinte=[i / 360 for i in range(0, 360, 45)],
-    nuances={},
+    teinte=_ARGUMENT_OMIS,
+    nuances=_ARGUMENT_OMIS,
     limite_essais=20,
     font_size=12,
 ):
+    """Construit la feuille de style complète selon le thème choisi.
+
+    ``style`` suit la convention des utilitaires graphiques : génération
+    aléatoire, thème clair ou thème sombre. Les valeurs par défaut mutables
+    sont recréées à chaque appel pour éviter de partager leur état.
+    """
+
+    if teinte is _ARGUMENT_OMIS:
+        teinte = [i / 360 for i in range(0, 360, 45)]
+    if nuances is _ARGUMENT_OMIS:
+        nuances = {}
+
+    # Paramètres communs à tous les tirages de couleurs.
+    parametres_couleur = {
+        "style": style,
+        "teinte": teinte,
+        "nuances": nuances,
+    }
 
     # Cas général
     couleur_widget = renvoyer_couleur_widget(
-        style=style, teinte=teinte, nuances=nuances, clair="#F5F5FA", sombre="#10141C"
+        **parametres_couleur, clair="#F5F5FA", sombre="#10141C"
     )
     couleur_widget_texte = renvoyer_couleur_texte(
         style=style,
@@ -58,21 +90,19 @@ def style_dynamique_application(
 
     # Groupboxes
     couleur_groupbox = renvoyer_couleur_widget(
-        style=style, teinte=teinte, nuances=nuances, clair="#E6E4F2", sombre="#1C4E5E"
+        **parametres_couleur, clair="#E6E4F2", sombre="#1C4E5E"
     )
 
     # Boutons
     couleur_push = renvoyer_couleur_widget(
-        style=style, teinte=teinte, nuances=nuances, clair="#D6E4F0", sombre="#1C7A94"
+        **parametres_couleur, clair="#D6E4F0", sombre="#1C7A94"
     )
     couleur_push_texte = renvoyer_couleur_texte(
         style=style,
         couleur=couleur_push,
     )
     couleur_push_hover = renvoyer_couleur_widget_differente(
-        style=style,
-        teinte=teinte,
-        nuances=nuances,
+        **parametres_couleur,
         clair="#DAD3EB",
         sombre="#24A0BD",
         reference=couleur_push,
@@ -83,9 +113,7 @@ def style_dynamique_application(
         couleur=couleur_push_hover,
     )
     couleur_push_presse = renvoyer_couleur_widget_differente(
-        style=style,
-        teinte=teinte,
-        nuances=nuances,
+        **parametres_couleur,
         clair="#C3B9DE",
         sombre="#14586E",
         reference=couleur_push_hover,
@@ -96,7 +124,7 @@ def style_dynamique_application(
         couleur=couleur_push_presse,
     )
     couleur_push_desactive = renvoyer_couleur_widget(
-        style=style, teinte=teinte, nuances=nuances, clair="#E4E9F0", sombre="#2A2E3D"
+        **parametres_couleur, clair="#E4E9F0", sombre="#2A2E3D"
     )
     couleur_push_texte_desactive = QColor(
         renvoyer_couleur_texte(
@@ -113,7 +141,7 @@ def style_dynamique_application(
     )
     # Boites
     couleur_box = renvoyer_couleur_widget(
-        style=style, teinte=teinte, nuances=nuances, clair="#EDF5F3", sombre="#1696A9"
+        **parametres_couleur, clair="#EDF5F3", sombre="#1696A9"
     )
     couleur_box_texte = renvoyer_couleur_texte(
         style=style,
@@ -122,46 +150,44 @@ def style_dynamique_application(
 
     # Lignes
     couleur_line = renvoyer_couleur_widget(
-        style=style, teinte=teinte, nuances=nuances, clair="#F1F2F4", sombre="#1E2734"
+        **parametres_couleur, clair="#F1F2F4", sombre="#1E2734"
     )
     couleur_line_texte = renvoyer_couleur_texte(
         style=style,
         couleur=couleur_line,
     )
     couleur_line_bord = renvoyer_couleur_widget(
-        style=style, teinte=teinte, nuances=nuances, clair="#D4D4D8", sombre="#32475B"
+        **parametres_couleur, clair="#D4D4D8", sombre="#32475B"
     )
     couleur_line_selection = "rgba(30, 127, 163, 0.35)"
     couleur_line_placeholder = renvoyer_couleur_widget(
-        style=style, teinte=teinte, nuances=nuances, clair="#9AA5B1", sombre="#5F6472"
+        **parametres_couleur, clair="#9AA5B1", sombre="#5F6472"
     )
 
     # Sliders
     couleur_slider = renvoyer_couleur_widget(
-        style=style, teinte=teinte, nuances=nuances, clair="#C7DEE7", sombre="#16495A"
+        **parametres_couleur, clair="#C7DEE7", sombre="#16495A"
     )
     couleur_slider_hover = renvoyer_couleur_widget_differente(
-        style=style,
-        teinte=teinte,
-        nuances=nuances,
+        **parametres_couleur,
         clair="#72BAD6",
         sombre="#1FA4B6",
         reference=couleur_slider,
         essais=limite_essais,
     )
     couleur_slider_rempli = renvoyer_couleur_widget(
-        style=style, teinte=teinte, nuances=nuances, clair="#31ABD8", sombre="#26C6DA"
+        **parametres_couleur, clair="#31ABD8", sombre="#26C6DA"
     )
     couleur_slider_handle_survol = renvoyer_couleur_widget(
-        style=style, teinte=teinte, nuances=nuances, clair="#186A87", sombre="#22B3C7"
+        **parametres_couleur, clair="#186A87", sombre="#22B3C7"
     )
     couleur_slider_handle_presse = renvoyer_couleur_widget(
-        style=style, teinte=teinte, nuances=nuances, clair="#125571", sombre="#1D9BAC"
+        **parametres_couleur, clair="#125571", sombre="#1D9BAC"
     )
 
     # Onglet actuel
     onglet_actuel = renvoyer_couleur_widget(
-        style=style, teinte=teinte, nuances=nuances, clair="#C2D4E8", sombre="#1C7A94"
+        **parametres_couleur, clair="#C2D4E8", sombre="#1C7A94"
     )
     onglet_actuel_texte = couleur_line_texte = renvoyer_couleur_texte(
         style=style,
@@ -170,16 +196,14 @@ def style_dynamique_application(
 
     # Onglets
     onglet_fond = renvoyer_couleur_widget(
-        style=style, teinte=teinte, nuances=nuances, clair="#E8EAF1", sombre="#1A1F2B"
+        **parametres_couleur, clair="#E8EAF1", sombre="#1A1F2B"
     )
     onglet_texte = couleur_line_texte = renvoyer_couleur_texte(
         style=style,
         couleur=onglet_fond,
     )
     onglet_hover = renvoyer_couleur_widget_differente(
-        style=style,
-        teinte=teinte,
-        nuances=nuances,
+        **parametres_couleur,
         clair="#CFC4E2",
         sombre="#2C5A6C",
         reference=[onglet_actuel, onglet_fond],
@@ -188,18 +212,14 @@ def style_dynamique_application(
 
     # Checkboxes
     couleur_checkbox_bord = renvoyer_couleur_widget_differente(
-        style=style,
-        teinte=teinte,
-        nuances=nuances,
+        **parametres_couleur,
         clair="#90AAB4",
         sombre="#2C5A6C",
         reference=couleur_widget,
         essais=limite_essais,
     )
     couleur_checkbox_cochee_fond = renvoyer_couleur_widget_differente(
-        style=style,
-        teinte=teinte,
-        nuances=nuances,
+        **parametres_couleur,
         clair="#ADCEDB",
         sombre="#26C6DA",
         reference=[couleur_widget, couleur_checkbox_bord],
@@ -208,31 +228,27 @@ def style_dynamique_application(
 
     # Scroll area
     couleur_scroll_area_fond = renvoyer_couleur_widget(
-        style=style, teinte=teinte, nuances=nuances, clair="#F3F4F8", sombre="#10141C"
+        **parametres_couleur, clair="#F3F4F8", sombre="#10141C"
     )
     couleur_scroll_area_texte = renvoyer_couleur_texte(
         style=style,
         couleur=couleur_scroll_area_fond,
     )
     couleur_scroll_area_bord = renvoyer_couleur_widget(
-        style=style, teinte=teinte, nuances=nuances, clair="#C9D6E0", sombre="#2C3A4F"
+        **parametres_couleur, clair="#C9D6E0", sombre="#2C3A4F"
     )
     couleur_scroll_area_barre = renvoyer_couleur_widget(
-        style=style, teinte=teinte, nuances=nuances, clair="#ADCEDB", sombre="#1FA4B6"
+        **parametres_couleur, clair="#ADCEDB", sombre="#1FA4B6"
     )
     couleur_scroll_area_barre_partie = renvoyer_couleur_widget_differente(
-        style=style,
-        teinte=teinte,
-        nuances=nuances,
+        **parametres_couleur,
         clair="#DEDEDE",
         sombre="#27364D",
         reference=couleur_scroll_area_barre,
         essais=limite_essais,
     )
     couleur_scroll_area_barre_survol = renvoyer_couleur_widget_differente(
-        style=style,
-        teinte=teinte,
-        nuances=nuances,
+        **parametres_couleur,
         clair="#C7DEE7",
         sombre="#26C6DA",
         reference=[couleur_scroll_area_barre, couleur_scroll_area_barre_partie],
@@ -241,19 +257,17 @@ def style_dynamique_application(
 
     # Liste de widgets
     couleur_widget_list_fond = renvoyer_couleur_widget(
-        style=style, teinte=teinte, nuances=nuances, clair="#F4F6FA", sombre="#222B3C"
+        **parametres_couleur, clair="#F4F6FA", sombre="#222B3C"
     )
     couleur_widget_list_texte = renvoyer_couleur_texte(
         style=style,
         couleur=couleur_widget_list_fond,
     )
     couleur_widget_list_select = renvoyer_couleur_widget(
-        style=style, teinte=teinte, nuances=nuances, clair="#D6E4F0", sombre="#1C7A94"
+        **parametres_couleur, clair="#D6E4F0", sombre="#1C7A94"
     )
     couleur_widget_list_survol_fond = renvoyer_couleur_widget_differente(
-        style=style,
-        teinte=teinte,
-        nuances=nuances,
+        **parametres_couleur,
         clair="#E0EBF5",
         sombre="#24384A",
         reference=[couleur_widget_list_select, couleur_widget_list_fond],
@@ -461,12 +475,9 @@ def style_dynamique_application(
             }}
 
             QCheckBox {{
-                spacing: 8px;
+                spacing: 6px;  /* espace entre la boîte et le texte */
                 color: {couleur_widget_texte};
-            }}
-            QCheckBox {{
-                spacing: 6px;  /* 👈 espace entre la boîte et le texte */
-                padding-left: 0px;  /* marge interne à gauche du tout */
+                padding-left: 0px;  /* marge interne à gauche */
             }}
             QCheckBox::indicator {{
                 width: 18px;

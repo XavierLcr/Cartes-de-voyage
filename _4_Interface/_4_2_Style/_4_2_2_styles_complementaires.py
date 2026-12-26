@@ -16,11 +16,13 @@ from _0_Utilitaires._0_2_fonctions_graphiques import (
 # 1 -- Génération du style des boutons de suppression et de réinitialisation ---
 
 
-def style_bouton_de_suppression(sombre: bool):
+def style_bouton_de_suppression(sombre: bool) -> str:
+    """Renvoie le style d'un bouton de suppression selon le thème."""
 
-    couleur_fond = "#5C2028" if sombre else "#f8d7da"
+    couleur_fond, couleur_hover = (
+        ("#5C2028", "#74282F") if sombre else ("#f8d7da", "#f5c6cb")
+    )
     couleur_texte = transformer_couleur_texte(bg_color=couleur_fond)
-    couleur_hover = "#74282F" if sombre else "#f5c6cb"
 
     return f"""
         QPushButton {{
@@ -40,7 +42,8 @@ def style_bouton_de_suppression(sombre: bool):
 # 2 -- Fonction du style du bouton d'ajout de profils --------------------------
 
 
-def style_bouton_ajout_profil(style: int, teinte, nuances):
+def style_bouton_ajout_profil(style: int, teinte, nuances) -> str:
+    """Renvoie le style d'un bouton d'ajout de profil selon le thème."""
 
     bg_couleur = renvoyer_couleur_widget(
         style=style,
@@ -62,7 +65,6 @@ def style_bouton_ajout_profil(style: int, teinte, nuances):
             border: none;
             font-size: 12px;
             border-radius: 10px;
-            font-weight: bold;
             padding: 2px;
 
         }}

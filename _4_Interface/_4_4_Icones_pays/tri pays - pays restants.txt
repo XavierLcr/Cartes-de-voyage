@@ -146,7 +146,6 @@
 164  :  Niger
 165  :  Nigeria
 166  :  Niue
-167  :  Norfolk Island
 168  :  North Korea
 171  :  Northern Mariana Islands
 174  :  Pa-li-chia-ssu

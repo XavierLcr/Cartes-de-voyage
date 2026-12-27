@@ -1,148 +1,96 @@
 ################################################################################
-# Projet de cartes de voyage
-# _4_Interface/_4_1_Onglets/onglet_4/onglet_4_2
-# Onglet 4.2.4 – Podium des trois pays les plus visités
+# Projet de cartes de voyage                                                   #
+# _4_Interface/_4_1_Onglets/onglet_4/onglet_4_2                                #
+# Onglet 4.2.4 – Podium et galerie des pays entièrement visités                #
 ################################################################################
 
 
 # 0 -- Initialisation ----------------------------------------------------------
 
 
-from math import ceil, cos, radians
+from math import cos, radians
+from random import Random
 
-from PyQt6.QtWidgets import QWidget, QDialog, QVBoxLayout, QApplication, QSizePolicy
 from PyQt6.QtCore import (
     Qt,
-    QRectF,
+    QAbstractAnimation,
+    QEasingCurve,
     QPointF,
+    QRectF,
     QSize,
     QTimer,
     QVariantAnimation,
-    QEasingCurve,
-    QAbstractAnimation,
 )
 from PyQt6.QtGui import (
-    QPainter,
     QColor,
-    QFont,
-    QFontMetricsF,
-    QPen,
-    QLinearGradient,
+    QPainter,
     QPainterPath,
-    QPixmap,
+    QPen,
+    QPolygonF,
+    QRadialGradient,
 )
+from PyQt6.QtWidgets import QApplication, QDialog, QSizePolicy, QVBoxLayout, QWidget
 
+from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import ajuster_fenetre_a_ecran
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_2.onglet_4_2_3_top_pays_dessin import (
+    HAUTEUR_TABLEAU,
+    LARGEUR_TABLEAU,
     TableauPays,
+    dessiner_medaille,
+)
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_2.onglet_4_2_5_decor import (
+    CENTRE_X,
+    HAUTEUR,
+    IVOIRE_HAUT,
+    LARGEUR,
+    LISSAGE,
+    OR,
+    OR_SOMBRE,
+    Y_SOL,
+    SalleHonneur,
+    boiserie,
+    degrade,
+    degrade_or,
+    dessiner_cordon,
+    dessiner_mur,
+    dessiner_oranger,
+    dessiner_soleil,
+    ecrire,
 )
 
-# Tout est dessiné sur une toile fixe, puis mis à l'échelle d'un seul bloc :
-# les alignements restent identiques quelle que soit la taille du widget.
-LARGEUR, HAUTEUR = 480, 350
-LARGEUR_TABLEAU = 144.0
-HAUTEUR_TABLEAU = 204.0
-TAILLE_MAX = 440  # largeur maximale du podium dans l'onglet, à ajuster
-BASE_Y = 304  # ligne de sol commune
-CENTRES_X = (100, 240, 380)  # colonnes : 2e, 1er, 3e
-COLONNE = {2: 0, 1: 1, 3: 2}
-HAUTEURS = {1: 136, 2: 114, 3: 92}
-OR = QColor("#C9A24B")
-OR_CLAIR = QColor("#F3DC9A")
-OR_SOMBRE = QColor("#8C6A24")
-FOND_HAUT = QColor("#FFFEFA")  # blanc crème
-FOND_BAS = QColor("#F6EFDD")  # ivoire
-BLEU = QColor("#24386B")
-ENCRE = QColor("#3A2C14")
-MARBRES = {  # (clair, ombré)
-    1: (QColor("#FFF6D8"), QColor("#DDBB66")),
-    2: (QColor("#FBF8F1"), QColor("#C9C6C4")),
-    3: (QColor("#F8E3D6"), QColor("#C98F7C")),
+BASE_Y = 318  # pied des socles, sur le parquet
+COLONNE = {2: -1, 1: 0, 3: 1}  # de part et d'autre du premier
+HAUTEURS = {1: 138, 2: 114, 3: 92}
+MARBRES = {  # (clair, ombré, veines)
+    1: (QColor("#FFF6DC"), QColor("#DDB75E"), QColor("#A87B25")),
+    2: (QColor("#FDFCFA"), QColor("#BFC3CA"), QColor("#7F8894")),
+    3: (QColor("#FBE6DA"), QColor("#C78A72"), QColor("#8F5340")),
 }
-CHIFFRES = {1: "I", 2: "II", 3: "III"}
 
 
-def boiserie(rect, r):
-    """Contour aux angles creusés, comme un panneau de boiserie."""
-    g, h, d, b = rect.left(), rect.top(), rect.right(), rect.bottom()
-    p = QPainterPath()
-    p.moveTo(g + r, h)
-    p.lineTo(d - r, h)
-    p.quadTo(d - r, h + r, d, h + r)
-    p.lineTo(d, b - r)
-    p.quadTo(d - r, b - r, d - r, b)
-    p.lineTo(g + r, b)
-    p.quadTo(g + r, b - r, g, b - r)
-    p.lineTo(g, h + r)
-    p.quadTo(g + r, h + r, g + r, h)
-    return p
+# 1 -- Podium ------------------------------------------------------------------
 
 
-def losange(painter, x, y, rx, ry):
-    p = QPainterPath(QPointF(x - rx, y))
-    p.lineTo(x, y - ry)
-    p.lineTo(x + rx, y)
-    p.lineTo(x, y + ry)
-    p.closeSubpath()
-    painter.drawPath(p)
-
-
-def dessiner_separateur(painter, y=54):
-    """Filet sous le titre : losange central et deux perles."""
-    painter.save()
-    painter.setPen(QPen(OR, 1.2))
-    for s in (-1, 1):
-        painter.drawLine(QPointF(240 + s * 10, y), QPointF(240 + s * 90, y))
-    painter.setPen(QPen(OR_SOMBRE, 0.7))
-    painter.setBrush(OR_CLAIR)
-    losange(painter, 240, y, 6, 4)
-    for x in (147, 333):
-        painter.drawEllipse(QPointF(x, y), 2, 2)
-    painter.restore()
-
-
-def dessiner_frise(painter, y=328):
-    """Ornement de pied : deux rinceaux symétriques."""
-    painter.save()
-    painter.setPen(QPen(OR, 1.3, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
-    painter.setBrush(Qt.BrushStyle.NoBrush)
-    for s in (-1, 1):
-        r = QPainterPath(QPointF(240 + s * 9, y))
-        r.cubicTo(240 + s * 22, y - 9, 240 + s * 38, y - 7, 240 + s * 44, y)
-        r.cubicTo(240 + s * 48, y + 6, 240 + s * 38, y + 8, 240 + s * 37, y + 2)
-        painter.drawPath(r)
-        painter.drawLine(QPointF(240 + s * 44, y), QPointF(240 + s * 78, y))
-    painter.setBrush(OR_CLAIR)
-    losange(painter, 240, y, 5, 7)
-    painter.restore()
-
-
-# 1 -- Widget principal --------------------------------------------------------
-
-
-class Podium(QWidget):
+class Podium(SalleHonneur):
     """Podium recto-verso des trois pays les plus visités.
 
-    Clic : retourne la carte. Double-clic : l'agrandit.
-    Les drapeaux n'apparaissent qu'au verso.
+    Clic : retourne les trois colonnes, l'une après l'autre. Double-clic :
+    agrandit. Les illustrations n'apparaissent qu'au verso.
     """
 
-    def __init__(self, parent=None):
-        super().__init__(parent)
-        self.setMinimumSize(260, 190)
-        self.setMaximumSize(TAILLE_MAX, TAILLE_MAX * HAUTEUR // LARGEUR)
-        self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Preferred)
-        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
-        self.setCursor(Qt.CursorShape.PointingHandCursor)
+    DECALAGE_COLONNES = 25.0  # retard de chaque colonne, en degrés
+
+    def __init__(self, titre="", parent=None, agrandie=False):
+        super().__init__(titre=titre, parent=parent, agrandie=agrandie)
 
         self._donnees = []
         self._drapeaux_dict = {}
-        self._tableaux_verso = []
-        self._fenetre_agrandie = False
+        self._tableaux = {}
 
         self._angle = 0.0  # 0° = recto, 180° = verso
         self._angle_cible = 0.0
         self._animation = QVariantAnimation(self)
-        self._animation.setDuration(520)
+        self._animation.setDuration(700)
         self._animation.setEasingCurve(QEasingCurve.Type.InOutCubic)
         self._animation.valueChanged.connect(self._actualiser_angle)
 
@@ -152,29 +100,29 @@ class Podium(QWidget):
         self._timer_clic.setInterval(QApplication.doubleClickInterval())
         self._timer_clic.timeout.connect(self.retourner)
 
-    # -- API publique -----------------------------------------------------
+    # 1.1 -- API publique ------------------------------------------------------
 
     def set_donnees(self, donnees, drapeaux_dict=None):
         """donnees : dictionnaires avec nom_pays et pct_superficie_pays."""
 
-        self._donnees = sorted(donnees or [], key=self._pourcentage, reverse=True)[:3]
-
         # Ne conserver que les drapeaux des trois pays affichés.
-        drapeaux_dict = drapeaux_dict or {}
+        self._donnees = list(donnees or [])[:3]
         noms_pays = {str(pays.get("pays", "")) for pays in self._donnees}
-
         self._drapeaux_dict = {
-            nom: chemin for nom, chemin in drapeaux_dict.items() if nom in noms_pays
+            nom: chemin
+            for nom, chemin in (drapeaux_dict or {}).items()
+            if nom in noms_pays
         }
 
-        tableaux = {}
-
-        for rang, pays in enumerate(self._donnees, start=1):
-            nom = str(pays.get("pays", ""))
-            drapeau_temp = self._drapeaux_dict.get(nom, None)
-            tableaux[rang] = TableauPays(pays, rang=rang, drapeau=drapeau_temp)
-
-        self._tableaux_verso = [(r, tableaux[r]) for r in (2, 1, 3) if r in tableaux]
+        self._images.clear()
+        self._tableaux = {
+            rang: TableauPays(
+                pays,
+                rang=rang,
+                drapeau=self._drapeaux_dict.get(str(pays.get("pays", ""))),
+            )
+            for rang, pays in enumerate(self._donnees, start=1)
+        }
         self.update()
 
     def retourner(self):
@@ -190,10 +138,7 @@ class Podium(QWidget):
             self._animer()
         self.update()
 
-    def sizeHint(self):
-        return QSize(TAILLE_MAX, TAILLE_MAX * HAUTEUR // LARGEUR)
-
-    # -- Animation et souris ----------------------------------------------
+    # 1.2 -- Animation et souris -----------------------------------------------
 
     def _animer(self):
         # Repart de l'angle affiché : aucun saut si l'on reclique en route.
@@ -205,6 +150,12 @@ class Podium(QWidget):
     def _actualiser_angle(self, valeur):
         self._angle = float(valeur)
         self.update()
+
+    def _angle_colonne(self, rang):
+        """Angle d'une colonne : de gauche à droite, elles se suivent."""
+        retard = (COLONNE[rang] + 1) * self.DECALAGE_COLONNES
+        course = 180.0 - 2 * self.DECALAGE_COLONNES
+        return max(0.0, min(180.0, (self._angle - retard) * 180.0 / course))
 
     def mousePressEvent(self, event):
         if event.button() == Qt.MouseButton.LeftButton:
@@ -218,522 +169,337 @@ class Podium(QWidget):
             super().mouseDoubleClickEvent(event)
             return
         self._timer_clic.stop()
-        if not self._fenetre_agrandie:
+        if not self.agrandie:
             fenetre = FenetrePodium(self)
             fenetre.exec()
             fenetre.deleteLater()  # évite d'accumuler les fenêtres fermées
         event.accept()
 
-    # -- Peinture ----------------------------------------------------------
+    # 1.3 -- Peinture ----------------------------------------------------------
 
-    def paintEvent(self, event):
-        painter = QPainter(self)
-        painter.setRenderHints(
-            QPainter.RenderHint.Antialiasing
-            | QPainter.RenderHint.TextAntialiasing
-            | QPainter.RenderHint.SmoothPixmapTransform
+    def _ecart_colonnes(self):
+        """Les colonnes s'écartent un peu lorsque la salle est large."""
+        return max(151.0, min(185.0, self._rect_toile().width() * 0.2))
+
+    def _dessiner_decor(self, painter, rect):
+        """Faisceaux, tapis rouge et, si la place le permet, murs habillés."""
+
+        # Panneaux moulurés et orangers de part et d'autre du podium
+        debut = self._ecart_colonnes() + 92
+        largeur = rect.width() / 2 - debut - 16
+        if largeur >= 60:
+            for s in (-1, 1):
+                x = CENTRE_X + s * (debut + largeur / 2)
+                panneau = QRectF(x - largeur / 2, 34, largeur, Y_SOL - 62)
+                painter.setBrush(QColor(255, 255, 255, 9))
+                painter.setPen(QPen(OR, 1.3))
+                painter.drawPath(boiserie(panneau, 12))
+                painter.setBrush(Qt.BrushStyle.NoBrush)
+                painter.setPen(QPen(OR_SOMBRE, 0.7))
+                painter.drawPath(boiserie(panneau.adjusted(5, 5, -5, -5), 10))
+                dessiner_oranger(painter, x, Y_SOL + 30, min(190, 110 + largeur * 0.4))
+
+        # Tapis rouge déroulé vers le spectateur
+        tapis = QPolygonF(
+            [
+                QPointF(CENTRE_X - 52, Y_SOL),
+                QPointF(CENTRE_X + 52, Y_SOL),
+                QPointF(CENTRE_X + 82, rect.bottom()),
+                QPointF(CENTRE_X - 82, rect.bottom()),
+            ]
         )
+        painter.setPen(QPen(OR, 2))
+        painter.setBrush(
+            degrade(
+                QPointF(0, Y_SOL),
+                QPointF(0, rect.bottom()),
+                (0.0, "#5E0F1F"),
+                (1.0, "#A3233C"),
+            )
+        )
+        painter.drawPolygon(tapis)
 
-        echelle = min(self.width() / LARGEUR, self.height() / HAUTEUR)
-        ecrasement = max(0.005, abs(cos(radians(self._angle))))  # effet de rotation
-        painter.translate(self.width() / 2, self.height() / 2)
-        painter.scale(echelle * ecrasement, echelle)
-        painter.translate(-LARGEUR / 2, -HAUTEUR / 2)
+        # Faisceaux de lumière sur chaque marche
+        painter.setPen(Qt.PenStyle.NoPen)
+        for s in COLONNE.values():
+            x = CENTRE_X + s * self._ecart_colonnes()
+            sommet = QPointF(CENTRE_X + s * 60, 12)
+            painter.setBrush(
+                degrade(
+                    sommet,
+                    QPointF(x, BASE_Y),
+                    (0.0, QColor(255, 236, 190, 46)),
+                    (1.0, QColor(255, 236, 190, 0)),
+                )
+            )
+            painter.drawPolygon(
+                QPolygonF([sommet, QPointF(x + 74, BASE_Y), QPointF(x - 74, BASE_Y)])
+            )
 
-        # Le cadre remplit tout le widget ; le contenu reste centré.
-        l, h = self.width() / echelle, self.height() / echelle
-        self._dessiner_fond(painter, QRectF((LARGEUR - l) / 2, (HAUTEUR - h) / 2, l, h))
+    def _dessiner_contenu(self, painter):
         if not self._donnees:
-            painter.setPen(BLEU)
-            self._texte(
-                painter, QRectF(40, 150, 400, 50), "Aucun classement à afficher", 18
-            )
-        elif self._angle < 90:
-            self._dessiner_recto(painter)
-        else:
-            self._dessiner_verso(painter)
+            return
 
-    def _dessiner_fond(self, painter, rect):
-        degrade = QLinearGradient(rect.topLeft(), rect.bottomLeft())
-        degrade.setColorAt(0, FOND_HAUT)
-        degrade.setColorAt(1, FOND_BAS)
-        painter.setPen(QPen(OR, 1.6))
-        painter.setBrush(degrade)
-        painter.drawPath(boiserie(rect.adjusted(3, 3, -3, -3), 16))
-        painter.setPen(QPen(OR, 0.7))
-        painter.setBrush(Qt.BrushStyle.NoBrush)
-        painter.drawPath(boiserie(rect.adjusted(9, 9, -9, -9), 13))
+        for rang in (2, 3, 1):
+            if rang not in self._tableaux:
+                continue
 
-        # La même dorure, retournée en miroir dans les quatre angles.
-        for x, sx in ((rect.left(), 1), (rect.right(), -1)):
-            for y, sy in ((rect.top(), 1), (rect.bottom(), -1)):
-                painter.save()
-                painter.translate(x, y)
-                painter.scale(sx, sy)
-                self._dessiner_dorure(painter)
-                painter.restore()
+            x = CENTRE_X + COLONNE[rang] * self._ecart_colonnes()
+            angle = self._angle_colonne(rang)
 
-        dessiner_frise(painter)
-
-    def _dessiner_dorure(self, painter):
-        """Volutes et palmette, dessinées pour l'angle haut gauche."""
-        volute = QPainterPath(QPointF(17, 17))
-        volute.cubicTo(27, 11, 38, 11, 48, 16)
-        volute.cubicTo(55, 20, 51, 28, 45, 24)
-        volute.moveTo(17, 17)
-        volute.cubicTo(11, 27, 11, 38, 16, 48)
-        volute.cubicTo(20, 55, 28, 51, 24, 45)
-
-        painter.setPen(QPen(OR, 1.8, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
-        painter.setBrush(Qt.BrushStyle.NoBrush)
-        painter.drawPath(volute)
-
-        # Palmette en éventail dirigée vers le centre.
-        painter.setPen(QPen(OR_SOMBRE, 0.6))
-        painter.setBrush(OR_CLAIR)
-        for angle, longueur in ((10, 13), (45, 19), (80, 13)):
+            # Chaque colonne tourne autour de son propre axe.
             painter.save()
-            painter.translate(17, 17)
-            painter.rotate(angle)
-            painter.drawEllipse(QRectF(2, -2.6, longueur, 5.2))
+            painter.translate(x, 0)
+            painter.scale(max(0.005, abs(cos(radians(angle)))), 1)
+            if angle < 90:
+                self._dessiner_socle(painter, rang)
+            else:
+                haut = 60 if rang == 1 else 76
+                image = self._image_tableau(
+                    self._tableaux[rang], LARGEUR_TABLEAU, HAUTEUR_TABLEAU, True
+                )
+                painter.drawPixmap(
+                    QRectF(
+                        -LARGEUR_TABLEAU / 2, haut, LARGEUR_TABLEAU, HAUTEUR_TABLEAU
+                    ),
+                    image,
+                    QRectF(image.rect()),
+                )
             painter.restore()
-        painter.setBrush(OR)
-        painter.drawEllipse(QPointF(17, 17), 3.6, 3.6)
 
-    def _dessiner_recto(self, painter):
-        painter.setPen(BLEU)
-        self._texte(
-            painter, QRectF(30, 20, 420, 28), "Les pays les plus visités", 22, True
+    # 1.4 -- Socles ------------------------------------------------------------
+
+    def _dessiner_socle(self, painter, rang):
+        """Socle de marbre centré sur x = 0, surmonté du nom du pays."""
+        tableau = self._tableaux[rang]
+        haut = BASE_Y - HAUTEURS[rang]
+        clair, ombre, veine = MARBRES[rang]
+
+        # Ombre au sol
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(QColor(0, 0, 0, 80))
+        painter.drawEllipse(QPointF(3, BASE_Y), 70, 7)
+
+        # Fût de marbre : lumière à gauche, ombre à droite
+        fut = QRectF(-54, haut, 108, HAUTEURS[rang])
+        painter.setPen(QPen(OR_SOMBRE, 0.8))
+        painter.setBrush(
+            degrade(
+                fut.topLeft(), fut.topRight(), (0.0, clair), (0.45, clair), (1.0, ombre)
+            )
         )
-        dessiner_separateur(painter)
+        painter.drawRect(fut)
+        self._dessiner_veines(painter, fut, veine, rang)
 
-        self._dessiner_soleil(painter, QPointF(CENTRES_X[1], 83))
+        # Panneau creusé dans le marbre
+        creux = fut.adjusted(9, 13, -9, -14)
+        painter.setPen(QPen(OR_SOMBRE, 0.8))
+        painter.setBrush(QColor(255, 255, 255, 80))
+        painter.drawPath(boiserie(creux, 7))
 
-        for rang, pays in enumerate(self._donnees, start=1):
-            x = CENTRES_X[COLONNE[rang]]
-            haut = BASE_Y - HAUTEURS[rang]
-            clair, ombre = MARBRES[rang]
-
-            # Socle de marbre avec corniche et plinthe dorées.
-            marbre = QLinearGradient(x - 54, haut, x + 54, BASE_Y)
-            marbre.setColorAt(0, clair)
-            marbre.setColorAt(1, ombre)
-            painter.setPen(QPen(OR_SOMBRE, 1))
-            painter.setBrush(marbre)
-            painter.drawRect(QRectF(x - 54, haut, 108, HAUTEURS[rang]))
-            painter.setBrush(OR)
-            painter.drawRect(QRectF(x - 60, haut - 3, 120, 8))
-            painter.drawRect(QRectF(x - 60, BASE_Y - 6, 120, 8))
-
-            painter.setPen(ENCRE)
-            self._texte(
-                painter, QRectF(x - 50, haut + 12, 100, 36), CHIFFRES[rang], 30, True
+        # Plateau vu légèrement du dessus, corniche et plinthe dorées
+        painter.setPen(QPen(OR_SOMBRE, 0.7))
+        painter.setBrush(clair)
+        painter.drawPolygon(
+            QPolygonF(
+                [
+                    QPointF(-51, haut - 9),
+                    QPointF(51, haut - 9),
+                    QPointF(61, haut - 2),
+                    QPointF(-61, haut - 2),
+                ]
             )
-            label = pays.get("pct_superficie_pays_label") or (
-                f"{self._pourcentage(pays):g} %".replace(".", ",")
+        )
+        for bande in (
+            QRectF(-61, haut - 2, 122, 8),
+            QRectF(-57, haut + 6, 114, 3),
+            QRectF(-57, BASE_Y - 11, 114, 3),
+            QRectF(-61, BASE_Y - 8, 122, 9),
+        ):
+            painter.setBrush(degrade_or(bande))
+            painter.drawRect(bande)
+
+        # Médaille et part visitée, centrées dans le panneau
+        rayon, taille = (13.5, 22) if rang == 3 else (17, 26)
+        y = creux.center().y() - rayon - taille * 0.55
+        dessiner_medaille(painter, QPointF(0, y + rayon), rayon, rang)
+        ecrire(
+            painter,
+            QRectF(-43, y + 2 * rayon, 86, taille * 1.1),
+            tableau.pourcentage_label,
+            taille,
+            "#3A2C14",
+        )
+
+        # Nom du pays, avec une ombre pour rester lisible sur la tenture
+        nom = QRectF(-70, haut - 68, 140, 54)
+        bas = Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignBottom
+        for decalage, couleur in ((1.2, QColor(0, 0, 0, 130)), (0, IVOIRE_HAUT)):
+            ecrire(
+                painter,
+                nom.translated(0, decalage),
+                tableau.nom,
+                24,
+                couleur,
+                lignes=True,
+                alignement=bas,
             )
-            self._texte(painter, QRectF(x - 52, haut + 50, 104, 34), label, 27, True)
 
-            painter.setPen(BLEU)
-            nom = str(pays.get("nom_pays", ""))
-            self._nom(painter, QRectF(x - 68, haut - 65, 136, 56), nom)
+        if rang == 1:
+            dessiner_soleil(painter, QPointF(0, 85), 23)
 
-    def _dessiner_soleil(self, painter, centre):
-        """Soleil du Roi-Soleil au-dessus du premier."""
+    @staticmethod
+    def _dessiner_veines(painter, rect, couleur, graine):
+        """Veines fines du marbre, identiques d'un dessin à l'autre."""
+        alea = Random(graine)
         painter.save()
-        painter.translate(centre)
-        painter.setPen(QPen(OR, 1.2))
-        for i in range(24):
-            painter.drawLine(QPointF(0, -13), QPointF(0, -24 if i % 2 == 0 else -19))
-            painter.rotate(15)
-        painter.setPen(QPen(OR_SOMBRE, 1))
-        painter.setBrush(OR)
-        painter.drawEllipse(QPointF(0, 0), 11, 11)
-        painter.setBrush(OR_CLAIR)
-        painter.drawEllipse(QPointF(0, 0), 6, 6)
+        painter.setClipRect(rect, Qt.ClipOperation.IntersectClip)
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        for _ in range(7):
+            teinte = QColor(couleur)
+            teinte.setAlpha(alea.randint(35, 85))
+            painter.setPen(QPen(teinte, alea.uniform(0.5, 1.4)))
+            y = alea.uniform(rect.top(), rect.bottom())
+            pente = alea.uniform(18, 55)
+            chemin = QPainterPath(QPointF(rect.left(), y))
+            chemin.cubicTo(
+                QPointF(rect.left() + 34, y - pente * alea.uniform(-0.3, 0.9)),
+                QPointF(rect.left() + 70, y - pente * alea.uniform(0.1, 1.3)),
+                QPointF(rect.right(), y - pente),
+            )
+            painter.drawPath(chemin)
         painter.restore()
 
-    def _dessiner_verso(self, painter):
-        # Trois tableaux de même taille ; celui du 1er est surélevé.
-        for rang, tableau in self._tableaux_verso:
-            x = (88, 240, 392)[COLONNE[rang]]
-            y = 62 if rang == 1 else 86
-            painter.save()
-            tableau.dessiner_dans(
-                painter, QRectF(x - 72, y, 144, 204), afficher_rang=True
-            )
-            painter.restore()
 
-    # -- Utilitaires -------------------------------------------------------
-
-    @staticmethod
-    def _texte(painter, rect, texte, taille, gras=False):
-        """Texte centré, réduit puis abrégé s'il dépasse de sa zone."""
-        police = QFont()
-        police.setFamilies(["Cormorant Garamond", "Palatino Linotype", "Georgia"])
-        police.setBold(gras)
-        police.setPixelSize(taille)
-        while (
-            taille > 10
-            and QFontMetricsF(police).horizontalAdvance(texte) > rect.width()
-        ):
-            taille -= 1
-            police.setPixelSize(taille)
-        texte = QFontMetricsF(police).elidedText(
-            texte, Qt.TextElideMode.ElideRight, rect.width()
-        )
-        painter.setFont(police)
-        painter.drawText(rect, Qt.AlignmentFlag.AlignCenter, texte)
-
-    @staticmethod
-    def _nom(painter, rect, nom):
-        """Nom sur une ou plusieurs lignes, posé juste au-dessus du socle."""
-        police = QFont()
-        police.setFamilies(["Cormorant Garamond", "Palatino Linotype", "Georgia"])
-        police.setBold(True)
-        options = (
-            Qt.AlignmentFlag.AlignHCenter.value
-            | Qt.AlignmentFlag.AlignBottom.value
-            | Qt.TextFlag.TextWordWrap.value
-        )
-        for taille in range(24, 8, -1):
-            police.setPixelSize(taille)
-            occupe = QFontMetricsF(police).boundingRect(rect, options, nom)
-            if occupe.width() <= rect.width() and occupe.height() <= rect.height():
-                break
-        painter.setFont(police)
-        painter.drawText(rect, options, nom)
-
-    @staticmethod
-    def _pourcentage(pays):
-        try:
-            return float(pays.get("pct_superficie_pays", 0) or 0)
-        except (TypeError, ValueError):
-            return 0.0
+# 2 -- Galerie des pays entièrement visités ------------------------------------
 
 
-# 2 -- Fenêtre d'agrandissement -----------------------------------------------
-
-
-class FenetrePodium(QDialog):
-    """Fenêtre affichant le podium en grand format."""
-
-    def __init__(self, podium_source):
-        super().__init__(podium_source.window())
-        self.setWindowTitle("Podium des pays les plus visités")
-        self.setMinimumSize(720, 500)
-        self.resize(1050, 730)
-
-        self.podium = Podium()
-        self.podium._fenetre_agrandie = True
-        self.podium.setMaximumSize(16777215, 16777215)
-        self.podium.copier_etat(podium_source)
-
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(18, 18, 18, 18)
-        layout.addWidget(self.podium)
-
-
-# 3 -- Galerie des pays entièrement visités -----------------------------------
-
-
-class GaleriePaysTermines(QWidget):
+class GaleriePaysTermines(SalleHonneur):
     """Galerie animée des pays entièrement visités.
 
-    Affiche trois illustrations simultanément sur une seule rangée.
-    Lorsque plus de trois pays sont présents, le bandeau avance
-    automatiquement d'une illustration toutes les 12 secondes.
-
-    Les illustrations sont dessinées par TableauPays, sans rang.
+    Affiche au moins trois tableaux, davantage si la salle est large. Lorsque
+    des pays restent hors champ, la galerie avance d'un tableau toutes les
+    12 secondes. Un clic sur un tableau l'agrandit.
     """
 
-    # Dimensions identiques au podium
-    LARGEUR = LARGEUR
-    HAUTEUR = HAUTEUR
-
-    # Disposition des illustrations
-    NB_VISIBLES = 3
-    LARGEUR_CARTE = 144
-    HAUTEUR_CARTE = 204
+    NB_VISIBLES_MIN = 3
     ESPACEMENT = 8
+    HAUT_TABLEAUX = 76
 
-    # Défilement
     INTERVALLE_DEFILEMENT = 12_000  # 12 secondes
     DUREE_TRANSITION = 600  # 0,6 seconde
 
-    PAS = LARGEUR_CARTE + ESPACEMENT
+    PAS = LARGEUR_TABLEAU + ESPACEMENT
 
-    def __init__(self, parent=None):
-        super().__init__(parent)
+    def __init__(self, titre="", parent=None):
+        super().__init__(titre=titre, parent=parent)
 
-        # === Dimensions et apparence générale === #
-        self.setMinimumSize(260, 190)
-        self.setMaximumSize(
-            TAILLE_MAX,
-            TAILLE_MAX * HAUTEUR // LARGEUR,
-        )
-        self.setSizePolicy(
-            QSizePolicy.Policy.Preferred,
-            QSizePolicy.Policy.Preferred,
-        )
-        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
-
-        # === Données === #
-        self._donnees = []
         self._tableaux = []
-        self._images = {}
         self._survol = False
 
-        # Index du premier pays affiché
-        self._index_depart = 0
+        self._index_depart = 0  # premier pays affiché
+        self._decalage = 0.0  # décalage horizontal pendant l'animation
 
-        # Décalage horizontal pendant l'animation
-        self._decalage = 0.0
-
-        # === Animation du défilement === #
+        # Animation du défilement
         self._animation = QVariantAnimation(self)
         self._animation.setDuration(self.DUREE_TRANSITION)
         self._animation.setEasingCurve(QEasingCurve.Type.InOutCubic)
-
         self._animation.valueChanged.connect(self._actualiser_decalage)
         self._animation.finished.connect(self._terminer_transition)
 
-        # === Timer de défilement === #
+        # Attente entre deux défilements
         self._timer = QTimer(self)
         self._timer.setSingleShot(True)
         self._timer.setInterval(self.INTERVALLE_DEFILEMENT)
         self._timer.timeout.connect(self._demarrer_transition)
 
-        # Zoom
-        self.setCursor(Qt.CursorShape.PointingHandCursor)
-
-    # -- API publique -----------------------------------------------------
+    # 2.1 -- API publique ------------------------------------------------------
 
     def set_donnees(self, donnees, drapeaux_dict: dict | None = None):
-        """Prépare les illustrations des pays à afficher.
+        """Prépare les tableaux des pays à afficher.
 
-        donnees : liste de dictionnaires contenant notamment
-                  nom_pays et pct_superficie_pays.
-
-        drapeau : dictionnaire facultatif associant un pays
-                           à son drapeau.
+        donnees : liste de dictionnaires contenant notamment nom_pays et
+        pct_superficie_pays.
+        drapeaux_dict : dictionnaire facultatif associant un pays à son drapeau.
         """
 
         # Arrêt et remise à zéro d'une éventuelle animation précédente
         self._timer.stop()
         self._animation.stop()
-
-        self._donnees = [dict(pays or {}) for pays in (donnees or [])]
-
-        self._tableaux = []
-        self._images.clear()
         self._index_depart = 0
         self._decalage = 0.0
+        self._images.clear()
 
+        # Tableaux créés une seule fois, jamais pendant la peinture
         drapeaux_dict = drapeaux_dict or {}
+        self._tableaux = [
+            TableauPays(pays, drapeau=drapeaux_dict.get(str(pays.get("pays") or "")))
+            for pays in (donnees or [])
+        ]
 
-        # Création des tableaux une seule fois, jamais pendant la peinture
-        for pays in self._donnees:
-
-            nom = str(pays.get("pays") or "")
-            drapeau_temp = drapeaux_dict.get(nom) or pays.get("drapeau")
-
-            tableau = TableauPays(
-                pays,
-                rang=None,
-                drapeau=drapeau_temp,
-            )
-
-            self._tableaux.append(tableau)
-
-        # Activation du défilement uniquement si nécessaire
         self._relancer()
-
         self.update()
 
-    def sizeHint(self):
-        """Même taille préférentielle que le podium."""
-        return QSize(
-            TAILLE_MAX,
-            TAILLE_MAX * HAUTEUR // LARGEUR,
+    # 2.2 -- Disposition -------------------------------------------------------
+
+    def _nb_visibles(self):
+        """Nombre de tableaux que la largeur de la salle permet d'accrocher."""
+        place = self._rect_toile().width() - 24 + self.ESPACEMENT
+        return max(self.NB_VISIBLES_MIN, int(place // self.PAS))
+
+    def _defilement_actif(self):
+        return len(self._tableaux) > self._nb_visibles()
+
+    def _zone_galerie(self):
+        """Bande occupée par les tableaux visibles."""
+        nb = min(len(self._tableaux), self._nb_visibles())
+        largeur = nb * self.PAS - self.ESPACEMENT
+        return QRectF(
+            CENTRE_X - largeur / 2, self.HAUT_TABLEAUX, largeur, HAUTEUR_TABLEAU
         )
 
-    # -- Animation --------------------------------------------------------
+    def _positions_tableaux(self):
+        """Renvoie les indices et abscisses actuels des tableaux visibles."""
+        n = len(self._tableaux)
+        gauche = self._zone_galerie().left()
+
+        if not self._defilement_actif():
+            return [(i, gauche + i * self.PAS) for i in range(n)]
+
+        # Galerie défilante : une position supplémentaire, hors champ
+        return [
+            ((self._index_depart + i) % n, gauche + i * self.PAS + self._decalage)
+            for i in range(self._nb_visibles() + 1)
+        ]
+
+    # 2.3 -- Animation ---------------------------------------------------------
 
     def _demarrer_transition(self):
-        """Fait glisser les illustrations d'une position vers la gauche."""
-
-        if len(self._tableaux) <= self.NB_VISIBLES:
-            return
-
-        self._animation.stop()
-
-        self._animation.setStartValue(0.0)
-        self._animation.setEndValue(-float(self.PAS))
-
-        self._animation.start()
+        """Fait glisser les tableaux d'une position vers la gauche."""
+        if self._defilement_actif():
+            self._animation.stop()
+            self._animation.setStartValue(0.0)
+            self._animation.setEndValue(-float(self.PAS))
+            self._animation.start()
 
     def _actualiser_decalage(self, valeur):
-        """Actualise la position horizontale pendant le défilement."""
-
         self._decalage = float(valeur)
         self.update()
 
     def _terminer_transition(self):
         """Valide le déplacement et prépare le prochain défilement."""
 
-        if len(self._tableaux) <= self.NB_VISIBLES:
-            return
-
-        # Le premier pays devient le suivant
-        self._index_depart = (self._index_depart + 1) % len(self._tableaux)
-
-        # Réinitialisation du décalage : aucune rupture visuelle,
-        # car l'illustration suivante occupe déjà la bonne position.
+        # Aucune rupture visuelle : le tableau suivant occupe déjà la place.
+        self._index_depart = (self._index_depart + 1) % max(1, len(self._tableaux))
         self._decalage = 0.0
-
         self.update()
-
-        # Attente avant le prochain déplacement
         self._relancer()
 
-    # -- Peinture ---------------------------------------------------------
-
-    def _zone_galerie(self):
-        """Zone exacte occupée par les trois tableaux visibles."""
-
-        largeur = (
-            self.NB_VISIBLES * self.LARGEUR_CARTE
-            + (self.NB_VISIBLES - 1) * self.ESPACEMENT
-        )
-
-        return QRectF(16, 70, largeur, 225)
-
-    def paintEvent(self, event):
-
-        painter = QPainter(self)
-
-        painter.setRenderHints(
-            QPainter.RenderHint.Antialiasing
-            | QPainter.RenderHint.TextAntialiasing
-            | QPainter.RenderHint.SmoothPixmapTransform
-        )
-
-        # Mise à l'échelle de la toile, comme pour le podium
-        echelle = min(
-            self.width() / self.LARGEUR,
-            self.height() / self.HAUTEUR,
-        )
-
-        if echelle <= 0:
-            return
-
-        painter.translate(
-            self.width() / 2,
-            self.height() / 2,
-        )
-        painter.scale(echelle, echelle)
-        painter.translate(
-            -self.LARGEUR / 2,
-            -self.HAUTEUR / 2,
-        )
-
-        # Dimensions du fond après mise à l'échelle
-        largeur = self.width() / echelle
-        hauteur = self.height() / echelle
-
-        rect_fond = QRectF(
-            (self.LARGEUR - largeur) / 2,
-            (self.HAUTEUR - hauteur) / 2,
-            largeur,
-            hauteur,
-        )
-
-        self._dessiner_fond(painter, rect_fond)
-
-        # Titre
-        painter.setPen(BLEU)
-
-        Podium._texte(
-            painter,
-            QRectF(30, 20, 420, 28),
-            "Pays entièrement visités",
-            22,
-            True,
-        )
-
-        # Séparation décorative
-        dessiner_separateur(painter)
-
-        # Message éventuel en l'absence de données
-        if not self._tableaux:
-
-            painter.setPen(BLEU)
-
-            Podium._texte(
-                painter,
-                QRectF(30, 145, 420, 45),
-                "Aucun pays entièrement visité",
-                17,
-            )
-
-            return
-
-            # === Dessin des tableaux === #
-
-        painter.save()
-
-        # Découpage uniquement lorsque le défilement est actif
-        if len(self._tableaux) > self.NB_VISIBLES:
-            painter.setClipRect(self._zone_galerie())
-
-        for index, x in self._positions_tableaux():
-
-            self._dessiner_tableau(
-                painter,
-                self._tableaux[index],
-                x,
-            )
-
-        painter.restore()
-
-    def _dessiner_tableau(self, painter, tableau, x):
-        """Colle l'image du tableau : rien ne peut sortir de la découpe."""
-        rect = QRectF(x, 82, self.LARGEUR_CARTE, self.HAUTEUR_CARTE)
-        image = self._image_tableau(tableau)
-        painter.drawPixmap(rect, image, QRectF(image.rect()))
-
-    def _image_tableau(self, tableau):
-        echelle = min(self.width() / self.LARGEUR, self.height() / self.HAUTEUR)
-        echelle *= self.devicePixelRatioF()  # net sur les écrans haute densité
-        taille = QSize(
-            ceil(self.LARGEUR_CARTE * echelle), ceil(self.HAUTEUR_CARTE * echelle)
-        )
-        image = self._images.get(id(tableau))
-        if image is None or image.size() != taille:
-            image = QPixmap(taille)
-            image.fill(Qt.GlobalColor.transparent)
-            p = QPainter(image)
-            p.setRenderHints(
-                QPainter.RenderHint.Antialiasing
-                | QPainter.RenderHint.TextAntialiasing
-                | QPainter.RenderHint.SmoothPixmapTransform
-            )
-            p.scale(
-                taille.width() / self.LARGEUR_CARTE,
-                taille.height() / self.HAUTEUR_CARTE,
-            )
-            carte = QRectF(0, 0, self.LARGEUR_CARTE, self.HAUTEUR_CARTE)
-            tableau.dessiner_dans(p, carte, afficher_rang=False)
-            p.end()
-            self._images[id(tableau)] = image
-        return image
-
-    # -- Pause du défilement (survol, onglet caché, fenêtre ouverte) ------
+    # Pause : survol, onglet caché, fenêtre ouverte
 
     def _relancer(self):
         if (
-            len(self._tableaux) > self.NB_VISIBLES
+            self._defilement_actif()
             and self.isVisible()
             and not self._survol
             and QApplication.activeModalWidget() is None
@@ -759,6 +525,87 @@ class GaleriePaysTermines(QWidget):
         self._timer.stop()
         super().hideEvent(event)
 
+    def resizeEvent(self, event):
+        # Le nombre de tableaux visibles dépend de la largeur.
+        super().resizeEvent(event)
+        if self._defilement_actif():
+            if not self._timer.isActive():
+                self._relancer()
+        else:
+            self._timer.stop()
+
+    # 2.4 -- Peinture ----------------------------------------------------------
+
+    def _dessiner_decor(self, painter, rect):
+        dessiner_cordon(painter, rect)
+
+    def _dessiner_contenu(self, painter):
+        if not self._tableaux:
+            return
+
+        painter.save()
+
+        # Découpe utile uniquement pendant le défilement ; elle laisse passer
+        # les lampes et les ombres, qui débordent légèrement des tableaux.
+        if self._defilement_actif():
+            painter.setClipRect(self._zone_galerie().adjusted(-4, -24, 4, 4))
+
+        for index, x in self._positions_tableaux():
+            self._dessiner_lampe(painter, x + LARGEUR_TABLEAU / 2)
+            image = self._image_tableau(
+                self._tableaux[index], LARGEUR_TABLEAU, HAUTEUR_TABLEAU, False
+            )
+            painter.drawPixmap(
+                QRectF(x, self.HAUT_TABLEAUX, LARGEUR_TABLEAU, HAUTEUR_TABLEAU),
+                image,
+                QRectF(image.rect()),
+            )
+        painter.restore()
+
+    def _dessiner_lampe(self, painter, x):
+        """Applique de laiton qui éclaire le tableau."""
+        y = self.HAUT_TABLEAUX
+
+        rayon = 86
+        centre = QPointF(x, y + rayon - 24)
+        halo = QRadialGradient(centre, rayon)
+        halo.setColorAt(0.0, QColor(255, 228, 160, 120))
+        halo.setColorAt(0.7, QColor(255, 228, 160, 60))
+        halo.setColorAt(1.0, QColor(255, 228, 160, 0))
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(halo)
+        painter.drawEllipse(centre, rayon, rayon)
+
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        painter.setPen(QPen(OR_SOMBRE, 1.8))
+        bras = QPainterPath(QPointF(x, y + 2))
+        bras.quadTo(x + 7, y - 5, x, y - 9)
+        painter.drawPath(bras)
+        abat_jour = QRectF(x - 21, y - 13, 42, 6)
+        painter.setPen(QPen(OR_SOMBRE, 0.6))
+        painter.setBrush(degrade_or(abat_jour))
+        painter.drawRoundedRect(abat_jour, 3, 3)
+        painter.setPen(QPen(QColor("#FFF7D9"), 1.3))
+        painter.drawLine(QPointF(x - 17, y - 6.4), QPointF(x + 17, y - 6.4))
+
+    # 2.5 -- Souris ------------------------------------------------------------
+
+    def mousePressEvent(self, event):
+        """Ouvre le tableau situé sous la souris."""
+        if event.button() != Qt.MouseButton.LeftButton:
+            super().mousePressEvent(event)
+            return
+
+        position = self._position_logique(event.position())
+        if self._tableaux and self._zone_galerie().contains(position):
+            for index, x in self._positions_tableaux():
+                if x <= position.x() <= x + LARGEUR_TABLEAU:
+                    event.accept()
+                    self._ouvrir_tableau(self._tableaux[index])
+                    return
+
+        super().mousePressEvent(event)
+
     def _ouvrir_tableau(self, tableau):
         self._timer.stop()
         fenetre = FenetreTableauPays(tableau=tableau, parent=self)
@@ -767,156 +614,65 @@ class GaleriePaysTermines(QWidget):
         self._survol = self.underMouse()
         self._relancer()
 
-    # -- Décor -----------------------------------------------------------------
 
-    def _dessiner_fond(self, painter, rect):
-        """Réutilise exactement le fond décoratif du podium."""
+# 3 -- Fenêtres d'agrandissement -----------------------------------------------
 
-        Podium._dessiner_fond(self, painter, rect)
 
-    def _dessiner_dorure(self, painter):
-        """Permet à la méthode du podium de dessiner ses quatre angles."""
+## 3.1 -- Podium ---------------------------------------------------------------
 
-        Podium._dessiner_dorure(self, painter)
 
-        # -- Interaction souris ------------------------------------------------
+class FenetrePodium(QDialog):
+    """Fenêtre affichant le podium en grand format."""
 
-    def _positions_tableaux(self):
-        """Renvoie les indices et positions actuelles des tableaux visibles."""
+    def __init__(self, podium_source):
+        super().__init__(podium_source.window())
+        self.setWindowTitle(podium_source.titre)
 
-        n = len(self._tableaux)
+        self.podium = Podium(titre=podium_source.titre, agrandie=True)
+        self.podium.copier_etat(podium_source)
 
-        if n == 0:
-            return []
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(10, 10, 10, 10)
+        layout.addWidget(self.podium)
 
-        # Trois tableaux ou moins : disposition centrée
-        if n <= self.NB_VISIBLES:
-
-            largeur_totale = n * self.LARGEUR_CARTE + (n - 1) * self.ESPACEMENT
-
-            x_depart = (self.LARGEUR - largeur_totale) / 2
-
-            return [(i, x_depart + i * self.PAS) for i in range(n)]
-
-        # Galerie défilante : quatre positions, dont une hors champ
-        return [
-            (
-                (self._index_depart + position) % n,
-                16 + position * self.PAS + self._decalage,
-            )
-            for position in range(self.NB_VISIBLES + 1)
-        ]
-
-    # -- Zoom ------------------------------------------------------------------
-
-    def _position_logique(self, position):
-        """Convertit une position souris réelle en coordonnées du dessin."""
-
-        echelle = min(
-            self.width() / self.LARGEUR,
-            self.height() / self.HAUTEUR,
+        ajuster_fenetre_a_ecran(
+            self, 2.2 * LARGEUR, 2.2 * HAUTEUR, parent=podium_source
         )
 
-        if echelle <= 0:
-            return None
 
-        return QPointF(
-            (position.x() - self.width() / 2) / echelle + self.LARGEUR / 2,
-            (position.y() - self.height() / 2) / echelle + self.HAUTEUR / 2,
-        )
-
-    def mousePressEvent(self, event):
-        """Ouvre le tableau correspondant au clic."""
-
-        if event.button() != Qt.MouseButton.LeftButton:
-            super().mousePressEvent(event)
-            return
-
-        position = self._position_logique(event.position())
-
-        if position is None:
-            return
-
-        # Respect de la zone de découpage utilisée pendant la peinture
-        if len(self._tableaux) > self.NB_VISIBLES:
-
-            zone = self._zone_galerie()
-
-            if not zone.contains(position):
-                return
-
-        # Recherche du tableau situé sous la souris
-        for index, x in self._positions_tableaux():
-
-            rect = QRectF(
-                x,
-                82,
-                self.LARGEUR_CARTE,
-                self.HAUTEUR_CARTE,
-            )
-
-            if rect.contains(position):
-                event.accept()
-                self._ouvrir_tableau(self._tableaux[index])
-                return
-
-        super().mousePressEvent(event)
-
-
-# 4 -- Fenêtre d'agrandissement d'un tableau -------------------------------
+## 3.2 -- Tableau d'un pays ----------------------------------------------------
 
 
 class ApercuTableauPays(QWidget):
-    """Affiche un TableauPays agrandi, sans modifier son dessin."""
+    """Affiche un TableauPays agrandi, accroché au mur de la salle."""
 
     def __init__(self, tableau, parent=None):
         super().__init__(parent)
-
         self.tableau = tableau
-
-        self.setMinimumSize(300, 425)
-        self.setSizePolicy(
-            QSizePolicy.Policy.Expanding,
-            QSizePolicy.Policy.Expanding,
-        )
+        self.setMinimumSize(180, 255)
+        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
 
     def sizeHint(self):
         return QSize(432, 612)
 
     def paintEvent(self, event):
-
         painter = QPainter(self)
+        painter.setRenderHints(LISSAGE)
 
-        painter.setRenderHints(
-            QPainter.RenderHint.Antialiasing
-            | QPainter.RenderHint.TextAntialiasing
-            | QPainter.RenderHint.SmoothPixmapTransform
-        )
+        contour = QPainterPath()
+        contour.addRoundedRect(QRectF(self.rect()).adjusted(1, 1, -1, -1), 9, 9)
+        painter.save()
+        painter.setClipPath(contour)
+        dessiner_mur(painter, QRectF(self.rect()))
+        painter.restore()
+        painter.setPen(QPen(OR, 2))
+        painter.drawPath(contour)
 
-        marge = 14
-
-        largeur_disponible = self.width() - 2 * marge
-        hauteur_disponible = self.height() - 2 * marge
-
-        # Respect des proportions originales du tableau (144 x 204)
-        echelle = min(
-            largeur_disponible / LARGEUR_TABLEAU,
-            hauteur_disponible / HAUTEUR_TABLEAU,
-        )
-
-        largeur = LARGEUR_TABLEAU * echelle
-        hauteur = HAUTEUR_TABLEAU * echelle
-
-        rect = QRectF(
-            (self.width() - largeur) / 2,
-            (self.height() - hauteur) / 2,
-            largeur,
-            hauteur,
-        )
-
+        # Marge proportionnelle, pour que le tableau respire à toute taille
+        marge = min(self.width(), self.height()) * 0.05
         self.tableau.dessiner_dans(
             painter,
-            rect,
+            QRectF(self.rect()).adjusted(marge, marge, -marge, -marge),
             afficher_rang=False,
         )
 
@@ -926,15 +682,12 @@ class FenetreTableauPays(QDialog):
 
     def __init__(self, tableau, parent=None):
         super().__init__(parent.window() if parent else None)
-
         self.setWindowTitle(tableau.nom)
-        self.setMinimumSize(380, 540)
-        self.resize(500, 700)
-
         self.setSizeGripEnabled(True)
 
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(16, 16, 16, 16)
-
+        layout.setContentsMargins(10, 10, 10, 10)
         self.apercu = ApercuTableauPays(tableau)
         layout.addWidget(self.apercu)
+
+        ajuster_fenetre_a_ecran(self, 500, 700, parent=parent)

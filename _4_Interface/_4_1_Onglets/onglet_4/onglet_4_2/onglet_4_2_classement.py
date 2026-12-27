@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_1_Onglets/onglet_4/onglet_4_2                                #
-# Onglet 4.2.4 – Classement des pays les plus visités                          #
+# Onglet 4.2 – Classement des pays les plus visités                            #
 ################################################################################
 
 
@@ -9,9 +9,9 @@
 
 
 import pandas as pd
-from PyQt6.QtWidgets import QWidget, QHBoxLayout, QVBoxLayout, QGridLayout
+from PyQt6.QtWidgets import QWidget, QHBoxLayout, QVBoxLayout
 
-from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import vider_layout, creer_scroll
+from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import vider_layout
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_2.onglet_4_2_4_podium import (
     Podium,
     GaleriePaysTermines,
@@ -22,7 +22,14 @@ from _4_Interface._4_1_Onglets.onglet_4.onglet_4_2.onglet_4_2_2_widget_pays impo
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_2.onglet_4_2_1_widget_titre import (
     TitreClassement,
 )
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_2.onglet_4_2_5_decor import (
+    PanneauAutresPays,
+)
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_2.onglet_4_2_6_scroll_area import (
+    ZonePalais,
+)
 from _4_Interface._4_4_Icones_pays._4_4_000_charger_icone_pays import charger_icone_pays
+
 
 # 1 -- Fonctions ---------------------------------------------------------------
 
@@ -143,7 +150,7 @@ class ClassementPays(QWidget):
 
     def creer_layout_classement(self, df: pd.DataFrame, vbox: QVBoxLayout):
         """
-        Affiche le classement des pays dans un QGridLayout (vbox).
+        Affiche la salle d'honneur (podium ou galerie), puis les autres pays.
         - df : DataFrame contenant 'pays' et 'pct_superficie_pays'
         - vbox : QVBoxLayout où ajouter les widgets
         """
@@ -170,7 +177,9 @@ class ClassementPays(QWidget):
         # Jusqu'à trois pays terminés : podium classique
         if n_pays_termines <= 3:
 
-            podium_temp = Podium()
+            podium_temp = Podium(
+                titre=self.fonction_traduction("titre_sous_onglet_4_2")
+            )
 
             podium_temp.set_donnees(
                 donnees=df_temp.head(n=3).to_dict(orient="records"),
@@ -186,7 +195,9 @@ class ClassementPays(QWidget):
         # Plus de trois pays terminés : galerie animée
         else:
 
-            galerie_temp = GaleriePaysTermines()
+            galerie_temp = GaleriePaysTermines(
+                titre=self.fonction_traduction("onglet_4_2_pays_termines")
+            )
 
             galerie_temp.set_donnees(
                 donnees=df_temp.loc[masque_pays_termines].to_dict(orient="records"),
@@ -201,17 +212,20 @@ class ClassementPays(QWidget):
 
         # === Ajout des autres lignes === #
 
-        layout_temp = QGridLayout()
+        if df_temp.empty:
+            return
+
         n_col_temp = self.n_colonnes_actu
-        layout_necessaire = False
+        panneau_temp = PanneauAutresPays(
+            titre=self.fonction_traduction("onglet_4_2_autres_pays")
+        )
 
-        # Complétion du reste des cases
+        # Toutes les colonnes gardent la même largeur, même peu remplies
+        for i in range(n_col_temp):
+            panneau_temp.grille.setColumnStretch(i, 1)
+
         for i, (_, ligne) in enumerate(df_temp.iterrows()):
-
-            layout_necessaire = True
-
-            # Ajout du label
-            layout_temp.addWidget(
+            panneau_temp.grille.addWidget(
                 creer_label_pays(
                     ligne=ligne,
                     masquer_partie_non_visitee=self.masquer_partie_non_visitee,
@@ -220,12 +234,9 @@ class ClassementPays(QWidget):
                 i % n_col_temp,
             )
 
-            # Largeur de la colonne
-            layout_temp.setColumnStretch(i % n_col_temp, 1)
-
-        # Ajout au layout
-        if layout_necessaire:
-            vbox.addLayout(layout_temp)
+        # Espace marqué entre la salle d'honneur et le panneau
+        vbox.addSpacing(8)
+        vbox.addWidget(panneau_temp)
 
     def creer_classement(self, granularite: int, dict_territoire: dict):
 
@@ -267,7 +278,7 @@ class ClassementPays(QWidget):
         layout_final.addStretch()
 
         # Mise en scroll et renvoi
-        return creer_scroll(layout=layout_final)
+        return ZonePalais(layout=layout_final)
 
     def lancer_classement_par_granularite(self):
 

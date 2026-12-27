@@ -8,85 +8,41 @@
 # 0 -- Initialisation ----------------------------------------------------------
 
 
-from math import cos, radians
+from math import ceil, cos, radians
 
-from PyQt6.QtCore import Qt, QRectF, QPointF, QVariantAnimation, QEasingCurve, QTimer
-from PyQt6.QtWidgets import QWidget, QSizePolicy, QDialog, QVBoxLayout, QApplication
-from PyQt6.QtGui import (
-    QPainter,
-    QColor,
-    QFont,
-    QFontMetricsF,
-    QLinearGradient,
-    QPainterPath,
-    QPen,
+from PyQt6.QtCore import (
+    Qt,
+    QEasingCurve,
+    QPointF,
+    QRectF,
+    QSize,
+    QTimer,
+    QVariantAnimation,
 )
+from PyQt6.QtGui import QColor, QPainter, QPen, QPixmap
+from PyQt6.QtWidgets import QApplication, QDialog, QSizePolicy, QVBoxLayout, QWidget
 
-# Nom du module 4.4.000 à adapter si ton fichier s'appelle autrement.
-from _4_Interface._4_4_Icones_pays._4_4_000_charger_icone_pays import (
+from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import ajuster_fenetre_a_ecran
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_2.onglet_4_2_5_decor import (
+    BLEU,
+    IVOIRE_BAS,
+    IVOIRE_HAUT,
+    LISSAGE,
     OR,
-    BORD,
-    PAPIER_HAUT,
-    dessiner_toile,
+    OR_SOMBRE,
+    boiserie,
+    degrade,
+    dessiner_illustration,
+    ecrire,
+    graver,
 )
+from _4_Interface._4_4_Icones_pays._4_4_000_charger_icone_pays import FOND_TOILE
 
-# Même palette que le podium, en version sobre.
-OR_SOMBRE = QColor("#8C6A24")
-PAPIER_BAS = QColor("#F6EFDD")
-ENCRE = QColor("#343A3A")  # gris anthracite
-PISTE = QColor("#E7DDC6")
-POLICES = ["Cormorant Garamond", "Palatino Linotype", "Georgia"]
-
-
-def _police(taille, gras=False):
-    police = QFont()
-    police.setFamilies(POLICES)
-    police.setPixelSize(max(6, int(taille)))
-    police.setBold(gras)
-    return police
-
-
-def _boiserie(rect, r):
-    """Contour aux angles creusés, comme un panneau de boiserie."""
-    g, h, d, b = rect.left(), rect.top(), rect.right(), rect.bottom()
-    p = QPainterPath()
-    p.moveTo(g + r, h)
-    p.lineTo(d - r, h)
-    p.quadTo(d - r, h + r, d, h + r)
-    p.lineTo(d, b - r)
-    p.quadTo(d - r, b - r, d - r, b)
-    p.lineTo(g + r, b)
-    p.quadTo(g + r, b - r, g, b - r)
-    p.lineTo(g, h + r)
-    p.quadTo(g + r, h + r, g + r, h)
-    return p
-
-
-def _texte(painter, rect, texte, taille, couleur, gras=False, minimum=7):
-    """Texte centré dans rect : réduit, puis passé sur plusieurs lignes."""
-    options = Qt.AlignmentFlag.AlignCenter.value | Qt.TextFlag.TextWordWrap.value
-    taille = int(taille)
-    while True:
-        police = _police(taille, gras)
-        occupe = QFontMetricsF(police).boundingRect(rect, options, texte)
-        if (
-            occupe.width() <= rect.width() and occupe.height() <= rect.height()
-        ) or taille <= minimum:
-            break
-        taille -= 1
-    painter.setFont(police)
-    painter.setPen(couleur)
-    painter.drawText(rect, options, texte)
-
-
-def _fond_papier(painter, rect, rayon):
-    """Papier ivoire dans un filet beige discret."""
-    degrade = QLinearGradient(rect.topLeft(), rect.bottomLeft())
-    degrade.setColorAt(0, PAPIER_HAUT)
-    degrade.setColorAt(1, PAPIER_BAS)
-    painter.setPen(QPen(BORD, max(1.0, min(rect.width(), rect.height()) * 0.012)))
-    painter.setBrush(degrade)
-    painter.drawPath(_boiserie(rect, rayon))
+# Les cartels reprennent l'ivoire et l'or de la galerie, en plus discret.
+BORD_CARTE = QColor("#D9C48F")
+FILET_CARTE = QColor("#EADDBB")
+PISTE = QColor("#E9DFC8")
+SEPIA = QColor("#3A2C14")
 
 
 # 1 -- Fenêtre d'affichage agrandi de l'illustration ---------------------------
@@ -115,12 +71,11 @@ class FenetreIllustrationPays(QDialog):
             | Qt.WindowType.WindowCloseButtonHint
             | Qt.WindowType.WindowMinMaxButtonsHint
         )
-        self.setMinimumSize(500, 500)
+        self.setMinimumSize(300, 320)
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
 
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(30, 30, 30, 30)
-        layout.setSpacing(0)
+        layout.setContentsMargins(10, 10, 10, 10)
         self.illustration = QWidgetIllustration(
             nom_pays,
             fonction_icone,
@@ -129,6 +84,8 @@ class FenetreIllustrationPays(QDialog):
             seed_masquage=self.seed_masquage,
         )
         layout.addWidget(self.illustration)
+
+        ajuster_fenetre_a_ecran(self, 640, 700, parent=parent)
 
 
 # 1.1 -- Widget de dessin de la grande illustration ----------------------------
@@ -154,42 +111,39 @@ class QWidgetIllustration(QWidget):
 
     def paintEvent(self, event):
         painter = QPainter(self)
-        painter.setRenderHints(
-            QPainter.RenderHint.Antialiasing
-            | QPainter.RenderHint.TextAntialiasing
-            | QPainter.RenderHint.SmoothPixmapTransform
-        )
+        painter.setRenderHints(LISSAGE)
         w, h = float(self.width()), float(self.height())
-        fond = QLinearGradient(0, 0, 0, h)
-        fond.setColorAt(0, PAPIER_HAUT)
-        fond.setColorAt(1, PAPIER_BAS)
-        painter.fillRect(self.rect(), fond)
 
-        marge = min(w, h) * 0.045
-        hauteur_nom = min(h * 0.12, 100)
+        painter.setPen(QPen(BORD_CARTE, 1))
+        painter.setBrush(
+            degrade(QPointF(0, 0), QPointF(0, h), (0.0, IVOIRE_HAUT), (1.0, IVOIRE_BAS))
+        )
+        painter.drawRoundedRect(QRectF(0.5, 0.5, w - 1, h - 1), 9, 9)
+
+        marge = min(w, h) * 0.04
+        hauteur_nom = min(h * 0.11, 80)
         taille = max(10.0, min(w - 2 * marge, h - 2 * marge - hauteur_nom))
         cadre = QRectF((w - taille) / 2, (h - hauteur_nom - taille) / 2, taille, taille)
-        dessiner_toile(
+
+        painter.setPen(QPen(OR, 1.5))
+        painter.setBrush(FOND_TOILE)
+        painter.drawRect(cadre)
+        dessiner_illustration(
             painter,
-            cadre,
+            cadre.adjusted(3, 3, -3, -3),
             self.fonction_icone,
             pct_visible=self.pct_visible,
             seed_masquage=self.seed_masquage,
         )
 
-        _texte(
+        ecrire(
             painter,
-            QRectF(
-                marge,
-                cadre.bottom() + hauteur_nom * 0.1,
-                w - 2 * marge,
-                hauteur_nom * 0.8,
-            ),
+            QRectF(marge, cadre.bottom(), w - 2 * marge, h - cadre.bottom()),
             self.nom_pays,
-            min(w, h) * 0.05,
-            ENCRE,
-            gras=True,
+            hauteur_nom * 0.5,
+            BLEU,
             minimum=10,
+            lignes=True,
         )
 
 
@@ -197,12 +151,12 @@ class QWidgetIllustration(QWidget):
 
 
 class CarteClassementPays(QWidget):
-    """Carte compacte pour une ligne du classement (hors podium).
+    """Cartel d'une ligne du classement (hors podium).
 
-    Face avant : rang, nom, pourcentage et fine barre de progression.
+    Face avant : rang en médaillon, nom, pourcentage et barre de progression.
     Face arrière : illustration et nom du pays. Si masquer_partie_non_visitee
     est activé, seule la proportion visitée de l'illustration reste visible,
-    sous forme d'une mosaïque aléatoire de 50 x 50 cases propre au pays.
+    sous forme d'une mosaïque aléatoire propre au pays.
 
     Survol : retournement vers l'illustration. Clic : verrouillage, puis
     retour automatique après duree_affichage_icone secondes. Double-clic :
@@ -240,8 +194,9 @@ class CarteClassementPays(QWidget):
         self._retour_verrouille = False
         self._pct_valeur = max(min(float(pct), 1.0), 0.0)
         self._fenetre_illustration = None
+        self._images_faces = {}  # False : avant, True : arrière
 
-        self.setMinimumSize(80, 95)
+        self.setMinimumSize(80, 108)
         self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Preferred)
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
         if self.autoriser_rotation:
@@ -350,112 +305,117 @@ class CarteClassementPays(QWidget):
 
     def paintEvent(self, event):
         painter = QPainter(self)
-        painter.setRenderHints(
-            QPainter.RenderHint.Antialiasing
-            | QPainter.RenderHint.TextAntialiasing
-            | QPainter.RenderHint.SmoothPixmapTransform
-        )
-        w, h = float(self.width()), float(self.height())
+        painter.setRenderHints(LISSAGE)
 
         # Largeur réduite autour du centre : effet de retournement.
-        painter.translate(w / 2, h / 2)
-        painter.scale(max(0.015, abs(cos(radians(self._angle_rotation)))), 1)
-        painter.translate(-w / 2, -h / 2)
+        if self._angle_rotation:
+            centre = self.width() / 2
+            painter.translate(centre, 0)
+            painter.scale(max(0.015, abs(cos(radians(self._angle_rotation)))), 1)
+            painter.translate(-centre, 0)
+        painter.drawPixmap(0, 0, self._image_face(self._angle_rotation >= 90))
 
-        if self._angle_rotation < 90:
-            self._dessiner_face_avant(painter, w, h)
-        else:
-            self._dessiner_face_arriere(painter, w, h)
+    def _image_face(self, arriere):
+        """Image d'une face, gardée pour un défilement et une rotation fluides."""
+        ratio = self.devicePixelRatioF()
+        w, h = self.width(), self.height()
+        taille = QSize(ceil(w * ratio), ceil(h * ratio))
+        image = self._images_faces.get(arriere)
+        if image is None or image.size() != taille:
+            image = QPixmap(taille)
+            image.setDevicePixelRatio(ratio)
+            image.fill(Qt.GlobalColor.transparent)
+            painter = QPainter(image)
+            painter.setRenderHints(LISSAGE)
+            dessiner = (
+                self._dessiner_face_arriere if arriere else self._dessiner_face_avant
+            )
+            dessiner(painter, float(w), float(h))
+            painter.end()
+            self._images_faces[arriere] = image
+        return image
+
+    @staticmethod
+    def _dessiner_plaque(painter, rect):
+        """Plaque ivoire à double filet doré, comme sous les tableaux."""
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(QColor(90, 70, 30, 30))
+        painter.drawPath(boiserie(rect.translated(0, 1.6), 6))
+        painter.setPen(QPen(BORD_CARTE, 1.2))
+        painter.setBrush(
+            degrade(
+                rect.topLeft(), rect.bottomLeft(), (0.0, IVOIRE_HAUT), (1.0, "#FBF5E6")
+            )
+        )
+        painter.drawPath(boiserie(rect, 6))
+        painter.setPen(QPen(FILET_CARTE, 0.8))
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        painter.drawPath(boiserie(rect.adjusted(3, 3, -3, -3), 5))
 
     def _dessiner_face_avant(self, painter, w, h):
-        cote = min(w, h)
-        _fond_papier(painter, QRectF(2, 2, w - 4, h - 4), min(10.0, cote * 0.09))
+        rayon = 12.5
+        centre = QPointF(w / 2, rayon + 1)
+        plaque = QRectF(1, centre.y(), w - 2, h - centre.y() - 3)
+        self._dessiner_plaque(painter, plaque)
 
-        # Rang : anneau doré, chiffre doré foncé.
-        r = min(w * 0.18, h * 0.155)
-        centre = QPointF(w / 2, h * 0.22)
-        rect_rang = QRectF(centre.x() - r, centre.y() - r, 2 * r, 2 * r)
-        painter.setPen(QPen(OR, max(1.0, r * 0.09)))
-        painter.setBrush(PAPIER_HAUT)
-        painter.drawEllipse(rect_rang)
-        _texte(
+        # Rang dans un médaillon posé à cheval sur le haut de la plaque
+        painter.setPen(QPen(OR, 1.3))
+        painter.setBrush(IVOIRE_HAUT)
+        painter.drawEllipse(centre, rayon, rayon)
+        painter.setPen(QPen(FILET_CARTE, 0.8))
+        painter.drawEllipse(centre, rayon - 2.4, rayon - 2.4)
+        graver(
             painter,
-            rect_rang.adjusted(r * 0.15, r * 0.15, -r * 0.15, -r * 0.15),
-            self.classement,
-            r * 1.25,
+            centre,
+            self.classement.rstrip("."),
+            16,
             OR_SOMBRE,
-            gras=True,
+            largeur_max=rayon * 1.25,
         )
 
-        # Nom, sur plusieurs lignes si besoin.
-        _texte(
+        # Nom, sur plusieurs lignes si besoin
+        ecrire(
             painter,
-            QRectF(w * 0.06, h * 0.40, w * 0.88, h * 0.26),
+            QRectF(8, centre.y() + rayon + 1, w - 16, h - centre.y() - rayon - 39),
             self.nom_pays,
-            cote * 0.135,
-            ENCRE,
-            gras=True,
+            18,
+            SEPIA,
+            lignes=True,
         )
 
-        # Filet doré avec point central.
-        y = h * 0.69
-        painter.setPen(QPen(BORD, max(0.8, cote * 0.008)))
-        painter.drawLine(QPointF(w * 0.29, y), QPointF(w * 0.71, y))
-        painter.setBrush(OR)
-        painter.drawEllipse(
-            QPointF(w / 2, y), max(1.2, cote * 0.015), max(1.2, cote * 0.015)
-        )
-
-        # Pourcentage.
-        _texte(
-            painter,
-            QRectF(w * 0.06, h * 0.71, w * 0.88, h * 0.16),
-            self.pct_label,
-            cote * 0.175,
-            ENCRE,
-            gras=True,
-        )
-
-        # Barre de progression fine.
-        largeur = w * 0.66
-        epaisseur = max(2.8, h * 0.026)
-        barre = QRectF((w - largeur) / 2, h * 0.9, largeur, epaisseur)
+        # Pourcentage, puis barre de progression
+        ecrire(painter, QRectF(8, h - 38, w - 16, 18), self.pct_label, 16, OR_SOMBRE)
+        largeur = min(w - 32, 130)
+        barre = QRectF((w - largeur) / 2, h - 17, largeur, 4)
         painter.setPen(Qt.PenStyle.NoPen)
         painter.setBrush(PISTE)
-        painter.drawRoundedRect(barre, epaisseur / 2, epaisseur / 2)
-        remplie = largeur * self._pct_valeur
-        if remplie > 0:
+        painter.drawRoundedRect(barre, 2, 2)
+        if self._pct_valeur > 0:
+            barre.setWidth(max(4.0, barre.width() * self._pct_valeur))
             painter.setBrush(OR)
-            painter.drawRoundedRect(
-                QRectF(barre.left(), barre.top(), max(epaisseur, remplie), epaisseur),
-                epaisseur / 2,
-                epaisseur / 2,
-            )
+            painter.drawRoundedRect(barre, 2, 2)
 
     def _dessiner_face_arriere(self, painter, w, h):
-        cote = min(w, h)
-        _fond_papier(painter, QRectF(2, 2, w - 4, h - 4), min(10.0, cote * 0.09))
+        self._dessiner_plaque(painter, QRectF(1, 1, w - 2, h - 4))
 
-        taille = min(w * 0.84, h * 0.72)
-        cadre = QRectF((w - taille) / 2, h * 0.07, taille, taille)
-        dessiner_toile(
+        cote = min(w - 20, h - 33)
+        cadre = QRectF((w - cote) / 2, 8, cote, cote)
+        painter.setPen(QPen(OR, 1))
+        painter.setBrush(FOND_TOILE)
+        painter.drawRect(cadre)
+        dessiner_illustration(
             painter,
-            cadre,
+            cadre.adjusted(1, 1, -1, -1),
             self.fonction_icone,
             pct_visible=(self._pct_valeur if self.masquer_partie_non_visitee else None),
             seed_masquage=self._seed_masquage,
         )
 
-        _texte(
+        ecrire(
             painter,
-            QRectF(
-                w * 0.08,
-                cadre.bottom() + h * 0.02,
-                w * 0.84,
-                h - cadre.bottom() - h * 0.06,
-            ),
+            QRectF(8, cadre.bottom() + 1, w - 16, h - cadre.bottom() - 9),
             self.nom_pays,
-            cote * 0.125,
-            ENCRE,
-            gras=True,
+            14,
+            SEPIA,
+            minimum=9,
         )

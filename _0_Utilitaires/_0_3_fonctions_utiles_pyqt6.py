@@ -18,7 +18,7 @@ from PyQt6.QtWidgets import (
     QScrollArea,
     QGraphicsDropShadowEffect,
 )
-from PyQt6.QtCore import Qt, QPointF
+from PyQt6.QtCore import Qt, QPointF, QRect
 from PyQt6.QtGui import (
     QFontInfo,
     QFont,
@@ -402,3 +402,34 @@ def QHBoxLayout_centre(liste: list | QWidget | QLayout):
             layout_temp.addLayout(item_temp)
 
     return layout_temp
+
+
+# 12 -- Taille et position d'une fenêtre ---------------------------------------
+
+
+def ajuster_fenetre_a_ecran(fenetre, largeur, hauteur, parent=None, part=0.85):
+    """Dimensionne une fenêtre et la centre sans qu'elle dépasse de l'écran.
+
+    `largeur` et `hauteur` sont les dimensions souhaitées. Elles sont réduites
+    ensemble, en gardant leurs proportions, si elles dépassent la `part` de
+    l'écran disponible (barre des tâches exclue). La fenêtre est centrée sur
+    celle de `parent`, à défaut sur l'écran.
+    """
+
+    fenetre_parente = parent.window() if parent is not None else None
+    zone = (fenetre_parente or fenetre).screen().availableGeometry()
+
+    facteur = min(1, part * zone.width() / largeur, part * zone.height() / hauteur)
+    fenetre.resize(round(largeur * facteur), round(hauteur * facteur))
+
+    # Barre de titre et bords s'ajoutent à la fenêtre. Leur taille réelle n'est
+    # connue qu'après l'affichage : une réserve un peu large en tient lieu.
+    cadre = QRect(0, 0, fenetre.width() + 16, fenetre.height() + 40)
+    cadre.moveCenter(
+        fenetre_parente.frameGeometry().center() if fenetre_parente else zone.center()
+    )
+
+    # Une fenêtre parente proche d'un bord ne doit pas entraîner celle-ci dehors.
+    x = max(zone.left(), min(cadre.left(), zone.right() - cadre.width()))
+    y = max(zone.top(), min(cadre.top(), zone.bottom() - cadre.height()))
+    fenetre.move(x, y)

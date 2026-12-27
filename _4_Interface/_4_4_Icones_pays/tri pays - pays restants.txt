@@ -62,13 +62,6 @@
 67  :  Djibouti
 68  :  Dominica
 69  :  Dominican Republic
-70  :  Ecuador
-71  :  Egypt
-72  :  El Salvador
-73  :  Equatorial Guinea
-74  :  Eritrea
-75  :  Estonia
-76  :  Ethiopia
 77  :  Falkland Islands
 79  :  Fiji
 80  :  Finland
@@ -135,25 +128,6 @@
 152  :  Montserrat
 153  :  Morocco
 155  :  Myanmar
-157  :  Namibia
-159  :  Nepal
-161  :  New Caledonia
-162  :  New Zealand
-163  :  Nicaragua
-164  :  Niger
-165  :  Nigeria
-166  :  Niue
-168  :  North Korea
-171  :  Northern Mariana Islands
-174  :  Pa-li-chia-ssu
-177  :  Palestine
-178  :  Panama
-179  :  Papua New Guinea
-180  :  Paracel Islands
-182  :  Peru
-184  :  Pitcairn Islands
-185  :  Poland
-187  :  Puerto Rico
 191  :  Russia
 192  :  Rwanda
 193  :  Réunion
@@ -176,12 +150,6 @@
 220  :  Spain
 221  :  Spratly Islands
 226  :  Swaziland
-232  :  Tajikistan
-233  :  Tanzania
-234  :  Thailand
-236  :  Togo
-239  :  Trinidad and Tobago
-241  :  Turkey
 245  :  Uganda
 246  :  Ukraine
 248  :  United Kingdom

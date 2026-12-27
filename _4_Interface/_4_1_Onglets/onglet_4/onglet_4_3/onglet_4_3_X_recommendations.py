@@ -8,6 +8,8 @@
 # 0 -- Initialisation ----------------------------------------------------------
 
 
+import random
+
 from PyQt6.QtCore import QThread
 from PyQt6.QtWidgets import (
     QWidget,
@@ -16,6 +18,7 @@ from PyQt6.QtWidgets import (
     QGridLayout,
 )
 
+from _0_Utilitaires._0_1_fonctions_utiles_gen import voyages_vers_destinations
 from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import vider_layout
 from _0_Utilitaires._0_06_fonctions_utiles_traductions import traduire_pays
 
@@ -42,6 +45,7 @@ from _4_Interface._4_1_Onglets.onglet_4.onglet_4_3.onglet_4_3_7_scroll_area impo
 )
 from _4_Interface._4_4_Icones_pays._4_4_000_charger_icone_pays import charger_icone_pays
 
+
 # 1 -- Classe de recommandations ----------------------------------------------
 
 
@@ -64,6 +68,7 @@ class PaysAVisiter(QWidget):
         self.table_superficie = table_superficie
         self.pays_traductions = constantes.pays_differentes_langues
         self.emojis_pays = constantes.emojis_pays
+        self.liste_pays = list(constantes.granularite_max_pays)
         self.fonction_traduire = fct_traduire
 
         # Paramètres des recommandations
@@ -75,11 +80,16 @@ class PaysAVisiter(QWidget):
         self.n_par_pays = 3
         self.recommandations_par_ligne = 3
         self.recommandations_par_pays = par_pays
+        self.n_affiches = 4
 
         # État courant
         self.langue = "français"
         self.dict_voyages = {}
         self.df = None
+        self.pays_affiches = []
+
+        # Voyages sur lesquels porte le calcul en cours
+        self.dict_voyages_calcul = None
 
         # Thread de calcul
         self.thread_temp = None
@@ -101,17 +111,11 @@ class PaysAVisiter(QWidget):
         self.bouton_recommandations.clicked.connect(self.calculer_prochaine_destination)
         layout_principal.addWidget(self.bouton_recommandations)
 
-        # Zone des recommandations
-        self.corps_recommandations = QVBoxLayout()
-
-        widget_scroll = QWidget()
-        widget_scroll.setLayout(self.corps_recommandations)
-
-        # Les réglages du défilement sont centralisés dans ScrollAreaGare.
-        scroll_area = ScrollAreaGare()
-        scroll_area.setWidget(widget_scroll)
-
-        layout_principal.addWidget(scroll_area)
+        # Zone des recommandations : le défilement et le décor de gare sont
+        # centralisés dans ScrollAreaGare.
+        self.scroll_area = ScrollAreaGare()
+        self.corps_recommandations = self.scroll_area.corps
+        layout_principal.addWidget(self.scroll_area)
 
         # Nombre de recommandations
         self.recommandations_nb = SpinBoxGare(minimum=5, maximum=100, pas=1)
@@ -127,8 +131,16 @@ class PaysAVisiter(QWidget):
     def calculer_prochaine_destination(self):
         """Lance le calcul dans un thread et désactive le bouton pendant celui-ci."""
 
-        self.vider_recommandations()
+        # Le bouton est bloqué avant de vider la zone : vider_layout traite les
+        # évènements en attente, dont un éventuel second clic.
         self.bouton_recommandations.setEnabled(False)
+        self.df = None
+        self.vider_recommandations()
+
+        self.scroll_area.afficher_quai(attente=True)
+        self.scroll_area.demarrer_train()
+
+        self.dict_voyages_calcul = self.dict_voyages
 
         self.thread_temp = QThread()
         self.worker_temp = WorkerRecommandation(
@@ -157,53 +169,64 @@ class PaysAVisiter(QWidget):
     def on_calcul_fini(self, df):
         """Affiche le résultat reçu et réactive le bouton de calcul."""
 
-        self.df = df
-        self.afficher_recommandation()
+        # Un résultat devenu obsolète (changement de profil ou de voyages
+        # pendant le calcul) est ignoré.
+        obsolete = self.dict_voyages_calcul is not self.dict_voyages
+        self.df = None if obsolete else df
+
+        self.afficher_recommandation(animer=True)
         self.bouton_recommandations.setEnabled(True)
 
     # 4 -- Affichage -----------------------------------------------------------
 
-    def afficher_recommandation(self):
-        """Reconstruit l'affichage à partir du dernier résultat disponible."""
+    def afficher_recommandation(self, animer: bool = False):
+        """Reconstruit l'affichage à partir du dernier résultat disponible.
+
+        ``animer`` fait basculer les volets des tableaux : utile pour un nouveau
+        résultat, superflu lors d'un simple changement de langue.
+        """
 
         self.vider_recommandations()
 
-        if self.df is None:
+        # Sans résultat, le quai de gare occupe toute la zone.
+        resultats = self.df is not None and not self.df.empty
+        self.scroll_area.afficher_quai(attente=not resultats)
+
+        if not resultats:
             return
+
+        self.scroll_area.verticalScrollBar().setValue(0)
 
         self.corps_recommandations.addWidget(
             TitreRecommandations(texte=self.fonction_traduire("titre_recommandations"))
         )
-        self.corps_recommandations.addSpacing(8)
-
-        if self.df.empty:
-            return
+        self.corps_recommandations.addSpacing(4)
 
         if self.get_recommandations_par_pays():
-            self._afficher_recommandations_par_pays()
+            self._afficher_recommandations_par_pays(animer=animer)
         else:
             self._afficher_recommandations_simples()
 
-        self.corps_recommandations.addSpacing(10)
         self.corps_recommandations.addStretch()
 
-    def _afficher_recommandations_par_pays(self):
+    def _traduire_pays(self, pays: str) -> str:
+        """Renvoie le nom d'un pays dans la langue courante."""
+        return traduire_pays(
+            pays=pays, langue=self.langue, referentiel=self.pays_traductions
+        )
+
+    def _afficher_recommandations_par_pays(self, animer: bool):
         """Affiche une carte groupant les régions recommandées par pays."""
 
         for pays, df_pays in self.df.groupby("name_0", sort=False):
 
-            pays_traduit = traduire_pays(
-                pays=pays,
-                langue=self.langue,
-                referentiel=self.pays_traductions,
-            )
-
             carte = CarteRecommandationPays(
-                pays_nom=pays_traduit,
+                pays_nom=self._traduire_pays(pays),
                 emoji=self.emojis_pays.get(pays, ""),
                 regions=df_pays["name_1"].tolist(),
                 fonction_traduction=self.fonction_traduire,
                 fonction_dessin_icone=charger_icone_pays(pays),
+                animer=animer,
             )
 
             self.corps_recommandations.addWidget(carte)
@@ -211,57 +234,90 @@ class PaysAVisiter(QWidget):
     def _afficher_recommandations_simples(self):
         """Affiche les recommandations dans une grille de cartes compactes."""
 
+        # Une seule grille : la dernière ligne, même incomplète, reste alignée.
         n_colonnes = self.recommandations_par_ligne
-        n_recommandations = len(self.df)
+        grille = QGridLayout()
+        grille.setSpacing(10)
+
+        for colonne in range(n_colonnes):
+            grille.setColumnStretch(colonne, 1)
 
         for i, ligne in enumerate(self.df.itertuples(index=False)):
 
-            colonne = i % n_colonnes
-
-            if colonne == 0:
-                layout_ligne = QGridLayout()
-                layout_ligne.setSpacing(10)
-
-                for c in range(n_colonnes):
-                    layout_ligne.setColumnStretch(c, 1)
-
-            pays = ligne.name_0
-
-            pays_traduit = traduire_pays(
-                pays=pays,
-                langue=self.langue,
-                referentiel=self.pays_traductions,
-            )
-
             carte = CarteRecommandationSimple(
                 rang=i + 1,
-                pays_nom=pays_traduit,
-                emoji=self.emojis_pays.get(pays, ""),
+                pays_nom=self._traduire_pays(ligne.name_0),
+                emoji=self.emojis_pays.get(ligne.name_0, ""),
                 region=str(ligne.name_1),
             )
+            grille.addWidget(carte, i // n_colonnes, i % n_colonnes)
 
-            layout_ligne.addWidget(carte, 0, colonne)
+        self.corps_recommandations.addLayout(grille)
 
-            derniere_colonne = colonne == n_colonnes - 1
-            derniere_recommandation = i == n_recommandations - 1
+    # 4.1 -- Affiches du quai --------------------------------------------------
 
-            if derniere_colonne or derniere_recommandation:
-                self.corps_recommandations.addLayout(layout_ligne)
-                self.corps_recommandations.addSpacing(10)
+    def _choisir_affiches(self):
+        """Tire au sort des pays illustrés et jamais visités pour les affiches."""
+
+        visites = {
+            pays
+            for destinations in voyages_vers_destinations(self.dict_voyages).values()
+            for pays in destinations
+        }
+
+        # Générateur indépendant : d'autres onglets fixent la graine globale.
+        candidats = [p for p in self.liste_pays if p not in visites]
+        random.Random().shuffle(candidats)
+
+        self.pays_affiches = []
+
+        for pays in candidats:
+            if charger_icone_pays(pays) is not None:
+                self.pays_affiches.append(pays)
+            if len(self.pays_affiches) == self.n_affiches:
+                break
+
+    def _actualiser_affiches(self):
+        """Accroche les affiches, avec le nom des pays dans la langue courante."""
+        self.scroll_area.set_affiches(
+            [
+                (self._traduire_pays(pays), charger_icone_pays(pays))
+                for pays in self.pays_affiches
+            ]
+        )
+
+    def showEvent(self, event):
+        """Prépare les affiches à la première ouverture de l'onglet."""
+        super().showEvent(event)
+        if not self.pays_affiches:
+            self._choisir_affiches()
+            self._actualiser_affiches()
 
     # 5 -- Paramètres ----------------------------------------------------------
 
     def set_dicts_granu(self, dict_nv: dict):
-        """Met à jour les destinations déjà sélectionnées."""
+        """Met à jour les destinations déjà sélectionnées.
+
+        Les suggestions affichées sont retirées si les voyages ont changé :
+        elles pourraient proposer une région qui vient d'être visitée.
+        """
+
+        if dict_nv == self.dict_voyages:
+            return
 
         self.dict_voyages = dict_nv
+        self.df = None
 
-        if not self.dict_voyages:
-            self.df = None
+        # Pendant un calcul, on_calcul_fini se charge de l'affichage.
+        if self.bouton_recommandations.isEnabled():
             self.afficher_recommandation()
 
+    def set_style(self, style: int, teinte=None, nuances=None):
+        """Accorde le décor au thème : quai de nuit pour le thème sombre."""
+        self.scroll_area.set_nuit(style == 2)
+
     def set_langue(self, langue: str):
-        """Met à jour les textes traduits et reconstructe l'affichage."""
+        """Met à jour les textes traduits et reconstruit l'affichage."""
 
         self.langue = langue
 
@@ -274,7 +330,11 @@ class PaysAVisiter(QWidget):
             )
         )
 
-        self.afficher_recommandation()
+        self._actualiser_affiches()
+
+        # Pendant un calcul, on_calcul_fini se charge de l'affichage.
+        if self.bouton_recommandations.isEnabled():
+            self.afficher_recommandation()
 
     def get_recommandations_par_pays(self):
         """Indique si les résultats sont groupés par pays."""
@@ -301,5 +361,11 @@ class PaysAVisiter(QWidget):
     def initialiser_onglet(self, **kwargs):
         """Réinitialise l'onglet avec les paramètres de sauvegarde fournis."""
 
-        self.vider_recommandations()
         self.set_recommandations_nb(kwargs.get("recommandations_nb", 20))
+
+        # Les suggestions et les affiches du profil précédent sont oubliées.
+        self.df = None
+        self.pays_affiches = []
+
+        if self.bouton_recommandations.isEnabled():
+            self.afficher_recommandation()

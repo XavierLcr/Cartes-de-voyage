@@ -8,20 +8,22 @@
 # 0 -- Initialisation ----------------------------------------------------------
 
 
-from PyQt6.QtCore import Qt, QRectF, QPointF
-from PyQt6.QtWidgets import QWidget, QSizePolicy
-from PyQt6.QtGui import (
-    QPainter,
-    QColor,
-    QFont,
-    QLinearGradient,
-    QRadialGradient,
-    QPen,
+import random
+
+from PyQt6.QtCore import QPointF, QRectF, Qt
+from PyQt6.QtGui import QColor, QPainter, QPainterPath, QPen
+from PyQt6.QtWidgets import QSizePolicy, QWidget
+
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_3.onglet_4_3_8_dessin import (
+    ajuster_texte,
+    degrade,
+    degrade_vertical,
+    dessiner_ombre,
+    dessiner_reflet,
+    dessiner_rivet,
+    police_titre,
 )
 
-from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import (
-    _trouver_police_disponible,
-)
 
 # 1 -- Classe de titre des recommandations -------------------------------------
 
@@ -29,369 +31,159 @@ from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import (
 class TitreRecommandations(QWidget):
     """
     Panneau de gare ancien composé d'un cadre en bois et d'une plaque
-    métallique émaillée.
+    métallique émaillée, suspendu à la marquise par deux tringles.
     """
 
-    def __init__(
-        self,
-        texte: str,
-        parent=None,
-    ):
-        """Crée le panneau de titre avec ses dimensions et sa police."""
+    HAUTEUR_TRINGLES = 28
+    HAUTEUR_PANNEAU = 72
+    MARGE = 5
+    EPAISSEUR_CADRE = 9
+
+    def __init__(self, texte: str, parent=None):
+        """Crée le panneau de titre avec ses dimensions."""
         super().__init__(parent)
 
         self.texte = texte
 
-        self.setMinimumHeight(86)
-        self.setMaximumHeight(96)
-        self.setSizePolicy(
-            QSizePolicy.Policy.Expanding,
-            QSizePolicy.Policy.Fixed,
-        )
-
-        self.police = _trouver_police_disponible(
-            [
-                "CormorantGaramond",
-                "Book Antiqua",
-                "Georgia",
-                "Palatino Linotype",
-                "Times New Roman",
-            ]
-        )
+        self.setFixedHeight(self.HAUTEUR_TRINGLES + self.HAUTEUR_PANNEAU + 8)
+        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
 
     # --------------------------------------------------------------------------
     # Dessin
     # --------------------------------------------------------------------------
 
     def paintEvent(self, event):
-        """Dessine le cadre en bois, la plaque émaillée et le texte."""
+        """Dessine les tringles, le cadre en bois, la plaque et le texte."""
 
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        painter.setRenderHint(QPainter.RenderHint.TextAntialiasing)
 
-        w = self.width()
-        h = self.height()
-
-        # Dimensions générales
-        rect_ombre = QRectF(
-            10,
-            12,
-            w - 20,
-            h - 20,
+        cadre = QRectF(
+            self.MARGE,
+            self.HAUTEUR_TRINGLES,
+            self.width() - 2 * self.MARGE,
+            self.HAUTEUR_PANNEAU,
         )
+        e = self.EPAISSEUR_CADRE
+        plaque = cadre.adjusted(e, e, -e, -e)
 
-        rect_cadre = QRectF(
-            10,
-            8,
-            w - 20,
-            h - 20,
-        )
+        dessiner_ombre(painter, cadre, rayon=5, diffusion=5, decalage=3, alpha=95)
+        self._dessiner_tringles(painter, cadre)
+        self._dessiner_cadre(painter, cadre)
+        self._dessiner_plaque(painter, plaque)
 
-        epaisseur_cadre = 9
+    def _dessiner_tringles(self, painter: QPainter, cadre: QRectF):
+        """Relie le panneau à la marquise."""
 
-        rect_plaque = rect_cadre.adjusted(
-            epaisseur_cadre,
-            epaisseur_cadre,
-            -epaisseur_cadre,
-            -epaisseur_cadre,
-        )
+        for proportion in (0.14, 0.86):
 
-        # ----------------------------------------------------------------------
-        # Ombre sous le panneau
-        # ----------------------------------------------------------------------
-
-        couleur_ombre = QColor("#000000")
-        couleur_ombre.setAlpha(55)
-
-        painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(couleur_ombre)
-
-        painter.drawRoundedRect(
-            rect_ombre,
-            5,
-            5,
-        )
-
-        # ----------------------------------------------------------------------
-        # Cadre en bois
-        # ----------------------------------------------------------------------
-
-        degrade_bois = QLinearGradient(
-            rect_cadre.topLeft(),
-            rect_cadre.bottomLeft(),
-        )
-
-        degrade_bois.setColorAt(0.00, QColor("#8B633F"))
-        degrade_bois.setColorAt(0.20, QColor("#6F482A"))
-        degrade_bois.setColorAt(0.55, QColor("#805738"))
-        degrade_bois.setColorAt(0.82, QColor("#59381F"))
-        degrade_bois.setColorAt(1.00, QColor("#755033"))
-
-        painter.setBrush(degrade_bois)
-
-        painter.setPen(
-            QPen(
-                QColor("#3D2819"),
-                1.4,
-            )
-        )
-
-        painter.drawRoundedRect(
-            rect_cadre,
-            5,
-            5,
-        )
-
-        # ----------------------------------------------------------------------
-        # Veines du bois
-        # ----------------------------------------------------------------------
-
-        couleur_veine = QColor("#2F1D12")
-        couleur_veine.setAlpha(55)
-
-        painter.setPen(
-            QPen(
-                couleur_veine,
-                0.8,
-            )
-        )
-
-        for i in range(7):
-
-            y = rect_cadre.top() + 6 + i * rect_cadre.height() / 7
-
-            decalage = (i % 3 - 1) * 3
-
-            painter.drawLine(
-                QPointF(
-                    rect_cadre.left() + 8,
-                    y,
-                ),
-                QPointF(
-                    rect_cadre.right() - 8,
-                    y + decalage,
-                ),
-            )
-
-        # Quelques petites fibres verticales
-        for i in range(6):
-
-            x = rect_cadre.left() + 18 + i * (rect_cadre.width() - 36) / 5
-
-            painter.drawLine(
-                QPointF(
-                    x,
-                    rect_cadre.top() + 3,
-                ),
-                QPointF(
-                    x + (i % 2) * 2,
-                    rect_cadre.top() + epaisseur_cadre - 2,
-                ),
-            )
-
-            painter.drawLine(
-                QPointF(
-                    x,
-                    rect_cadre.bottom() - epaisseur_cadre + 2,
-                ),
-                QPointF(
-                    x - (i % 2) * 2,
-                    rect_cadre.bottom() - 3,
-                ),
-            )
-
-        # ----------------------------------------------------------------------
-        # Plaque métallique émaillée
-        # ----------------------------------------------------------------------
-
-        degrade_plaque = QLinearGradient(
-            rect_plaque.topLeft(),
-            rect_plaque.bottomLeft(),
-        )
-
-        degrade_plaque.setColorAt(
-            0.00,
-            QColor("#435D6D"),
-        )
-        degrade_plaque.setColorAt(
-            0.15,
-            QColor("#344E5E"),
-        )
-        degrade_plaque.setColorAt(
-            0.55,
-            QColor("#294352"),
-        )
-        degrade_plaque.setColorAt(
-            0.88,
-            QColor("#203946"),
-        )
-        degrade_plaque.setColorAt(
-            1.00,
-            QColor("#182E39"),
-        )
-
-        painter.setBrush(degrade_plaque)
-
-        painter.setPen(
-            QPen(
-                QColor("#15252D"),
-                1.3,
-            )
-        )
-
-        painter.drawRoundedRect(
-            rect_plaque,
-            2.5,
-            2.5,
-        )
-
-        # ----------------------------------------------------------------------
-        # Léger reflet de l'émail
-        # ----------------------------------------------------------------------
-
-        reflet = QLinearGradient(
-            rect_plaque.topLeft(),
-            rect_plaque.bottomLeft(),
-        )
-
-        transparent = QColor("#FFFFFF")
-        transparent.setAlpha(0)
-
-        clair = QColor("#FFFFFF")
-        clair.setAlpha(30)
-
-        reflet.setColorAt(0.0, clair)
-        reflet.setColorAt(0.28, transparent)
-        reflet.setColorAt(1.0, transparent)
-
-        painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(reflet)
-
-        painter.drawRoundedRect(
-            rect_plaque.adjusted(
-                2,
-                2,
-                -2,
-                -2,
-            ),
-            2,
-            2,
-        )
-
-        # ----------------------------------------------------------------------
-        # Rivets métalliques
-        # ----------------------------------------------------------------------
-
-        positions_rivets = [
-            QPointF(
-                rect_plaque.left() + 9,
-                rect_plaque.top() + 9,
-            ),
-            QPointF(
-                rect_plaque.right() - 9,
-                rect_plaque.top() + 9,
-            ),
-            QPointF(
-                rect_plaque.left() + 9,
-                rect_plaque.bottom() - 9,
-            ),
-            QPointF(
-                rect_plaque.right() - 9,
-                rect_plaque.bottom() - 9,
-            ),
-        ]
-
-        for centre in positions_rivets:
-
-            degrade_rivet = QRadialGradient(
-                centre,
-                3.2,
-                QPointF(
-                    centre.x() - 1,
-                    centre.y() - 1,
-                ),
-            )
-
-            degrade_rivet.setColorAt(
-                0.0,
-                QColor("#E0E0D8"),
-            )
-            degrade_rivet.setColorAt(
-                0.45,
-                QColor("#9A9D98"),
-            )
-            degrade_rivet.setColorAt(
-                1.0,
-                QColor("#4C5050"),
-            )
-
-            painter.setPen(
-                QPen(
-                    QColor("#303334"),
-                    0.6,
+            x = cadre.left() + cadre.width() * proportion
+            tringle = QRectF(x - 2, 0, 4, cadre.top() + 2)
+            painter.setPen(QPen(QColor("#1B2F2A"), 0.6))
+            painter.setBrush(
+                degrade(
+                    tringle.topLeft(),
+                    tringle.topRight(),
+                    (0.0, "#24403A"),
+                    (0.4, "#6A8F84"),
+                    (1.0, "#1B2F2A"),
                 )
             )
+            painter.drawRect(tringle)
+            painter.drawRoundedRect(QRectF(x - 9, cadre.top() - 4, 18, 6), 1.5, 1.5)
 
-            painter.setBrush(degrade_rivet)
+    def _dessiner_cadre(self, painter: QPainter, cadre: QRectF):
+        """Dessine le cadre en bois, son veinage et ses assemblages d'angle."""
 
-            painter.drawEllipse(
-                centre,
-                3.0,
-                3.0,
+        contour = QPainterPath()
+        contour.addRoundedRect(cadre, 5, 5)
+
+        painter.setPen(QPen(QColor("#3D2819"), 1.4))
+        painter.setBrush(
+            degrade_vertical(
+                cadre,
+                (0.00, "#97704A"),
+                (0.20, "#6F482A"),
+                (0.55, "#805738"),
+                (0.82, "#59381F"),
+                (1.00, "#755033"),
             )
-
-        # ----------------------------------------------------------------------
-        # Double filet autour du texte
-        # ----------------------------------------------------------------------
-
-        rect_filet = rect_plaque.adjusted(
-            17,
-            8,
-            -17,
-            -8,
         )
+        painter.drawPath(contour)
 
-        couleur_filet = QColor("#E6E0CA")
-        couleur_filet.setAlpha(170)
+        painter.save()
+        painter.setClipPath(contour)
 
+        # Veines ondulées des deux traverses, à graine fixe
+        alea = random.Random(7)
         painter.setBrush(Qt.BrushStyle.NoBrush)
+        for haut in (cadre.top(), cadre.bottom() - self.EPAISSEUR_CADRE):
+            for i in range(3):
+                y = haut + 2.2 + i * 2.4
+                veine = QPainterPath(QPointF(cadre.left(), y))
+                x = cadre.left()
+                while x < cadre.right():
+                    pas = alea.uniform(60, 130)
+                    veine.quadTo(
+                        QPointF(x + pas / 2, y + alea.uniform(-1.8, 1.8)),
+                        QPointF(x + pas, y),
+                    )
+                    x += pas
+                painter.setPen(QPen(QColor(47, 29, 18, alea.randint(45, 90)), 0.8))
+                painter.drawPath(veine)
 
-        painter.setPen(
-            QPen(
-                couleur_filet,
-                0.8,
+        # Coupes d'onglet
+        e = self.EPAISSEUR_CADRE
+        painter.setPen(QPen(QColor(35, 21, 12, 150), 0.9))
+        for coin, dx, dy in (
+            (cadre.topLeft(), e, e),
+            (cadre.topRight(), -e, e),
+            (cadre.bottomLeft(), e, -e),
+            (cadre.bottomRight(), -e, -e),
+        ):
+            painter.drawLine(coin, coin + QPointF(dx, dy))
+
+        painter.restore()
+
+    def _dessiner_plaque(self, painter: QPainter, plaque: QRectF):
+        """Dessine la plaque émaillée, ses rivets, son filet et le titre."""
+
+        painter.setPen(QPen(QColor("#15252D"), 1.3))
+        painter.setBrush(
+            degrade_vertical(
+                plaque,
+                (0.00, "#456478"),
+                (0.15, "#345267"),
+                (0.55, "#294456"),
+                (1.00, "#182F3C"),
             )
         )
+        painter.drawRoundedRect(plaque, 2.5, 2.5)
+        dessiner_reflet(painter, plaque.adjusted(2, 2, -2, -2), 2, alpha=34)
 
-        painter.drawRect(rect_filet)
+        for x in (plaque.left() + 9, plaque.right() - 9):
+            for y in (plaque.top() + 9, plaque.bottom() - 9):
+                dessiner_rivet(painter, QPointF(x, y), 3.0)
 
-        # ----------------------------------------------------------------------
-        # Texte du panneau
-        # ----------------------------------------------------------------------
-
-        painter.setFont(
-            QFont(
-                self.police,
-                max(
-                    11,
-                    int(h * 0.21),
-                ),
-                QFont.Weight.DemiBold,
+        # Double filet autour du texte
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        for retrait, epaisseur, alpha in ((0, 1.1, 190), (3, 0.6, 120)):
+            painter.setPen(QPen(QColor(230, 224, 202, alpha), epaisseur))
+            painter.drawRect(
+                plaque.adjusted(17 + retrait, 7 + retrait, -17 - retrait, -7 - retrait)
             )
+
+        # Titre
+        zone = plaque.adjusted(34, 0, -34, 0)
+        texte = ajuster_texte(
+            painter,
+            texte=self.texte,
+            famille=police_titre(),
+            largeur=zone.width(),
+            taille_max=18,
+            taille_min=9,
         )
-
-        couleur_texte = QColor("#F2ECD7")
-
-        painter.setPen(couleur_texte)
-
-        painter.drawText(
-            rect_plaque.adjusted(
-                32,
-                0,
-                -32,
-                0,
-            ),
-            Qt.AlignmentFlag.AlignCenter,
-            self.texte,
-        )
+        painter.setPen(QColor(0, 0, 0, 110))
+        painter.drawText(zone.translated(0, 1.2), Qt.AlignmentFlag.AlignCenter, texte)
+        painter.setPen(QColor("#F2ECD7"))
+        painter.drawText(zone, Qt.AlignmentFlag.AlignCenter, texte)

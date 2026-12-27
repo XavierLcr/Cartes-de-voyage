@@ -8,8 +8,10 @@
 # 0 -- Initialisation ----------------------------------------------------------
 
 
-from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import QSpinBox
+from PyQt6.QtCore import QPointF, QRectF, Qt
+from PyQt6.QtGui import QColor, QPainter, QPolygonF
+from PyQt6.QtWidgets import QSpinBox, QStyle, QStyleOptionSpinBox
+
 
 # 1 -- Classe du sélecteur -----------------------------------------------------
 
@@ -18,12 +20,11 @@ class SpinBoxGare(QSpinBox):
     """
     SpinBox compact inspiré d'un petit compteur de pupitre ferroviaire.
 
-    Le widget reste volontairement discret :
-    - fond métallique clair semi-transparent ;
-    - fine bordure en laiton vieilli ;
-    - chiffres sombres ;
-    - boutons intégrés à droite.
+    Il reprend les matières du bouton principal : plaque émaillée sombre, cadre
+    en laiton et chiffres crème, avec les commandes intégrées à droite.
     """
+
+    LARGEUR_BOUTONS = 20
 
     def __init__(
         self,
@@ -36,126 +37,117 @@ class SpinBoxGare(QSpinBox):
         """Configure la plage, la valeur et l'apparence du compteur."""
         super().__init__(parent)
 
-        self.setRange(
-            minimum,
-            maximum,
-        )
-
+        self.setRange(minimum, maximum)
         self.setSingleStep(pas)
-
         self.setValue(valeur)
 
         # Widget volontairement compact, avec une largeur laissée libre.
-        self.setFixedHeight(30)
-
+        self.setFixedHeight(32)
         self.setAlignment(Qt.AlignmentFlag.AlignCenter)
-
-        self.setButtonSymbols(QSpinBox.ButtonSymbols.UpDownArrows)
-
         self.setAccelerated(True)
 
-        self.setStyleSheet("""
-            /* --------------------------------------------------------------
-            Corps : métal clair semi-transparent
-            -------------------------------------------------------------- */
+        self.setStyleSheet(f"""
+            QSpinBox {{
+                background-color: qlineargradient(
+                    x1: 0, y1: 0, x2: 0, y2: 1,
+                    stop: 0 #2C5047, stop: 0.45 #1F3F39, stop: 1 #122A27
+                );
+                color: #F3E9CD;
 
-            QSpinBox {
-                background-color: rgba(205, 204, 198, 205);
-                color: #343632;
+                border: 2px solid #A47D3B;
+                border-radius: 6px;
 
-                border: 1px solid rgba(132, 122, 103, 175);
-                border-radius: 5px;
-
-                padding-left: 5px;
-                padding-right: 15px;
+                padding-left: 10px;
+                padding-right: {self.LARGEUR_BOUTONS}px;
 
                 font-size: 12px;
                 font-weight: 600;
 
-                selection-background-color: rgba(150, 137, 108, 190);
+                selection-background-color: #A47D3B;
                 selection-color: #FFFFFF;
-            }
+            }}
 
-            /* --------------------------------------------------------------
-            Survol
-            -------------------------------------------------------------- */
+            QSpinBox:hover, QSpinBox:focus {{
+                border-color: #D0A450;
+            }}
 
-            QSpinBox:hover {
-                background-color: rgba(218, 216, 207, 220);
-                border-color: rgba(151, 133, 99, 190);
-            }
+            QSpinBox::up-button, QSpinBox::down-button {{
+                subcontrol-origin: padding;
+                width: {self.LARGEUR_BOUTONS}px;
+                background-color: rgba(255, 255, 255, 14);
+                border-left: 1px solid rgba(208, 164, 80, 120);
+            }}
 
-            /* --------------------------------------------------------------
-            Focus
-            -------------------------------------------------------------- */
-
-            QSpinBox:focus {
-                background-color: rgba(214, 212, 203, 225);
-                border-color: rgba(164, 142, 101, 205);
-            }
-
-            /* --------------------------------------------------------------
-            Boutons
-            -------------------------------------------------------------- */
-
-            QSpinBox::up-button,
-            QSpinBox::down-button {
-                subcontrol-origin: border;
-
-                width: 14px;
-
-                background-color: rgba(165, 165, 158, 145);
-                border-left: 1px solid rgba(120, 113, 99, 135);
-            }
-
-            QSpinBox::up-button {
+            QSpinBox::up-button {{
                 subcontrol-position: top right;
-
                 border-top-right-radius: 4px;
-                border-bottom: 1px solid rgba(100, 100, 94, 90);
-            }
+                border-bottom: 1px solid rgba(208, 164, 80, 80);
+            }}
 
-            QSpinBox::down-button {
+            QSpinBox::down-button {{
                 subcontrol-position: bottom right;
-
                 border-bottom-right-radius: 4px;
-                border-top: 1px solid rgba(235, 233, 223, 90);
-            }
+            }}
 
-            /* --------------------------------------------------------------
-            Survol des commandes
-            -------------------------------------------------------------- */
+            QSpinBox::up-button:hover, QSpinBox::down-button:hover {{
+                background-color: rgba(208, 164, 80, 90);
+            }}
 
-            QSpinBox::up-button:hover,
-            QSpinBox::down-button:hover {
-                background-color: rgba(180, 178, 169, 180);
-            }
+            QSpinBox::up-button:pressed, QSpinBox::down-button:pressed {{
+                background-color: rgba(208, 164, 80, 150);
+            }}
 
-            QSpinBox::up-button:pressed,
-            QSpinBox::down-button:pressed {
-                background-color: rgba(145, 145, 139, 180);
-            }
+            /* Les flèches sont tracées dans paintEvent. */
+            QSpinBox::up-arrow, QSpinBox::down-arrow {{
+                width: 0px;
+                height: 0px;
+            }}
 
-            /* --------------------------------------------------------------
-            Flèches
-            -------------------------------------------------------------- */
-
-            QSpinBox::up-arrow,
-            QSpinBox::down-arrow {
-                width: 7px;
-                height: 7px;
-            }
-
-            /* --------------------------------------------------------------
-            Désactivé
-            -------------------------------------------------------------- */
-
-            QSpinBox:disabled {
-                background-color: rgba(190, 190, 184, 130);
-                color: rgba(70, 70, 66, 140);
-                border-color: rgba(120, 115, 105, 100);
-            }
+            QSpinBox:disabled {{
+                color: rgba(243, 233, 205, 120);
+                border-color: #6B5630;
+            }}
         """)
+
+    # --------------------------------------------------------------------------
+    # Flèches
+    # --------------------------------------------------------------------------
+
+    def paintEvent(self, event):
+        """Ajoute les flèches, que Qt ne dessine plus sur un bouton stylisé."""
+
+        super().paintEvent(event)
+
+        option = QStyleOptionSpinBox()
+        self.initStyleOption(option)
+
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        painter.setPen(Qt.PenStyle.NoPen)
+
+        etapes = QSpinBox.StepEnabledFlag
+        for zone, sens, etape in (
+            (QStyle.SubControl.SC_SpinBoxUp, -1, etapes.StepUpEnabled),
+            (QStyle.SubControl.SC_SpinBoxDown, 1, etapes.StepDownEnabled),
+        ):
+            centre = QRectF(
+                self.style().subControlRect(
+                    QStyle.ComplexControl.CC_SpinBox, option, zone, self
+                )
+            ).center()
+
+            # Flèche estompée lorsque la valeur limite est atteinte
+            possible = self.isEnabled() and etape in self.stepEnabled()
+            painter.setBrush(QColor(243, 233, 205, 235 if possible else 80))
+            painter.drawPolygon(
+                QPolygonF(
+                    [
+                        centre + QPointF(-4, -2 * sens),
+                        centre + QPointF(4, -2 * sens),
+                        centre + QPointF(0, 2.6 * sens),
+                    ]
+                )
+            )
 
     # --------------------------------------------------------------------------
     # Molette

@@ -8,31 +8,21 @@
 # 0 -- Initialisation ----------------------------------------------------------
 
 
-from PyQt6.QtCore import (
-    Qt,
-    QRectF,
-    QPointF,
-    QVariantAnimation,
-    QEasingCurve,
+from PyQt6.QtCore import QEasingCurve, QPointF, QRectF, Qt, QVariantAnimation
+from PyQt6.QtGui import QColor, QPainter, QPen, QRadialGradient
+from PyQt6.QtWidgets import QPushButton, QSizePolicy
+
+from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import _QColor_avec_alpha
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_3.onglet_4_3_8_dessin import (
+    RIVET_LAITON,
+    ajuster_texte,
+    degrade_vertical,
+    dessiner_ombre,
+    dessiner_reflet,
+    dessiner_rivet,
+    police_titre,
 )
 
-from PyQt6.QtGui import (
-    QColor,
-    QFont,
-    QLinearGradient,
-    QPainter,
-    QPen,
-    QRadialGradient,
-)
-
-from PyQt6.QtWidgets import (
-    QPushButton,
-    QSizePolicy,
-)
-
-from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import (
-    _trouver_police_disponible,
-)
 
 # 1 -- Bouton de recommandation ------------------------------------------------
 
@@ -41,59 +31,37 @@ class BoutonRecommandation(QPushButton):
     """
     Bouton inspiré des commandes anciennes de gare :
     cadre en laiton, plaque émaillée sombre et léger relief.
+
+    Deux feux encadrent le libellé et suivent le train du décor : rouges à
+    quai, orange au survol, verts pendant le calcul, lorsque le train roule et
+    que le bouton est désactivé.
     """
 
-    def __init__(
-        self,
-        fonction_traduction,
-        parent=None,
-    ):
+    FEU_VERT = "#5FD98A"
+    FEU_ORANGE = "#FFB03B"
+    FEU_ROUGE = "#F0604D"
+
+    def __init__(self, fonction_traduction, parent=None):
         """Crée le bouton et son animation de survol."""
         super().__init__(parent)
 
         self.fonction_traduction = fonction_traduction
 
-        self.setMinimumHeight(54)
-        self.setMaximumHeight(64)
-
-        self.setSizePolicy(
-            QSizePolicy.Policy.Expanding,
-            QSizePolicy.Policy.Fixed,
-        )
-
+        self.setFixedHeight(56)
+        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
 
-        self.setFlat(True)
-
         # Le bouton est entièrement dessiné par cette classe.
-        self.setStyleSheet("""
-            QPushButton {
-                background: transparent;
-                border: none;
-                padding: 0px;
-            }
-        """)
-
-        self.police = _trouver_police_disponible(
-            [
-                "CormorantGaramond",
-                "Book Antiqua",
-                "Georgia",
-                "Palatino Linotype",
-                "Segoe UI",
-            ]
+        self.setFlat(True)
+        self.setStyleSheet(
+            "QPushButton { background: transparent; border: none; padding: 0px; }"
         )
 
-        # État graphique
+        # Animation du survol, entre 0 et 1
         self._survol = 0.0
-        self._enfonce = False
-
-        # Animation du survol
         self._animation_survol = QVariantAnimation(self)
-
         self._animation_survol.setDuration(180)
         self._animation_survol.setEasingCurve(QEasingCurve.Type.OutCubic)
-
         self._animation_survol.valueChanged.connect(self._mettre_a_jour_survol)
 
     # --------------------------------------------------------------------------
@@ -102,7 +70,6 @@ class BoutonRecommandation(QPushButton):
 
     def set_langue(self):
         """Actualise le libellé et l'infobulle avec la langue courante."""
-
         self.setText(self.fonction_traduction("bouton_recommandations"))
         self.setToolTip(self.fonction_traduction("recommandation_passeport"))
 
@@ -117,18 +84,10 @@ class BoutonRecommandation(QPushButton):
 
     def _animer_survol(self, destination: float):
         """Lance ou remplace l'animation vers la valeur de survol demandée."""
-
         self._animation_survol.stop()
-
         self._animation_survol.setStartValue(self._survol)
-
         self._animation_survol.setEndValue(destination)
-
         self._animation_survol.start()
-
-    # --------------------------------------------------------------------------
-    # Événements souris
-    # --------------------------------------------------------------------------
 
     def enterEvent(self, event):
         self._animer_survol(1.0)
@@ -138,374 +97,125 @@ class BoutonRecommandation(QPushButton):
         self._animer_survol(0.0)
         super().leaveEvent(event)
 
-    def mousePressEvent(self, event):
-
-        if event.button() == Qt.MouseButton.LeftButton:
-            self._enfonce = True
-            self.update()
-
-        super().mousePressEvent(event)
-
-    def mouseReleaseEvent(self, event):
-
-        self._enfonce = False
-        self.update()
-
-        super().mouseReleaseEvent(event)
-
     # --------------------------------------------------------------------------
     # Dessin
     # --------------------------------------------------------------------------
 
     def paintEvent(self, event):
-        """Dessine le bouton en tenant compte de son survol et de son appui."""
+        """Dessine le bouton selon son survol, son appui et son activation."""
 
         painter = QPainter(self)
-
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        painter.setRenderHint(QPainter.RenderHint.TextAntialiasing)
 
-        w = self.width()
-        h = self.height()
+        # isDown() couvre la souris comme la barre d'espace.
+        enfonce = self.isDown()
+        actif = self.isEnabled()
+        survol = self._survol if actif else 0.0
 
-        decalage_appui = 2 if self._enfonce else 0
-
-        rect_exterieur = QRectF(
-            4,
-            4 + decalage_appui,
-            w - 8,
-            h - 10,
-        )
-
-        # ----------------------------------------------------------------------
-        # Ombre
-        # ----------------------------------------------------------------------
-
-        if not self._enfonce:
-
-            rect_ombre = QRectF(rect_exterieur)
-
-            rect_ombre.translate(
-                0,
-                4,
-            )
-
-            ombre = QColor("#000000")
-            ombre.setAlpha(65)
-
-            painter.setPen(Qt.PenStyle.NoPen)
-
-            painter.setBrush(ombre)
-
-            painter.drawRoundedRect(
-                rect_ombre,
-                8,
-                8,
-            )
-
-        # ----------------------------------------------------------------------
-        # Cadre en laiton
-        # ----------------------------------------------------------------------
-
-        couleur_claire = QColor(
-            188 + int(25 * self._survol),
-            145 + int(22 * self._survol),
-            69 + int(15 * self._survol),
-        )
-
-        couleur_milieu = QColor(
-            133 + int(18 * self._survol),
-            94 + int(15 * self._survol),
-            38,
-        )
-
-        couleur_sombre = QColor(
-            75,
-            49,
-            19,
-        )
-
-        degrade_laiton = QLinearGradient(
-            rect_exterieur.topLeft(),
-            rect_exterieur.bottomLeft(),
-        )
-
-        degrade_laiton.setColorAt(
-            0.00,
-            couleur_claire,
-        )
-
-        degrade_laiton.setColorAt(
-            0.22,
-            couleur_milieu,
-        )
-
-        degrade_laiton.setColorAt(
-            0.50,
-            QColor("#D0A450"),
-        )
-
-        degrade_laiton.setColorAt(
-            0.78,
-            couleur_milieu,
-        )
-
-        degrade_laiton.setColorAt(
-            1.00,
-            couleur_sombre,
-        )
-
-        painter.setBrush(degrade_laiton)
-
-        painter.setPen(
-            QPen(
-                QColor("#533819"),
-                1.2,
-            )
-        )
-
-        painter.drawRoundedRect(
-            rect_exterieur,
-            8,
-            8,
-        )
-
-        # ----------------------------------------------------------------------
-        # Plaque émaillée centrale
-        # ----------------------------------------------------------------------
-
-        rect_plaque = rect_exterieur.adjusted(
-            7,
-            6,
-            -7,
-            -6,
-        )
-
-        degrade_plaque = QLinearGradient(
-            rect_plaque.topLeft(),
-            rect_plaque.bottomLeft(),
-        )
-
-        if self._enfonce:
-
-            degrade_plaque.setColorAt(
-                0.0,
-                QColor("#182D29"),
-            )
-
-            degrade_plaque.setColorAt(
-                1.0,
-                QColor("#0D1E1C"),
-            )
-
+        cadre = QRectF(4, 4, self.width() - 8, self.height() - 10)
+        if enfonce:
+            cadre.translate(0, 2)
         else:
+            dessiner_ombre(painter, cadre, rayon=8, diffusion=4, decalage=2.5, alpha=90)
 
-            degrade_plaque.setColorAt(
-                0.0,
-                QColor("#294942"),
-            )
-
-            degrade_plaque.setColorAt(
-                0.45,
-                QColor("#1D3A35"),
-            )
-
-            degrade_plaque.setColorAt(
-                1.0,
-                QColor("#122A27"),
-            )
-
-        painter.setBrush(degrade_plaque)
-
-        painter.setPen(
-            QPen(
-                QColor("#10221F"),
-                1.0,
+        # Cadre en laiton
+        painter.setPen(QPen(QColor("#533819"), 1.2))
+        clarte = round(100 + 14 * survol)
+        painter.setBrush(
+            degrade_vertical(
+                cadre,
+                (0.00, QColor("#C89B4C").lighter(clarte)),
+                (0.22, QColor("#855E26").lighter(clarte)),
+                (0.50, QColor("#D0A450").lighter(clarte)),
+                (0.78, QColor("#855E26").lighter(clarte)),
+                (1.00, "#4B3113"),
             )
         )
+        painter.drawRoundedRect(cadre, 8, 8)
 
-        painter.drawRoundedRect(
-            rect_plaque,
-            5,
-            5,
+        # Plaque émaillée centrale
+        plaque = cadre.adjusted(7, 6, -7, -6)
+        painter.setPen(QPen(QColor("#10221F"), 1.0))
+        painter.setBrush(
+            degrade_vertical(plaque, (0.0, "#182D29"), (1.0, "#0D1E1C"))
+            if enfonce or not actif
+            else degrade_vertical(
+                plaque, (0.0, "#2C5047"), (0.45, "#1F3F39"), (1.0, "#122A27")
+            )
+        )
+        painter.drawRoundedRect(plaque, 5, 5)
+        dessiner_reflet(
+            painter, plaque.adjusted(2, 2, -2, -2), 4, alpha=round(22 + 22 * survol)
         )
 
-        # ----------------------------------------------------------------------
-        # Reflet sur l'émail
-        # ----------------------------------------------------------------------
+        # Filet intérieur, plus marqué au survol ou au clavier
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        painter.setPen(QPen(QColor(208, 164, 80, round(75 + 110 * survol)), 0.9))
+        painter.drawRoundedRect(plaque.adjusted(4, 4, -4, -4), 3, 3)
 
-        couleur_reflet = QColor("#FFFFFF")
+        # Vis du cadre et feux
+        for x in (cadre.left() + 3.7, cadre.right() - 3.7):
+            dessiner_rivet(
+                painter, QPointF(x, cadre.center().y()), 2.2, RIVET_LAITON, fente=True
+            )
+        for x in (plaque.left() + 21, plaque.right() - 21):
+            self._dessiner_feu(
+                painter,
+                QPointF(x, plaque.center().y()),
+                self._couleur_feu(),
+                intensite=0.65 + 0.35 * survol if actif else 1.0,
+            )
 
-        couleur_reflet.setAlpha(int(20 + 20 * self._survol))
+        # Libellé gravé ; pendant le calcul, l'annonce de départ le remplace.
+        zone = plaque.adjusted(40, 0, -40, 0)
+        texte = ajuster_texte(
+            painter,
+            texte=(
+                self.text()
+                if actif
+                else self.fonction_traduction("recommandation_passeport")
+            ),
+            famille=police_titre(),
+            largeur=zone.width(),
+            taille_max=13,
+            taille_min=8,
+        )
+        painter.setPen(QColor(0, 0, 0, 110))
+        painter.drawText(zone.translated(0, 1), Qt.AlignmentFlag.AlignCenter, texte)
+        painter.setPen(QColor("#D7C9A7" if enfonce else "#F3E9CD"))
+        painter.drawText(zone, Qt.AlignmentFlag.AlignCenter, texte)
 
-        reflet = QLinearGradient(
-            rect_plaque.topLeft(),
-            rect_plaque.bottomLeft(),
+    def _couleur_feu(self) -> QColor:
+        """Couleur des feux, avec un fondu du rouge à l'orange au survol."""
+
+        if not self.isEnabled():
+            return QColor(self.FEU_VERT)
+
+        rouge, orange = QColor(self.FEU_ROUGE), QColor(self.FEU_ORANGE)
+        return QColor(
+            *(
+                round(r + (o - r) * self._survol)
+                for r, o in zip(rouge.getRgb()[:3], orange.getRgb()[:3])
+            )
         )
 
-        transparent = QColor("#FFFFFF")
-        transparent.setAlpha(0)
+    @staticmethod
+    def _dessiner_feu(
+        painter: QPainter, centre: QPointF, couleur: QColor, intensite: float
+    ):
+        """Dessine un feu ferroviaire allumé et son halo."""
 
-        reflet.setColorAt(
-            0.0,
-            couleur_reflet,
-        )
-
-        reflet.setColorAt(
-            0.35,
-            transparent,
-        )
-
-        reflet.setColorAt(
-            1.0,
-            transparent,
-        )
-
+        halo = QRadialGradient(centre, 15)
+        halo.setColorAt(0.0, _QColor_avec_alpha(couleur, round(130 * intensite)))
+        halo.setColorAt(1.0, _QColor_avec_alpha(couleur, 0))
         painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(halo)
+        painter.drawEllipse(centre, 15, 15)
 
-        painter.setBrush(reflet)
-
-        painter.drawRoundedRect(
-            rect_plaque.adjusted(
-                2,
-                2,
-                -2,
-                -2,
-            ),
-            4,
-            4,
-        )
-
-        # ----------------------------------------------------------------------
-        # Rivets
-        # ----------------------------------------------------------------------
-
-        rayon_rivet = max(
-            2.0,
-            h * 0.045,
-        )
-
-        positions_rivets = (
-            QPointF(
-                rect_exterieur.left() + 11,
-                rect_exterieur.center().y(),
-            ),
-            QPointF(
-                rect_exterieur.right() - 11,
-                rect_exterieur.center().y(),
-            ),
-        )
-
-        for centre in positions_rivets:
-
-            degrade_rivet = QRadialGradient(
-                centre,
-                rayon_rivet,
-                QPointF(
-                    centre.x() - rayon_rivet * 0.3,
-                    centre.y() - rayon_rivet * 0.3,
-                ),
-            )
-
-            degrade_rivet.setColorAt(
-                0.0,
-                QColor("#F0D58E"),
-            )
-
-            degrade_rivet.setColorAt(
-                0.45,
-                QColor("#B0863F"),
-            )
-
-            degrade_rivet.setColorAt(
-                1.0,
-                QColor("#624318"),
-            )
-
-            painter.setBrush(degrade_rivet)
-
-            painter.setPen(
-                QPen(
-                    QColor("#4B3215"),
-                    0.7,
-                )
-            )
-
-            painter.drawEllipse(
-                centre,
-                rayon_rivet,
-                rayon_rivet,
-            )
-
-            # Fente de vis
-            painter.setPen(
-                QPen(
-                    QColor("#58411F"),
-                    0.7,
-                )
-            )
-
-            painter.drawLine(
-                QPointF(
-                    centre.x() - rayon_rivet * 0.45,
-                    centre.y(),
-                ),
-                QPointF(
-                    centre.x() + rayon_rivet * 0.45,
-                    centre.y(),
-                ),
-            )
-
-        # ----------------------------------------------------------------------
-        # Texte
-        # ----------------------------------------------------------------------
-
-        taille_police = max(
-            10,
-            int(h * 0.24),
-        )
-
-        painter.setFont(
-            QFont(
-                self.police,
-                taille_police,
-                QFont.Weight.DemiBold,
-            )
-        )
-
-        # Zone de texte commune à l'ombre gravée et au libellé principal.
-        rect_texte = rect_plaque.adjusted(
-            22,
-            0,
-            -22,
-            0,
-        )
-
-        # Petite ombre gravée
-        couleur_ombre_texte = QColor("#000000")
-        couleur_ombre_texte.setAlpha(90)
-
-        painter.setPen(couleur_ombre_texte)
-
-        painter.drawText(
-            rect_texte.translated(
-                0,
-                1,
-            ),
-            Qt.AlignmentFlag.AlignCenter,
-            self.text(),
-        )
-
-        # Texte crème
-        couleur_texte = QColor("#EFE4C6")
-
-        if self._enfonce:
-            couleur_texte = QColor("#D7C9A7")
-
-        painter.setPen(couleur_texte)
-
-        painter.drawText(
-            rect_texte,
-            Qt.AlignmentFlag.AlignCenter,
-            self.text(),
-        )
+        optique = QRadialGradient(centre, 5.2, centre - QPointF(1.5, 1.5))
+        optique.setColorAt(0.0, couleur.lighter(150))
+        optique.setColorAt(0.5, couleur)
+        optique.setColorAt(1.0, couleur.darker(190))
+        painter.setPen(QPen(QColor("#A47D3B"), 1.3))
+        painter.setBrush(optique)
+        painter.drawEllipse(centre, 5.2, 5.2)

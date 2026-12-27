@@ -8,28 +8,24 @@
 # 0 -- Initialisation ----------------------------------------------------------
 
 
+import math
 import random
 
-from PyQt6.QtWidgets import (
-    QWidget,
-    QGraphicsDropShadowEffect,
-    QSizePolicy,
+from PyQt6.QtCore import QPointF, QRectF, Qt, QVariantAnimation
+from PyQt6.QtGui import QColor, QFont, QPainter, QPen, QPixmap
+from PyQt6.QtWidgets import QSizePolicy, QWidget
+
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_3.onglet_4_3_8_dessin import (
+    ajuster_texte,
+    degrade_vertical,
+    dessiner_affiche,
+    dessiner_ombre,
+    dessiner_rivet,
+    image_icone_pays,
+    police_technique,
+    police_titre,
 )
 
-from PyQt6.QtCore import Qt, QRectF, QPointF
-
-from PyQt6.QtGui import (
-    QPainter,
-    QColor,
-    QPen,
-    QFont,
-    QLinearGradient,
-    QRadialGradient,
-)
-
-from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import (
-    _trouver_police_disponible,
-)
 
 # 1 -- Classe de recommandations par pays --------------------------------------
 
@@ -38,9 +34,27 @@ class CarteRecommandationPays(QWidget):
     """
     Petit tableau mécanique de gare regroupant les recommandations d'un pays.
 
-    Le pays est affiché dans un bandeau supérieur discret et chaque région
-    apparaît sur un volet mécanique compact avec un numéro de voie et un statut.
+    Une affiche de voyage illustre le pays à gauche. À droite, son nom figure
+    dans un bandeau et chaque région apparaît sur un volet mécanique, avec un
+    numéro de voie et un statut. Les volets basculent l'un après l'autre
+    lorsque le tableau devient visible pour la première fois.
     """
+
+    # Dimensions, en pixels
+    MARGE = 5
+    EPAISSEUR_CADRE = 4
+    ESPACE_INTERIEUR = 5
+    HAUTEUR_ENTETE = 36
+    HAUTEUR_LIGNE = 30
+    ESPACEMENT_LIGNE = 3
+    COTE_AFFICHE_MAX = 104
+
+    # Bascule des volets, en millisecondes
+    DUREE_BASCULE = 380
+    DECALAGE_BASCULE = 130
+
+    N_VOIES = 12
+    STATUTS = ("onglet_4_3_decouvrir", "onglet_4_3_explorer")
 
     def __init__(
         self,
@@ -50,6 +64,7 @@ class CarteRecommandationPays(QWidget):
         regions: list[str],
         parent=None,
         fonction_dessin_icone=None,
+        animer: bool = True,
     ):
         """Crée la carte d'un pays et ses dimensions selon son nombre de régions."""
         super().__init__(parent)
@@ -58,828 +73,408 @@ class CarteRecommandationPays(QWidget):
         self.emoji = emoji
         self.regions = regions
         self.fonction_traduction = fonction_traduction
-        self.graine = random.random()
         self.fonction_dessin_icone = fonction_dessin_icone
 
-        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
+        self.voies, self.statuts = self._attribuer_voies_et_statuts(regions)
 
-        self.setSizePolicy(
-            QSizePolicy.Policy.Expanding,
-            QSizePolicy.Policy.Fixed,
+        # Partie immobile du tableau (cadre, affiche, bandeau)
+        self._fond: QPixmap | None = None
+        self._clef_fond = None
+
+        # Hauteur fixe : elle ne dépend que du nombre de régions.
+        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        self.setFixedHeight(
+            2 * (self.MARGE + self.EPAISSEUR_CADRE + self.ESPACE_INTERIEUR)
+            + self.HAUTEUR_ENTETE
+            + max(1, len(regions)) * (self.HAUTEUR_LIGNE + self.ESPACEMENT_LIGNE)
         )
 
-        self.police_principale = _trouver_police_disponible(
-            [
-                "Century Gothic",
-                "Segoe UI",
-                "Arial",
-                "Quicksand",
-            ]
+        # Bascule des volets, déclenchée par le premier affichage
+        duree = self.DUREE_BASCULE + self.DECALAGE_BASCULE * len(regions)
+        self._temps = 0 if animer else duree
+        self._animation = QVariantAnimation(self)
+        self._animation.setStartValue(0)
+        self._animation.setEndValue(duree)
+        self._animation.setDuration(duree)
+        self._animation.valueChanged.connect(self._avancer_bascule)
+        self._a_animer = animer
+
+    @classmethod
+    def _attribuer_voies_et_statuts(cls, regions: list[str]):
+        """Attribue à chaque région une voie et un statut décoratifs.
+
+        Le tirage dépend uniquement du nom des régions : une même suggestion
+        garde sa voie d'un affichage à l'autre. Les voies d'un même tableau
+        sont toutes différentes, dans la limite des voies disponibles.
+        """
+        voies, statuts = [], []
+        for region in regions:
+            alea = random.Random(region)
+            libres = [v for v in range(1, cls.N_VOIES + 1) if v not in voies]
+            voies.append(alea.choice(libres or range(1, cls.N_VOIES + 1)))
+            statuts.append(alea.choice(cls.STATUTS))
+        return voies, statuts
+
+    # --------------------------------------------------------------------------
+    # Animation
+    # --------------------------------------------------------------------------
+
+    def _avancer_bascule(self, temps: int):
+        """Mémorise l'avancement de la bascule et redessine les volets."""
+        self._temps = temps
+        self.update()
+
+    def _avancement_ligne(self, numero: int) -> float:
+        """Avancement entre 0 et 1 de la bascule d'une ligne."""
+        ecoule = self._temps - numero * self.DECALAGE_BASCULE
+        return max(0.0, min(1.0, ecoule / self.DUREE_BASCULE))
+
+    # --------------------------------------------------------------------------
+    # Géométrie
+    # --------------------------------------------------------------------------
+
+    def _rect_cadre(self) -> QRectF:
+        """Contour extérieur du tableau, sans son ombre."""
+        m = self.MARGE
+        return QRectF(m, m - 1, self.width() - 2 * m, self.height() - 2 * m)
+
+    def _rects_contenu(self) -> tuple[QRectF, QRectF]:
+        """Sépare l'intérieur du cadre entre l'affiche et le tableau."""
+
+        retrait = self.EPAISSEUR_CADRE + self.ESPACE_INTERIEUR
+        interieur = self._rect_cadre().adjusted(retrait, retrait, -retrait, -retrait)
+
+        # Colonne de même largeur pour tous les pays : les tableaux empilés
+        # restent alignés, quel que soit leur nombre de lignes.
+        colonne = max(62.0, min(self.COTE_AFFICHE_MAX, interieur.width() * 0.16))
+        cote = min(colonne, interieur.height() - self.ESPACEMENT_LIGNE)
+
+        affiche = QRectF(0, 0, cote, cote)
+        affiche.moveCenter(
+            QPointF(interieur.left() + colonne / 2, interieur.center().y() - 1)
         )
+        tableau = interieur.adjusted(colonne + 8, 0, 0, 0)
+        return affiche, tableau
 
-        self.police_pays = _trouver_police_disponible(
-            [
-                "CormorantGaramond",
-                "Book Antiqua",
-                "Georgia",
-                "Palatino Linotype",
-            ]
-        )
+    def _colonnes(self, rect: QRectF) -> dict[str, QRectF]:
+        """Découpe une ligne en colonnes, à l'identique pour le bandeau."""
 
-        # Dimensions compactes
-        self.hauteur_entete = 34
-        self.hauteur_ligne = 30
-        self.espacement_ligne = 3
+        numero = min(38.0, rect.width() * 0.08)
+        voie = min(58.0, rect.width() * 0.12)
+        statut = min(118.0, rect.width() * 0.25)
 
-        hauteur = (
-            16
-            + self.hauteur_entete
-            + max(1, len(self.regions)) * (self.hauteur_ligne + self.espacement_ligne)
-            + 8
-        )
+        def colonne(gauche: float, largeur: float) -> QRectF:
+            return QRectF(gauche, rect.top(), largeur, rect.height())
 
-        self.setMinimumHeight(hauteur)
-        self.setMaximumHeight(hauteur)
-
-        # Ombre discrète
-        self._ombre_effet = QGraphicsDropShadowEffect(self)
-
-        self._ombre_effet.setBlurRadius(14)
-        self._ombre_effet.setOffset(0, 3)
-
-        couleur_ombre = QColor("#000000")
-        couleur_ombre.setAlpha(70)
-
-        self._ombre_effet.setColor(couleur_ombre)
-
-        self.setGraphicsEffect(self._ombre_effet)
+        return {
+            "numero": colonne(rect.left(), numero),
+            "region": colonne(
+                rect.left() + numero + 10, rect.width() - numero - voie - statut - 18
+            ),
+            "voie": colonne(rect.right() - statut - voie, voie),
+            "statut": colonne(rect.right() - statut, statut),
+        }
 
     # --------------------------------------------------------------------------
     # Dessin principal
     # --------------------------------------------------------------------------
 
     def paintEvent(self, event):
-        """Dessine le cadre, l'en-tête, les destinations et les rivets."""
+        """Dessine la partie immobile, puis les volets des destinations."""
 
         painter = QPainter(self)
-
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        painter.setRenderHint(QPainter.RenderHint.TextAntialiasing)
 
-        rect = QRectF(
-            5,
-            4,
-            self.width() - 10,
-            self.height() - 8,
+        echelle = self.devicePixelRatioF()
+        if self._clef_fond != (self.width(), echelle):
+            self._fond = self._creer_fond(echelle)
+            self._clef_fond = (self.width(), echelle)
+
+        painter.drawPixmap(QPointF(0, 0), self._fond)
+
+        _, tableau = self._rects_contenu()
+        y = tableau.top() + self.HAUTEUR_ENTETE + self.ESPACEMENT_LIGNE
+
+        for i in range(len(self.regions)):
+            self._dessiner_volet(
+                painter,
+                QRectF(tableau.left(), y, tableau.width(), self.HAUTEUR_LIGNE),
+                numero=i,
+                avancement=self._avancement_ligne(i),
+            )
+            y += self.HAUTEUR_LIGNE + self.ESPACEMENT_LIGNE
+
+        if self._a_animer:
+            self._a_animer = False
+            self._animation.start()
+
+    def _creer_fond(self, echelle: float) -> QPixmap:
+        """Dessine une fois pour toutes le cadre, l'affiche et le bandeau."""
+
+        fond = QPixmap(
+            math.ceil(self.width() * echelle), math.ceil(self.height() * echelle)
+        )
+        fond.setDevicePixelRatio(echelle)
+        fond.fill(Qt.GlobalColor.transparent)
+
+        painter = QPainter(fond)
+        painter.setRenderHints(
+            QPainter.RenderHint.Antialiasing | QPainter.RenderHint.SmoothPixmapTransform
         )
 
-        # ----------------------------------------------------------------------
-        # Fin cadre métallique
-        # ----------------------------------------------------------------------
+        # Cadre métallique
+        cadre = self._rect_cadre()
+        dessiner_ombre(painter, cadre, rayon=5, diffusion=4, decalage=2, alpha=95)
 
-        degrade_cadre = QLinearGradient(
-            rect.topLeft(),
-            rect.bottomLeft(),
-        )
-
-        degrade_cadre.setColorAt(
-            0.0,
-            QColor("#616466"),
-        )
-        degrade_cadre.setColorAt(
-            0.35,
-            QColor("#393C3D"),
-        )
-        degrade_cadre.setColorAt(
-            1.0,
-            QColor("#252728"),
-        )
-
-        painter.setPen(
-            QPen(
-                QColor("#1D1E1F"),
-                0.9,
+        painter.setPen(QPen(QColor("#1D1E1F"), 0.9))
+        painter.setBrush(
+            degrade_vertical(
+                cadre, (0.0, "#6B6F71"), (0.35, "#3E4243"), (1.0, "#252728")
             )
         )
+        painter.drawRoundedRect(cadre, 5, 5)
 
-        painter.setBrush(degrade_cadre)
-
-        painter.drawRoundedRect(
-            rect,
-            5,
-            5,
-        )
-
-        # ----------------------------------------------------------------------
         # Surface intérieure
-        # ----------------------------------------------------------------------
-
-        rect_tableau = rect.adjusted(
-            4,
-            4,
-            -4,
-            -4,
-        )
-
-        painter.setPen(
-            QPen(
-                QColor("#0C0D0D"),
-                0.8,
-            )
-        )
-
+        e = self.EPAISSEUR_CADRE
+        painter.setPen(QPen(QColor("#0C0D0D"), 0.8))
         painter.setBrush(QColor("#121414"))
+        painter.drawRoundedRect(cadre.adjusted(e, e, -e, -e), 3, 3)
 
-        painter.drawRoundedRect(
-            rect_tableau,
-            3,
-            3,
-        )
+        # Affiche du pays
+        affiche, tableau = self._rects_contenu()
+        image = None
+        if self.fonction_dessin_icone is not None:
+            image = image_icone_pays(
+                self.fonction_dessin_icone, round(affiche.width()), echelle, sepia=True
+            )
+        dessiner_affiche(painter, affiche, image=image, emoji=self.emoji)
 
-        # ----------------------------------------------------------------------
-        # En-tête
-        # ----------------------------------------------------------------------
-
-        rect_pays = QRectF(
-            rect_tableau.left() + 4,
-            rect_tableau.top() + 3,
-            rect_tableau.width() - 8,
-            self.hauteur_entete,
-        )
-
+        # Bandeau du pays
         self._dessiner_entete(
             painter,
-            rect_pays,
+            QRectF(tableau.left(), tableau.top(), tableau.width(), self.HAUTEUR_ENTETE),
         )
 
-        # ----------------------------------------------------------------------
-        # Destinations
-        # ----------------------------------------------------------------------
-
-        y = rect_pays.bottom() + 3
-
-        for numero, region in enumerate(
-            self.regions,
-            start=1,
-        ):
-
-            rect_ligne = QRectF(
-                rect_tableau.left() + 5,
-                y,
-                rect_tableau.width() - 10,
-                self.hauteur_ligne,
-            )
-
-            self._dessiner_destination(
-                painter=painter,
-                rect=rect_ligne,
-                numero=numero,
-                region=region,
-            )
-
-            y += self.hauteur_ligne + self.espacement_ligne
-
-        # ----------------------------------------------------------------------
         # Rivets
-        # ----------------------------------------------------------------------
+        for x in (cadre.left() + 5, cadre.right() - 5):
+            for y in (cadre.top() + 5, cadre.bottom() - 5):
+                dessiner_rivet(painter, QPointF(x, y), 1.9)
 
-        self._dessiner_rivets(
-            painter,
-            rect,
-        )
+        painter.end()
+        return fond
 
     # --------------------------------------------------------------------------
-    # En-tête
+    # Bandeau du pays
     # --------------------------------------------------------------------------
 
-    def _dessiner_entete(
-        self,
-        painter: QPainter,
-        rect: QRectF,
-    ):
+    def _dessiner_entete(self, painter: QPainter, rect: QRectF):
         """Dessine le bandeau du pays et les titres des colonnes."""
 
-        degrade = QLinearGradient(
-            rect.topLeft(),
-            rect.bottomLeft(),
-        )
+        painter.setBrush(degrade_vertical(rect, (0.0, "#34433F"), (1.0, "#1F2B29")))
+        painter.setPen(QPen(QColor("#4F5F5A"), 0.7))
+        painter.drawRoundedRect(rect, 2, 2)
 
-        degrade.setColorAt(
-            0.0,
-            QColor("#30383B"),
-        )
-        degrade.setColorAt(
-            1.0,
-            QColor("#202729"),
-        )
-
-        painter.setBrush(degrade)
-
-        painter.setPen(
-            QPen(
-                QColor("#4C5558"),
-                0.7,
-            )
-        )
-
-        painter.drawRoundedRect(
-            rect,
-            2,
-            2,
-        )
-
-        # ----------------------------------------------------------------------
-        # Reflet supérieur
-        # ----------------------------------------------------------------------
-
-        reflet = QColor("#FFFFFF")
-        reflet.setAlpha(18)
-
-        painter.setPen(
-            QPen(
-                reflet,
-                0.7,
-            )
-        )
-
+        # Reflet supérieur et filet en laiton
+        painter.setPen(QPen(QColor(255, 255, 255, 22), 0.7))
         painter.drawLine(
-            QPointF(
-                rect.left() + 4,
-                rect.top() + 1,
-            ),
-            QPointF(
-                rect.right() - 4,
-                rect.top() + 1,
-            ),
+            QPointF(rect.left() + 4, rect.top() + 1),
+            QPointF(rect.right() - 4, rect.top() + 1),
+        )
+        painter.setPen(QPen(QColor("#A47D3B"), 1.1))
+        painter.drawLine(
+            QPointF(rect.left() + 1, rect.bottom() - 0.6),
+            QPointF(rect.right() - 1, rect.bottom() - 0.6),
         )
 
-        # ----------------------------------------------------------------------
-        # Géométrie des colonnes
-        # ----------------------------------------------------------------------
+        colonnes = self._colonnes(rect)
 
-        largeur_statut = min(
-            105,
-            rect.width() * 0.23,
-        )
-
-        largeur_voie = min(
-            48,
-            rect.width() * 0.10,
-        )
-
-        rect_statut = QRectF(
-            rect.right() - largeur_statut - 5,
-            rect.top(),
-            largeur_statut,
-            rect.height(),
-        )
-
-        rect_voie = QRectF(
-            rect_statut.left() - largeur_voie,
-            rect.top(),
-            largeur_voie,
-            rect.height(),
-        )
-
-        # ----------------------------------------------------------------------
         # Pays
-        # ----------------------------------------------------------------------
+        zone_pays = QRectF(rect)
+        zone_pays.setLeft(rect.left() + 12)
+        zone_pays.setRight(colonnes["voie"].left() - 8)
 
-        largeur_icone = 25
-        marge_gauche = 9
-
-        # Illustration du pays
-        if self.fonction_dessin_icone is not None:
-
-            centre_icone = QPointF(
-                rect.left() + marge_gauche + largeur_icone / 2,
-                rect.center().y(),
-            )
-
-            painter.save()
-
-            try:
-                self.fonction_dessin_icone(
-                    painter,
-                    centre_icone,
-                    largeur_icone,
-                )
-
-            finally:
-                painter.restore()
-
-            x_texte = rect.left() + marge_gauche + largeur_icone + 7
-
-        else:
-
-            # Ancien affichage en emoji, en attendant les illustrations
-            x_texte = rect.left() + 10
-
-        painter.setFont(
-            QFont(
-                self.police_pays,
-                max(
-                    10,
-                    int(rect.height() * 0.42),
-                ),
-                QFont.Weight.DemiBold,
-            )
+        texte = ajuster_texte(
+            painter,
+            texte=self.pays_nom,
+            famille=police_titre(),
+            largeur=zone_pays.width(),
+            taille_max=15,
+            taille_min=9,
         )
-
-        painter.setPen(QColor("#E9E2CF"))
-
-        if self.fonction_dessin_icone is not None:
-            texte = self.pays_nom
-        elif self.emoji:
-            texte = f"{self.emoji}  {self.pays_nom}"
-        else:
-            texte = self.pays_nom
-
+        painter.setPen(QColor("#F0E8D2"))
         painter.drawText(
-            QRectF(
-                x_texte,
-                rect.top(),
-                rect_voie.left() - x_texte - 8,
-                rect.height(),
-            ),
-            Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft,
-            texte,
+            zone_pays, Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft, texte
         )
 
-        # ----------------------------------------------------------------------
         # Titres de colonnes
-        # ----------------------------------------------------------------------
+        for clef in ("voie", "statut"):
+            texte = ajuster_texte(
+                painter,
+                texte=self.fonction_traduction(f"onglet_4_3_{clef}").upper(),
+                famille=police_technique(),
+                largeur=colonnes[clef].width() - 4,
+                taille_max=7,
+                taille_min=5,
+                espacement=0.08,
+            )
+            painter.setPen(QColor("#B5B2A4"))
+            painter.drawText(colonnes[clef], Qt.AlignmentFlag.AlignCenter, texte)
 
-        painter.setFont(
-            QFont(
-                self.police_principale,
-                max(
-                    6,
-                    int(rect.height() * 0.20),
-                ),
-                QFont.Weight.DemiBold,
+    # --------------------------------------------------------------------------
+    # Volets mécaniques
+    # --------------------------------------------------------------------------
+
+    def _dessiner_volet(
+        self, painter: QPainter, rect: QRectF, numero: int, avancement: float
+    ):
+        """Dessine un volet, éventuellement en train de basculer.
+
+        Comme sur un vrai tableau à palettes, la moitié supérieure vierge tombe
+        et découvre le haut du texte, puis se rabat en montrant le bas.
+        """
+
+        if avancement >= 1:
+            self._dessiner_palette(painter, rect)
+            self._dessiner_destination(painter, rect, numero)
+            self._dessiner_charniere(painter, rect)
+            return
+
+        y_centre = rect.center().y()
+        haut = QRectF(rect.left(), rect.top(), rect.width(), rect.height() / 2)
+        bas = haut.translated(0, haut.height())
+
+        # Palette vierge, puis moitié haute du texte dès le début de la chute
+        self._dessiner_palette(painter, rect)
+        if avancement > 0:
+            painter.save()
+            painter.setClipRect(haut)
+            self._dessiner_destination(painter, rect, numero)
+            painter.restore()
+
+        # Palette en mouvement, écrasée vers la charnière centrale
+        chute = avancement < 0.5
+        ouverture = abs(math.cos(avancement * math.pi))
+
+        painter.save()
+        painter.translate(0, y_centre)
+        painter.scale(1, max(0.001, ouverture))
+        painter.translate(0, -y_centre)
+        painter.setClipRect(haut if chute else bas)
+
+        self._dessiner_palette(painter, rect)
+        if not chute:
+            self._dessiner_destination(painter, rect, numero)
+
+        # Elle s'assombrit à mesure qu'elle se présente par la tranche.
+        painter.fillRect(rect, QColor(0, 0, 0, round(120 * (1 - ouverture))))
+        painter.restore()
+
+        self._dessiner_charniere(painter, rect)
+
+    @staticmethod
+    def _dessiner_palette(painter: QPainter, rect: QRectF):
+        """Dessine le fond noir mat d'un volet."""
+        painter.setBrush(
+            degrade_vertical(
+                rect,
+                (0.00, "#272929"),
+                (0.48, "#191A1A"),
+                (0.52, "#101111"),
+                (1.00, "#1D1E1E"),
             )
         )
+        painter.setPen(QPen(QColor("#353838"), 0.6))
+        painter.drawRoundedRect(rect, 1.5, 1.5)
 
-        couleur_entete = QColor("#AAA99F")
+        # Fente centrale, sous le texte
+        y = rect.center().y()
+        painter.setPen(QPen(QColor("#050505"), 1.0))
+        painter.drawLine(QPointF(rect.left() + 1, y), QPointF(rect.right() - 1, y))
 
-        painter.setPen(couleur_entete)
+    @staticmethod
+    def _dessiner_charniere(painter: QPainter, rect: QRectF):
+        """Dessine la coupure du texte entre les deux palettes."""
 
-        painter.drawText(
-            rect_voie,
-            Qt.AlignmentFlag.AlignCenter,
-            self.fonction_traduction("onglet_4_3_voie").upper(),
-        )
+        y = rect.center().y()
 
-        painter.drawText(
-            rect_statut,
-            Qt.AlignmentFlag.AlignCenter,
-            self.fonction_traduction("onglet_4_3_statut").upper(),
-        )
+        # Trait fin et translucide, pour ne pas gêner la lecture
+        painter.setPen(QPen(QColor(5, 5, 5, 105), 0.8))
+        painter.drawLine(QPointF(rect.left() + 1, y), QPointF(rect.right() - 1, y))
 
     # --------------------------------------------------------------------------
     # Destination
     # --------------------------------------------------------------------------
 
-    def _dessiner_destination(
-        self,
-        painter: QPainter,
-        rect: QRectF,
-        numero: int,
-        region: str,
-    ):
-        """Dessine une ligne de région avec son numéro, sa voie et son statut."""
+    def _dessiner_destination(self, painter: QPainter, rect: QRectF, numero: int):
+        """Écrit une région avec son numéro, sa voie et son statut."""
 
-        # ----------------------------------------------------------------------
-        # Fond mécanique
-        # ----------------------------------------------------------------------
+        colonnes = self._colonnes(rect)
+        centre = Qt.AlignmentFlag.AlignCenter
 
-        degrade = QLinearGradient(
-            rect.topLeft(),
-            rect.bottomLeft(),
-        )
-
-        degrade.setColorAt(
-            0.00,
-            QColor("#202121"),
-        )
-        degrade.setColorAt(
-            0.45,
-            QColor("#151616"),
-        )
-        degrade.setColorAt(
-            0.49,
-            QColor("#101111"),
-        )
-        degrade.setColorAt(
-            0.51,
-            QColor("#080909"),
-        )
-        degrade.setColorAt(
-            0.55,
-            QColor("#131414"),
-        )
-        degrade.setColorAt(
-            1.00,
-            QColor("#1B1C1C"),
-        )
-
-        painter.setBrush(degrade)
-
-        painter.setPen(
-            QPen(
-                QColor("#313333"),
-                0.6,
-            )
-        )
-
-        painter.drawRoundedRect(
-            rect,
-            1.5,
-            1.5,
-        )
-
-        # ----------------------------------------------------------------------
-        # Fente centrale
-        # ----------------------------------------------------------------------
-
-        y_centre = rect.center().y()
-
-        painter.setPen(
-            QPen(
-                QColor("#050505"),
-                0.9,
-            )
-        )
-
-        painter.drawLine(
-            QPointF(
-                rect.left() + 2,
-                y_centre,
-            ),
-            QPointF(
-                rect.right() - 2,
-                y_centre,
-            ),
-        )
-
-        couleur_reflet = QColor("#FFFFFF")
-        couleur_reflet.setAlpha(10)
-
-        painter.setPen(
-            QPen(
-                couleur_reflet,
-                0.6,
-            )
-        )
-
-        painter.drawLine(
-            QPointF(
-                rect.left() + 2,
-                y_centre - 1,
-            ),
-            QPointF(
-                rect.right() - 2,
-                y_centre - 1,
-            ),
-        )
-
-        # ----------------------------------------------------------------------
-        # Dimensions des colonnes
-        # ----------------------------------------------------------------------
-
-        largeur_numero = min(
-            38,
-            rect.width() * 0.08,
-        )
-
-        largeur_statut = min(
-            105,
-            rect.width() * 0.23,
-        )
-
-        largeur_voie = min(
-            48,
-            rect.width() * 0.10,
-        )
-
-        rect_numero = QRectF(
-            rect.left(),
-            rect.top(),
-            largeur_numero,
-            rect.height(),
-        )
-
-        rect_statut = QRectF(
-            rect.right() - largeur_statut,
-            rect.top(),
-            largeur_statut,
-            rect.height(),
-        )
-
-        rect_voie = QRectF(
-            rect_statut.left() - largeur_voie,
-            rect.top(),
-            largeur_voie,
-            rect.height(),
-        )
-
-        rect_region = QRectF(
-            rect_numero.right() + 10,
-            rect.top() + 1,
-            rect_voie.left() - rect_numero.right() - 18,
-            rect.height() - 2,
-        )
-
-        # ----------------------------------------------------------------------
         # Séparations verticales
-        # ----------------------------------------------------------------------
-
-        couleur_separation = QColor("#555655")
-        couleur_separation.setAlpha(100)
-
-        painter.setPen(
-            QPen(
-                couleur_separation,
-                0.6,
-            )
-        )
-
+        painter.setPen(QPen(QColor(85, 86, 85, 110), 0.6))
         for x in (
-            rect_numero.right(),
-            rect_voie.left(),
-            rect_statut.left(),
+            colonnes["numero"].right(),
+            colonnes["voie"].left(),
+            colonnes["statut"].left(),
         ):
+            painter.drawLine(QPointF(x, rect.top() + 4), QPointF(x, rect.bottom() - 4))
 
-            painter.drawLine(
-                QPointF(
-                    x,
-                    rect.top() + 4,
-                ),
-                QPointF(
-                    x,
-                    rect.bottom() - 4,
-                ),
-            )
+        # Numéro
+        painter.setFont(QFont(police_technique(), 8, QFont.Weight.DemiBold))
+        painter.setPen(QColor("#96937F"))
+        painter.drawText(colonnes["numero"], centre, f"{numero + 1:02d}")
 
-        # ----------------------------------------------------------------------
-        # Numéro de recommandation
-        # ----------------------------------------------------------------------
-
-        painter.setFont(
-            QFont(
-                self.police_principale,
-                max(
-                    7,
-                    int(rect.height() * 0.27),
-                ),
-                QFont.Weight.DemiBold,
-            )
-        )
-
-        painter.setPen(QColor("#888679"))
-
-        painter.drawText(
-            rect_numero,
-            Qt.AlignmentFlag.AlignCenter,
-            str(numero).zfill(2),
-        )
-
-        # ----------------------------------------------------------------------
         # Région
-        # ----------------------------------------------------------------------
-
-        self._dessiner_texte_adaptatif(
-            painter=painter,
-            rect=rect_region,
-            texte=region.upper(),
-            taille_max=max(
-                8,
-                int(rect.height() * 0.34),
-            ),
-            taille_min=max(
-                6,
-                int(rect.height() * 0.22),
-            ),
+        texte = ajuster_texte(
+            painter,
+            texte=self.regions[numero].upper(),
+            famille=police_technique(),
+            largeur=colonnes["region"].width(),
+            taille_max=10,
+            taille_min=6,
+            espacement=0.05,
         )
-
-        # ----------------------------------------------------------------------
-        # Voie
-        # ----------------------------------------------------------------------
-
-        painter.setFont(
-            QFont(
-                self.police_principale,
-                max(
-                    8,
-                    int(rect.height() * 0.30),
-                ),
-                QFont.Weight.Bold,
-            )
-        )
-
-        painter.setPen(QColor("#E3E0D4"))
-
+        painter.setPen(QColor("#F1EDDF"))
         painter.drawText(
-            rect_voie,
-            Qt.AlignmentFlag.AlignCenter,
-            str(random.Random(self.graine * numero).randint(1, 12)),
-        )
-
-        # ----------------------------------------------------------------------
-        # Statut
-        # ----------------------------------------------------------------------
-
-        painter.setFont(
-            QFont(
-                self.police_principale,
-                max(
-                    6,
-                    int(rect.height() * 0.21),
-                ),
-                QFont.Weight.DemiBold,
-            )
-        )
-
-        painter.setPen(QColor("#D5A843"))
-
-        clef_temp = (
-            "onglet_4_3_decouvrir"
-            if random.Random(self.graine).random() < 0.5
-            else "onglet_4_3_explorer"
-        )
-        painter.drawText(
-            rect_statut.adjusted(
-                4,
-                0,
-                -4,
-                0,
-            ),
-            Qt.AlignmentFlag.AlignCenter,
-            self.fonction_traduction(clef_temp).upper(),
-        )
-
-        # ----------------------------------------------------------------------
-        # Petits axes mécaniques
-        # ----------------------------------------------------------------------
-
-        couleur_axe = QColor("#747675")
-        couleur_axe.setAlpha(110)
-
-        painter.setPen(Qt.PenStyle.NoPen)
-
-        painter.setBrush(couleur_axe)
-
-        rayon = 1.2
-
-        for x in (
-            rect.left() + 4,
-            rect.right() - 4,
-        ):
-
-            painter.drawEllipse(
-                QPointF(
-                    x,
-                    y_centre,
-                ),
-                rayon,
-                rayon,
-            )
-
-    # --------------------------------------------------------------------------
-    # Texte adaptatif
-    # --------------------------------------------------------------------------
-
-    def _dessiner_texte_adaptatif(
-        self,
-        painter: QPainter,
-        rect: QRectF,
-        texte: str,
-        taille_max: int,
-        taille_min: int,
-    ):
-        """Réduit la police jusqu'à faire tenir le texte, puis l'élide si besoin."""
-
-        for taille in range(
-            taille_max,
-            taille_min - 1,
-            -1,
-        ):
-
-            police = QFont(
-                self.police_principale,
-                taille,
-                QFont.Weight.DemiBold,
-            )
-
-            police.setLetterSpacing(
-                QFont.SpacingType.AbsoluteSpacing,
-                max(
-                    0.25,
-                    taille * 0.035,
-                ),
-            )
-
-            painter.setFont(police)
-
-            metrics = painter.fontMetrics()
-
-            if metrics.horizontalAdvance(texte) <= rect.width():
-
-                painter.setPen(QColor("#E3E0D4"))
-
-                painter.drawText(
-                    rect,
-                    Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft,
-                    texte,
-                )
-
-                return
-
-        # Dernier recours : élision
-        police = QFont(
-            self.police_principale,
-            taille_min,
-            QFont.Weight.DemiBold,
-        )
-
-        painter.setFont(police)
-
-        metrics = painter.fontMetrics()
-
-        texte = metrics.elidedText(
-            texte,
-            Qt.TextElideMode.ElideRight,
-            int(rect.width()),
-        )
-
-        painter.setPen(QColor("#E3E0D4"))
-
-        painter.drawText(
-            rect,
+            colonnes["region"],
             Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft,
             texte,
         )
 
-    # --------------------------------------------------------------------------
-    # Rivets
-    # --------------------------------------------------------------------------
+        # Voie : petite plaque de quai émaillée bleue
+        plaque = QRectF(0, 0, 25, 19)
+        plaque.moveCenter(colonnes["voie"].center())
+        painter.setPen(QPen(QColor("#D9D3BF"), 0.9))
+        painter.setBrush(degrade_vertical(plaque, (0.0, "#33607F"), (1.0, "#1F4259")))
+        painter.drawRoundedRect(plaque, 2.5, 2.5)
+        painter.setFont(QFont(police_technique(), 8, QFont.Weight.Bold))
+        painter.setPen(QColor("#F6F1E2"))
+        painter.drawText(plaque, centre, str(self.voies[numero]))
 
-    def _dessiner_rivets(
-        self,
-        painter: QPainter,
-        rect: QRectF,
-    ):
-        """Dessine les deux rivets décoratifs du cadre."""
+        # Statut : voyant suivi de son libellé
+        clef = self.statuts[numero]
+        couleur = QColor("#E3B04A" if clef == self.STATUTS[0] else "#86BF8E")
+        zone = colonnes["statut"].adjusted(9, 0, -7, 0)
 
-        positions = (
-            QPointF(
-                rect.left() + 8,
-                rect.top() + 8,
-            ),
-            QPointF(
-                rect.right() - 8,
-                rect.top() + 8,
-            ),
+        painter.setPen(Qt.PenStyle.NoPen)
+        voyant = QPointF(zone.left() + 3, zone.center().y())
+        for rayon, alpha in ((5.0, 40), (3.8, 70), (2.4, 255)):
+            halo = QColor(couleur)
+            halo.setAlpha(alpha)
+            painter.setBrush(halo)
+            painter.drawEllipse(voyant, rayon, rayon)
+
+        zone.setLeft(zone.left() + 11)
+        texte = ajuster_texte(
+            painter,
+            texte=self.fonction_traduction(clef).upper(),
+            famille=police_technique(),
+            largeur=zone.width(),
+            taille_max=7,
+            taille_min=5,
         )
-
-        for centre in positions:
-
-            rayon = 2.0
-
-            degrade = QRadialGradient(
-                centre,
-                rayon,
-                QPointF(
-                    centre.x() - 0.6,
-                    centre.y() - 0.6,
-                ),
-            )
-
-            degrade.setColorAt(
-                0.0,
-                QColor("#B8BAB8"),
-            )
-            degrade.setColorAt(
-                0.5,
-                QColor("#727574"),
-            )
-            degrade.setColorAt(
-                1.0,
-                QColor("#353737"),
-            )
-
-            painter.setPen(
-                QPen(
-                    QColor("#252626"),
-                    0.4,
-                )
-            )
-
-            painter.setBrush(degrade)
-
-            painter.drawEllipse(
-                centre,
-                rayon,
-                rayon,
-            )
+        painter.setPen(couleur)
+        painter.drawText(
+            zone, Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft, texte
+        )

@@ -8,6 +8,8 @@
 # 0 -- Initialisation ----------------------------------------------------------
 
 
+import traceback
+
 import numba
 import numpy as np
 import pandas as pd
@@ -22,6 +24,7 @@ from _0_Utilitaires._0_07_fonctions_voyages import (
     compter_occurences_destinations_une_granu,
     compter_occurrences_regions_depuis_departements,
 )
+
 
 # 1 -- Fonctions ---------------------------------------------------------------
 
@@ -71,7 +74,9 @@ def nombre_visites_par_region(dict_voyages: dict, df_superficie: pd.DataFrame):
 ## 1.2 -- Fonction de calcul des scores entre régions --------------------------
 
 
-@numba.njit(parallel=True)
+# La compilation prend plusieurs secondes : elle est gardée sur le disque d'un
+# lancement à l'autre. Si distance_haversine change, supprimer __pycache__.
+@numba.njit(parallel=True, nogil=True, cache=True)
 def calculer_score_region(
     lats_visite,
     lons_visite,
@@ -211,13 +216,9 @@ def calculer_recommandations(
         .sort_values("score_region", ascending=False)
     )
 
-    # Limitation aux top pays (si souhaité)
+    # Limitation aux top pays (si souhaité) ; la table est déjà triée par score
     if par_pays:
-        df_reste = (
-            df_reste.groupby("name_0")
-            .apply(lambda x: x.nlargest(n_par_pays, columns="score_region"))
-            .reset_index(drop=False)
-        )
+        df_reste = df_reste.groupby("name_0", sort=False).head(n_par_pays)
 
     df_reste = (
         df_reste
@@ -288,8 +289,15 @@ class WorkerRecommandation(QObject):
     def calculer(self):
         """Calcule le résultat et l'émet via ``finished``.
 
-        Sans voyage enregistré, ``None`` est émis pour vider l'affichage.
+        Sans voyage enregistré, ``None`` est émis pour vider l'affichage. Il
+        l'est aussi en cas d'erreur : sans signal, le bouton resterait bloqué.
         """
-        self.finished.emit(
-            self.creer_df_recommandations() if self.dict_voyages else None
-        )  # Émet le résultat
+        resultat = None
+
+        try:
+            if self.dict_voyages:
+                resultat = self.creer_df_recommandations()
+        except Exception:
+            traceback.print_exc()
+
+        self.finished.emit(resultat)

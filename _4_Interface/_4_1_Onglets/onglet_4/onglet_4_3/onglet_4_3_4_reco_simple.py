@@ -9,10 +9,14 @@
 
 
 from PyQt6.QtCore import Qt, QRectF, QPointF
-from PyQt6.QtWidgets import QWidget, QSizePolicy, QGraphicsDropShadowEffect
+from PyQt6.QtWidgets import QWidget, QSizePolicy
 from PyQt6.QtGui import QPainter, QColor, QFont, QLinearGradient, QPen, QPainterPath
 
-from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import _trouver_police_disponible
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_3.onglet_4_3_8_dessin import (
+    police_technique,
+    police_titre,
+)
+
 
 # 1 -- Classe des recommandations simples --------------------------------------
 
@@ -46,37 +50,10 @@ class CarteRecommandationSimple(QWidget):
             QSizePolicy.Policy.Expanding,
             QSizePolicy.Policy.Preferred,
         )
-        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
-
-        # Ombre
-        self._ombre_effet = QGraphicsDropShadowEffect(self)
-        self._ombre_effet.setBlurRadius(17)
-        self._ombre_effet.setOffset(0, 4)
-
-        couleur_ombre = QColor("#000000")
-        couleur_ombre.setAlpha(75)
-
-        self._ombre_effet.setColor(couleur_ombre)
-        self.setGraphicsEffect(self._ombre_effet)
 
         # Polices
-        self.police_principale = _trouver_police_disponible(
-            [
-                "CormorantGaramond",
-                "Book Antiqua",
-                "Georgia",
-                "Palatino Linotype",
-                "Times New Roman",
-            ]
-        )
-
-        self.police_technique = _trouver_police_disponible(
-            [
-                "Century Gothic",
-                "Segoe UI",
-                "Arial",
-            ]
-        )
+        self.police_principale = police_titre()
+        self.police_technique = police_technique()
 
     # --------------------------------------------------------------------------
     # Dessin
@@ -138,6 +115,16 @@ class CarteRecommandationSimple(QWidget):
             )
 
             chemin_ticket = chemin_ticket.subtracted(encoche)
+
+        # ----------------------------------------------------------------------
+        # Ombre portée, qui suit les encoches
+        # ----------------------------------------------------------------------
+
+        painter.setPen(Qt.PenStyle.NoPen)
+
+        for decalage, alpha in ((4.5, 18), (3.0, 28), (1.5, 38)):
+            painter.setBrush(QColor(0, 0, 0, alpha))
+            painter.drawPath(chemin_ticket.translated(0, decalage))
 
         # ----------------------------------------------------------------------
         # Papier cartonné
@@ -401,14 +388,6 @@ class CarteRecommandationSimple(QWidget):
             rect.top() + rect.height() * 0.48,
             zone_principale.width(),
             rect.height() * 0.38,
-        )
-
-        painter.setFont(
-            QFont(
-                self.police_principale,
-                max(10, int(cote * 0.12)),
-                QFont.Weight.DemiBold,
-            )
         )
 
         painter.setPen(QColor("#282A29"))

@@ -58,24 +58,15 @@
 80  :  Finland
 81  :  France
 84  :  French Southern Territories
-85  :  Gabon
 86  :  Gambia
-87  :  Georgia
 88  :  Germany
 89  :  Ghana
-90  :  Gibraltar
 91  :  Greece
 92  :  Greenland
-93  :  Grenada
 94  :  Guadeloupe
 95  :  Guam
-96  :  Guatemala
 98  :  Guinea
 99  :  Guinea-Bissau
-101  :  Haiti
-102  :  Heard Island and McDonald Island
-103  :  Honduras
-104  :  Hungary
 105  :  Iceland
 107  :  Indonesia
 108  :  Iran

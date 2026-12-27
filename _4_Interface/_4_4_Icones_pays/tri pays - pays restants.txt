@@ -67,12 +67,6 @@
 95  :  Guam
 98  :  Guinea
 99  :  Guinea-Bissau
-105  :  Iceland
-107  :  Indonesia
-108  :  Iran
-110  :  Ireland
-111  :  Isle of Man
-112  :  Israel
 113  :  Italy
 116  :  Japan
 136  :  Madagascar

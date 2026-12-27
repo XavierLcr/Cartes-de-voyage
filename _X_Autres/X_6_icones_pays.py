@@ -4,9 +4,17 @@
 # X.6 – Visualisation des icônes des pays                                      #
 ################################################################################
 
+# Utilisation, depuis la racine du projet :
+#   python _X_Autres/X_6_icones_pays.py                     fenêtre de visualisation
+#   python _X_Autres/X_6_icones_pays.py --test              test de chargement
+#   python _X_Autres/X_6_icones_pays.py --export DOSSIER    export en PNG
+#   python _X_Autres/X_6_icones_pays.py --export DOSSIER --pays venezuela italy
+
 
 # 0 -- Initialisation ----------------------------------------------------------
 
+
+import argparse
 import sys
 import os
 import importlib
@@ -17,7 +25,7 @@ import unicodedata
 sys.path.append(os.getcwd())
 
 from PyQt6.QtCore import Qt, QPointF, QTimer
-from PyQt6.QtGui import QPainter, QPixmap, QKeySequence, QShortcut
+from PyQt6.QtGui import QPainter, QPixmap, QKeySequence, QShortcut, QColor
 from PyQt6.QtWidgets import (
     QApplication,
     QWidget,
@@ -29,9 +37,16 @@ from PyQt6.QtWidgets import (
     QFrame,
 )
 
+from constantes import granularite_max_pays
 from _4_Interface import _4_4_Icones_pays
+from _4_Interface._4_4_Icones_pays._4_4_000_charger_icone_pays import (
+    charger_icone_pays,
+    normaliser_nom_pays,
+)
+
 
 # 1 -- Paramètres ---------------------------------------------------------------
+
 
 # Taille réelle du pixmap : les icônes sont sensiblement plus grandes qu'avant.
 TAILLE_ICONE = 200
@@ -42,6 +57,10 @@ TAILLE_APERCU = 214
 LARGEUR_CARTE = 260
 HAUTEUR_CARTE = 280
 ESPACEMENT_CARTES = 18
+
+# Export PNG : une grande image et une petite, proche de la taille d'affichage.
+TAILLES_EXPORT = (800, 200)
+COULEUR_FOND_EXPORT = "#FBF8F0"
 
 COULEUR_FOND = "#F3F4F8"
 COULEUR_CARTE = "#FFFFFF"
@@ -110,10 +129,12 @@ def charger_icones() -> list[dict]:
 # 3 -- Création des aperçus -----------------------------------------------------
 
 
-def creer_pixmap(fonction) -> QPixmap:
+def creer_pixmap(
+    fonction, taille: int = TAILLE_ICONE, fond=Qt.GlobalColor.transparent
+) -> QPixmap:
 
-    pixmap = QPixmap(TAILLE_ICONE, TAILLE_ICONE)
-    pixmap.fill(Qt.GlobalColor.transparent)
+    pixmap = QPixmap(taille, taille)
+    pixmap.fill(fond)
 
     painter = QPainter(pixmap)
     painter.setRenderHint(QPainter.RenderHint.Antialiasing)
@@ -123,8 +144,8 @@ def creer_pixmap(fonction) -> QPixmap:
 
         fonction(
             painter,
-            QPointF(TAILLE_ICONE / 2, TAILLE_ICONE / 2),
-            TAILLE_ICONE * 0.94,
+            QPointF(taille / 2, taille / 2),
+            taille * 0.94,
         )
 
     finally:
@@ -458,12 +479,99 @@ class FenetreTestIcones(QWidget):
             self.showMaximized()
 
 
-# 6 -- Lancement ----------------------------------------------------------------
+# 6 -- Test de chargement et export PNG -----------------------------------------
+
+
+def tester_chargement() -> bool:
+    """Vérifie que chaque icône est trouvée à partir du vrai nom de son pays."""
+
+    # Les clefs de granularite_max_pays sont les noms utilisés par l'application.
+    noms_par_module = {normaliser_nom_pays(nom): nom for nom in granularite_max_pays}
+    problemes = []
+    icones = charger_icones()
+
+    for icone in icones:
+        nom_pays = noms_par_module.get(icone["nom"])
+
+        if icone["erreur"] is not None:
+            problemes.append(f"{icone['nom']} : {icone['erreur']}")
+        elif nom_pays is None:
+            problemes.append(f"{icone['nom']} : aucun pays ne correspond à ce nom")
+        elif charger_icone_pays(nom_pays) is not icone["fonction"]:
+            problemes.append(f"{icone['nom']} : introuvable avec « {nom_pays} »")
+
+    print(f"{len(icones)} icônes testées, {len(problemes)} problème(s)")
+    for probleme in problemes:
+        print(f"  - {probleme}")
+
+    return not problemes
+
+
+def exporter_png(dossier: str, pays: list[str] | None = None) -> bool:
+    """Exporte les icônes en PNG ; toutes si pays est vide."""
+
+    icones = charger_icones()
+    succes = True
+
+    if pays:
+        demandes = {normaliser_nom_pays(nom) for nom in pays}
+        for nom in sorted(demandes - {icone["nom"] for icone in icones}):
+            print(f"  - {nom} : aucun script trouvé")
+            succes = False
+        icones = [icone for icone in icones if icone["nom"] in demandes]
+
+    os.makedirs(dossier, exist_ok=True)
+    nb_exportees = 0
+
+    for icone in icones:
+        try:
+            if icone["erreur"] is not None:
+                raise RuntimeError(icone["erreur"])
+
+            for taille in TAILLES_EXPORT:
+                chemin = os.path.join(dossier, f"{icone['nom']}_{taille}.png")
+                pixmap = creer_pixmap(
+                    icone["fonction"], taille, QColor(COULEUR_FOND_EXPORT)
+                )
+                if not pixmap.save(chemin):
+                    raise OSError(f"écriture impossible de {chemin}")
+            nb_exportees += 1
+
+        except Exception as erreur:
+            print(f"  - {icone['nom']} : {erreur}")
+            succes = False
+
+    print(f"{nb_exportees} icône(s) exportée(s) dans {dossier}")
+    return succes
+
+
+# 7 -- Lancement ----------------------------------------------------------------
 
 
 if __name__ == "__main__":
 
-    app = QApplication(sys.argv)
+    # Console Windows : évite les erreurs sur les noms accentués.
+    if sys.stdout is not None:
+        sys.stdout.reconfigure(encoding="utf-8")
+
+    parseur = argparse.ArgumentParser(description="Icônes des pays")
+    parseur.add_argument("--test", action="store_true", help="teste le chargement")
+    parseur.add_argument("--export", metavar="DOSSIER", help="exporte en PNG")
+    parseur.add_argument("--pays", nargs="+", help="limite l'export à ces pays")
+    arguments = parseur.parse_args()
+
+    if arguments.pays and not arguments.export:
+        parseur.error("--pays s'utilise avec --export")
+
+    app = QApplication(sys.argv[:1])
+
+    if arguments.test or arguments.export:
+        succes = True
+        if arguments.test:
+            succes = tester_chargement()
+        if arguments.export:
+            succes = exporter_png(arguments.export, arguments.pays) and succes
+        sys.exit(0 if succes else 1)
 
     fenetre = FenetreTestIcones()
     fenetre.showFullScreen()

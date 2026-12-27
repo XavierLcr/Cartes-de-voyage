@@ -11,6 +11,7 @@
 import importlib
 import pkgutil
 import re
+import unicodedata
 
 from functools import lru_cache
 from hashlib import sha256
@@ -39,8 +40,10 @@ NOMBRE_CASES_MASQUAGE = TAILLE_GRILLE_MASQUAGE**2
 
 
 def normaliser_nom_pays(nom: str) -> str:
-    """Normalise un nom de pays pour retrouver son module."""
-    nom_temp = nom.lower().strip()
+    """Normalise un nom de pays (accents compris) pour retrouver son module."""
+    nom_temp = unicodedata.normalize("NFKD", nom)
+    nom_temp = "".join(c for c in nom_temp if not unicodedata.combining(c))
+    nom_temp = nom_temp.lower().strip()
     nom_temp = re.sub(r"[^a-z0-9]+", "_", nom_temp)
     nom_temp = re.sub(r"_+", "_", nom_temp)
     nom_temp = nom_temp.strip("_")

@@ -1,21 +1,16 @@
 1  :  Afghanistan
-2  :  Akrotiri and Dhekelia
 3  :  Aksai Chin
 4  :  Albania
 5  :  Algeria
 6  :  American Samoa
-8  :  Angola
 9  :  Anguilla
-10  :  Antarctica
 11  :  Antigua and Barbuda
 12  :  Argentina
 13  :  Armenia
-14  :  Aruba
 15  :  Arunachal Pradesh
 16  :  Australia
 17  :  Austria
 18  :  Azad Kashmir
-19  :  Azerbaijan
 20  :  Bahamas
 21  :  Bahrain
 22  :  Bangladesh
@@ -90,20 +85,15 @@
 113  :  Italy
 116  :  Japan
 136  :  Madagascar
-137  :  Malawi
 138  :  Malaysia
 139  :  Maldives
 140  :  Mali
 141  :  Malta
 142  :  Marshall Islands
 143  :  Martinique
-144  :  Mauritania
 145  :  Mauritius
 146  :  Mayotte
-147  :  Micronesia
-148  :  Moldova
 151  :  Montenegro
-152  :  Montserrat
 153  :  Morocco
 155  :  Myanmar
 191  :  Russia

@@ -589,8 +589,9 @@ def draw_timor_leste_icon(
             (58, 64, 64, 59, 70, 57),
             (77, 54, 84, 55, 91, 58),
             (97, 60, 101, 59, 105, 60),
-            (105, 82),
-            (51, 82),
+            (105, 73),
+            (94, 70, 83, 67, 72, 67),
+            (62, 67, 56, 67, 51, 67),
         )
         remplir(
             colline,
@@ -606,7 +607,7 @@ def draw_timor_leste_icon(
         )
         vegetation(
             crete([(53, 66), (63, 61), (73, 58), (84, 58), (96, 61), (105, 60)], 0.65, 240, 4),
-            68,
+            67,
             "#204A3B",
             241,
             0.75,
@@ -619,80 +620,164 @@ def draw_timor_leste_icon(
             disque(x - r * 0.35, y - 1.5, r * 0.65, "#356047")
         lueur(73, 42, 22, 24, "#FFE0A0", 35)
 
-        # Piédestal en pierre claire, avec trois degrés et un socle vertical.
-        ovale(73, 63, 12, 2.0, rgba("#102E2C", 150))
+        # Socle de pierre et globe bleu : le Cristo Rei de Díli repose bien
+        # sur un globe, et pas directement sur un piédestal rectangulaire.
+        ovale(73, 66, 12, 2.0, rgba("#102E2C", 150))
         for x, y, l, h, c in (
-            (64, 60, 18, 2.0, "#AEB4A9"),
-            (66, 57, 14, 3.0, "#D0CDBB"),
-            (69, 53, 8, 4.0, "#EEE3C9"),
+            (63, 64, 20, 2.0, "#8E968D"),
+            (65, 62, 16, 2.0, "#B9B9A8"),
+            (67, 60, 12, 2.0, "#D4CBB4"),
         ):
             remplir(poly([(x, y), (x + l, y), (x + l + 1, y + h), (x - 1, y + h)]), c)
             ligne(x - 0.5, y + h, x + l + 0.5, y + h, rgba("#6E7770", 150), 0.30)
-        remplir(rect(70, 51, 6, 3), "#C9C4AF")
-        ligne(70.5, 52, 70.5, 57, rgba("#F7EED8", 180), 0.35)
-        ligne(75.5, 52, 75.5, 57, rgba("#7E8C87", 150), 0.30)
+        remplir(rect(69, 58, 8, 3), "#A9A99A")
+        globe = QPainterPath()
+        globe.addEllipse(QPointF(73, 55.5), 5.2, 5.2)
+        remplir(
+            globe,
+            degrade(
+                67,
+                0,
+                79,
+                0,
+                (0.0, "#173E65"),
+                (0.42, "#276F96"),
+                (0.75, "#65A9B5"),
+                (1.0, "#1B4C70"),
+            ),
+        )
+        tracer(globe, rgba("#183E5A", 210), 0.45)
+        painter.save()
+        painter.setClipPath(globe, Qt.ClipOperation.IntersectClip)
+        tracer(arc(68, 55.5, 73, 52.5, 78, 55.5), rgba("#B9E1E0", 170), 0.35)
+        tracer(arc(68, 55.5, 73, 58.5, 78, 55.5), rgba("#B9E1E0", 150), 0.35)
+        ligne(73, 50.3, 73, 60.7, rgba("#B9E1E0", 150), 0.30)
+        tracer(arc(73, 55.5, 68, 55.5, 73, 60.7), rgba("#B9E1E0", 130), 0.28)
+        remplir(
+            forme(
+                (70, 52),
+                (72, 51, 73, 53, 72, 55),
+                (70, 56, 69, 54, 70, 52),
+            ),
+            rgba("#8CB89A", 150),
+        )
+        remplir(
+            forme(
+                (75, 56),
+                (77, 54, 78, 56, 76, 59),
+                (74, 59, 74, 57, 75, 56),
+            ),
+            rgba("#8CB89A", 130),
+        )
+        painter.restore()
 
-        # Bras ouverts, dessinés avant la robe pour donner du volume aux épaules.
+        # Cristo Rei en cuivre, vu de trois quarts arrière : la robe et les
+        # bras sont plus importants que le détail du visage à cette échelle.
+        cuivre_sombre = "#4A2D2A"
+        cuivre = "#7B4A3A"
+        cuivre_clair = "#C17B52"
+        cuivre_lumiere = "#E0A06B"
+        painter.save()
+        painter.translate(0, -2)
+
+        # Bras ouverts, légèrement remontés aux mains, comme sur le monument.
         for points in (
-            ((71, 41), (66, 40), (61, 39), (57, 39)),
-            ((75, 41), (80, 40), (85, 39), (89, 39)),
+            ((71, 40), (65, 40), (61, 39), (59, 36), (58, 34)),
+            ((75, 40), (81, 40), (85, 39), (87, 36), (88, 34)),
         ):
-            tracer(poly(points, ferme=False), "#7E8D87", 2.15)
-            tracer(poly(points, ferme=False), "#EEE6D0", 1.30)
-        ovale(57, 39, 1.35, 0.85, "#EEE6D0")
-        ovale(89, 39, 1.35, 0.85, "#EEE6D0")
+            tracer(poly(points, ferme=False), cuivre_sombre, 3.2)
+            tracer(poly(points, ferme=False), cuivre_clair, 2.15)
+            tracer(poly(points, ferme=False), cuivre_lumiere, 0.52)
+        ovale(58, 33.5, 1.05, 1.45, cuivre_clair)
+        ovale(88, 33.5, 1.05, 1.45, cuivre_clair)
+        for x, sens in ((57.3, -1), (88.7, 1)):
+            for dy in (-0.5, 0.0, 0.5):
+                ligne(x, 33.5 + dy, x + sens * 0.65, 33.1 + dy * 0.7, cuivre_sombre, 0.18)
 
-        # Cou, tête et robe : la silhouette doit rester lisible en miniature.
-        ovale(73, 38, 1.25, 1.55, "#D8D4C2")
+        # Robe ample, avec un ourlet large qui vient se poser sur le globe.
         corps = forme(
-            (71, 39),
-            (69, 42, 69, 47, 68, 52),
-            (70, 54, 76, 54, 78, 52),
-            (77, 47, 77, 42, 75, 39),
-            (74, 38, 72, 38, 71, 39),
+            (70.5, 39.5),
+            (68.5, 41, 68.5, 44, 69.5, 47),
+            (67.5, 49, 65.5, 51, 65, 53),
+            (67, 55, 79, 55, 81, 53),
+            (80.5, 51, 78.5, 49, 76.5, 47),
+            (77.5, 44, 77.5, 41, 75.5, 39.5),
+            (74, 38.8, 72, 38.8, 70.5, 39.5),
         )
         remplir(
             corps,
             degrade(
-                68,
+                67,
                 0,
                 79,
                 0,
-                (0.0, "#9CA9A1"),
-                (0.35, "#E5E2CF"),
-                (0.72, "#FFF1D5"),
-                (1.0, "#B0B5A8"),
+                (0.0, cuivre_sombre),
+                (0.30, cuivre),
+                (0.68, cuivre_clair),
+                (1.0, cuivre_sombre),
             ),
         )
-        tracer(corps, rgba("#81918A", 180), 0.38)
-        ovale(73, 33.5, 2.05, 2.45, "#EEE6D0")
-        # Chevelure en pierre et petite ombre du visage côté ouest.
+        tracer(corps, cuivre_sombre, 0.48)
+        # Plis de dos : ombres profondes et arêtes cuivrées éclairées.
+        pli = forme(
+            (69.5, 42),
+            (73, 43, 76, 44, 77, 45),
+            (75, 46, 72, 45, 70, 44),
+            (69, 43, 69, 42, 69.5, 42),
+        )
+        remplir(pli, rgba(cuivre_lumiere, 115))
+        tracer(arc(65, 53, 73, 56, 81, 53), cuivre_sombre, 0.52)
+
+        # Cou et dos de la tête : pas d'œil, pour éviter l'effet pictogramme.
+        ovale(73, 38, 1.15, 1.55, cuivre)
+        painter.save()
+        painter.translate(73, 34)
+        painter.rotate(-5)
+        painter.translate(-73, -34)
+        tete = forme(
+            (73, 31.5),
+            (75.2, 31.5, 76, 33.2, 75.5, 35),
+            (75.2, 36.5, 74.2, 37.2, 73, 37.2),
+            (71.5, 37.2, 70.5, 36, 70.7, 34.2),
+            (70.8, 32.5, 71.5, 31.5, 73, 31.5),
+        )
         remplir(
-            forme(
-                (71, 33),
-                (71, 31, 75, 31, 75, 33),
-                (74, 32, 72, 32, 71, 33),
+            tete,
+            degrade(
+                70,
+                0,
+                76,
+                0,
+                (0.0, cuivre_sombre),
+                (0.48, cuivre),
+                (1.0, cuivre_clair),
             ),
-            "#96A49B",
         )
-        tracer(arc(71, 34, 73, 31.5, 75, 34), rgba("#81918A", 190), 0.42)
-        ligne(71.2, 34, 71.2, 35.2, rgba("#A4AEA3", 170), 0.28)
-        # Plis de la robe et arête éclairée par le soleil.
-        for x, y1, y2 in ((70.5, 43, 51), (73, 44, 52), (75.5, 43, 51)):
-            tracer(
-                arc(
-                    x,
-                    y1,
-                    x + (x - 73) * 0.25,
-                    (y1 + y2) / 2,
-                    x + (x - 73) * 0.35,
-                    y2,
-                ),
-                rgba("#8E9D94", 170),
-                0.30,
-            )
-        ligne(76.2, 40, 77.2, 51, rgba("#FFF9E8", 210), 0.42)
-        ligne(69.5, 40, 68.7, 51, rgba("#7E8C87", 150), 0.32)
+        tracer(tete, cuivre_sombre, 0.38)
+        cheveux = forme(
+            (70.5, 35.5),
+            (70.2, 32, 71.5, 30.5, 73.2, 30.7),
+            (75.3, 30.5, 76.3, 32.2, 75.8, 35.3),
+            (74.8, 37.0, 72.0, 37.4, 70.5, 35.5),
+        )
+        remplir(cheveux, cuivre_sombre)
+        for x, y in ((71.5, 32), (73, 31.5), (74.5, 32)):
+            tracer(arc(x - 0.4, y + 1.8, x, y - 0.5, x + 0.4, y + 2.2), cuivre_clair, 0.25)
+        tracer(arc(75.1, 33.2, 76.1, 34.0, 75.3, 35.0), cuivre_lumiere, 0.28)
+        painter.restore()
+
+        # Plis verticaux profonds, avec une lumière rasante sur le côté droit.
+        for debut, controle, fin in (
+            ((70, 42), (68, 47), (66, 52)),
+            ((72, 43), (71, 48), (70, 53)),
+            ((74, 43), (75, 48), (77, 53)),
+            ((76, 42), (78, 47), (80, 52)),
+        ):
+            tracer(forme(debut, (*controle, *fin)), cuivre_sombre, 0.52)
+            ligne(fin[0] + 0.35, fin[1] - 1, fin[0] + 0.45, fin[1] - 3, cuivre_lumiere, 0.20)
+        ligne(77.5, 40, 80, 51, cuivre_lumiere, 0.48)
+        ligne(68.5, 40, 65.5, 51, cuivre_sombre, 0.36)
+        painter.restore()
         # Petite plaque et sentier sur la colline.
         remplir(rect(71, 58.5, 4, 1.4), "#8E9588")
         tracer(arc(66, 66, 72, 62, 80, 64), rgba("#D7C9A5", 150), 0.55)
@@ -793,6 +878,8 @@ def draw_timor_leste_icon(
     # 1.7 -- Pirogue à balancier -----------------------------------------------
 
     def pirogue():
+        painter.save()
+        painter.translate(3, -3)
         # Reflet et sillage.
         ovale(54, 77, 21, 2.0, rgba("#063F59", 90))
         for x, y, l in ((34, 77, 12), (62, 78, 14), (43, 80, 9)):
@@ -855,6 +942,7 @@ def draw_timor_leste_icon(
         # Liseré de lumière sur les épaules.
         ligne(50.2, 62.8, 51.8, 63.2, rgba("#FFD18A", 190), 0.25)
         ligne(61.4, 64.8, 62.8, 65.2, rgba("#FFD18A", 170), 0.23)
+        painter.restore()
 
     # 1.8 -- Rivage, sentier et textile tais -----------------------------------
 
@@ -920,42 +1008,78 @@ def draw_timor_leste_icon(
             ovale(x, y, rx, ry, c)
             tracer(arc(x - rx * 0.7, y - 0.2, x, y - ry * 0.8, x + rx * 0.7, y - 0.2), rgba("#E2D2AE", 150), 0.35)
 
-        # Textile tais posé en perspective, avec franges et motifs géométriques.
-        etiquette = poly([(-5, 86), (30, 83), (45, 103), (-5, 106)])
+        # Textile tais suspendu sur un métier à tisser : le cadre, la navette
+        # et les franges le distinguent du sentier et des rochers.
         painter.save()
-        painter.translate(0.8, 1.2)
-        remplir(etiquette, rgba("#102E2C", 120))
+        painter.translate(16, 90)
+        painter.scale(0.82, 0.82)
+        painter.translate(-16, -90)
+        for x in (2, 30):
+            ligne(x, 80, x, 100, bois, 1.0)
+            ligne(x + 0.25, 81, x + 0.25, 99, bois_clair, 0.28)
+        ligne(0, 82, 32, 82, bois, 0.90)
+        ligne(0.5, 81.7, 31.5, 81.7, bois_clair, 0.28)
+        tissu = forme(
+            (3, 83),
+            (10, 84, 21, 82, 29, 83),
+            (30, 87, 27, 92, 29, 96),
+            (24, 98, 20, 96, 16, 98),
+            (10, 100, 7, 97, 3, 99),
+            (2, 94, 4, 88, 3, 83),
+        )
+        painter.save()
+        painter.translate(0.8, 1.0)
+        remplir(tissu, rgba("#102E2C", 120))
         painter.restore()
-        remplir(etiquette, degrade(0, 83, 0, 106, (0.0, "#E7CC9C"), (1.0, "#B48A5C")))
+        remplir(
+            tissu,
+            degrade(0, 82, 0, 100, (0.0, "#E7CC9C"), (1.0, "#B48A5C")),
+        )
         painter.save()
-        painter.setClipPath(etiquette, Qt.ClipOperation.IntersectClip)
+        painter.setClipPath(tissu, Qt.ClipOperation.IntersectClip)
+        # Plis verticaux et trame fine : le tissu ne doit pas ressembler à un sol.
+        for x in (7, 13, 19, 25):
+            tracer(arc(x, 84, x - 1.0, 91, x + 0.5, 99), rgba("#8C6440", 105), 0.25)
         alea = random.Random(2353)
-        for _ in range(nombre(360 if detail else 110)):
-            x, y = alea.uniform(-5, 45), alea.uniform(83, 106)
-            ligne(x, y, x + alea.uniform(0.3, 1.8), y + alea.uniform(-0.2, 0.2), rgba(alea.choice(("#FFF0CE", "#8C6440")), 90), 0.13)
-        # Bordures peintes.
-        for y, h in ((87.0, 2.2), (98.0, 2.8)):
-            ligne(-5, y - 0.4, 42, y - 1.2, "#3A1E14", 0.42)
-            for i in range(18):
-                x = -5 + i * 2.8
-                remplir(poly([(x, y + h), (x + 1.4, y), (x + 2.8, y + h)]), "#5A2C1A" if i % 2 else noir)
-            ligne(-5, y + h + 0.4, 42, y + h - 0.3, "#3A1E14", 0.38)
-        for x, y, r, c in (
-            (3, 93, 2.0, rouge),
-            (12, 92, 2.0, noir),
-            (21, 91, 2.0, or_),
-            (30, 90, 2.0, rouge),
-            (7, 96, 1.6, noir),
-            (17, 95, 1.6, rouge),
-            (27, 94, 1.6, noir),
+        for _ in range(nombre(220 if detail else 80)):
+            x, y = alea.uniform(2, 30), alea.uniform(83, 100)
+            ligne(x, y, x + alea.uniform(0.3, 1.4), y + alea.uniform(-0.15, 0.15), rgba(alea.choice(("#FFF0CE", "#8C6440")), 90), 0.13)
+        for y in (86, 96):
+            ligne(2, y, 30, y - 1, "#3A1E14", 0.42)
+            for i in range(8):
+                x = 2 + i * 3.5
+                remplir(poly([(x, y + 1.8), (x + 1.4, y), (x + 2.8, y + 1.8)]), "#5A2C1A" if i % 2 else noir)
+        for x, y, c in (
+            (7, 90, rouge),
+            (14, 90, noir),
+            (21, 90, or_),
+            (10, 93, noir),
+            (18, 93, rouge),
+            (25, 93, or_),
         ):
-            losange(x, y, r, c)
-            losange(x, y, r * 0.42, blanc if c != blanc else rouge)
+            losange(x, y, 1.35, c)
+            losange(x, y, 0.52, blanc if c != blanc else rouge)
         painter.restore()
-        tracer(etiquette, rgba("#8B6246", 170), 0.40)
-        for i in range(12):
-            x = -3 + i * 3.7
-            ligne(x, 103.5 + i * 0.12, x - 0.8, 106.5, rgba("#E7CC9C", 190), 0.25)
+        tracer(tissu, rgba("#8B6246", 170), 0.40)
+        # Franges courtes et séparées, visibles sous l'ourlet ondulé.
+        for i in range(10):
+            x = 4 + i * 2.5
+            y = 97.5 + 0.65 * math.sin(i * 1.4)
+            ligne(x, y, x - 0.35, min(100, y + 2.2), rgba("#E7CC9C", 220), 0.28)
+            ligne(x + 0.4, y, x + 0.15, min(100, y + 1.8), rgba("#8C6440", 150), 0.18)
+        # Base du métier et navette posé sur le tissu : lecture immédiate
+        # même lorsque l'icône est réduite à 64 pixels.
+        ligne(1, 99, 31, 99, bois, 0.80)
+        ligne(2, 99.4, 30, 99.4, bois_clair, 0.22)
+        navette = forme(
+            (11, 91),
+            (15, 89.8, 20, 90.2, 22, 91),
+            (20, 92, 15, 92.2, 11, 91),
+        )
+        remplir(navette, "#6B3B2E")
+        tracer(navette, bois_clair, 0.25)
+        ligne(13, 91, 20, 91, or_, 0.25)
+        painter.restore()
 
     # 1.9 -- Flore et cacatoès --------------------------------------------------
 
@@ -1073,8 +1197,8 @@ def draw_timor_leste_icon(
         palmier((1, 82), (3, 58), (12, 35), 18, sombre=False)
         palmier((103, 84), (101, 61), (97, 39), 15, sombre=False)
         maison()
-        pirogue()
         rivage()
+        pirogue()
         flore()
 
         # Léger vignettage pour donner de la profondeur sans fermer le décor.

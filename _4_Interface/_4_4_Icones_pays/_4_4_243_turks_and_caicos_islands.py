@@ -29,7 +29,7 @@ def draw_turks_and_caicos_islands_icon(
     centre: QPointF,
     taille: float,
 ):
-    """Marais salants, phare de Grand Turk et emblèmes des îles.
+    """Marais salants, phare de Grand Turk et emblèmes des îles (zone 100 x 100).
 
     Géométrie commune :
     - horizon à y = 40, point de fuite des bassins en (54, 40) ;
@@ -147,7 +147,7 @@ def draw_turks_and_caicos_islands_icon(
     def baleine(miroir=1):
         """Caudale de baleine à bosse sondant au large."""
         painter.save()
-        painter.translate(33.0, 45.2)
+        painter.translate(43.5, 45.4)
         painter.scale(0.9, 0.9 * miroir)
         remplir(
             forme(
@@ -193,14 +193,40 @@ def draw_turks_and_caicos_islands_icon(
         remplir(roche, degrade((0, m(36)), (0, m(base)), "#EFE0BC", "#B89C77"))
         painter.save()
         painter.setClipPath(roche, Qt.ClipOperation.IntersectClip)
-        for x, dy in falaise:
+        # Ravines de largeurs et de hauteurs variées, puis strates calcaires.
+        for x, haut, large in (
+            (68.5, 41.5, 1.8),
+            (74.0, 38.5, 3.6),
+            (77.5, 43.0, 1.2),
+            (85.5, 39.5, 4.2),
+            (91.0, 42.0, 1.6),
+            (97.5, 38.0, 3.0),
+        ):
             remplir(
-                poly([(x, m(36 + dy)), (x + 2.2, m(base)), (x - 0.4, m(base))]),
-                QColor(120, 86, 66, 90),
+                forme(
+                    (x, m(haut)),
+                    (x - large * 0.2, m((haut + base) / 2), x - large, m(base)),
+                    (x + large * 0.3, m(base)),
+                    (x + large * 0.6, m((haut + base) / 2), x, m(haut)),
+                ),
+                QColor(130, 94, 70, 105),
             )
-            trait((x - 0.5, m(38 + dy)), (x - 1.0, m(base - 1)), "#FFF3D4", 0.35)
-        for y in (41.5, 45.0):
-            courbe((62, m(y + 0.8)), (82, m(y - 0.8)), (101, m(y)), "#C3A67E", 0.45)
+            courbe(
+                (x + 0.4, m(haut + 0.5)),
+                (x + large * 0.8, m((haut + base) / 2)),
+                (x + large * 0.5, m(base - 0.8)),
+                "#FFF3D4",
+                0.35,
+            )
+        for y, c in ((40.8, "#D5B98E"), (43.6, "#FAEBC8"), (46.2, "#C3A278")):
+            path = QPainterPath(QPointF(62, m(y)))
+            for i, (x, dy) in enumerate(falaise):
+                path.lineTo(x, m(y + dy * 0.8 + (0.5 if i % 3 == 0 else -0.2)))
+            tracer(path, c, 0.5)
+        # Éboulis au pied, battus par le ressac.
+        for x, r in ((66, 1.4), (69, 0.9), (80, 1.7), (83, 0.8), (94, 1.3)):
+            disque(x, m(base - r * 0.4), r, r * 0.7, "#A88E6C")
+            disque(x - r * 0.25, m(base - r * 0.7), r * 0.55, r * 0.32, "#E5D2A8")
         painter.restore()
         for x, dy in falaise:
             y = 39.0 + dy - min(2.5, (x - 66) * 0.2)
@@ -782,14 +808,14 @@ def draw_turks_and_caicos_islands_icon(
         painter.save()
         painter.setOpacity(0.32)
         baleine(-1)
-        voilier(51.0, 43.0, 0.55, -1)
+        voilier(56.0, 43.0, 0.55, -1)
         phare(-1)
         pointe(-1)
         painter.restore()
         baleine()
         for dx, r in ((-3.4, 1.1), (-1.0, 0.7), (1.6, 0.9), (3.6, 0.6)):
-            disque(33 + dx, 45.3, r, r * 0.4, "#FFFFFF")
-        voilier(51.0, 43.0, 0.55)
+            disque(43.5 + dx, 45.5, r, r * 0.4, "#FFFFFF")
+        voilier(56.0, 43.0, 0.55)
         pointe()
         filao(94.5, 37.0, 13.0)
         filao(70.5, 39.2, 7.0)
@@ -831,8 +857,8 @@ def draw_turks_and_caicos_islands_icon(
             (sol(-36, 3.15)[1], lambda m: tas_de_sel(*sol(-36, 3.15), 0.34, m)),
             (sol(12, 3.15)[1], lambda m: tas_de_sel(*sol(12, 3.15), 0.40, m)),
             (sol(52, 3.15)[1], lambda m: tas_de_sel(*sol(52, 3.15), 0.30, m)),
-            (63.0, lambda m: flamant(62.0, 63.0, 0.58, -1, False, m)),
-            (64.0, lambda m: flamant(68.0, 64.0, 0.6, 1, True, m)),
+            (63.0, lambda m: flamant(25.5, 63.0, 0.62, -1, False, m)),
+            (64.0, lambda m: flamant(31.5, 64.0, 0.66, 1, True, m)),
             (sol(-88, 2.25)[1], lambda m: moulin(*sol(-88, 2.25), 1 / 2.25, m)),
             (sol(70, 2.25)[1], lambda m: tas_de_sel(*sol(70, 2.25), 0.42, m)),
             (sol(35, 1.64)[1], lambda m: ane(*sol(35, 1.64), 0.95, m)),
@@ -884,9 +910,17 @@ def draw_turks_and_caicos_islands_icon(
             tracer(poly(points), QColor(255, 255, 255, 170), 0.55 / (1 + rang * 0.5))
 
         # 2.5 -- Objets des salines, du plus lointain au plus proche -----------
-        for y_eau, dessin in sorted(objets_salins, key=lambda o: o[0]):
-            if y_eau < 80:
-                ombre(0, 0, 0.0, 0.0)
+        for X, z, rx in (
+            (-95, 4.5, 3.0),
+            (-36, 3.15, 6.5),
+            (12, 3.15, 7.5),
+            (52, 3.15, 5.8),
+            (-88, 2.25, 6.0),
+            (70, 2.25, 7.8),
+            (35, 1.64, 8.5),
+        ):
+            ombre(*sol(X, z), rx, rx * 0.16, 65)
+        for _, dessin in sorted(objets_salins, key=lambda o: o[0]):
             dessin(1)
 
         # Poteau du pélican et sisals.

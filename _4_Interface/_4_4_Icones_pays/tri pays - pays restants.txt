@@ -61,14 +61,11 @@
 86  :  Gambia
 88  :  Germany
 89  :  Ghana
-91  :  Greece
 92  :  Greenland
 94  :  Guadeloupe
 95  :  Guam
 98  :  Guinea
 99  :  Guinea-Bissau
-113  :  Italy
-116  :  Japan
 136  :  Madagascar
 138  :  Malaysia
 139  :  Maldives

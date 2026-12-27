@@ -158,7 +158,6 @@
 192  :  Rwanda
 193  :  Réunion
 194  :  Saint Helena, Ascension and Tris
-195  :  Saint Kitts and Nevis
 198  :  Saint Vincent and the Grenadines
 199  :  Saint-Barthélemy
 200  :  Saint-Martin
@@ -189,5 +188,4 @@
 249  :  United States
 250  :  United States Minor Outlying Isl
 252  :  Uzbekistan
-255  :  Venezuela
 263  :  Åland

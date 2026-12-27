@@ -58,10 +58,6 @@
 61  :  Curaçao
 63  :  Czechia
 64  :  Côte d'Ivoire
-66  :  Denmark
-67  :  Djibouti
-68  :  Dominica
-69  :  Dominican Republic
 77  :  Falkland Islands
 79  :  Fiji
 80  :  Finland
@@ -92,25 +88,7 @@
 111  :  Isle of Man
 112  :  Israel
 113  :  Italy
-114  :  Jamaica
-115  :  Jammu and Kashmir
 116  :  Japan
-117  :  Jersey
-118  :  Jordan
-119  :  Kaurik
-120  :  Kazakhstan
-122  :  Kiribati
-123  :  Kosovo
-125  :  Kyrgyzstan
-126  :  Laos
-127  :  Lapthal
-128  :  Latvia
-129  :  Lebanon
-130  :  Lesotho
-131  :  Liberia
-132  :  Libya
-134  :  Lithuania
-135  :  Luxembourg
 136  :  Madagascar
 137  :  Malawi
 138  :  Malaysia
@@ -156,4 +134,3 @@
 249  :  United States
 250  :  United States Minor Outlying Isl
 252  :  Uzbekistan
-263  :  Åland

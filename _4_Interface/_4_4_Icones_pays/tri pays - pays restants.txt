@@ -59,7 +59,6 @@
 81  :  France
 84  :  French Southern Territories
 86  :  Gambia
-88  :  Germany
 89  :  Ghana
 92  :  Greenland
 94  :  Guadeloupe
@@ -90,7 +89,6 @@
 226  :  Swaziland
 245  :  Uganda
 246  :  Ukraine
-248  :  United Kingdom
 249  :  United States
 250  :  United States Minor Outlying Isl
 252  :  Uzbekistan

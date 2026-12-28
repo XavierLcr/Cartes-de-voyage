@@ -2,7 +2,6 @@
 3  :  Aksai Chin
 4  :  Albania
 5  :  Algeria
-6  :  American Samoa
 9  :  Anguilla
 11  :  Antigua and Barbuda
 13  :  Armenia
@@ -16,18 +15,14 @@
 25  :  Belgium
 26  :  Belize
 27  :  Benin
-28  :  Bermuda
 31  :  Bonaire, Sint Eustatius and Saba
-32  :  Bosnia and Herzegovina
 33  :  Botswana
 34  :  Bouvet Island
 36  :  British Indian Ocean Territory
 37  :  British Virgin Islands
-38  :  Brunei
 39  :  Bulgaria
 40  :  Burkina Faso
 41  :  Burundi
-42  :  Cabo Verde
 44  :  Cameroon
 45  :  Canada
 47  :  Cayman Islands
@@ -42,7 +37,6 @@
 64  :  Côte d'Ivoire
 80  :  Finland
 81  :  France
-84  :  French Southern Territories
 191  :  Russia
 192  :  Rwanda
 198  :  Saint Vincent and the Grenadines

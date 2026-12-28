@@ -14,7 +14,15 @@ import sys
 
 from functools import lru_cache
 
-from PyQt6.QtCore import QElapsedTimer, QLineF, QPointF, QRectF, Qt, QTimer
+from PyQt6.QtCore import (
+    QElapsedTimer,
+    QLineF,
+    QPointF,
+    QRectF,
+    Qt,
+    QTimer,
+    pyqtSignal,
+)
 from PyQt6.QtGui import (
     QBrush,
     QColor,
@@ -256,15 +264,21 @@ class BarreProgressionVoyage(QWidget):
     La piste est une carte au trait qui se colorie le long d'un itinéraire, et une
     épingle marque l'avancement.
 
-    Les quatre méthodes publiques permettent de modifier :
+    Quatre méthodes publiques permettent de modifier :
         - le texte supérieur ;
         - le texte inférieur ;
         - la valeur maximale ;
         - la valeur actuelle.
 
     Le thème est choisi à l'instanciation : "clair" ou "sombre". `demarrer` et
-    `arreter` commandent le reflet qui parcourt la partie coloriée.
+    `arreter` commandent le reflet qui parcourt la partie coloriée. `terminer`
+    laisse la barre pleine un instant, puis émet `fini`.
     """
+
+    fini = pyqtSignal()
+
+    # Durée d'affichage de la barre pleine, en millisecondes.
+    DELAI_FIN = 800
 
     HAUTEUR = 76
 
@@ -371,6 +385,13 @@ class BarreProgressionVoyage(QWidget):
         self._minuterie.stop()
         self._affichee = self._cible()
         self.update()
+
+    def terminer(self):
+        """Toutes les cartes sont créées : émet `fini` après un court délai."""
+        self.set_valeur(self._maximum)
+        delai = QTimer(self, singleShot=True, interval=self.DELAI_FIN)
+        delai.timeout.connect(self.fini)
+        delai.start()
 
     # 3.4 -- Animation ---------------------------------------------------------
 

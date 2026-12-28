@@ -25,7 +25,6 @@ from PyQt6.QtCore import Qt
 
 # Scripts et fonctions du projet
 from _0_Utilitaires._0_1_fonctions_utiles_gen import (
-    ouvrir_fichier,
     voyages_vers_destinations,
     obtenir_clef_par_valeur,
 )
@@ -530,13 +529,6 @@ class MesVoyagesApplication(QWidget):
         # Publication des cartes
         self.onglet_parametres.fonction_principale(
             settings=self.creer_liste_parametres()
-            | {
-                "gdf_eau": ouvrir_fichier(
-                    direction_fichier=self.constantes.direction_donnees_geographiques,
-                    nom_fichier="carte_monde_lacs.pkl",
-                    defaut=None,
-                ),
-            }
         )
 
     def initialiser_sauvegarde(self, reinitialiser: bool):

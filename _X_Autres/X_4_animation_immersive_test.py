@@ -143,6 +143,8 @@ if __name__ == "__main__":
 
             self.animation.setMinimumHeight(320)
 
+            self.animation.demarrer()
+
             layout.addWidget(
                 self.animation,
                 stretch=1,
@@ -245,7 +247,7 @@ if __name__ == "__main__":
 
             self.bouton_reprendre.clicked.connect(self.animation.demarrer)
 
-            self.timer_fin.timeout.connect(self.animation.terminer_publication)
+            self.timer_fin.timeout.connect(self.animation.terminer)
 
             self.bouton_signal.clicked.connect(self._envoyer_signal_suivant)
 

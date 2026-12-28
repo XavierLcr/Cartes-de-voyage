@@ -43,6 +43,7 @@ from _0_Utilitaires._0_12_toggle_checkbox import ToggleSwitch
 from _0_Utilitaires._0_14_QPushButton_QIcon import QPushButtonSauvegarde
 from _0_Utilitaires._0_16_selecteur_valeurs import SelecteurValeurs
 from _4_Interface._4_1_Onglets.onglet_1.onglet_1_04_publication_cartes import (
+    CreerCartes,
     executer_creation_cartes,
 )
 from _4_Interface._4_1_Onglets.onglet_1.onglet_1_03_bouton import BoutonCreationCartes
@@ -54,9 +55,6 @@ from _4_Interface._4_1_Onglets.onglet_1.onglet_1_08_animation_immersive import (
 )
 from _4_Interface._4_1_Onglets.onglet_1.onglet_1_07_progression_locale import (
     ProgressionCreationLocale,
-)
-from _4_Interface._4_1_Onglets.onglet_1.onglet_1_02_chargment_gdf import (
-    GestionnaireChargementGDFS,
 )
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_30_stylo import (
     _dessiner_icone_stylo_plume,
@@ -77,7 +75,6 @@ class OngletParametres(QWidget):
         self.constantes = constantes
         self.fonction_traduction = fct_traduction
         self.langue = "français"
-        self.liste_gdfs = []
 
         # --------------------------------------------------------------------------
         # Processus de création des cartes
@@ -124,8 +121,9 @@ class OngletParametres(QWidget):
         # La page normale est affichée au lancement.
         self.layout_principal.setCurrentWidget(self.page_parametres)
 
-        self.animation_publication = None  # mode immersif (page entière)
-        self.progression_locale = None  # mode local (remplace le bouton)
+        # Progression affichée : elle occupe toute la page en mode "immersif" et
+        # remplace le bouton de création dans les autres modes.
+        self.progression = None
         self._indice_publication = 0
 
         # --------------------------------------------------------------------------
@@ -413,15 +411,6 @@ class OngletParametres(QWidget):
 
         layout.addLayout(layout_valid_reinit, stretch=2)
 
-        # --------------------------------------------------------------------------
-        # Chargement des données géographiques
-        # --------------------------------------------------------------------------
-
-        self.gestionnaire_chargement = GestionnaireChargementGDFS(self)
-        self.gestionnaire_chargement.donnees_chargees.connect(self._recevoir_gdfs)
-        self.gestionnaire_chargement.erreur.connect(self._gerer_erreur_chargement)
-        self._callback_chargement = None
-
     # 2 -- Langue et style -------------------------------------------------------
 
     def set_langue(self, langue: str | None):
@@ -585,106 +574,75 @@ class OngletParametres(QWidget):
 
     # 3 -- Progression de la création --------------------------------------------
 
-    def _activer_boutons_action(self, actif: bool) -> None:
-        """Active ou désactive les boutons d'action (création et sauvegarde)."""
+    def _afficher_progression(self, n: int) -> None:
+        """
+        Affiche la progression adaptée au mode choisi, pour `n` cartes à créer.
 
-        self.creation_cartes_bouton.setEnabled(actif)
-        self.bouton_sauvegarde.setEnabled(actif)
+        Toutes les progressions se pilotent de la même façon : `demarrer`,
+        `recevoir_signal`, `terminer`, `arreter` et le signal `fini`.
+        """
 
-    def initialiser_animation_publication(self, n: int) -> None:
-        """Affiche la progression adaptée au mode choisi."""
-
-        self._indice_publication = 0
         self._nettoyer_progression()  # sécurité si un ancien widget traîne
 
-        # Aucune carte à créer : `_fin_creation` rendra aussitôt la main.
-        if n <= 0:
-            return
+        # Évite plusieurs clics pendant le travail.
+        self.creation_cartes_bouton.setEnabled(False)
+        self._indice_publication = 0
 
+        trad = self.fonction_traduction
+
+        # Le train remplace toute la page des paramètres.
         if self.mode_progression == "immersif":
-            self._demarrer_progression_immersive(n)
+            self.progression = AnimationTrainPublication(
+                n=n,
+                message_fin=trad("animation_immersive_fin"),
+                texte_retour=trad("animation_immersive_retour"),
+            )
+            self.layout_animation.addWidget(self.progression)
+            self.layout_principal.setCurrentWidget(self.page_animation)
+
+        # La barre ou l'avion remplacent uniquement le bouton de création.
         else:
-            self._demarrer_progression_locale(n)
+            self.progression = ProgressionCreationLocale(
+                n=n,
+                mode=self.mode_progression,
+                theme="clair" if self.style == 1 else "sombre",
+                texte_attente=trad("progression_locale_texte_haut_init"),
+                texte_carte=trad("progression_locale_texte_haut"),
+                texte_bas=trad("progression_locale_texte_bas"),
+                message_fin=trad("animation_immersive_fin"),
+            )
+            # Évite une zone d'action plus petite que le bouton qu'elle remplace.
+            self.progression.setMinimumHeight(
+                self.creation_cartes_bouton.sizeHint().height()
+            )
+            self.layout_progression_locale.addWidget(self.progression)
+            self.zone_action.setCurrentWidget(self.conteneur_progression_locale)
 
-    def _demarrer_progression_immersive(self, n: int) -> None:
-        """Remplace toute la page des paramètres (train)."""
-
-        self.animation_publication = AnimationTrainPublication(
-            n=n,
-            message_fin=self.fonction_traduction("animation_immersive_fin"),
-            texte_retour=self.fonction_traduction("animation_immersive_retour"),
-        )
-        self.animation_publication.retour_parametres.connect(self._nettoyer_progression)
-
-        self.layout_animation.addWidget(self.animation_publication)
-        self.layout_principal.setCurrentWidget(self.page_animation)
-
-    def _demarrer_progression_locale(self, n: int) -> None:
-        """Remplace uniquement le bouton « Créer cartes » (barre / avion)."""
-
-        self.progression_locale = ProgressionCreationLocale(
-            mode=self.mode_progression,
-            theme="clair" if self.style == 1 else "sombre",
-        )
-
-        # Évite une zone d'action plus petite que le bouton qu'elle remplace.
-        self.progression_locale.setMinimumHeight(
-            self.creation_cartes_bouton.sizeHint().height()
-        )
-
-        self.progression_locale.set_texte_haut(
-            self.fonction_traduction("progression_locale_texte_haut_init")
-        )
-        self.progression_locale.set_texte_bas(
-            self.fonction_traduction("progression_locale_texte_bas")
-        )
-        self.progression_locale.set_maximum(n)
-        self.progression_locale.set_valeur(0)
-        self.progression_locale.demarrer()
-
-        self.layout_progression_locale.addWidget(self.progression_locale)
-        self.zone_action.setCurrentWidget(self.conteneur_progression_locale)
-        # La page des paramètres reste affichée : layout_principal n'est pas touché.
+        self.progression.fini.connect(self._nettoyer_progression)
+        self.progression.demarrer()
 
     def _nettoyer_progression(self) -> None:
-        """Détruit tout widget de progression et restaure l'état normal."""
+        """Retire la progression et rend le bouton de création."""
 
-        if self.progression_locale is not None:
-            self.progression_locale.arreter()
-            self.layout_progression_locale.removeWidget(self.progression_locale)
-            self.progression_locale.deleteLater()
-            self.progression_locale = None
-
-        if self.animation_publication is not None:
-            self.animation_publication.arreter()
-            self.layout_animation.removeWidget(self.animation_publication)
-            self.animation_publication.deleteLater()
-            self.animation_publication = None
+        if self.progression is not None:
+            self.progression.arreter()
+            self.progression.parentWidget().layout().removeWidget(self.progression)
+            self.progression.deleteLater()
+            self.progression = None
 
         self.layout_principal.setCurrentWidget(self.page_parametres)
         self.zone_action.setCurrentWidget(self.creation_cartes_bouton)
-        self._activer_boutons_action(True)
+        self.creation_cartes_bouton.setEnabled(True)
 
     def afficher_avancement(self, libelle_pays: str) -> None:
-        """Transmet l'avancement au widget de progression actif."""
+        """Signale à la progression qu'une nouvelle carte est en cours."""
 
         self._indice_publication += 1
+        self.progression.recevoir_signal(
+            i=self._indice_publication, nom_pays=libelle_pays
+        )
 
-        if self.progression_locale is not None:
-            self.progression_locale.set_valeur(self._indice_publication)
-            self.progression_locale.set_texte_haut(
-                self.fonction_traduction(
-                    "progression_locale_texte_haut", suffixe=f" : {libelle_pays}"
-                )
-            )
-
-        elif self.animation_publication is not None:
-            self.animation_publication.recevoir_signal(
-                i=self._indice_publication,
-                nom_pays=libelle_pays,
-            )
-
-    # 4 -- Vérifications et chargement des données ------------------------------
+    # 4 -- Vérifications ---------------------------------------------------------
 
     def soulever_probleme(self, dict_voyages: dict, dossier_stockage: str):
 
@@ -734,56 +692,38 @@ class OngletParametres(QWidget):
         # Renvoi
         return probleme
 
-    def lancer_chargement_gdfs(self, callback=None):
-        """Lance le chargement des GeoDataFrames."""
-
-        self._callback_chargement = callback
-
-        self.gestionnaire_chargement.lancer(
-            direction=self.constantes.direction_donnees_geographiques
-        )
-
-    def _recevoir_gdfs(self, liste_gdfs):
-        """Récupère les données chargées dans le thread principal."""
-
-        self.liste_gdfs = liste_gdfs
-
-        # Exécuter le callback une fois les données disponibles
-        callback = self._callback_chargement
-        self._callback_chargement = None
-
-        if callback is not None:
-            callback()
-
-    def _gerer_erreur_chargement(self, message):
-        """Gère les erreurs survenues pendant le chargement."""
-
-        print(f"Erreur chargement des GeoDataFrames : {message}")
-
-        self._callback_chargement = None
-
-        # Sans cela, les boutons resteraient bloqués indéfiniment.
-        self._activer_boutons_action(True)
-
     # 5 -- Processus de création -------------------------------------------------
 
     def lancer_creation_cartes_processus(self, settings) -> None:
-        """Lance la création des cartes dans un processus indépendant."""
+        """
+        Lance la création des cartes dans un processus indépendant.
+
+        Rien de lourd ne doit passer par l'interface, sinon elle se fige : le
+        processus lit lui-même les tables géographiques.
+        """
 
         contexte = multiprocessing.get_context("spawn")
 
         self.file_messages_creation = contexte.Queue()
 
+        # Les paramètres passent par une file, qui les envoie en arrière-plan. En
+        # argument du processus, de longs voyages bloqueraient l'interface jusqu'à
+        # ce qu'il ait fini de démarrer.
+        file_parametres = contexte.Queue()
+        file_parametres.cancel_join_thread()
+        file_parametres.put(settings)
+
         self.processus_creation = contexte.Process(
             target=executer_creation_cartes,
             args=(
-                settings,
                 self.constantes.__name__,
+                file_parametres,
                 self.file_messages_creation,
             ),
         )
 
         self.processus_creation.start()
+        file_parametres.close()
 
         self.timer_messages_creation.start()
 
@@ -801,15 +741,14 @@ class OngletParametres(QWidget):
             except Empty:
                 return False
 
-            if type_message == "nb_graphes":
-                self.initialiser_animation_publication(n=valeur)
-
-            elif type_message == "progression":
+            if type_message == "progression":
                 self.afficher_avancement(libelle_pays=valeur)
 
             elif type_message == "finished":
                 self._terminer_processus_creation()
-                self._fin_creation()
+                # `fini` rendra le bouton : après un instant pour la barre, une fois
+                # l'avion posé, ou au clic sur le bouton de retour pour le train.
+                self.progression.terminer()
                 return True
 
             elif type_message == "erreur":
@@ -843,27 +782,6 @@ class OngletParametres(QWidget):
             self._terminer_processus_creation()
             self._nettoyer_progression()
 
-    def _fin_creation(self) -> None:
-        """Fin normale : le retour à l'état initial dépend du mode."""
-
-        # Immersif : le train rejoint son terminus, puis on attend que
-        # l'utilisateur clique sur « retour ».
-        if self.animation_publication is not None:
-            self.animation_publication.terminer_publication()
-            return
-
-        # Aucun widget (ex. 0 carte à créer) : retour immédiat.
-        if self.progression_locale is None:
-            QTimer.singleShot(0, self._nettoyer_progression)
-            return
-
-        # Local : on laisse 100 % visible un instant, ou l'avion atterrir, puis on
-        # remet le bouton.
-        self.progression_locale.fini.connect(self._nettoyer_progression)
-        self.progression_locale.terminer(
-            texte=self.fonction_traduction("animation_immersive_fin")
-        )
-
     def _terminer_processus_creation(self) -> None:
         """Nettoie le processus lorsque le calcul est terminé."""
 
@@ -894,27 +812,19 @@ class OngletParametres(QWidget):
         ):
             return
 
-        # Évite plusieurs clics pendant le travail.
-        self._activer_boutons_action(False)
-
-        # ----------------------------------------------------------------------
-        # Chargement préalable des données géographiques
-        # ----------------------------------------------------------------------
-
-        if not self.liste_gdfs:
-
-            self.lancer_chargement_gdfs(
-                callback=lambda: self.fonction_principale(settings=settings)
-            )
-
-            return
-
         # ----------------------------------------------------------------------
         # Création des cartes
         # ----------------------------------------------------------------------
 
-        settings["liste_dfs"] = self.liste_gdfs
+        creation = CreerCartes(params=settings, constantes=self.constantes)
+        nb_cartes = len(creation.liste_cartes)
+
+        # Aucune carte ne correspond aux choix : inutile de lancer un processus.
+        if nb_cartes == 0:
+            return
+
         self.lancer_creation_cartes_processus(settings=settings)
+        self._afficher_progression(n=nb_cartes)
 
     # 6 -- Initialisation et export des paramètres -------------------------------
 

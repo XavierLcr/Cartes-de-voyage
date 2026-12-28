@@ -75,6 +75,7 @@ VITESSE_DECOLLAGE = 95.0
 VITESSE_CROISIERE = 42.0
 
 # Déroulement du décollage, en secondes.
+ATTENTE_PISTE = 1.2
 DUREE_ROULAGE = 2.6
 DEBUT_MONTEE = 2.0
 DUREE_MONTEE = 3.4
@@ -86,6 +87,12 @@ DEBUT_DESCENTE = 0.06
 TOUCHER = 0.42
 DUREE_PASSERELLE = 0.9
 PAUSE_FINALE = 0.8
+
+# Après une création rapide, l'avion se pose plus vite pour ne pas faire attendre :
+# à ALLURE_MAX sous CREATION_RAPIDE secondes, à l'allure normale dès CREATION_LONGUE.
+ALLURE_MAX = 1.6
+CREATION_RAPIDE = 20.0
+CREATION_LONGUE = 60.0
 
 # Largeur du banc de nuages qui cache le passage du paysage à l'aéroport.
 LARGEUR_BANC = 250.0
@@ -270,8 +277,8 @@ class Approche(NamedTuple):
 
 class VueDuCiel(QWidget):
     """
-    Fenêtre du billet : l'avion attend sur la piste, décolle à la première carte,
-    survole le paysage, puis atterrit quand toutes les cartes sont créées.
+    Fenêtre du billet : l'avion décolle pendant la préparation des données, survole
+    le paysage, puis atterrit quand toutes les cartes sont créées.
 
     Le sol défile en continu, et l'avion avance vers la droite à mesure que les
     cartes sont créées. `fini` est émis une fois l'avion à son poste.
@@ -299,10 +306,11 @@ class VueDuCiel(QWidget):
         self._ombre_avion = None
 
         self._progression = 0.0
-        self._en_vol = False
 
         self._temps = 0.0
-        self._temps_vol = 0.0
+        self._temps_vol = -ATTENTE_PISTE
+        self._allure = 1.0  # vitesse à laquelle la scène est jouée
+        self._allure_visee = 1.0
         self._parcours = 0.0  # distance défilée par le sol
         self._vitesse_sol = 0.0
         self._x = 30.0  # position de l'avion dans la fenêtre
@@ -324,10 +332,9 @@ class VueDuCiel(QWidget):
     # 3.1 -- Commandes ---------------------------------------------------------
 
     def set_progression(self, progression: float) -> None:
-        """Fixe la progression, entre 0 et 1 ; la première carte fait décoller."""
+        """Fixe la progression, entre 0 et 1."""
 
         self._progression = max(0.0, min(1.0, progression))
-        self._en_vol = self._en_vol or self._progression > 0
 
     def demarrer(self) -> None:
 
@@ -342,8 +349,11 @@ class VueDuCiel(QWidget):
     def terminer(self) -> None:
         """Demande l'atterrissage, puis émet `fini` quand l'avion est à son poste."""
 
-        self._fin_demandee = True
-        self._en_vol = True
+        if not self._fin_demandee:
+            self._fin_demandee = True
+            rapidite = CREATION_LONGUE - self._temps
+            rapidite /= CREATION_LONGUE - CREATION_RAPIDE
+            self._allure_visee += (ALLURE_MAX - 1) * max(0.0, min(1.0, rapidite))
         self.demarrer()
 
     # 3.2 -- Déplacements ------------------------------------------------------
@@ -368,12 +378,19 @@ class VueDuCiel(QWidget):
     def _avancer(self, delta: float) -> None:
         """Fait évoluer la scène de `delta` secondes."""
 
+        # L'allure change en douceur, sans à-coup.
+        self._allure += (self._allure_visee - self._allure) * min(1.0, 2.5 * delta)
+        delta *= self._allure
+
         self._temps += delta
         self.avion.animer(delta)
 
         if self._approche is not None:
             self._poursuivre_approche(delta)
-        elif self._en_vol:
+            return
+
+        self._temps_vol += delta
+        if self._temps_vol > 0:
             self._poursuivre_vol(delta)
             if self._fin_demandee and self.altitude >= 1:
                 self._approche = self._preparer_approche()
@@ -381,7 +398,6 @@ class VueDuCiel(QWidget):
     def _poursuivre_vol(self, delta: float) -> None:
         """Décollage, puis croisière au-dessus du paysage."""
 
-        self._temps_vol += delta
         altitude = self.altitude
 
         # Vu de plus haut, le sol défile plus lentement.
@@ -617,7 +633,7 @@ class VueDuCiel(QWidget):
 
         # Avion : la postcombustion du Rafale ne sert qu'au décollage.
         self._dessiner_trainees(painter, y, altitude)
-        decollage = self._en_vol and self._approche is None
+        decollage = self._temps_vol > 0 and self._approche is None
         self.avion.dessiner(
             painter,
             QPointF(self._x, y),

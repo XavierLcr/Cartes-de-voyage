@@ -17,6 +17,8 @@ from _3_Calculs._3_4_carte_main import (
     lister_cartes_a_publier,
 )
 from _0_Utilitaires._0_1_fonctions_utiles_gen import (
+    charger_gdfs,
+    ouvrir_fichier,
     voyages_vers_destinations_une_granu,
 )
 from _0_Utilitaires._0_07_fonctions_voyages import (
@@ -38,17 +40,23 @@ class TrackerPays(QObject):
 
 
 class CreerCartes(QObject):
+    """
+    Création des cartes d'un profil.
+
+    L'instance est légère et donne aussitôt la liste des cartes à créer
+    (`liste_cartes`). Tout le travail long, y compris la lecture des tables
+    géographiques, se fait dans `run`.
+    """
 
     finished = pyqtSignal()
     tracker_signal = pyqtSignal(str)
-    nb_graphes = pyqtSignal(int)
 
     def __init__(self, params, constantes):
 
         super().__init__()
 
         # Récupération des paramètres
-        self.parametres = params
+        self.parametres = params.copy()
         self.constantes = constantes
 
         # Liste des cartes à publier
@@ -71,17 +79,12 @@ class CreerCartes(QObject):
         )
 
         # Gestion du cas "couleur du pays"
-        self.couleur_pays = 0
-        couleur_temp = self.parametres.get("couleur", "Multicolore")
-        correspondance_drapeau = {
+        self.couleur_pays = {
             "Couleurs du drapeau": 1,
             "Couleurs du drapeau (nuances)": 2,
-        }
+        }.get(self.parametres.get("couleur"), 0)
 
-        if couleur_temp in list(correspondance_drapeau.keys()):
-            self.couleur_pays = (
-                correspondance_drapeau.get(couleur_temp) or self.couleur_pays
-            )
+        if self.couleur_pays:
             self.parametres["couleur"] = "Multicolore"
 
     def recuperer_granularite_visite(self, clef: str):
@@ -160,6 +163,35 @@ class CreerCartes(QObject):
 
         return None
 
+    def charger_tables(self, avec_departements: bool):
+        """
+        Lit les tables géographiques : une par granularité, puis les lacs.
+
+        La table des départements, la plus lourde, n'est lue que si elle sert.
+        """
+
+        direction = self.constantes.direction_donnees_geographiques
+
+        liste_dfs = charger_gdfs(
+            direction_base=direction,
+            max_niveau=max(
+                1,
+                2 if avec_departements else 0,
+                self.recuperer_granularite_visite(clef=self.parametres["granularite"]),
+                self.parametres["granularite_fond"],
+            ),
+        )
+        if liste_dfs is None:
+            raise FileNotFoundError(f"Tables géographiques absentes de {direction}")
+
+        gdf_eau = ouvrir_fichier(
+            direction_fichier=direction,
+            nom_fichier="carte_monde_lacs.pkl",
+            defaut=None,
+        )
+
+        return liste_dfs, gdf_eau
+
     def run(self):
 
         # === Ajustement des variables ===
@@ -171,13 +203,13 @@ class CreerCartes(QObject):
             dict_voyages=self.parametres.get("dictionnaire_voyages", {}), clef="granu_2"
         )
 
-        self.nb_graphes.emit(len(self.liste_cartes.keys()))
-
         # Gestion de l'e-mail
         if not self.parametres.get("adresse_email") or not self.parametres.get(
             "envoi_email"
         ):
             self.parametres["adresse_email"] = None
+
+        liste_dfs, gdf_eau = self.charger_tables(avec_departements=bool(dict_deps))
 
         # --- Partie calcul cartes ---
         tracker = TrackerPays()
@@ -185,8 +217,8 @@ class CreerCartes(QObject):
 
         creer_multiples_cartes(
             # Données de création de la table
-            liste_dfs=self.parametres["liste_dfs"],
-            gdf_eau=self.parametres["gdf_eau"],
+            liste_dfs=liste_dfs,
+            gdf_eau=gdf_eau,
             liste_dicts=creer_liste_destinations(
                 dict_regions=dict_regions, dict_dep=dict_deps
             ),
@@ -233,19 +265,20 @@ class CreerCartes(QObject):
         self.finished.emit()
 
 
-# 2 -- Processus ---------------------------------------------------------------
+# 3 -- Processus ---------------------------------------------------------------
 
 
 def executer_creation_cartes(
-    params,
     nom_module_constantes,
+    file_parametres,
     file_messages,
 ):
     """
     Exécute CreerCartes dans un processus Python indépendant.
 
-    Les signaux PyQt restent internes au processus et sont convertis
-    en petits messages transmis à l'interface principale.
+    Les paramètres sont lus dans `file_parametres`. Les signaux PyQt restent
+    internes au processus et sont convertis en petits messages transmis à
+    l'interface principale.
     """
 
     constantes = importlib.import_module(nom_module_constantes)
@@ -253,21 +286,11 @@ def executer_creation_cartes(
     try:
 
         creation_cartes = CreerCartes(
-            params=params,
+            params=file_parametres.get(),
             constantes=constantes,
         )
 
-        # Nombre total de cartes
-        creation_cartes.nb_graphes.connect(
-            lambda n: file_messages.put(
-                (
-                    "nb_graphes",
-                    n,
-                )
-            )
-        )
-
-        # Une carte terminée
+        # Début de la création d'une carte
         creation_cartes.tracker_signal.connect(
             lambda nom_pays: file_messages.put(
                 (

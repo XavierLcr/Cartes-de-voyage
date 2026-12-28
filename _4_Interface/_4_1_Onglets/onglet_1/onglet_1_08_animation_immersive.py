@@ -230,7 +230,10 @@ class AnimationTrainPublication(QWidget):
 
     La gare `n` est la gare d'arrivée : le train s'y arrête toujours. Le
     message de fin et le bouton de retour apparaissent quand le train est à
-    quai et que `terminer_publication()` a été appelée.
+    quai et que `terminer()` a été appelée. Un clic sur ce bouton émet `fini`.
+
+    Elle se pilote exactement comme `ProgressionCreationLocale` : `demarrer`,
+    `recevoir_signal`, `terminer`, `arreter` et le signal `fini`.
 
     Mouvement
     ---------
@@ -247,7 +250,7 @@ class AnimationTrainPublication(QWidget):
         - "termine"  : tout est fini, la scène reste affichée.
     """
 
-    retour_parametres = pyqtSignal()
+    fini = pyqtSignal()
 
     # Vitesses, en pixels et en secondes
     ACCELERATION = 130.0
@@ -277,7 +280,6 @@ class AnimationTrainPublication(QWidget):
         parent=None,
         vitesse: float = 300.0,
         avec_motrice: bool = True,
-        anime: bool = True,
         delai_arret: float = 2.0,
         message_fin: str = "Toutes les cartes ont été ajoutées",
         texte_retour: str = "Revenir aux paramètres de carte",
@@ -366,7 +368,7 @@ class AnimationTrainPublication(QWidget):
         """)
         self.bouton_retour.setVisible(False)
         self.bouton_retour.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.bouton_retour.clicked.connect(self.retour_parametres.emit)
+        self.bouton_retour.clicked.connect(self.fini)
 
         # ------------------------------------------------------------------
         # Horloge : 60 images par seconde
@@ -378,9 +380,6 @@ class AnimationTrainPublication(QWidget):
         self._timer.setTimerType(Qt.TimerType.PreciseTimer)
         self._timer.setInterval(self.INTERVALLE_IMAGES)
         self._timer.timeout.connect(self._actualiser_animation)
-
-        if anime:
-            self.demarrer()
 
     def _initialiser_voyage(self) -> None:
         """Place le train à l'arrêt dans la gare de départ."""
@@ -484,7 +483,7 @@ class AnimationTrainPublication(QWidget):
             elif self._etat == "arret":
                 self._temps_etat = max(self._temps_etat, self.ATTENTE_GARE)
 
-    def terminer_publication(self) -> None:
+    def terminer(self) -> None:
         """Signale que toutes les cartes sont créées."""
 
         self._publication_terminee = True

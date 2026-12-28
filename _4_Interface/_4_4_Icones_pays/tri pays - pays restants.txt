@@ -5,7 +5,6 @@
 6  :  American Samoa
 9  :  Anguilla
 11  :  Antigua and Barbuda
-12  :  Argentina
 13  :  Armenia
 15  :  Arunachal Pradesh
 16  :  Australia
@@ -35,11 +34,9 @@
 47  :  Cayman Islands
 48  :  Central African Republic
 49  :  Chad
-50  :  Chile
 51  :  China
 53  :  Clipperton Island
 54  :  Cocos Islands
-55  :  Colombia
 56  :  Comoros
 57  :  Cook Islands
 58  :  Costa Rica
@@ -48,7 +45,6 @@
 61  :  Curaçao
 63  :  Czechia
 64  :  Côte d'Ivoire
-77  :  Falkland Islands
 79  :  Fiji
 80  :  Finland
 81  :  France
@@ -69,7 +65,6 @@
 213  :  Slovenia
 214  :  Solomon Islands
 216  :  South Africa
-217  :  South Georgia and the South Sand
 218  :  South Korea
 220  :  Spain
 221  :  Spratly Islands

@@ -23,7 +23,6 @@
 32  :  Bosnia and Herzegovina
 33  :  Botswana
 34  :  Bouvet Island
-35  :  Brazil
 36  :  British Indian Ocean Territory
 37  :  British Virgin Islands
 38  :  Brunei
@@ -77,6 +76,5 @@
 226  :  Swaziland
 245  :  Uganda
 246  :  Ukraine
-249  :  United States
 250  :  United States Minor Outlying Isl
 252  :  Uzbekistan

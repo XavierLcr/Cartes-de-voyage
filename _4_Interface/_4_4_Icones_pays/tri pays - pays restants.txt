@@ -66,18 +66,6 @@
 95  :  Guam
 98  :  Guinea
 99  :  Guinea-Bissau
-136  :  Madagascar
-138  :  Malaysia
-139  :  Maldives
-140  :  Mali
-141  :  Malta
-142  :  Marshall Islands
-143  :  Martinique
-145  :  Mauritius
-146  :  Mayotte
-151  :  Montenegro
-153  :  Morocco
-155  :  Myanmar
 191  :  Russia
 192  :  Rwanda
 193  :  Réunion

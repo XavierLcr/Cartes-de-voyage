@@ -7,13 +7,17 @@
 
 # 0 -- Initialisation ----------------------------------------------------------
 
+
 import math
 import random
+
+from contextlib import contextmanager
 
 from PyQt6.QtCore import QPointF, QRectF, Qt
 from PyQt6.QtGui import (
     QBrush,
     QColor,
+    QGradient,
     QLinearGradient,
     QPainter,
     QPainterPath,
@@ -25,1162 +29,1314 @@ from PyQt6.QtGui import (
 # 1 -- Fonction de création du dessin ------------------------------------------
 
 
-def draw_timor_leste_icon(
-    painter: QPainter,
-    centre: QPointF,
-    taille: float,
-    avec_ciel: bool = True,
-    avec_drapeau: bool = True,
-):
+def draw_timor_leste_icon(painter: QPainter, centre: QPointF, taille: float):
     """
-    Aube sur la côte de Díli : les reliefs de Timor, Cristo Rei, une maison
-    traditionnelle, une pirogue à balancier, un textile tais et la flore tropicale.
+    La légende de Lafaek Diak, « le bon crocodile » : pour remercier l'enfant qui l'avait
+    sauvé, le vieux crocodile l'emmena voir la mer, puis devint l'île de Timor. Ses écailles
+    forment les montagnes ; sur son dos poussent les caféiers, les cocotiers et les uma
+    lulik, maisons sacrées de Lospalos, et le Cristo Rei de Dili ouvre les bras sur son
+    globe. Sous l'eau, les coraux d'Atauro, parmi les récifs les plus riches du monde.
+    La frise reprend un tais tissé.
 
-    La scène est dessinée dans une grille de 100 x 100. Les formes principales
-    restent lisibles aux petites tailles ; les textures se densifient avec la
-    taille demandée. Toutes les graines sont locales pour un rendu stable.
+    La densité des textures suit la taille demandée.
     """
 
     detail = taille >= 96
-    fin = taille >= 220
-    densite = max(0.25, min(1.0, taille / 420))
-    HORIZON = 55.0
+    densite = max(0.25, min(1.0, taille / 450))
+    SOLEIL = (30, 33)
 
-    # Palette : azur du matin, ocre du chaume, vert de la forêt et rouge du drapeau.
-    rouge = "#C9252D"
-    rouge_sombre = "#8E1F2D"
-    or_ = "#F2C14E"
-    noir = "#171923"
-    blanc = "#FFF8E8"
-    bois = "#6B432E"
-    bois_clair = "#B87945"
-    vert = "#285B43"
-    vert_clair = "#5D8B4D"
-    vert_sombre = "#173C35"
-
-    # 1.1 -- Outils de dessin --------------------------------------------------
+    # 1.1 -- Outils ------------------------------------------------------------
 
     def nombre(n):
-        """Nombre d'éléments de texture, adapté à la taille de l'icône."""
-        return max(3, int(n * densite))
+        """Nombre d'éléments de texture, adapté à la taille."""
+        return max(4, int(n * densite))
 
     def rgba(couleur, alpha=255):
-        q = QColor(couleur) if isinstance(couleur, str) else QColor(couleur)
+        q = QColor(couleur)
         q.setAlpha(max(0, min(255, int(alpha))))
         return q
 
-    def melanger(c1, c2, t):
+    def mix(c1, c2, t):
         a, b = QColor(c1), QColor(c2)
         t = max(0.0, min(1.0, t))
         return QColor(
-            *(
-                int(u + (v - u) * t)
-                for u, v in (
-                    (a.red(), b.red()),
-                    (a.green(), b.green()),
-                    (a.blue(), b.blue()),
-                )
-            )
+            int(a.red() + (b.red() - a.red()) * t),
+            int(a.green() + (b.green() - a.green()) * t),
+            int(a.blue() + (b.blue() - a.blue()) * t),
         )
 
-    def forme(depart, *segments, ferme=True):
-        """Contour avec lignes (2), courbes quadratiques (4) ou cubiques (6)."""
+    def trace(depart, *segments, ferme=True):
+        """Contour : 2 valeurs = droite, 4 = quadratique, 6 = cubique."""
         path = QPainterPath(QPointF(*depart))
-        for segment in segments:
-            if len(segment) == 2:
-                path.lineTo(*segment)
-            elif len(segment) == 4:
-                path.quadTo(*segment)
+        for s in segments:
+            if len(s) == 2:
+                path.lineTo(*s)
+            elif len(s) == 4:
+                path.quadTo(*s)
             else:
-                path.cubicTo(*segment)
+                path.cubicTo(*s)
         if ferme:
             path.closeSubpath()
         return path
 
-    def poly(points, ferme=True):
-        return forme(points[0], *points[1:], ferme=ferme)
-
     def rect(x, y, l, h):
-        return poly([(x, y), (x + l, y), (x + l, y + h), (x, y + h)])
+        return trace((x, y), (x + l, y), (x + l, y + h), (x, y + h))
 
-    def arc(x1, y1, cx, cy, x2, y2):
-        path = QPainterPath(QPointF(x1, y1))
-        path.quadTo(QPointF(cx, cy), QPointF(x2, y2))
-        return path
-
-    def degrade(x1, y1, x2, y2, *arrets):
+    def degrade(x1, y1, x2, y2, *couleurs):
         g = QLinearGradient(x1, y1, x2, y2)
-        for position, couleur in arrets:
-            g.setColorAt(position, QColor(couleur) if isinstance(couleur, str) else couleur)
+        for i, c in enumerate(couleurs):
+            g.setColorAt(i / (len(couleurs) - 1), QColor(c))
+        return g
+
+    def radial(x, y, r, *couleurs):
+        g = QRadialGradient(QPointF(x, y), r)
+        for i, c in enumerate(couleurs):
+            g.setColorAt(i / (len(couleurs) - 1), QColor(c))
         return g
 
     def remplir(path, couleur):
-        if isinstance(couleur, str):
-            couleur = QColor(couleur)
-        painter.fillPath(path, QBrush(couleur))
+        painter.fillPath(
+            path, QBrush(QColor(couleur) if isinstance(couleur, str) else couleur)
+        )
 
-    def tracer(path, couleur, epaisseur):
-        pen = QPen(QColor(couleur) if isinstance(couleur, str) else couleur, epaisseur)
+    def trait(path, couleur, epaisseur):
+        pen = (
+            QPen(QBrush(couleur), epaisseur)
+            if isinstance(couleur, QGradient)
+            else QPen(QColor(couleur), epaisseur)
+        )
         pen.setCapStyle(Qt.PenCapStyle.RoundCap)
         pen.setJoinStyle(Qt.PenJoinStyle.RoundJoin)
         painter.strokePath(path, pen)
 
     def ligne(x1, y1, x2, y2, couleur, epaisseur):
-        tracer(forme((x1, y1), (x2, y2), ferme=False), couleur, epaisseur)
+        trait(trace((x1, y1), (x2, y2), ferme=False), couleur, epaisseur)
+
+    def courbe(x1, y1, cx, cy, x2, y2, couleur, epaisseur):
+        trait(trace((x1, y1), (cx, cy, x2, y2), ferme=False), couleur, epaisseur)
 
     def ovale(x, y, rx, ry, couleur):
-        path = QPainterPath()
-        path.addEllipse(QPointF(x, y), rx, ry)
-        remplir(path, couleur)
+        painter.setBrush(
+            QBrush(QColor(couleur) if isinstance(couleur, str) else couleur)
+        )
+        painter.drawEllipse(QPointF(x, y), rx, ry)
 
-    def disque(x, y, r, couleur):
-        ovale(x, y, r, r, couleur)
-
-    def lueur(x, y, rx, ry, couleur, alpha=200):
-        """Halo elliptique aux bords fondus."""
+    def halo(x, y, rx, ry, couleur, alpha=255):
+        """Lueur ou ombre aux bords fondus."""
         painter.save()
         painter.translate(x, y)
         painter.scale(rx, ry)
         g = QRadialGradient(QPointF(0, 0), 1)
         g.setColorAt(0, rgba(couleur, alpha))
-        g.setColorAt(0.55, rgba(couleur, alpha * 0.62))
+        g.setColorAt(0.5, rgba(couleur, alpha * 0.55))
         g.setColorAt(1, rgba(couleur, 0))
         ovale(0, 0, 1, 1, g)
         painter.restore()
 
-    def nuage(cx, base, largeur, hauteur, graine):
-        """Nuage effilé, éclairé par le soleil levant."""
-        alea = random.Random(graine)
-        contour = forme(
-            (cx - largeur * 0.50, base),
-            (
-                cx - largeur * 0.43,
-                base - hauteur * 0.18,
-                cx - largeur * 0.30,
-                base - hauteur * 0.25,
-                cx - largeur * 0.22,
-                base - hauteur * 0.52,
-            ),
-            (
-                cx - largeur * 0.12,
-                base - hauteur * 0.92,
-                cx + largeur * 0.04,
-                base - hauteur * 0.98,
-                cx + largeur * 0.13,
-                base - hauteur * 0.52,
-            ),
-            (
-                cx + largeur * 0.25,
-                base - hauteur * 0.78,
-                cx + largeur * 0.39,
-                base - hauteur * 0.35,
-                cx + largeur * 0.50,
-                base,
-            ),
-            (
-                cx + largeur * 0.20,
-                base + hauteur * 0.10,
-                cx - largeur * 0.20,
-                base + hauteur * 0.10,
-                cx - largeur * 0.50,
-                base,
-            ),
-        )
-        remplir(
-            contour,
-            degrade(
-                0,
-                base - hauteur,
-                0,
-                base + hauteur * 0.1,
-                (0.0, "#FFF4DE"),
-                (0.52, "#E9C7BC"),
-                (1.0, "#A58CA5"),
-            ),
-        )
-        painter.save()
-        painter.setClipPath(contour, Qt.ClipOperation.IntersectClip)
-        for dx, dy, rx, ry in (
-            (-0.22, -0.28, 0.18, 0.20),
-            (0.02, -0.48, 0.20, 0.25),
-            (0.25, -0.20, 0.14, 0.16),
-        ):
-            ovale(
-                cx + dx * largeur,
-                base + dy * hauteur,
-                rx * largeur,
-                ry * hauteur,
-                rgba("#FFFFFF", 52 if detail else 35),
-            )
-        painter.restore()
-        ligne(
-            cx - largeur * 0.42,
-            base + 0.35,
-            cx + largeur * 0.42,
-            base + 0.35,
-            rgba("#8D7898", 80),
-            0.25,
-        )
-
-    def oiseau(x, y, e, couleur="#344C5B"):
-        tracer(arc(x - 3 * e, y, x - 1.4 * e, y - 1.8 * e, x, y), couleur, 0.40 * e)
-        tracer(arc(x, y, x + 1.4 * e, y - 1.8 * e, x + 3 * e, y), couleur, 0.40 * e)
-
-    def crete(points, rugosite, graine, niveaux=5):
-        """Affine une ligne de relief par déplacements successifs des milieux."""
-        alea = random.Random(graine)
-        for _ in range(niveaux):
-            nouveaux = [points[0]]
-            for (x1, y1), (x2, y2) in zip(points, points[1:]):
-                nouveaux.append(
-                    ((x1 + x2) / 2, (y1 + y2) / 2 + alea.uniform(-rugosite, rugosite))
-                )
-                nouveaux.append((x2, y2))
-            points, rugosite = nouveaux, rugosite * 0.55
-        return points
-
-    def vegetation(ligne_haute, bas, couleur, graine, rayon, quantite):
-        """Masse végétale : un fond plein hérissé de petites feuilles."""
-        alea = random.Random(graine)
-        fond = poly(ligne_haute + [(ligne_haute[-1][0], bas), (ligne_haute[0][0], bas)])
-        remplir(fond, couleur)
-        for _ in range(nombre(quantite)):
-            x, y = alea.choice(ligne_haute)
-            x += alea.uniform(-1.2, 1.2)
-            y += alea.uniform(-rayon * 0.4, rayon)
-            painter.save()
-            painter.translate(x, y)
-            painter.rotate(alea.uniform(-70, 70))
-            ovale(
-                0,
-                0,
-                rayon * alea.uniform(0.25, 0.5),
-                rayon * alea.uniform(0.6, 1.2),
-                couleur,
-            )
-            painter.restore()
-
-    def feuille(x, y, angle, l, couleur, nervure=True):
+    @contextmanager
+    def repere(x, y, e=1.0, angle=0.0, sens=1):
+        """Repère local : origine en (x, y), échelle, rotation et miroir."""
         painter.save()
         painter.translate(x, y)
         painter.rotate(angle)
-        forme_feuille = forme(
-            (0, 0),
-            (l * 0.25, -l * 0.34, l * 0.72, -l * 0.30, l, 0),
-            (l * 0.72, l * 0.28, l * 0.25, l * 0.32, 0, 0),
-        )
-        remplir(forme_feuille, couleur)
-        if nervure:
-            ligne(0, 0, l * 0.94, 0, rgba("#B5C77A", 150), 0.24)
-            if detail:
-                for k in (0.25, 0.43, 0.61, 0.77):
-                    for s in (-1, 1):
-                        ligne(
-                            l * k,
-                            0,
-                            l * (k + 0.12),
-                            s * l * 0.15 * (1 - k * 0.5),
-                            rgba("#B5C77A", 85),
-                            0.18,
-                        )
-        painter.restore()
+        painter.scale(e * sens, e)
+        try:
+            yield
+        finally:
+            painter.restore()
 
-    def palmier(pied, controle, tete, envergure, sombre=False):
-        """Cocotier annelé, palmes à folioles et noix de coco."""
-        axe = QPainterPath(QPointF(*pied))
-        axe.quadTo(QPointF(*controle), QPointF(*tete))
-        tracer(axe, "#242923" if sombre else bois, envergure * 0.14)
-        tracer(axe, "#6E4C35" if sombre else bois_clair, envergure * 0.070)
-        for i in range(1, 14 if detail else 7):
-            p = axe.pointAtPercent(i / (14 if detail else 7))
-            ligne(
-                p.x() - envergure * 0.065,
-                p.y() + 0.18,
-                p.x() + envergure * 0.065,
-                p.y() - 0.18,
-                "#332A24",
-                0.23,
+    @contextmanager
+    def decoupe(path):
+        """Limite le dessin à l'intérieur d'un contour."""
+        painter.save()
+        painter.setClipPath(path, Qt.ClipOperation.IntersectClip)
+        try:
+            yield
+        finally:
+            painter.restore()
+
+    def lisser(points, n=10):
+        """Courbe de Catmull-Rom passant par tous les points."""
+        pts = [points[0], *points, points[-1]]
+        sortie = []
+        for p0, p1, p2, p3 in zip(pts, pts[1:], pts[2:], pts[3:]):
+            for k in range(n):
+                t = k / n
+                sortie.append(
+                    tuple(
+                        0.5
+                        * (
+                            2 * b
+                            + (c - a) * t
+                            + (2 * a - 5 * b + 4 * c - d) * t**2
+                            + (3 * b - a - 3 * c + d) * t**3
+                        )
+                        for a, b, c, d in zip(p0, p1, p2, p3)
+                    )
+                )
+        return sortie + [points[-1]]
+
+    def ruban(axe, largeurs, de=-1.0, a=1.0):
+        """Bande suivant un axe, de demi-largeur variable, entre deux côtés."""
+        n, m = len(axe) - 1, len(largeurs) - 1
+        bord_1, bord_2 = [], []
+        for i, (x, y) in enumerate(axe):
+            xa, ya = axe[max(0, i - 1)]
+            xb, yb = axe[min(n, i + 1)]
+            d = math.hypot(xb - xa, yb - ya) or 1
+            nx, ny = -(yb - ya) / d, (xb - xa) / d
+            k = min(int(i / n * m), m - 1)
+            t = i / n * m - k
+            l = largeurs[k] + (largeurs[k + 1] - largeurs[k]) * t
+            bord_1.append((x + nx * l * de, y + ny * l * de))
+            bord_2.append((x + nx * l * a, y + ny * l * a))
+        return trace(bord_1[0], *bord_1[1:], *bord_2[::-1])
+
+    def zigzag(x0, y0, x1, y1, n, ecart, alea):
+        """Ligne brisée irrégulière d'un point à un autre."""
+        d = math.hypot(x1 - x0, y1 - y0) or 1
+        nx, ny = -(y1 - y0) / d, (x1 - x0) / d
+        pts = [(x0, y0)]
+        for i in range(1, n):
+            t, k = i / n + alea.uniform(-0.3, 0.3) / n, alea.uniform(-ecart, ecart)
+            pts.append((x0 + (x1 - x0) * t + nx * k, y0 + (y1 - y0) * t + ny * k))
+        return pts + [(x1, y1)]
+
+    def etoile(x, y, r, creux=0.382, n=5, angle=-90.0):
+        pts = []
+        for i in range(2 * n):
+            a, k = math.radians(angle + i * 180 / n), r if i % 2 == 0 else r * creux
+            pts.append((x + k * math.cos(a), y + k * math.sin(a)))
+        return trace(*pts)
+
+    def vers_soleil(x, y):
+        """Direction unitaire du point vers le soleil."""
+        dx, dy = SOLEIL[0] - x, SOLEIL[1] - y
+        n = math.hypot(dx, dy) or 1
+        return dx / n, dy / n
+
+    def rayons(x, y, n, portee, couleur, alpha):
+        """Rayons de lumière en éventail."""
+        for i in range(n):
+            a, d = math.radians(i * 360 / n + 6), (0.35 + 0.3 * (i % 3)) / n
+            remplir(
+                trace(
+                    (x, y),
+                    (x + portee * math.cos(a - d), y + portee * math.sin(a - d)),
+                    (x + portee * math.cos(a + d), y + portee * math.sin(a + d)),
+                ),
+                rgba(couleur, alpha),
             )
 
-        x, y = tete
-        alea = random.Random(int((x + 100) * 1000 + (y + 100) * 10 + envergure))
-        directions = (
-            (-1.05, 0.28),
-            (-0.95, -0.28),
-            (-0.50, -0.68),
-            (0.10, -0.80),
-            (0.68, -0.58),
-            (1.05, -0.08),
-            (0.82, 0.48),
-        )
-        for i, (dx, dy) in enumerate(directions):
-            fx, fy = x + dx * envergure, y + dy * envergure
-            palme = arc(
+    def etoiles(n, bas, alea):
+        """Ciel étoilé, plus clairsemé vers l'horizon."""
+        for _ in range(nombre(n)):
+            x, y = alea.uniform(0, 100), bas * alea.random() ** 1.4
+            r = alea.uniform(0.07, 0.2) if alea.random() < 0.9 else 0.3
+            ovale(
                 x,
                 y,
-                x + dx * envergure * 0.48,
-                y + dy * envergure * 0.48 - envergure * 0.26,
-                fx,
-                fy,
+                r,
+                r,
+                rgba(
+                    alea.choice(("#FFFFFF", "#FFF1CE", "#CFE3FF")),
+                    (1 - 0.75 * y / bas) * alea.uniform(120, 255),
+                ),
             )
-            couleur = (
-                ("#102F31", "#1C4540", "#315D48")[i % 3]
-                if sombre
-                else ("#174C3D", "#2E7650", "#62A85B")[i % 3]
-            )
-            n = 12 if detail else 6
-            for k in range(1, n):
-                t = k / n
-                p = palme.pointAtPercent(t)
-                q = palme.pointAtPercent(min(1.0, t + 0.02))
-                angle = math.atan2(q.y() - p.y(), q.x() - p.x())
-                long = envergure * 0.25 * math.sin(math.pi * (0.12 + 0.84 * t))
-                long *= alea.uniform(0.82, 1.15)
-                for s in (-1, 1):
-                    a = angle + s * 0.95 + alea.uniform(-0.10, 0.10)
-                    bx = p.x() + math.cos(a) * long
-                    by = p.y() + math.sin(a) * long * 0.55 + long * 0.32
-                    if detail:
-                        # Foliole effilée : un peu de volume, sans alourdir la silhouette.
-                        mx = p.x() + math.cos(a) * long * 0.48
-                        my = p.y() + (math.sin(a) * 0.55 + 0.32) * long * 0.48
-                        nx, ny = -math.sin(a), math.cos(a)
-                        w = long * 0.105
-                        foliole = forme(
-                            (p.x(), p.y()),
-                            (mx + nx * w, my + ny * w, bx, by),
-                            (mx - nx * w, my - ny * w, p.x(), p.y()),
+
+    def montagne(
+        sommets, base, jour, ombre, alea, neige=None, limite=0.0, rugosite=1.0
+    ):
+        """
+        Massif à facettes : cols et sommets alternés de gauche à droite, chaque pic
+        masquant en partie les plus hauts. neige = (jour, ombre), au-dessus de la
+        ligne moyenne limite.
+        """
+        pics = [
+            i
+            for i, (x, y) in enumerate(sommets)
+            if all(sommets[k][1] >= y for k in (i - 1, i + 1) if 0 <= k < len(sommets))
+        ]
+        for i in sorted(pics, key=lambda i: sommets[i][1]):
+            x, y = sommets[i]
+            haut = base - y
+            cote = -1 if SOLEIL[0] > x else 1  # côté à l'ombre
+            bords, pentes = {}, {}
+            for s in (-1, 1):
+                j = i + s
+                xc, yc = (
+                    sommets[j]
+                    if 0 <= j < len(sommets)
+                    else (x + s * haut * 0.4, y + haut * 0.5)
+                )
+                pentes[s] = max(0.45, min(1.5, abs(xc - x) / max(0.5, yc - y)))
+                d = math.hypot(xc - x, yc - y)
+                pts = zigzag(x, y, xc, yc, max(3, int(d / 1.2)), 0.3 * rugosite, alea)
+                xb = xc + s * 0.75 * pentes[s] * (base - yc)
+                bords[s] = (
+                    pts
+                    + zigzag(
+                        xc,
+                        yc,
+                        xb,
+                        base,
+                        max(3, int((base - yc) / 1.6)),
+                        0.4 * rugosite,
+                        alea,
+                    )[1:]
+                )
+            contour = trace(*bords[-1][::-1], *bords[1][1:])
+            m = max(4, int(haut / 3.4))
+            derive, arete = alea.uniform(-0.1, 0.1) * haut, [(x, y)]
+            for k in range(1, m + 1):
+                t = k / m
+                pli = (
+                    (0.03 + 0.1 * t)
+                    * haut
+                    * alea.uniform(0.4, 1.1)
+                    * (1 if k % 2 else -1)
+                )
+                arete.append((x + derive * t + pli, y + haut * t))
+            facettes = []
+            for k in range(1, m):
+                xk, yk = arete[k]
+                s = 1 if k % 2 else -1
+                l = (base - yk) * alea.uniform(0.3, 0.75)
+                bout = (xk + s * pentes[s] * l * alea.uniform(0.8, 1.1), yk + l)
+                facettes.append(
+                    (
+                        s == cote,
+                        trace(
+                            (xk, yk),
+                            *zigzag(xk, yk, *bout, 4, 0.3 * rugosite, alea)[1:],
+                            arete[k + 1]
+                        ),
+                    )
+                )
+            for _ in range(nombre(haut * 0.9)):  # couloirs et arêtes secondaires
+                s, t = alea.choice((-1, 1)), alea.uniform(0.05, 0.9)
+                u, l = alea.uniform(0.1, 0.95), haut * alea.uniform(0.05, 0.16)
+                xa, ya = x + s * u * pentes[s] * haut * t, y + haut * t
+                facettes.append(
+                    (
+                        s == cote,
+                        trace(
+                            (xa, ya),
+                            (xa + s * pentes[s] * l, ya + l),
+                            (xa + s * pentes[s] * l * 0.45, ya + l * 1.15),
+                        ),
+                    )
+                )
+
+            def relief(c_jour, c_ombre):
+                remplir(contour, c_jour)
+                remplir(trace(*bords[cote], *arete[::-1]), c_ombre)
+                for a_l_ombre, f in facettes:
+                    remplir(
+                        f,
+                        (
+                            rgba(mix(c_ombre, c_jour, 0.3), 170)
+                            if a_l_ombre
+                            else rgba(mix(c_ombre, c_jour, 0.12), 185)
+                        ),
+                    )
+
+            with decoupe(contour):
+                relief(jour, ombre)
+                if neige and y < limite:
+                    x0, x1 = x - 2 * haut, x + 2 * haut
+                    dents, xd, k = [(x0, limite)], x0, 0
+                    while xd < x1:
+                        k += 1
+                        xd += alea.uniform(0.5, 2.4)
+                        onde = 1.6 * math.sin(xd * 0.37 + i) + 1.1 * math.sin(xd * 0.9)
+                        dents.append(
+                            (
+                                xd,
+                                limite
+                                + (
+                                    onde
+                                    + (1.5 if k % 2 else -1.5) * alea.random() ** 1.5
+                                )
+                                * rugosite,
+                            )
                         )
-                        remplir(foliole, couleur)
-                    else:
-                        ligne(p.x(), p.y(), bx, by, couleur, 0.62)
-            tracer(palme, "#8FAE55" if not sombre else "#49715A", 0.32)
-        for dx, dy, c in ((-1.1, 1.0, "#9A7A35"), (0.9, 0.9, "#7D8A3A"), (-0.1, 1.7, "#86642F")):
-            disque(x + dx * envergure / 18, y + dy * envergure / 18, envergure * 0.055, c)
+                    with decoupe(trace((x0, y - 2), (x1, y - 2), *dents[::-1])):
+                        relief(*neige)
+            lisere = bords[-cote][: max(3, len(bords[-cote]) * 2 // 3)]
+            trait(
+                trace(*lisere, ferme=False),
+                rgba(mix(neige[0] if neige else jour, "#FFFFFF", 0.4), 150),
+                0.18,
+            )
 
-    def losange(x, y, r, couleur):
-        remplir(poly([(x, y - r), (x + r * 0.72, y), (x, y + r), (x - r * 0.72, y)]), couleur)
+    def vagues(y1, y2, couleurs, alea, n=420, x1=-3, x2=103):
+        """Clapotis en perspective, de l'horizon y1 vers le premier plan y2."""
+        lots = {}
+        for _ in range(nombre(n)):
+            p = alea.random() ** 1.3
+            y = y1 + p * (y2 - y1)
+            x, l = alea.uniform(x1, x2), 0.5 + p * 4.6 * alea.uniform(0.4, 1.2)
+            lot = lots.setdefault((alea.choice(couleurs), int(p * 4)), QPainterPath())
+            lot.moveTo(x - l / 2, y)
+            lot.quadTo(x, y - 0.3 * p, x + l / 2, y)
+        for (c, k), lot in lots.items():
+            trait(lot, rgba(c, 105), 0.12 + 0.085 * k)
 
-    # 1.2 -- Ciel d'aube -------------------------------------------------------
+    def reflets(x, y1, y2, couleurs, alea, n=200, large=1.0):
+        """Chemin de lumière sous le soleil."""
+        lots = {}
+        for _ in range(nombre(n)):
+            p = alea.random()
+            y = y1 + p * (y2 - y1)
+            cx, l = x + alea.gauss(0, 1.3 + p * 4) * large, alea.uniform(
+                0.3, 1 + p * 2.4
+            )
+            lot = lots.setdefault((alea.choice(couleurs), int(p * 3)), QPainterPath())
+            lot.moveTo(cx - l, y)
+            lot.lineTo(cx + l, y)
+        for (c, k), lot in lots.items():
+            trait(lot, rgba(c, 225 - 32 * k), 0.16 + 0.1 * k)
+
+    def feuillu(x, y, rx, ry, fond, moyen, clair, alea, finesse=1.0):
+        """Masse de feuillage en petites touches, éclairée du côté du soleil."""
+        ux = vers_soleil(x, y)[0]
+        ovale(x, y, rx, ry, fond)
+        lots = [[], [], []]
+        for _ in range(int(rx * ry * 3.2 * densite) + 6):
+            a, d = alea.uniform(0, 2 * math.pi), math.sqrt(alea.random()) * 1.07
+            dx, dy = d * math.cos(a), d * math.sin(a)
+            v = dx * ux * 0.8 - dy * 0.75 + alea.uniform(-0.4, 0.4)
+            t = finesse * alea.uniform(0.75, 1.3)
+            lots[2 if v > 0.62 else 1 if v > -0.15 else 0].append(
+                (QPointF(x + dx * rx, y + dy * ry), 0.62 * t, 0.42 * t)
+            )
+        for touches, couleur in zip(lots, (fond, moyen, clair)):
+            painter.setBrush(QColor(couleur))
+            for touche in touches:
+                painter.drawEllipse(*touche)
+
+    def palmier(
+        x,
+        pied,
+        hx,
+        hy,
+        e,
+        graine,
+        tons,
+        tronc=("#5A3F3E", "#C98F6E"),
+        jour="#E8C878",
+        noix="#8A5A36",
+    ):
+        """Cocotier : stipe courbe annelé, palmes retombantes, noix."""
+        axe = lisser([(x, pied), (x + (hx - x) * 0.25, (pied + hy) / 2), (hx, hy)], 9)
+        remplir(ruban(axe, (0.75 * e, 0.42 * e)), tronc[0])
+        remplir(ruban(axe, (0.75 * e, 0.42 * e), -1, -0.2), tronc[1])
+        anneaux = QPainterPath()
+        for px, py in axe[1::2]:
+            anneaux.moveTo(px - 0.5 * e, py)
+            anneaux.lineTo(px + 0.5 * e, py + 0.12)
+        trait(anneaux, rgba(tronc[0], 170), 0.14)
+        alea = random.Random(graine)
+        for dx, dy in (
+            (-7, 3.4),
+            (-7.4, -1),
+            (-4.4, -4.4),
+            (0.4, -5.4),
+            (4.8, -4.2),
+            (7.6, -0.6),
+            (6.6, 3.8),
+            (-3, 5.2),
+            (3.4, 5.6),
+        ):
+            nervure = trace(
+                (hx, hy),
+                (
+                    hx + dx * e * 0.5,
+                    hy + min(0, dy) * e - 2.8 * e,
+                    hx + dx * e,
+                    hy + dy * e,
+                ),
+                ferme=False,
+            )
+            couleur = alea.choice(tons)
+            n = 15 if detail else 8
+            folioles = (QPainterPath(), QPainterPath())
+            for i in range(1, n):
+                p = nervure.pointAtPercent(i / n)
+                for s in (0, 1):
+                    folioles[s].moveTo(p)
+                    folioles[s].lineTo(
+                        p.x() + (2 * s - 1) * 0.8 * e + dx * 0.08 * e,
+                        p.y() + 2.1 * e * (1 - i / n * 0.45),
+                    )
+            trait(folioles[0], couleur, 0.36 * e)
+            trait(folioles[1], mix(couleur, jour, 0.4), 0.36 * e)
+            trait(nervure, mix(couleur, jour, 0.5), 0.26 * e)
+        if noix:
+            for ox, oy in ((-0.7, 0.6), (0.6, 0.8), (0, 1.3)):
+                ovale(hx + ox * e, hy + oy * e, 0.62 * e, 0.68 * e, noix)
+
+    def volee(liste, couleur):
+        """Oiseaux au loin, en simple trait d'ailes."""
+        for x, y, e in liste:
+            remplir(
+                trace(
+                    (x - 1.7 * e, y - 0.5 * e),
+                    (x - 0.8 * e, y - 1.1 * e, x, y + 0.1 * e),
+                    (x + 0.8 * e, y - 1.1 * e, x + 1.7 * e, y - 0.5 * e),
+                    (x + 0.7 * e, y - 0.65 * e, x, y + 0.5 * e),
+                    (x - 0.7 * e, y - 0.65 * e, x - 1.7 * e, y - 0.5 * e),
+                ),
+                couleur,
+            )
+
+    @contextmanager
+    def cadre_drapeau(l, h, x=3.0, y=3.0, lisere="#FFF1D6"):
+        """Cartouche arrondi du drapeau, dans le repère du drapeau."""
+        painter.save()
+        painter.translate(x, y)
+        fond = QPainterPath()
+        fond.addRoundedRect(QRectF(0, 0, l, h), 1.3, 1.3)
+        trait(fond, lisere, 1.5)
+        painter.setClipPath(fond, Qt.ClipOperation.IntersectClip)
+        try:
+            yield
+        finally:
+            painter.restore()
+
+    def assombrir_bords(couleur, alpha, x=52, y=46):
+        bords = QRadialGradient(QPointF(x, y), 78)
+        bords.setColorAt(0.6, rgba(couleur, 0))
+        bords.setColorAt(1.0, rgba(couleur, alpha))
+        painter.fillRect(QRectF(0, 0, 100, 100), QBrush(bords))
+
+    # 1.2 -- Crépuscule sur la mer de Savu -------------------------------------
 
     def ciel():
-        if not avec_ciel:
-            painter.fillRect(QRectF(0, 0, 100, HORIZON + 2), QColor("#8CB7C1"))
-            return
         painter.fillRect(
-            QRectF(0, 0, 100, HORIZON + 2),
-            QBrush(
-                degrade(
-                    0,
-                    0,
-                    0,
-                    HORIZON,
-                    (0.0, "#18294F"),
-                    (0.24, "#355675"),
-                    (0.48, "#7B6684"),
-                    (0.70, "#D47778"),
-                    (0.86, "#F5A56F"),
-                    (1.0, "#FFD58A"),
-                )
-            ),
-        )
-        alea = random.Random(235)
-        for _ in range(nombre(42)):
-            y = alea.uniform(0, 25)
-            disque(
-                alea.uniform(0, 100),
-                y,
-                alea.uniform(0.10, 0.32),
-                rgba("#FFF4DC", alea.randint(70, 180) * (1 - y / 38)),
-            )
-        lueur(60, 24, 31, 27, "#FFE2A0", 195)
-        for i in range(20 if detail else 10):
-            a = i * math.pi / 10 + 0.08
-            r1, r2 = (7.2, 12.0) if i % 2 else (6.7, 9.2)
-            ligne(
-                60 + math.cos(a) * r1,
-                24 + math.sin(a) * r1,
-                60 + math.cos(a) * r2,
-                24 + math.sin(a) * r2,
-                rgba("#FFF1C0", 100),
-                0.30,
-            )
-        disque(
-            60,
-            24,
-            6.1,
-            degrade(0, 18, 0, 30, (0.0, "#FFFBE0"), (1.0, "#FFD06A")),
-        )
-        nuage(18, 25, 31, 5.0, 11)
-        nuage(49, 16, 23, 3.8, 12)
-        nuage(91, 37, 29, 5.2, 13)
-        nuage(5, 43, 25, 3.0, 14)
-        for x, y, e in ((17, 12, 0.65), (24, 16, 0.45), (61, 11, 0.55), (67, 15, 0.35)):
-            oiseau(x, y, e)
-
-    # 1.3 -- Montagnes de Timor ------------------------------------------------
-
-    def montagnes():
-        lointain = crete(
-            [(-5, 55), (8, 48), (17, 51), (29, 43), (37, 47), (48, 37), (58, 48), (70, 44), (83, 51), (105, 47)],
-            1.2,
-            235,
-            5,
-        )
-        relief_lointain = poly(lointain + [(105, HORIZON + 2), (-5, HORIZON + 2)])
-        remplir(relief_lointain, rgba("#77788D", 220))
-
-        crete_principale = crete(
-            [(-5, 58), (8, 52), (18, 54), (28, 43), (35, 46), (42, 30), (49, 41), (56, 37), (67, 50), (78, 45), (91, 53), (105, 50)],
-            1.0,
-            236,
-            6,
-        )
-        relief = poly(crete_principale + [(105, HORIZON + 3), (-5, HORIZON + 3)])
-        remplir(
-            relief,
+            QRectF(0, 0, 100, 60),
             degrade(
                 0,
-                30,
                 0,
-                59,
-                (0.0, "#60777A"),
-                (0.48, "#3E6465"),
-                (1.0, "#274B49"),
+                0,
+                56,
+                "#1E1656",
+                "#5A2A8E",
+                "#B83E8E",
+                "#F2707A",
+                "#FFB46A",
+                "#FFE29A",
             ),
         )
-        painter.save()
-        painter.setClipPath(relief, Qt.ClipOperation.IntersectClip)
-        alea = random.Random(237)
-        for _ in range(nombre(150)):
-            x0 = alea.uniform(25, 62)
-            y0 = alea.uniform(34, 48)
-            x1 = x0 + alea.uniform(-8, 8)
-            y1 = y0 + alea.uniform(5, 18)
-            tracer(
-                arc(x0, y0, (x0 + x1) / 2 + alea.uniform(-1.5, 1.5), (y0 + y1) / 2, x1, y1),
-                rgba(alea.choice(("#1E4142", "#89A095", "#355B58")), alea.randint(45, 120)),
-                alea.uniform(0.16, 0.48),
+        etoiles(110, 24, random.Random(2002))
+        x, y = SOLEIL
+        halo(x, y, 54, 34, "#FFD27E", 180)
+        rayons(x, y, 24, 90, "#FFF2C2", 32)
+        halo(x, y, 18, 18, "#FFF0B2", 235)
+        ovale(x, y, 7.0, 7.0, radial(x, y, 7.0, "#FFFFFF", "#FFF8CC", "#FFD86E"))
+        for px, py, l, h, c in (
+            (52, 10, 17, 1.0, "#E27EB2"),
+            (86, 8, 16, 1.0, "#C25EA8"),
+            (72, 17, 13, 0.8, "#FF9E92"),
+            (10, 25, 12, 0.8, "#FFAE8E"),
+            (94, 24, 10, 0.7, "#FFBE92"),
+        ):
+            remplir(
+                trace(
+                    (px - l, py),
+                    (px - 0.4 * l, py - 1.6 * h, px + 0.3 * l, py - 1.1 * h),
+                    (px + 0.8 * l, py - 0.9 * h, px + l, py - 0.1),
+                    (px + 0.2 * l, py + 0.7 * h, px - l, py),
+                ),
+                rgba(c, 165),
             )
-        painter.restore()
-
-        avant = crete(
-            [(-5, 59), (10, 54), (20, 57), (31, 49), (42, 55), (53, 51), (63, 57), (75, 53), (88, 58), (105, 54)],
-            0.8,
-            238,
-            5,
-        )
-        vegetation(avant, HORIZON + 4, vert_sombre, 239, 0.85, 300)
-        painter.fillRect(
-            QRectF(0, 51, 100, 7),
-            degrade(
-                0,
-                51,
-                0,
-                58,
-                (0.0, rgba("#D5C4C0", 0)),
-                (1.0, rgba("#D5C4C0", 75)),
-            ),
-        )
-
-    # 1.4 -- Mer, récif et reflets ---------------------------------------------
-
-    def corail(x, y, e, couleur):
-        for dx, dy in ((-1.8, -2.8), (-0.5, -4.0), (1.1, -3.2), (2.0, -1.8)):
-            ligne(x, y, x + dx * e, y + dy * e, couleur, 0.60 * e)
-            ligne(
-                x + dx * e * 0.55,
-                y + dy * e * 0.55,
-                x + (dx + (0.8 if dx < 0 else -0.8)) * e,
-                y + (dy - 1.0) * e,
-                couleur,
-                0.38 * e,
-            )
-        ovale(x, y, 1.1 * e, 0.55 * e, rgba(couleur, 180))
-
-    def poisson(x, y, e, sens=1, couleur="#F4C66A"):
-        ovale(x, y, 2.0 * e, 0.85 * e, rgba(couleur, 190))
-        remplir(
-            poly(
-                [
-                    (x - sens * 1.6 * e, y),
-                    (x - sens * 3.0 * e, y - 1.1 * e),
-                    (x - sens * 3.0 * e, y + 1.1 * e),
-                ]
-            ),
-            rgba(couleur, 190),
-        )
-        disque(x + sens * 1.1 * e, y - 0.18 * e, 0.22 * e, "#173E50")
 
     def mer():
-        painter.fillRect(
-            QRectF(0, HORIZON, 100, 30),
-            QBrush(
-                degrade(
-                    0,
-                    HORIZON,
-                    0,
-                    85,
-                    (0.0, "#55B6B1"),
-                    (0.20, "#218F9D"),
-                    (0.58, "#087B91"),
-                    (1.0, "#075E78"),
-                )
-            ),
-        )
-        ligne(0, HORIZON, 100, HORIZON, rgba("#FFE7B0", 180), 0.50)
-
-        # Une petite île lointaine et le récif qui annonce la côte.
-        remplis = forme(
-            (-5, 56),
-            (4, 53, 10, 53, 16, 55),
-            (23, 54, 29, 55, 35, 56),
-            (-5, 56),
-        )
-        remplir(remplis, rgba("#397B78", 190))
-        for x, y, e in ((5, 54, 0.35), (13, 54, 0.30), (25, 55, 0.28)):
-            ligne(x, y + 2, x + 0.2, y - 2.5 * e, "#285E55", 0.30)
-            for dx, dy in ((-1.5, -0.3), (1.4, -0.5), (-0.8, -1.4), (1.0, -1.5)):
-                tracer(arc(x + 0.2, y - 2.5 * e, x + dx * e, y - 3.5 * e, x + dx * 1.8 * e, y - 2.5 * e + dy), "#285E55", 0.28)
-
-        alea = random.Random(2350)
-        for _ in range(nombre(55)):
-            y = alea.uniform(56, 79)
-            largeur = 1.0 + (y - 55) * 0.18
-            x = 60 - (y - 55) * 0.28 + alea.uniform(-largeur, largeur)
-            ligne(
-                x - largeur,
-                y,
-                x + largeur,
-                y,
-                rgba("#FFE8A6", alea.randint(45, 145)),
-                alea.uniform(0.18, 0.48),
-            )
-        for _ in range(nombre(150)):
-            y = alea.uniform(57, 82)
-            x = alea.uniform(-4, 100)
-            l = alea.uniform(1.5, 7.0) * (0.65 + (y - 55) / 45)
-            tracer(
-                arc(x, y, x + l / 2, y - 0.7, x + l, y),
-                rgba("#D9FFF1", alea.randint(35, 115)),
-                alea.uniform(0.16, 0.36),
-            )
-        for x, y, e, c in (
-            (8, 72, 0.75, "#8ACB9B"),
-            (18, 67, 0.60, "#A4D6A0"),
-            (43, 75, 0.70, "#75C7A0"),
-            (88, 70, 0.72, "#73C4A0"),
-        ):
-            corail(x, y, e, rgba(c, 145))
-        for x, y, e, sens, c in (
-            (14, 63, 0.42, 1, "#F4C66A"),
-            (25, 69, 0.34, -1, "#F29C68"),
-            (84, 61, 0.38, 1, "#F7D77E"),
-            (91, 75, 0.34, -1, "#F29C68"),
-        ):
-            poisson(x, y, e, sens, c)
-
-    # 1.5 -- Cristo Rei et sa colline ------------------------------------------
-
-    def cristo_rei():
-        # La colline domine la baie sans masquer les reliefs lointains.
-        colline = forme(
-            (51, 67),
-            (58, 64, 64, 59, 70, 57),
-            (77, 54, 84, 55, 91, 58),
-            (97, 60, 101, 59, 105, 60),
-            (105, 73),
-            (94, 70, 83, 67, 72, 67),
-            (62, 67, 56, 67, 51, 67),
-        )
+        alea = random.Random(3)
         remplir(
-            colline,
+            rect(-1, 55, 102, 40),
             degrade(
-                0,
-                55,
-                0,
-                82,
-                (0.0, "#49715A"),
-                (0.48, "#285443"),
-                (1.0, "#173C35"),
+                0, 55, 0, 92, "#FFC27E", "#D86E8E", "#5E4EA8", "#1E5EA2", "#0E8EA2"
             ),
         )
-        vegetation(
-            crete([(53, 66), (63, 61), (73, 58), (84, 58), (96, 61), (105, 60)], 0.65, 240, 4),
-            67,
-            "#204A3B",
-            241,
-            0.75,
-            170,
-        )
-        # Deux petits arbres donnent une échelle humaine à la colline.
-        for x, y, r in ((57, 61, 2.2), (91, 60, 2.5), (97, 62, 1.8)):
-            ligne(x, y + 4, x, y, "#173C35", 0.55)
-            disque(x, y - 1, r, "#1D4939")
-            disque(x - r * 0.35, y - 1.5, r * 0.65, "#356047")
-        lueur(73, 42, 22, 24, "#FFE0A0", 35)
-
-        # Socle de pierre et globe bleu : le Cristo Rei de Díli repose bien
-        # sur un globe, et pas directement sur un piédestal rectangulaire.
-        ovale(73, 66, 12, 2.0, rgba("#102E2C", 150))
-        for x, y, l, h, c in (
-            (63, 64, 20, 2.0, "#8E968D"),
-            (65, 62, 16, 2.0, "#B9B9A8"),
-            (67, 60, 12, 2.0, "#D4CBB4"),
-        ):
-            remplir(poly([(x, y), (x + l, y), (x + l + 1, y + h), (x - 1, y + h)]), c)
-            ligne(x - 0.5, y + h, x + l + 0.5, y + h, rgba("#6E7770", 150), 0.30)
-        remplir(rect(69, 58, 8, 3), "#A9A99A")
-        globe = QPainterPath()
-        globe.addEllipse(QPointF(73, 55.5), 5.2, 5.2)
+        reflets(30, 55.6, 68, ("#FFF6C2", "#FFE08E", "#FFB27E"), alea, 150, 1.2)
+        vagues(57, 72, ("#FFD2A2", "#8E5EB2", "#FF9E8E"), alea, 170)
         remplir(
-            globe,
-            degrade(
-                67,
-                0,
-                79,
-                0,
-                (0.0, "#173E65"),
-                (0.42, "#276F96"),
-                (0.75, "#65A9B5"),
-                (1.0, "#1B4C70"),
-            ),
-        )
-        tracer(globe, rgba("#183E5A", 210), 0.45)
-        painter.save()
-        painter.setClipPath(globe, Qt.ClipOperation.IntersectClip)
-        tracer(arc(68, 55.5, 73, 52.5, 78, 55.5), rgba("#B9E1E0", 170), 0.35)
-        tracer(arc(68, 55.5, 73, 58.5, 78, 55.5), rgba("#B9E1E0", 150), 0.35)
-        ligne(73, 50.3, 73, 60.7, rgba("#B9E1E0", 150), 0.30)
-        tracer(arc(73, 55.5, 68, 55.5, 73, 60.7), rgba("#B9E1E0", 130), 0.28)
-        remplir(
-            forme(
-                (70, 52),
-                (72, 51, 73, 53, 72, 55),
-                (70, 56, 69, 54, 70, 52),
-            ),
-            rgba("#8CB89A", 150),
-        )
-        remplir(
-            forme(
-                (75, 56),
-                (77, 54, 78, 56, 76, 59),
-                (74, 59, 74, 57, 75, 56),
-            ),
-            rgba("#8CB89A", 130),
-        )
-        painter.restore()
+            trace((60, 55.2), (68, 52.4, 76, 53.2), (86, 51.2, 103, 53.4), (103, 55.2)),
+            "#A84E92",
+        )  # Atauro au loin
 
-        # Cristo Rei en cuivre, vu de trois quarts arrière : la robe et les
-        # bras sont plus importants que le détail du visage à cette échelle.
-        cuivre_sombre = "#4A2D2A"
-        cuivre = "#7B4A3A"
-        cuivre_clair = "#C17B52"
-        cuivre_lumiere = "#E0A06B"
-        painter.save()
-        painter.translate(0, -2)
+    # 1.3 -- L'île-crocodile ---------------------------------------------------
 
-        # Bras ouverts, légèrement remontés aux mains, comme sur le monument.
-        for points in (
-            ((71, 40), (65, 40), (61, 39), (59, 36), (58, 34)),
-            ((75, 40), (81, 40), (85, 39), (87, 36), (88, 34)),
-        ):
-            tracer(poly(points, ferme=False), cuivre_sombre, 3.2)
-            tracer(poly(points, ferme=False), cuivre_clair, 2.15)
-            tracer(poly(points, ferme=False), cuivre_lumiere, 0.52)
-        ovale(58, 33.5, 1.05, 1.45, cuivre_clair)
-        ovale(88, 33.5, 1.05, 1.45, cuivre_clair)
-        for x, sens in ((57.3, -1), (88.7, 1)):
-            for dy in (-0.5, 0.0, 0.5):
-                ligne(x, 33.5 + dy, x + sens * 0.65, 33.1 + dy * 0.7, cuivre_sombre, 0.18)
-
-        # Robe ample, avec un ourlet large qui vient se poser sur le globe.
-        corps = forme(
-            (70.5, 39.5),
-            (68.5, 41, 68.5, 44, 69.5, 47),
-            (67.5, 49, 65.5, 51, 65, 53),
-            (67, 55, 79, 55, 81, 53),
-            (80.5, 51, 78.5, 49, 76.5, 47),
-            (77.5, 44, 77.5, 41, 75.5, 39.5),
-            (74, 38.8, 72, 38.8, 70.5, 39.5),
+    def montagnes():
+        """Les écailles du dos sont devenues des montagnes ; au centre, le Ramelau."""
+        alea = random.Random(2963)
+        montagne(
+            [
+                (46, 56),
+                (51.6, 48.6),
+                (55.4, 51.4),
+                (61, 42.0),
+                (65.0, 47.4),
+                (71.4, 35.4),
+                (76.4, 44.8),
+                (81.6, 40.4),
+                (86, 49),
+                (90.4, 46.8),
+                (96, 57),
+            ],
+            62,
+            "#7EC27E",
+            "#1E5E66",
+            alea,
+            None,
+            0,
+            0.9,
         )
-        remplir(
-            corps,
-            degrade(
-                67,
-                0,
-                79,
-                0,
-                (0.0, cuivre_sombre),
-                (0.30, cuivre),
-                (0.68, cuivre_clair),
-                (1.0, cuivre_sombre),
-            ),
+        with repere(71.4, 35.2, 1):  # Vierge du sommet
+            ligne(0, 0.2, 0, -1.6, "#FFFFFF", 0.44)
+        for k in range(5):
+            halo(56 + 8 * k, 51.4 + 0.8 * math.sin(2 * k), 6, 1.4, "#FFE2D2", 130)
+
+    def crocodile():
+        """Tête et corps d'un seul tenant, à fleur d'eau."""
+        clair, vert, fonce, nuit = "#D2DE8E", "#7EA85E", "#3E7256", "#1E3E4E"
+        alea = random.Random(1515)
+        corps = trace(
+            (105, 68),
+            (105, 60.6),
+            (94, 57.6, 82, 56.8),
+            (70, 55.6, 60, 57.0),
+            (52, 58.2, 46.0, 57.8),
+            (42.6, 57.4, 40.8, 54.6),
+            (39.4, 52.8, 36.8, 53.4),
+            (34.6, 54.2, 34.0, 57.0),
+            (28.0, 60.4, 20.4, 61.6),
+            (14.0, 62.4, 10.0, 61.4),
+            (7.4, 60.2, 5.2, 61.6),
+            (2.6, 63.4, 3.0, 66.4),
+            (3.6, 69.0, 7.4, 69.4),
+            (14.0, 69.8, 20.0, 71.6),
+            (28.0, 73.4, 36.0, 73.2),
+            (42.0, 73.0, 47.0, 74.6),
+            (62, 77.6, 82, 75.6),
+            (95, 74.4, 105, 72.6),
         )
-        tracer(corps, cuivre_sombre, 0.48)
-        # Plis de dos : ombres profondes et arêtes cuivrées éclairées.
-        pli = forme(
-            (69.5, 42),
-            (73, 43, 76, 44, 77, 45),
-            (75, 46, 72, 45, 70, 44),
-            (69, 43, 69, 42, 69.5, 42),
-        )
-        remplir(pli, rgba(cuivre_lumiere, 115))
-        tracer(arc(65, 53, 73, 56, 81, 53), cuivre_sombre, 0.52)
-
-        # Cou et dos de la tête : pas d'œil, pour éviter l'effet pictogramme.
-        ovale(73, 38, 1.15, 1.55, cuivre)
-        painter.save()
-        painter.translate(73, 34)
-        painter.rotate(-5)
-        painter.translate(-73, -34)
-        tete = forme(
-            (73, 31.5),
-            (75.2, 31.5, 76, 33.2, 75.5, 35),
-            (75.2, 36.5, 74.2, 37.2, 73, 37.2),
-            (71.5, 37.2, 70.5, 36, 70.7, 34.2),
-            (70.8, 32.5, 71.5, 31.5, 73, 31.5),
-        )
-        remplir(
-            tete,
-            degrade(
-                70,
-                0,
-                76,
-                0,
-                (0.0, cuivre_sombre),
-                (0.48, cuivre),
-                (1.0, cuivre_clair),
-            ),
-        )
-        tracer(tete, cuivre_sombre, 0.38)
-        cheveux = forme(
-            (70.5, 35.5),
-            (70.2, 32, 71.5, 30.5, 73.2, 30.7),
-            (75.3, 30.5, 76.3, 32.2, 75.8, 35.3),
-            (74.8, 37.0, 72.0, 37.4, 70.5, 35.5),
-        )
-        remplir(cheveux, cuivre_sombre)
-        for x, y in ((71.5, 32), (73, 31.5), (74.5, 32)):
-            tracer(arc(x - 0.4, y + 1.8, x, y - 0.5, x + 0.4, y + 2.2), cuivre_clair, 0.25)
-        tracer(arc(75.1, 33.2, 76.1, 34.0, 75.3, 35.0), cuivre_lumiere, 0.28)
-        painter.restore()
-
-        # Plis verticaux profonds, avec une lumière rasante sur le côté droit.
-        for debut, controle, fin in (
-            ((70, 42), (68, 47), (66, 52)),
-            ((72, 43), (71, 48), (70, 53)),
-            ((74, 43), (75, 48), (77, 53)),
-            ((76, 42), (78, 47), (80, 52)),
-        ):
-            tracer(forme(debut, (*controle, *fin)), cuivre_sombre, 0.52)
-            ligne(fin[0] + 0.35, fin[1] - 1, fin[0] + 0.45, fin[1] - 3, cuivre_lumiere, 0.20)
-        ligne(77.5, 40, 80, 51, cuivre_lumiere, 0.48)
-        ligne(68.5, 40, 65.5, 51, cuivre_sombre, 0.36)
-        painter.restore()
-        # Petite plaque et sentier sur la colline.
-        remplir(rect(71, 58.5, 4, 1.4), "#8E9588")
-        tracer(arc(66, 66, 72, 62, 80, 64), rgba("#D7C9A5", 150), 0.55)
-
-    # 1.6 -- Maison traditionnelle à chaume ------------------------------------
-
-    def maison():
-        ovale(25, 79, 23, 3.0, rgba("#173C35", 120))
-        # Mur en bambou, avec un léger retour latéral.
-        mur = poly([(12, 62), (36, 62), (38, 79), (10, 79)])
-        remplir(
-            mur,
-            degrade(
-                10,
-                0,
-                38,
-                0,
-                (0.0, "#3B2B29"),
-                (0.45, "#76503A"),
-                (1.0, "#4A302B"),
-            ),
-        )
-        remplir(poly([(36, 62), (42, 65), (42, 78), (38, 79)]), "#352728")
-        for x in range(13, 37, 2):
-            ligne(x, 63, x - 0.5, 78, rgba("#C28A50", 125), 0.25)
-        for y in (66, 71, 76):
-            ligne(11, y, 38, y, rgba("#2B2025", 170), 0.30)
-
-        # Porte ouverte sur une lueur chaude et deux petites fenêtres.
-        remplir(rect(21, 67, 8, 12), "#2A2023")
-        remplir(rect(22, 68, 6, 11), degrade(0, 68, 0, 79, (0.0, "#F2B75E"), (1.0, "#8E4934")))
-        ligne(25, 68, 25, 79, "#4A2A27", 0.45)
-        for x in (15, 32):
-            remplir(rect(x, 67, 3, 4), "#251F25")
-            remplir(rect(x + 0.5, 67.5, 2, 3), "#D98B4E")
-            ligne(x + 1.5, 67.5, x + 1.5, 70.5, "#6B3B2E", 0.25)
-
-        # Toit de chaume large et légèrement galbé.
-        toit = forme(
-            (4, 64),
-            (10, 56, 16, 47, 23, 43),
-            (30, 44, 37, 54, 44, 64),
-            (36, 67, 12, 68, 4, 64),
-        )
-        remplir(
-            toit,
-            degrade(
-                0,
-                43,
-                0,
-                68,
-                (0.0, "#F0CD82"),
-                (0.38, "#D7A65D"),
-                (0.75, "#A87542"),
-                (1.0, "#69432F"),
-            ),
-        )
-        painter.save()
-        painter.setClipPath(toit, Qt.ClipOperation.IntersectClip)
-        alea = random.Random(2351)
-        for _ in range(nombre(150 if detail else 65)):
-            x_bas = alea.uniform(4, 44)
-            y_bas = alea.uniform(62, 68)
-            x_haut = 23 + (x_bas - 23) * 0.24 + alea.uniform(-2.0, 2.0)
-            y_haut = alea.uniform(45, 54)
-            ligne(
-                x_haut,
-                y_haut,
-                x_bas,
-                y_bas,
-                rgba(alea.choice(("#6B432E", "#F4D58B", "#B77B43")), alea.randint(65, 155)),
-                alea.uniform(0.14, 0.32),
-            )
-        for y in (51, 55, 59, 63):
-            tracer(arc(5, y + 1.2, 23, y - 2.0, 43, y + 1.2), rgba("#6B432E", 125), 0.30)
-        painter.restore()
-        tracer(toit, "#66402D", 0.48)
-        ligne(4, 64, 44, 64, rgba("#F5D58C", 190), 0.40)
-        ligne(23, 43, 23, 39.5, bois, 0.65)
-        ligne(20.5, 40.5, 25.5, 40.5, bois_clair, 0.45)
-
-        # Poteaux sculptés et frise rouge, noire et or.
-        for x in (10.5, 37.5):
-            ligne(x, 61, x, 80, bois, 1.25)
-            ligne(x + 0.25, 62, x + 0.25, 79, bois_clair, 0.30)
-            for y in (64, 69, 74):
-                losange(x, y, 1.0, or_)
-                losange(x, y, 0.48, rouge_sombre)
-        for i in range(9):
-            x = 7 + i * 4.1
-            remplir(poly([(x, 64.5), (x + 1.3, 66.2), (x + 2.6, 64.5)]), rouge if i % 2 else noir)
-        # Petit panneau tissé sur le mur, en écho au textile du premier plan.
-        panneau = poly([(29, 72), (35, 72), (35, 77), (29, 77)])
-        remplir(panneau, "#D7B77A")
-        for x, y, c in ((31, 74, rouge), (33, 74, noir), (31, 76, noir), (33, 76, or_)):
-            losange(x, y, 0.75, c)
-
-    # 1.7 -- Pirogue à balancier -----------------------------------------------
-
-    def pirogue():
-        painter.save()
-        painter.translate(3, -3)
-        # Reflet et sillage.
-        ovale(54, 77, 21, 2.0, rgba("#063F59", 90))
-        for x, y, l in ((34, 77, 12), (62, 78, 14), (43, 80, 9)):
-            tracer(arc(x, y, x + l / 2, y - 0.8, x + l, y), rgba("#D8FFF1", 150), 0.36)
-
-        # Flotteur et traverses de balancier.
-        for x, y, fx, fy in ((46, 71, 40, 79), (63, 70, 70, 78)):
-            ligne(x, y, fx, fy, bois, 0.75)
-            ligne(x + 0.2, y - 0.2, fx + 0.2, fy - 0.2, bois_clair, 0.25)
-        flotteur = forme(
-            (35, 78.5),
-            (41, 77.5, 62, 77.5, 75, 78.2),
-            (68, 80.0, 43, 80.2, 35, 78.5),
-        )
-        remplir(flotteur, degrade(0, 77, 0, 81, (0.0, bois_clair), (1.0, bois)))
-        tracer(arc(36, 78.7, 54, 80.2, 74, 78.4), rgba("#F2C17B", 190), 0.35)
-
-        # Coque peinte : rouge, liseré ocre et intérieur sombre.
-        coque = forme(
-            (39, 67.5),
-            (45, 71.5, 61, 72.5, 72, 66.5),
-            (69, 73.5, 59, 76, 49, 75.5),
-            (43, 75, 40, 72, 39, 67.5),
-        )
-        remplir(coque, degrade(0, 67, 0, 76, (0.0, "#D85A3E"), (0.48, rouge_sombre), (1.0, "#4A2930")))
-        painter.save()
-        painter.setClipPath(coque, Qt.ClipOperation.IntersectClip)
-        painter.fillRect(QRectF(37, 71.5, 38, 2.0), QColor(or_))
-        painter.fillRect(QRectF(37, 73.7, 38, 1.0), QColor(noir))
-        for x in (44, 49, 60, 65):
-            losange(x, 72.5, 0.85, blanc)
-        painter.restore()
-        remplir(
-            forme(
-                (42, 67.8),
-                (49, 69.5, 62, 69.5, 69, 66.8),
-                (62, 68.5, 49, 68.5, 42, 67.8),
-            ),
-            "#3A2730",
-        )
-        tracer(coque, rgba("#F2C17B", 220), 0.42)
-        ligne(39.5, 67.8, 72, 66.7, or_, 0.55)
-
-        # Deux rameurs, dont un debout qui pagaye.
-        for x, y, debout in ((51, 65.5, True), (62, 66.5, False)):
-            peau = "#9A5B3D"
-            if debout:
-                disque(x, y - 3.0, 0.95, peau)
-                ligne(x, y - 2.1, x - 0.5, y + 2.0, peau, 1.35)
-                ligne(x - 0.5, y - 0.8, x + 2.0, y + 0.2, peau, 0.75)
-                ligne(x - 0.5, y + 1.8, x - 2.0, y + 4.0, peau, 0.70)
-                ligne(x - 0.5, y + 1.8, x + 1.5, y + 3.8, peau, 0.70)
-                ligne(x + 1.5, y - 1.8, x + 10.0, y + 12.0, bois, 0.42)
-                ovale(x + 10.4, y + 12.8, 0.75, 1.55, bois_clair)
-            else:
-                disque(x, y - 2.0, 0.85, peau)
-                ligne(x, y - 1.2, x, y + 1.5, peau, 1.25)
-                ligne(x - 0.5, y - 0.3, x + 2.0, y + 0.5, "#E7C28B", 0.85)
-                ligne(x + 1.5, y - 1.0, x + 5.0, y + 7.0, bois, 0.35)
-        # Liseré de lumière sur les épaules.
-        ligne(50.2, 62.8, 51.8, 63.2, rgba("#FFD18A", 190), 0.25)
-        ligne(61.4, 64.8, 62.8, 65.2, rgba("#FFD18A", 170), 0.23)
-        painter.restore()
-
-    # 1.8 -- Rivage, sentier et textile tais -----------------------------------
-
-    def rivage():
-        terre = forme(
-            (-5, 79),
-            (12, 77, 28, 81, 43, 82),
-            (60, 83, 76, 78, 105, 77),
-            (105, 105),
-            (-5, 105),
-        )
-        remplir(
-            terre,
-            degrade(
-                0,
-                77,
-                0,
-                103,
-                (0.0, "#E7C88E"),
-                (0.35, "#C5A56C"),
-                (0.72, "#7D8750"),
-                (1.0, "#405C3D"),
-            ),
-        )
-        cote = forme(
-            (-5, 79),
-            (12, 77, 28, 81, 43, 82),
-            (60, 83, 76, 78, 105, 77),
-            ferme=False,
-        )
-        tracer(cote, rgba("#F4FFF1", 210), 0.60)
-        tracer(cote.translated(0, 1.0), rgba("#8FC9B4", 160), 0.65)
-
-        # Sentier de corail concassé qui relie la maison au premier plan.
-        sentier = poly([(25, 78), (32, 78), (49, 103), (29, 103)])
-        remplir(sentier, degrade(0, 78, 0, 103, (0.0, "#EAD7AE"), (1.0, "#A58C72")))
-        alea = random.Random(2352)
-        painter.save()
-        painter.setClipPath(terre, Qt.ClipOperation.IntersectClip)
-        for _ in range(nombre(420 if detail else 130)):
-            x, y = alea.uniform(-1, 101), alea.uniform(79, 101)
-            if sentier.contains(QPointF(x, y)):
-                ovale(x, y, 0.28, 0.15, rgba(alea.choice(("#FFF3D6", "#8A7159")), 170))
-            else:
-                h = 0.4 + (y - 77) * 0.05
-                ligne(
+        remplir(corps, degrade(40, 52, 44, 77, clair, vert, fonce, nuit))
+        with decoupe(corps):
+            halo(16, 63.4, 14, 2.4, "#F2F2B2", 170)
+            halo(24, 71.8, 20, 2.6, "#FFEFC2", 190)
+            halo(62, 60, 26, 3.4, "#C2DE82", 150)
+            for j in range(6):  # écailles
+                for k in range(28 if detail else 13):
+                    pas = 2.3 if detail else 5.0
+                    x, y = 43.4 + pas * k + 1.1 * (
+                        j % 2
+                    ), 61.6 + 2.3 * j + 1.1 * math.sin(0.06 * (43.4 + pas * k))
+                    r = 1.02 if detail else 2.0
+                    remplir(
+                        trace(
+                            (x - r, y - 0.6),
+                            (x, y - 1.2, x + r, y - 0.6),
+                            (x + 0.9 * r, y + 0.7),
+                            (x, y + 1.1, x - 0.9 * r, y + 0.7),
+                        ),
+                        rgba(
+                            mix(vert, nuit, 0.12 * j + alea.uniform(-0.05, 0.12)), 200
+                        ),
+                    )
+                    courbe(
+                        x - 0.8 * r,
+                        y - 0.6,
+                        x,
+                        y - 1.1,
+                        x + 0.8 * r,
+                        y - 0.6,
+                        rgba(clair, 120),
+                        0.18,
+                    )
+            for _ in range(nombre(80)):  # peau du museau
+                x = alea.uniform(5, 42)
+                y = alea.uniform(60, 72)
+                ovale(
                     x,
                     y,
-                    x + alea.uniform(-0.4, 0.4),
-                    y - h,
-                    rgba(alea.choice(("#C6D36A", "#2F5A2A", "#7DA23D")), 180),
-                    0.16,
+                    alea.uniform(0.2, 0.52),
+                    alea.uniform(0.14, 0.34),
+                    rgba(alea.choice((fonce, clair, fonce)), 120),
                 )
-        painter.restore()
-
-        # Rochers coralliens à droite.
-        for x, y, rx, ry, c in (
-            (82, 88, 6.0, 3.0, "#8E8A78"),
-            (91, 91, 5.0, 2.6, "#A39A82"),
-            (98, 86, 4.0, 2.2, "#716F65"),
-        ):
-            ovale(x + 0.5, y + 1.0, rx, ry * 0.65, rgba("#173C35", 100))
-            ovale(x, y, rx, ry, c)
-            tracer(arc(x - rx * 0.7, y - 0.2, x, y - ry * 0.8, x + rx * 0.7, y - 0.2), rgba("#E2D2AE", 150), 0.35)
-
-        # Textile tais suspendu sur un métier à tisser : le cadre, la navette
-        # et les franges le distinguent du sentier et des rochers.
-        painter.save()
-        painter.translate(16, 90)
-        painter.scale(0.82, 0.82)
-        painter.translate(-16, -90)
-        for x in (2, 30):
-            ligne(x, 80, x, 100, bois, 1.0)
-            ligne(x + 0.25, 81, x + 0.25, 99, bois_clair, 0.28)
-        ligne(0, 82, 32, 82, bois, 0.90)
-        ligne(0.5, 81.7, 31.5, 81.7, bois_clair, 0.28)
-        tissu = forme(
-            (3, 83),
-            (10, 84, 21, 82, 29, 83),
-            (30, 87, 27, 92, 29, 96),
-            (24, 98, 20, 96, 16, 98),
-            (10, 100, 7, 97, 3, 99),
-            (2, 94, 4, 88, 3, 83),
-        )
-        painter.save()
-        painter.translate(0.8, 1.0)
-        remplir(tissu, rgba("#102E2C", 120))
-        painter.restore()
+        # Gueule : longue ligne ondulée et dents
+        gueule = [
+            (3.4, 66.2),
+            (8, 65.4),
+            (13, 66.8),
+            (18.6, 65.6),
+            (25, 67.6),
+            (31, 66.4),
+            (37.0, 68.0),
+            (41.6, 65.6),
+        ]
+        ligne_g = lisser(gueule, 6)
+        trait(trace(*ligne_g, ferme=False), nuit, 0.6)
+        for i in range(1, len(ligne_g) - 6, 2):
+            x, y = ligne_g[i]
+            if i % 4 == 1:
+                remplir(
+                    trace((x - 0.56, y), (x + 0.56, y), (x + 0.1, y + 1.8)), "#FFFBEA"
+                )
+            else:
+                remplir(
+                    trace((x - 0.5, y + 0.1), (x + 0.5, y + 0.1), (x, y - 1.5)),
+                    "#FFF2D2",
+                )
+        # Œil bienveillant, sourcil osseux, narines
         remplir(
-            tissu,
-            degrade(0, 82, 0, 100, (0.0, "#E7CC9C"), (1.0, "#B48A5C")),
+            trace(
+                (33.4, 57.6),
+                (34.4, 52.6, 38.4, 52.6),
+                (41.6, 52.8, 42.8, 57.4),
+                (38, 60.2, 33.4, 57.6),
+            ),
+            degrade(34, 52, 42, 60, clair, vert, fonce),
         )
-        painter.save()
-        painter.setClipPath(tissu, Qt.ClipOperation.IntersectClip)
-        # Plis verticaux et trame fine : le tissu ne doit pas ressembler à un sol.
-        for x in (7, 13, 19, 25):
-            tracer(arc(x, 84, x - 1.0, 91, x + 0.5, 99), rgba("#8C6440", 105), 0.25)
-        alea = random.Random(2353)
-        for _ in range(nombre(220 if detail else 80)):
-            x, y = alea.uniform(2, 30), alea.uniform(83, 100)
-            ligne(x, y, x + alea.uniform(0.3, 1.4), y + alea.uniform(-0.15, 0.15), rgba(alea.choice(("#FFF0CE", "#8C6440")), 90), 0.13)
-        for y in (86, 96):
-            ligne(2, y, 30, y - 1, "#3A1E14", 0.42)
-            for i in range(8):
-                x = 2 + i * 3.5
-                remplir(poly([(x, y + 1.8), (x + 1.4, y), (x + 2.8, y + 1.8)]), "#5A2C1A" if i % 2 else noir)
-        for x, y, c in (
-            (7, 90, rouge),
-            (14, 90, noir),
-            (21, 90, or_),
-            (10, 93, noir),
-            (18, 93, rouge),
-            (25, 93, or_),
-        ):
-            losange(x, y, 1.35, c)
-            losange(x, y, 0.52, blanc if c != blanc else rouge)
-        painter.restore()
-        tracer(tissu, rgba("#8B6246", 170), 0.40)
-        # Franges courtes et séparées, visibles sous l'ourlet ondulé.
-        for i in range(10):
-            x = 4 + i * 2.5
-            y = 97.5 + 0.65 * math.sin(i * 1.4)
-            ligne(x, y, x - 0.35, min(100, y + 2.2), rgba("#E7CC9C", 220), 0.28)
-            ligne(x + 0.4, y, x + 0.15, min(100, y + 1.8), rgba("#8C6440", 150), 0.18)
-        # Base du métier et navette posé sur le tissu : lecture immédiate
-        # même lorsque l'icône est réduite à 64 pixels.
-        ligne(1, 99, 31, 99, bois, 0.80)
-        ligne(2, 99.4, 30, 99.4, bois_clair, 0.22)
-        navette = forme(
-            (11, 91),
-            (15, 89.8, 20, 90.2, 22, 91),
-            (20, 92, 15, 92.2, 11, 91),
+        ovale(37.9, 56.4, 2.5, 2.1, nuit)
+        ovale(
+            37.9,
+            56.4,
+            2.15,
+            1.85,
+            radial(37.6, 57.0, 2.6, "#FFF29E", "#FFB82E", "#C2622A"),
         )
-        remplir(navette, "#6B3B2E")
-        tracer(navette, bois_clair, 0.25)
-        ligne(13, 91, 20, 91, or_, 0.25)
-        painter.restore()
-
-    # 1.9 -- Flore et cacatoès --------------------------------------------------
-
-    def frangipani(x, y, e=1.0):
-        lueur(x + 0.5, y + 1.0, 5.0 * e, 3.5 * e, "#102E2C", 100)
-        for i in range(5):
-            painter.save()
-            painter.translate(x, y)
-            painter.rotate(i * 72 + 12)
-            petale = forme(
-                (0, 0),
-                (-1.0 * e, -1.2 * e, -0.8 * e, -3.0 * e, 0.2 * e, -3.2 * e),
-                (1.0 * e, -2.8 * e, 0.8 * e, -1.0 * e, 0, 0),
+        remplir(
+            trace((37.9, 54.7), (38.7, 56.4, 37.9, 58.1), (37.1, 56.4, 37.9, 54.7)),
+            "#140E16",
+        )
+        ovale(37.0, 55.6, 0.56, 0.5, "#FFFFFF")
+        remplir(
+            trace(
+                (34.6, 55.6),
+                (37.6, 52.8, 41.6, 55.8),
+                (41.0, 53.2, 37.8, 52.6),
+                (35.4, 53.0, 34.6, 55.6),
+            ),
+            fonce,
+        )
+        courbe(35.4, 58.4, 38.0, 59.8, 40.8, 58.2, fonce, 0.44)
+        ovale(6.6, 61.8, 0.9, 0.5, nuit)
+        ovale(9.6, 62.0, 0.6, 0.36, rgba(nuit, 170))
+        # Patte et griffes
+        patte = trace(
+            (50.6, 69.0),
+            (55, 66.4, 59.8, 69.0),
+            (61.4, 73.0, 58.0, 77.0),
+            (54.6, 79.4, 50.0, 79.0),
+            (48.0, 77.4, 51.0, 75.8),
+            (52.4, 73.4, 50.6, 69.0),
+        )
+        remplir(patte, degrade(50, 67, 59, 79, vert, fonce, nuit))
+        with decoupe(patte):
+            for k in range(24):
+                ovale(
+                    alea.uniform(50, 60),
+                    alea.uniform(68, 78),
+                    0.6,
+                    0.44,
+                    rgba(alea.choice((clair, nuit)), 90),
+                )
+        for k in range(4):
+            remplir(
+                trace(
+                    (49.4 + 1.6 * k, 78.0),
+                    (50.6 + 1.6 * k, 78.2),
+                    (48.6 + 1.8 * k, 80.4),
+                ),
+                "#FFF6DC",
             )
-            g = QRadialGradient(QPointF(0, 0), 3.2 * e)
-            for pos, couleur in ((0.0, "#F29A16"), (0.35, "#FFD84A"), (0.72, "#FFF8E4"), (1.0, "#F1E7DF")):
-                g.setColorAt(pos, QColor(couleur))
-            remplir(petale, g)
-            painter.restore()
-        disque(x, y, 0.65 * e, "#F5C84E")
+        for k in range(17):  # crêtes le long du dos
+            x = 44.6 + 1.5 * k
+            y = 57.4 - 1.7 * math.sin(math.pi * (x - 44) / 44)
+            remplir(
+                trace((x - 0.9, y + 0.9), (x + 0.2, y - 1.6), (x + 1.0, y + 0.8)),
+                mix(vert, clair, 0.3 * (k % 2)),
+            )
 
-    def cacatoès(x, y, e=1.0):
-        """Cacatoès blanc perché sur une branche, tête tournée vers la baie."""
-        ligne(x - 10 * e, y + 7 * e, x + 12 * e, y + 2 * e, bois, 0.75 * e)
-        ligne(x - 8 * e, y + 6.5 * e, x + 10 * e, y + 2.2 * e, bois_clair, 0.25 * e)
-        # Queue et corps.
-        for dx in (-1.0, 0.2, 1.2):
-            ligne(x + dx * e, y + 2 * e, x + (dx - 2.0) * e, y + 10 * e, blanc, 0.75 * e)
-        ovale(x, y, 3.0 * e, 4.2 * e, "#F4F0DF")
-        ovale(x - 0.8 * e, y + 0.8 * e, 1.7 * e, 2.8 * e, "#C9CEC3")
-        disque(x + 1.8 * e, y - 3.8 * e, 2.0 * e, blanc)
-        # Crête, bec et œil.
-        for dx, dy in ((-0.8, -1.5), (0.0, -1.8), (0.8, -1.4)):
-            tracer(arc(x + 1.8 * e, y - 4.5 * e, x + (1.8 + dx) * e, y + (dy - 5.5) * e, x + (1.8 + dx * 1.3) * e, y + (dy - 4.5) * e), blanc, 0.55 * e)
-        remplir(poly([(x + 3.4 * e, y - 4.0 * e), (x + 5.0 * e, y - 3.2 * e), (x + 3.5 * e, y - 2.5 * e)]), "#3B3A38")
-        disque(x + 2.4 * e, y - 4.2 * e, 0.38 * e, "#202A2C")
-        disque(x + 2.52 * e, y - 4.32 * e, 0.12 * e, blanc)
-        for dx in (-0.8, 0.8):
-            ligne(x + dx * e, y + 3.5 * e, x + dx * e, y + 5.0 * e, "#8B7255", 0.35 * e)
+    def sauriens_details():
+        """Écume au ras de l'eau."""
+        alea = random.Random(12)
+        for k in range(40 if detail else 20):
+            x = 2 + 98 * k / (40 if detail else 20)
+            y = 69.4 + 0.1 * x if x < 48 else 75.8 - 0.04 * (x - 48)
+            ovale(
+                x,
+                y + alea.uniform(-0.2, 0.4),
+                alea.uniform(1.0, 2.2),
+                alea.uniform(0.3, 0.6),
+                rgba("#FFFFFF", 200),
+            )
 
-    def flore():
-        # Feuillages qui encadrent la scène sans fermer le décor.
-        for x, y, a, l, c in (
-            (-2, 101, -62, 15, "#0F3D33"),
-            (3, 102, -30, 14, "#17573D"),
-            (9, 103, -88, 13, "#237046"),
-            (103, 100, -120, 16, "#0F3D33"),
-            (99, 103, -92, 15, "#17573D"),
-            (94, 103, -145, 13, "#237046"),
-            (102, 91, -162, 12, "#1F5230"),
-            (88, 104, -68, 12, "#2E6B3A"),
+    def bosquet(x, y, r, alea):
+        feuillu(x, y, 1.3 * r, r, "#0E4E46", "#2E8E52", "#C2DE6E", alea, 0.6)
+
+    def uma_lulik(x, y, e):
+        """Maison sacrée fataluku : quatre piliers, haut toit de palmes, coquillages."""
+        alea = random.Random(int(x))
+        clair, bois, ombre = "#E29A56", "#8E4A36", "#4E2238"
+        with repere(x, y, e):
+            ovale(0.4, 0.2, 5.6, 0.8, rgba("#0E3E3E", 150))
+            for px in (-3.2, -1.2, 1.4, 3.2):
+                ligne(px, 0, px, -6.4, ombre if abs(px) < 2 else bois, 0.7)
+            for px in (-3.2, 3.2):
+                ovale(px, -4.6, 0.95, 0.26, "#C2703E")  # disques anti-rongeurs
+            ligne(-1.4, 0, 0.4, -6, clair, 0.24)
+            ligne(-0.6, 0, 1.2, -6, clair, 0.24)
+            remplir(
+                trace((-4.6, -6.2), (4.6, -6.2), (4.1, -10.0), (-4.1, -10.0)),
+                degrade(-4.4, 0, 4.4, 0, clair, bois, ombre),
+            )
+            for k in range(7):
+                remplir(
+                    trace(
+                        (-3.9 + 1.2 * k, -6.6),
+                        (-3.3 + 1.2 * k, -8.0),
+                        (-2.7 + 1.2 * k, -6.6),
+                    ),
+                    ("#E8323E", "#FFF2DC", "#1E1620")[k % 3],
+                )
+            ligne(-4.2, -8.5, 4.2, -8.5, "#FFE2A2", 0.24)
+            toit = trace(
+                (-5.6, -9.2),
+                (-3.0, -13, -1.4, -22.0),
+                (0, -23.4),
+                (1.4, -22.0),
+                (3.0, -13, 5.6, -9.2),
+                (0, -8.2, -5.6, -9.2),
+            )
+            remplir(toit, degrade(-5, 0, 5, 0, "#F2C27E", "#B27A4E", "#5E3A4A"))
+            with decoupe(toit):
+                for _ in range(nombre(70)):
+                    t = alea.uniform(-1, 1)
+                    h = alea.uniform(0, 1)
+                    ligne(
+                        t * (1.2 + 3.6 * (1 - h)),
+                        -10 - 11 * h,
+                        t * (1.5 + 4.0 * (1 - h)),
+                        -8 - 11 * h,
+                        rgba(alea.choice(("#FFE2A8", ombre, "#8E5A42")), 150),
+                        0.18,
+                    )
+            for s in (-1, 1):  # faîtage à cornes et oiseaux sculptés
+                courbe(0, -22.6, 1.4 * s, -23.6, 2.2 * s, -25.6, ombre, 0.44)
+                ovale(2.3 * s, -25.8, 0.5, 0.36, "#FFF2DC")
+            ligne(0, -23, 0, -26.4, ombre, 0.34)
+            ovale(0, -26.6, 0.42, 0.42, "#FFFFFF")
+
+    def cristo_rei(x, y, e):
+        """Cristo Rei de Dili, 27 m, debout sur un globe."""
+        clair, bronze, ombre, nuit = "#FFD2A2", "#B87A5E", "#6E3E52", "#3E2242"
+        with repere(x, y, e):
+            halo(0, -16, 15, 16, "#FFE8A8", 170)
+            remplir(
+                trace((-15, 12), (-10, 3.0, -6.4, 0.4), (6.4, 0.4), (10, 3.0, 15, 12)),
+                degrade(-10, 0, 12, 0, "#7EC27E", "#3E8E6E", "#1E5E66"),
+            )
+            remplir(
+                trace((-5.4, 1), (-4.4, -1.6), (4.4, -1.6), (5.4, 1)),
+                degrade(-5, 0, 5, 0, "#FFF2E2", "#C2A2B2", "#7E5E8E"),
+            )
+            ovale(
+                0,
+                -5.6,
+                4.9,
+                4.9,
+                radial(-1.8, -7.6, 8.4, "#A2EAFA", "#2E9ED2", "#1E4E9E"),
+            )
+            with decoupe(
+                trace(
+                    (-4.9, -5.6),
+                    (-4.9, -10.5, 0, -10.5),
+                    (4.9, -10.5, 4.9, -5.6),
+                    (4.9, -0.7, 0, -0.7),
+                    (-4.9, -0.7, -4.9, -5.6),
+                )
+            ):
+                for pts in (
+                    (
+                        (-3.4, -9.4),
+                        (-0.6, -9.6),
+                        (0.2, -7.6),
+                        (-1.6, -5.6),
+                        (-3.8, -6.6),
+                    ),
+                    ((-1.4, -4.8), (0.8, -4.4), (0.2, -1.6), (-1.2, -2.4)),
+                    ((2.0, -9.0), (4.6, -7.4), (4.2, -4.6), (2.2, -5.4)),
+                    ((2.4, -3.6), (4.0, -3.4), (3.0, -1.8)),
+                ):
+                    remplir(trace(*pts), "#B27A56")
+                for s in (-2.6, 0, 2.6):
+                    courbe(s, -10.6, 2.0 * s, -5.6, s, -0.6, rgba("#FFFFFF", 90), 0.14)
+            robe = trace(
+                (-2.8, -10.2),
+                (-2.6, -16, -2.4, -20.4),
+                (-1.6, -23.0),
+                (1.6, -23.0),
+                (2.4, -20.4),
+                (2.6, -16, 2.8, -10.2),
+                (0, -9.4, -2.8, -10.2),
+            )
+            remplir(robe, degrade(-3, 0, 3, 0, clair, bronze, ombre))
+            for k in range(5):
+                courbe(
+                    -1.4 + 0.7 * k,
+                    -21.4,
+                    -1.7 + 0.85 * k,
+                    -16,
+                    -2.0 + 1.0 * k,
+                    -10.4,
+                    rgba(nuit, 130),
+                    0.24,
+                )
+            for s in (-1, 1):  # bras ouverts, manches tombantes
+                manche = trace(
+                    (1.0 * s, -22.6),
+                    (4.6 * s, -22.4, 7.4 * s, -24.8),
+                    (8.0 * s, -23.4),
+                    (6.0 * s, -20.0, 5.0 * s, -15.4),
+                    (3.6 * s, -18.0, 1.8 * s, -18.6),
+                )
+                remplir(
+                    manche,
+                    degrade(
+                        0,
+                        -25,
+                        0,
+                        -15,
+                        clair if s < 0 else bronze,
+                        bronze if s < 0 else ombre,
+                    ),
+                )
+                courbe(
+                    2.4 * s, -21.4, 4.6 * s, -20.2, 5.0 * s, -16.4, rgba(nuit, 120), 0.2
+                )
+                ligne(7.4 * s, -24.2, 8.8 * s, -26.2, bronze, 0.72)
+                for d in (-0.4, 0.1, 0.6):
+                    ligne(8.8 * s, -26.1, (9.0 + d) * s, -27.4, bronze, 0.24)
+            remplir(
+                trace(
+                    (-1.3, -23.0),
+                    (-1.6, -26.4, 0, -26.6),
+                    (1.6, -26.4, 1.3, -23.0),
+                    (0, -21.8, -1.3, -23.0),
+                ),
+                ombre,
+            )
+            ovale(0, -24.6, 0.95, 1.2, degrade(-1, 0, 1, 0, clair, bronze))
+            remplir(
+                trace((-0.8, -24.2), (0, -22.0, 0.8, -24.2), (0, -23.6, -0.8, -24.2)),
+                ombre,
+            )
+            for s in (-0.36, 0.36):
+                ligne(s - 0.14, -24.8, s + 0.14, -24.8, nuit, 0.14)
+
+    # 1.4 -- L'enfant et l'oiseau ----------------------------------------------
+
+    def enfant(x, y, e):
+        """L'enfant de la légende, assis sur la tête du crocodile."""
+        peau, clair, ombre = "#A8623E", "#D8925E", "#6E3436"
+        with repere(x, y, e):
+            # Jambes pendantes
+            for pts, c in (
+                ([(1.0, -1.4), (5.4, -1.8), (6.4, 2.0), (6.0, 5.0)], ombre),
+                ([(-0.6, -1.0), (3.8, -0.8), (4.4, 3.0), (3.6, 6.0)], peau),
+            ):
+                axe = lisser(pts, 7)
+                remplir(ruban(axe, (1.7, 1.4, 1.05, 0.85)), c)
+                ovale(axe[-1][0] + 0.7, axe[-1][1] + 0.2, 1.5, 0.76, c)
+            # Pagne en tais
+            remplir(
+                trace(
+                    (-3.4, -4.4),
+                    (2.0, -4.8),
+                    (4.8, -2.4),
+                    (4.4, 0.6),
+                    (-1.0, 1.0, -3.4, 0.2),
+                ),
+                degrade(-3, 0, 5, 0, "#F2463E", "#C21E3A", "#7E1238"),
+            )
+            for k, c in enumerate(("#FFC72C", "#1E1620", "#FFFFFF", "#FFC72C")):
+                courbe(
+                    -2.6 + 1.7 * k,
+                    -4.6 + 0.3 * k,
+                    -2.2 + 1.8 * k,
+                    -2.4,
+                    -2.4 + 1.8 * k,
+                    0.5,
+                    c,
+                    0.44,
+                )
+            torse = trace(
+                (-2.9, -11.4),
+                (-3.4, -7.6, -2.9, -4.2),
+                (0, -3.6, 2.4, -4.4),
+                (2.7, -8, 2.3, -11.4),
+                (0, -12.8, -2.9, -11.4),
+            )
+            remplir(torse, degrade(-3, 0, 3, 0, clair, peau, ombre))
+            # Bras : l'un caresse l'écaille, l'autre salue
+            for pts, c, c2 in (
+                ([(-2.4, -10.8), (-5.6, -7.6), (-5.4, -3.2), (-5.0, 0.0)], clair, peau),
+                ([(2.0, -10.8), (5.4, -12.4), (6.6, -17.4)], peau, clair),
+            ):
+                axe = lisser(pts, 7)
+                ovale(*pts[0], 1.2, 1.2, c)
+                remplir(ruban(axe, (1.2, 1.0, 0.75)), c)
+                ovale(*axe[-1], 0.95, 0.95, c)
+            for d in (-0.9, -0.3, 0.3, 0.9):
+                ligne(6.7 + 0.4 * d, -17.8, 6.9 + 0.9 * d, -19.4, peau, 0.4)
+            # Collier et disque de cuivre
+            courbe(-1.8, -11.9, 0, -9.6, 1.6, -11.9, "#FFC72C", 0.34)
+            ovale(-0.1, -10.3, 0.62, 0.62, "#FFE28E")
+            # Tête
+            with repere(-0.2, -12.4, 1.06, -4):
+                remplir(rect(-0.9, -0.8, 1.9, 1.8), ombre)
+                for s in (-1, 1):
+                    ovale(3.1 * s, -4.0, 0.6, 0.9, peau)
+                visage = trace(
+                    (-3.1, -4.6),
+                    (-3.1, -1.9, -1.6, -0.7),
+                    (0, 0.2, 1.6, -0.7),
+                    (3.1, -1.9, 3.1, -4.6),
+                    (2.8, -7.4, 0, -7.4),
+                    (-2.8, -7.4, -3.1, -4.6),
+                )
+                remplir(visage, degrade(-3, 0, 3.1, 0, "#E8A872", clair, peau))
+                for s in (-1, 1):
+                    ovale(1.35 * s, -4.0, 0.78, 0.7, "#FFFFFF")
+                    ovale(1.35 * s + 0.08, -3.95, 0.5, 0.56, "#1E1020")
+                    ovale(1.35 * s - 0.1, -4.2, 0.17, 0.17, "#FFFFFF")
+                    courbe(0.6 * s, -5.3, 1.4 * s, -5.8, 2.2 * s, -5.1, "#2A141E", 0.3)
+                    ovale(2.0 * s, -2.7, 0.62, 0.42, rgba("#E2523E", 110))
+                courbe(-0.4, -2.9, 0, -2.5, 0.4, -2.9, ombre, 0.24)
+                remplir(
+                    trace((-1.1, -2.0), (0, -1.9, 1.1, -2.0), (0, -0.6, -1.1, -2.0)),
+                    "#FFFFFF",
+                )
+                trait(
+                    trace((-1.1, -2.0), (0, -1.9, 1.1, -2.0), (0, -0.6, -1.1, -2.0)),
+                    "#8E2A36",
+                    0.2,
+                )
+                alea = random.Random(4)
+                for k in range(26):  # boucles
+                    a = math.radians(-190 + 200 * k / 25)
+                    ovale(
+                        2.9 * math.cos(a),
+                        -5.0 + 2.9 * math.sin(a),
+                        1.0,
+                        0.95,
+                        "#241622",
+                    )
+                for _ in range(12):
+                    ovale(
+                        alea.uniform(-2.2, 2.2),
+                        alea.uniform(-8.2, -6.6),
+                        0.6,
+                        0.5,
+                        rgba("#5E3A46", 170),
+                    )
+                trait(
+                    trace((-3.0, -5.6), (0, -7.6, 3.0, -5.6), ferme=False),
+                    "#E8323E",
+                    0.62,
+                )
+
+    def cacatoes(x, y, e, a):
+        """Cacatoès soufré en vol."""
+        with repere(x, y, e, a):
+            for pts, c in (
+                (
+                    (
+                        (0.4, -0.6),
+                        (3.4, -6.6, 9.4, -9.0),
+                        (8.8, -6.4),
+                        (10.2, -6.0),
+                        (8.4, -4.0),
+                        (9.0, -3.0),
+                        (5.6, -0.6, 1.8, 1.0),
+                    ),
+                    "#D8C8E8",
+                ),
+                (
+                    (
+                        (-2.4, -0.4),
+                        (-2.0, -7.2, 2.6, -12.0),
+                        (3.2, -9.4),
+                        (4.8, -9.4),
+                        (4.0, -6.8),
+                        (4.8, -5.8),
+                        (3.8, -2.0, 1.6, 0.8),
+                    ),
+                    "#FFFFFF",
+                ),
+            ):
+                remplir(trace(*pts), c)
+            remplir(
+                trace((3.4, -0.6), (8.6, 0.6), (8.0, 1.6), (9.0, 2.6), (3.0, 1.6)),
+                "#F2E8FA",
+            )
+            remplir(
+                trace(
+                    (-4.6, -1.0),
+                    (-4.0, -2.9, -1.8, -2.4),
+                    (2.0, -1.8, 4.2, 0.2),
+                    (1.6, 2.4, -1.4, 1.6),
+                    (-4.4, 0.9, -4.6, -1.0),
+                ),
+                degrade(0, -3, 0, 2, "#FFFFFF", "#FFF2E8", "#D2BEDE"),
+            )
+            for k in range(4):
+                courbe(
+                    -3.2,
+                    -2.2,
+                    -3.0 + 0.5 * k,
+                    -4.4,
+                    -4.2 + 1.3 * k,
+                    -5.4 + 0.3 * k,
+                    "#FFD23E",
+                    0.5,
+                )
+            remplir(
+                trace((-4.4, -1.4), (-5.8, -1.0, -5.4, 0.6), (-4.4, 0.2)), "#2A2238"
+            )
+            ovale(-3.4, -1.2, 0.34, 0.34, "#1A1020")
+
+    # 1.5 -- Récif d'Atauro ----------------------------------------------------
+
+    def recif():
+        alea = random.Random(253)
+        surface = lisser(
+            [
+                (-3, 80.6),
+                (10, 79.4),
+                (24, 81.0),
+                (40, 80.2),
+                (58, 81.6),
+                (76, 80.0),
+                (90, 81.2),
+                (103, 80.0),
+            ],
+            7,
+        )
+        eau = trace(*surface, (103, 101), (-3, 101))
+        remplir(eau, degrade(0, 80, 0, 95, "#1EB2C2", "#0E7EB2", "#123E8E"))
+        trait(trace(*surface, ferme=False), rgba("#E2FFFA", 230), 0.44)
+        with decoupe(eau):
+            for x in (12, 34, 58, 84):
+                remplir(
+                    trace((x, 78), (x + 3, 78), (x + 9, 96), (x - 4, 96)),
+                    rgba("#C2FFF2", 40),
+                )
+            for x, y, r, c, m in (
+                (3, 94, 4.2, "#FF5E7E", 0),
+                (10, 94.4, 3.0, "#FFB23E", 1),
+                (17, 94.6, 3.6, "#B25EE2", 2),
+                (26, 94.6, 2.6, "#FF7E4E", 0),
+                (44, 94.8, 3.2, "#FF5E9E", 1),
+                (52, 94.6, 2.6, "#5EE2A2", 2),
+                (68, 94.8, 3.4, "#FFC23E", 0),
+                (76, 94.4, 3.0, "#E24E8E", 2),
+                (85, 94.6, 3.8, "#8E6EF2", 1),
+                (95, 94.4, 4.4, "#FF6E5E", 0),
+            ):
+                if m == 0:  # corail branchu
+                    for k in range(9):
+                        a = math.radians(-165 + 19 * k)
+                        l = r * alea.uniform(0.8, 1.2)
+                        courbe(
+                            x,
+                            y,
+                            x + 0.4 * l * math.cos(a),
+                            y + 0.7 * l * math.sin(a),
+                            x + l * math.cos(a),
+                            y + 1.3 * l * math.sin(a),
+                            c,
+                            0.2 * r,
+                        )
+                        ovale(
+                            x + l * math.cos(a),
+                            y + 1.3 * l * math.sin(a),
+                            0.15 * r,
+                            0.15 * r,
+                            mix(c, "#FFFFFF", 0.55),
+                        )
+                elif m == 1:  # corail cerveau
+                    ovale(
+                        x,
+                        y,
+                        1.2 * r,
+                        1.1 * r,
+                        radial(
+                            x - 0.3 * r,
+                            y - 0.6 * r,
+                            1.8 * r,
+                            mix(c, "#FFFFFF", 0.4),
+                            c,
+                            mix(c, "#1E1E5E", 0.4),
+                        ),
+                    )
+                    for k in range(5):
+                        courbe(
+                            x - r + 0.4 * k * r,
+                            y - 0.2 * r,
+                            x - 0.8 * r + 0.4 * k * r,
+                            y - 0.9 * r,
+                            x - 0.5 * r + 0.4 * k * r,
+                            y - 0.3 * r,
+                            rgba("#FFFFFF", 130),
+                            0.09 * r,
+                        )
+                else:  # gorgone en éventail
+                    for k in range(11):
+                        a = math.radians(-160 + 14 * k)
+                        ligne(
+                            x,
+                            y,
+                            x + 1.5 * r * math.cos(a),
+                            y + 1.6 * r * math.sin(a),
+                            c,
+                            0.14,
+                        )
+                    for k in (0.6, 1.0, 1.4):
+                        trait(
+                            trace(
+                                *[
+                                    (
+                                        x
+                                        + k * r * math.cos(math.radians(-160 + 14 * i)),
+                                        y
+                                        + 1.07
+                                        * k
+                                        * r
+                                        * math.sin(math.radians(-160 + 14 * i)),
+                                    )
+                                    for i in range(11)
+                                ],
+                                ferme=False
+                            ),
+                            c,
+                            0.12,
+                        )
+        for x, y, e, c, d, s in (
+            (31, 87.4, 1.0, "#FFD23E", "#1E2A6E", 1),
+            (36.6, 89.6, 0.8, "#FFD23E", "#1E2A6E", 1),
+            (62, 87.0, 1.0, "#FF6A3E", "#FFFFFF", -1),
+            (57.6, 89.4, 0.7, "#FF6A3E", "#FFFFFF", -1),
+            (78, 86.4, 0.9, "#4ED2F2", "#FFE24E", 1),
+            (21, 86.0, 0.8, "#4ED2F2", "#FFE24E", -1),
+            (91, 87.0, 0.8, "#FFD23E", "#1E2A6E", -1),
         ):
-            feuille(x, y, a, l, c)
-        for x, y, e in ((86, 91, 0.85), (95, 96, 0.70), (79, 97, 0.60)):
-            ovale(x - 2 * e, y + 2 * e, 2.0 * e, 0.75 * e, "#3B7B4C")
-            ovale(x + 2 * e, y + 1.5 * e, 2.0 * e, 0.75 * e, "#62A85B")
-            frangipani(x, y, e)
-        cacatoès(87, 82, 0.85)
+            with repere(x, y, e, 0, s):  # poissons
+                remplir(trace((-1.8, 0), (-3.4, -1.4), (-3.0, 0), (-3.4, 1.4)), c)
+                corps = trace((2.4, 0), (0.8, -2.0, -2.0, 0), (0.8, 2.0, 2.4, 0))
+                remplir(corps, c)
+                with decoupe(corps):
+                    for px in (-0.6, 0.8):
+                        ligne(px, -2, px, 2, d, 0.44)
+                ovale(1.6, -0.2, 0.2, 0.2, "#0E0E1E")
+        for _ in range(nombre(30)):
+            x, y = alea.uniform(0, 100), alea.uniform(82.4, 93)
+            trait(
+                trace((x - 0.24, y), (x, y - 0.4, x + 0.24, y), ferme=False),
+                rgba("#FFFFFF", 150),
+                0.12,
+            )
 
-    # 1.10 -- Drapeau du Timor-Leste -------------------------------------------
+    def tortue(x, y, e):
+        """Tortue verte."""
+        with repere(x, y, e, -8):
+            for pts in (
+                ((3.0, -0.6), (7.6, -4.6, 9.4, -4.0), (7.4, -0.6, 3.4, 1.2)),
+                ((2.6, 1.0), (5.0, 4.4, 4.0, 6.0), (1.4, 4.2, 0.6, 1.8)),
+                ((-4.0, 0.6), (-7.0, 1.6, -7.8, 3.4), (-5.2, 3.4, -3.0, 1.8)),
+            ):
+                remplir(trace(*pts), degrade(-6, 0, 8, 0, "#5EA262", "#C2DE82"))
+            ovale(6.4, 0.2, 1.7, 1.25, "#A2CE76")
+            ovale(7.0, -0.2, 0.26, 0.28, "#0E1620")
+            carapace = trace(
+                (-5.2, 0.8),
+                (-4.0, -3.8, 0.8, -3.8),
+                (4.4, -3.4, 5.2, 0.4),
+                (3.0, 2.4, -1, 2.2),
+                (-4.4, 2.0, -5.2, 0.8),
+            )
+            remplir(carapace, degrade(0, -4, 0, 2.4, "#C28E4E", "#7E5E3E", "#3E4E46"))
+            with decoupe(carapace):
+                for k in range(4):
+                    trait(
+                        trace(
+                            *[
+                                (
+                                    -3.4
+                                    + 2.4 * k
+                                    + 1.3 * math.cos(math.radians(60 * i)),
+                                    -1.2 + 1.3 * math.sin(math.radians(60 * i)),
+                                )
+                                for i in range(6)
+                            ]
+                        ),
+                        rgba("#FFE8B2", 170),
+                        0.24,
+                    )
+
+    def frise():
+        """Tais : bandes tissées, losanges et crochets."""
+        noir, rouge, jaune, blanc, vert = (
+            "#1A1220",
+            "#DA291C",
+            "#FFC72C",
+            "#FFFFFF",
+            "#1E8E5E",
+        )
+        for y, h, c in (
+            (94.6, 5.4, noir),
+            (94.6, 0.44, jaune),
+            (95.04, 0.5, rouge),
+            (99.0, 0.4, rouge),
+            (99.4, 0.6, jaune),
+        ):
+            painter.fillRect(QRectF(0, y, 100, h), QColor(c))
+        for k in range(17):
+            x = 6 * k + 2
+            c = (rouge, vert, jaune)[k % 3]
+            for r, cc in ((1.0, c), (0.62, noir), (0.3, blanc)):
+                remplir(
+                    trace(
+                        (x - 2.3 * r, 97.2),
+                        (x, 97.2 - 1.5 * r),
+                        (x + 2.3 * r, 97.2),
+                        (x, 97.2 + 1.5 * r),
+                    ),
+                    cc,
+                )
+            for s in (-1, 1):
+                remplir(
+                    trace(
+                        (x + 3, 97.2),
+                        (x + 3 - 0.5, 97.2 + 1.5 * s),
+                        (x + 3 + 0.5, 97.2 + 1.5 * s),
+                    ),
+                    blanc,
+                )
 
     def drapeau():
-        l, h = 25.0, 12.5
-        painter.save()
-        painter.translate(4, 4)
-        ombre = QPainterPath()
-        ombre.addRoundedRect(QRectF(0.8, 1.0, l, h), 0.8, 0.8)
-        remplir(ombre, rgba("#102E46", 75))
-        cadre = QPainterPath()
-        cadre.addRoundedRect(QRectF(0, 0, l, h), 0.8, 0.8)
-        painter.setClipPath(cadre, Qt.ClipOperation.IntersectClip)
-        painter.fillRect(QRectF(0, 0, l, h), QColor(rouge))
+        l, h = 23.0, 11.5
+        with cadre_drapeau(l, h):
+            painter.fillRect(QRectF(0, 0, l, h), QColor("#DA291C"))
+            remplir(trace((0, 0), (l / 2, h / 2), (0, h)), "#FFC72C")
+            remplir(trace((0, 0), (l / 3, h / 2), (0, h)), "#000000")
+            remplir(etoile(l / 9, h / 2, 0.079 * l, 0.382, 5, -112), "#FFFFFF")
 
-        # Triangle noir bordé d'or, puis étoile blanche à cinq branches.
-        remplir(poly([(0, 0), (17.0, h / 2), (0, h)]), QColor(or_))
-        remplir(poly([(0, 0), (14.2, h / 2), (0, h)]), QColor(noir))
-        cx, cy = 6.3, h / 2
-        points = []
-        for i in range(10):
-            r = 2.65 if i % 2 == 0 else 1.10
-            a = -math.pi / 2 + i * math.pi / 5
-            points.append((cx + r * math.cos(a), cy + r * math.sin(a)))
-        remplir(poly(points), QColor(blanc))
-
-        # Plis très discrets du tissu.
-        plis = degrade(
-            0,
-            0,
-            l,
-            2,
-            (0.0, rgba("#000000", 0)),
-            (0.3, rgba("#FFFFFF", 28)),
-            (0.52, rgba("#000000", 32)),
-            (0.75, rgba("#FFFFFF", 24)),
-            (1.0, rgba("#000000", 45)),
-        )
-        painter.fillRect(QRectF(0, 0, l, h), QBrush(plis))
-        tracer(cadre, rgba("#FFF1D6", 190), 0.35)
-        painter.restore()
-
-    # 1.11 -- Composition générale ---------------------------------------------
+    # 1.6 -- Composition -------------------------------------------------------
 
     painter.save()
     try:
@@ -1190,23 +1346,36 @@ def draw_timor_leste_icon(
         painter.setClipRect(QRectF(0, 0, 100, 100), Qt.ClipOperation.IntersectClip)
         painter.setPen(Qt.PenStyle.NoPen)
 
+        alea = random.Random(20)
         ciel()
-        montagnes()
+        volee([(48, 24, 0.9), (52, 22.4, 0.7), (56, 25, 0.8)], "#3E1E5E")
         mer()
-        cristo_rei()
-        palmier((1, 82), (3, 58), (12, 35), 18, sombre=False)
-        palmier((103, 84), (101, 61), (97, 39), 15, sombre=False)
-        maison()
-        rivage()
-        pirogue()
-        flore()
-
-        # Léger vignettage pour donner de la profondeur sans fermer le décor.
-        bords = QRadialGradient(QPointF(50, 45), 76)
-        bords.setColorAt(0.58, rgba("#102C3C", 0))
-        bords.setColorAt(1.0, rgba("#102C3C", 42))
-        painter.fillRect(QRectF(0, 0, 100, 100), QBrush(bords))
-        if avec_drapeau:
-            drapeau()
+        montagnes()
+        cristo_rei(90.0, 47.6, 0.84)
+        crocodile()
+        for x, y, r in (
+            (49, 55.6, 2.0),
+            (53, 55.4, 2.4),
+            (84.6, 56.6, 2.4),
+            (92.4, 58.0, 2.6),
+            (78.6, 56.0, 2.0),
+            (69.6, 55.4, 1.9),
+        ):
+            bosquet(x, y, r, alea)
+        for x, p, hx, hy, e, g in (
+            (50.6, 58, 48.6, 43.6, 0.86, 3),
+            (82.0, 58, 84.0, 47.6, 0.66, 5),
+        ):
+            palmier(x, p, hx, hy, e, g, ("#0E5E4A", "#2E8E4E", "#6EBE56"))
+        uma_lulik(60.4, 58.6, 0.92)
+        uma_lulik(74.6, 58.2, 0.72)
+        sauriens_details()
+        enfant(25.0, 60.2, 1.06)
+        cacatoes(39.6, 37.0, 0.8, -8)
+        recif()
+        tortue(47.6, 86.4, 0.86)
+        assombrir_bords("#1E0E4E", 90)
+        frise()
+        drapeau()
     finally:
         painter.restore()

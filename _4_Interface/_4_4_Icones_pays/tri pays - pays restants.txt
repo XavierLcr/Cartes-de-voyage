@@ -10,7 +10,6 @@
 16  :  Australia
 17  :  Austria
 18  :  Azad Kashmir
-21  :  Bahrain
 22  :  Bangladesh
 23  :  Barbados
 24  :  Belarus
@@ -37,11 +36,8 @@
 51  :  China
 53  :  Clipperton Island
 54  :  Cocos Islands
-56  :  Comoros
-57  :  Cook Islands
 58  :  Costa Rica
 59  :  Croatia
-61  :  Curaçao
 63  :  Czechia
 64  :  Côte d'Ivoire
 80  :  Finland
@@ -56,7 +52,6 @@
 205  :  Senegal
 206  :  Serbia
 208  :  Shaksgam Valley
-213  :  Slovenia
 214  :  Solomon Islands
 216  :  South Africa
 218  :  South Korea

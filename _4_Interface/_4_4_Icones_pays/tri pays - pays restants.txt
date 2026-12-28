@@ -58,13 +58,6 @@
 80  :  Finland
 81  :  France
 84  :  French Southern Territories
-86  :  Gambia
-89  :  Ghana
-92  :  Greenland
-94  :  Guadeloupe
-95  :  Guam
-98  :  Guinea
-99  :  Guinea-Bissau
 191  :  Russia
 192  :  Rwanda
 193  :  Réunion

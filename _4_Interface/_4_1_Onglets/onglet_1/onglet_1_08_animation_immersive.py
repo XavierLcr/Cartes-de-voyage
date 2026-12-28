@@ -58,7 +58,7 @@ POIDS_GARES = {
 
 def generer_gares(
     n: int,
-    graine: int = 24,
+    graine: int | None = None,
 ):
     """
     Génère les `n + 1` gares de l'animation.
@@ -67,6 +67,8 @@ def generer_gares(
         - gares[0] : gare de départ ;
         - gares[1] à gares[n - 1] : gares intermédiaires ;
         - gares[n] : gare d'arrivée.
+
+    Sans `graine`, le tirage est différent à chaque appel.
     """
 
     rng = random.Random(graine)
@@ -172,7 +174,7 @@ PAYSAGES_DISPONIBLES = {
         ),
     },
     "maritime": {
-        "poids": 8.0,
+        "poids": 1.0,
         "fabrique": PaysageMaritime,
     },
 }
@@ -216,7 +218,7 @@ def _tirer_paysage(
 
 def generer_paysages(
     gares: list,
-    graine: int = 124,
+    graine: int | None = None,
 ) -> list:
     """
     Génère les paysages des trajets.
@@ -233,6 +235,8 @@ def generer_paysages(
     Une gare intermédiaire ne change le paysage suivant que si son attribut
     `masque_paysage` vaut True. Une petite gare de campagne conserve ainsi
     exactement le même objet paysage.
+
+    Sans `graine`, le tirage est différent à chaque appel.
     """
 
     n_trajets = max(
@@ -242,6 +246,9 @@ def generer_paysages(
 
     if n_trajets == 0:
         return []
+
+    if graine is None:
+        graine = random.Random().randrange(1_000_000)
 
     rng = random.Random(graine)
 
@@ -377,13 +384,9 @@ class AnimationTrainPublication(QWidget):
 
         self.paysages = generer_paysages(gares=self.gares)
 
-        self._index_paysage = 0
-
         self._paysage_courant = self.paysages[0]
 
         self._paysage_suivant = None
-
-        self._fondu_paysage = 0.0
 
         # ------------------------------------------------------------------
         # Animation générale
@@ -485,12 +488,6 @@ class AnimationTrainPublication(QWidget):
 
         self.duree_attente_gare = 0.55
         self.duree_ouverture_barriere = 0.75
-
-        # ------------------------------------------------------------------
-        # Transition de paysage
-        # ------------------------------------------------------------------
-
-        self.duree_transition_paysage = 0.90
 
         # ------------------------------------------------------------------
         # Affichage
@@ -631,8 +628,6 @@ class AnimationTrainPublication(QWidget):
             self._etat = "depart_gare"
             self._temps_etat = 0.0
 
-            self._demarrer_transition_paysage()
-
     # --------------------------------------------------------------------------
     # Gestion des gares
     # --------------------------------------------------------------------------
@@ -665,6 +660,8 @@ class AnimationTrainPublication(QWidget):
         self._index_gare_active = i
 
         self._gare_active = self.gares[i]
+
+        self._choisir_paysage_suivant()
 
         largeur_gare = self._largeur_gare()
 
@@ -701,19 +698,14 @@ class AnimationTrainPublication(QWidget):
         Cette méthode n'est jamais appelée pour la gare d'arrivée.
         """
 
-        # Si le fondu n'est pas complètement terminé, on valide directement
-        # le paysage suivant.
+        # Le paysage d'avant la gare a quitté l'écran.
         if self._paysage_suivant is not None:
+
+            self._paysage_courant.liberer()
 
             self._paysage_courant = self._paysage_suivant
 
             self._paysage_suivant = None
-
-            self._fondu_paysage = 0.0
-
-        # Après la gare i, on se trouve sur le paysage i.
-        if 0 <= self._i_actuel < len(self.paysages):
-            self._index_paysage = self._i_actuel
 
         self._gare_active = None
         self._index_gare_active = None
@@ -735,55 +727,58 @@ class AnimationTrainPublication(QWidget):
     # Paysages
     # --------------------------------------------------------------------------
 
-    def _demarrer_transition_paysage(self) -> None:
+    def _choisir_paysage_suivant(self) -> None:
         """
-        Prépare le paysage qui suit la gare intermédiaire courante.
+        Place derrière la gare qui arrive le paysage du trajet suivant.
+
+        La gare cache la limite entre les deux décors : l'ancien reste visible
+        à sa gauche et le nouveau l'est aussitôt à sa droite.
 
         La gare d'arrivée ne possède aucun paysage après elle.
         """
-
-        # Départ et arrivée ne déclenchent pas cette transition.
-        if self._i_actuel <= 0 or self._i_actuel >= self.n:
+        if not 0 < self._i_actuel < len(self.paysages):
             return
 
-        index_suivant = self._i_actuel
-
-        if index_suivant >= len(self.paysages):
-            return
-
-        paysage_suivant = self.paysages[index_suivant]
+        paysage = self.paysages[self._i_actuel]
 
         # Petite gare de campagne : même objet paysage.
-        if paysage_suivant is self._paysage_courant:
+        if paysage is not self._paysage_courant:
 
-            self._index_paysage = index_suivant
+            self._paysage_suivant = paysage
 
+    def _preparer_paysage(self) -> None:
+        """
+        Peint à l'avance le prochain paysage, un plan par image.
+
+        Le travail se fait de préférence quand le train est à l'arrêt. Sinon,
+        il est terminé pendant l'approche, tant que la gare cache le décor.
+        """
+        paysage = None
+
+        if self._etat == "approche":
+
+            paysage = self._paysage_suivant
+
+        elif (
+            self._etat in ("depart_attente", "depart_feu_vert", "arret")
+            and self.vitesse_courante <= 0.7
+        ):
+
+            affiches = (self._paysage_courant, self._paysage_suivant)
+
+            paysage = next(
+                (p for p in self.paysages[self._i_actuel :] if p not in affiches),
+                None,
+            )
+
+        if paysage is None or not self.isVisible():
             return
 
-        self._paysage_suivant = paysage_suivant
-
-        self._fondu_paysage = 0.0
-
-    def _actualiser_transition_paysage(
-        self,
-        dt: float,
-    ) -> None:
-        """Fait progresser le fondu entre deux paysages."""
-
-        if self._paysage_suivant is None:
-            return
-
-        self._fondu_paysage += dt / self.duree_transition_paysage
-
-        if self._fondu_paysage >= 1.0:
-
-            self._paysage_courant = self._paysage_suivant
-
-            self._paysage_suivant = None
-
-            self._fondu_paysage = 0.0
-
-            self._index_paysage = self._i_actuel
+        paysage.preparer(
+            rect_scene=self._rect_scene(),
+            y_rail=self.rails.y_roulement(self._rect_rails()),
+            ratio=self.devicePixelRatioF(),
+        )
 
     # --------------------------------------------------------------------------
     # Contrôle de l'animation
@@ -864,13 +859,12 @@ class AnimationTrainPublication(QWidget):
         # Paysage initial
         # ------------------------------------------------------------------
 
-        self._index_paysage = 0
+        for paysage in self.paysages:
+            paysage.liberer()
 
         self._paysage_courant = self.paysages[0]
 
         self._paysage_suivant = None
-
-        self._fondu_paysage = 0.0
 
         # ------------------------------------------------------------------
         # Redémarrage du moteur
@@ -1177,8 +1171,6 @@ class AnimationTrainPublication(QWidget):
 
                     self._etat = "passage"
 
-                    self._demarrer_transition_paysage()
-
                 # ----------------------------------------------------------
                 # Arrêt normal
                 # ----------------------------------------------------------
@@ -1231,8 +1223,6 @@ class AnimationTrainPublication(QWidget):
 
                 self._temps_etat = 0.0
 
-                self._demarrer_transition_paysage()
-
             return
 
         # ------------------------------------------------------------------
@@ -1253,8 +1243,6 @@ class AnimationTrainPublication(QWidget):
 
             self._x_gare -= vitesse_gare * facteur_rattrapage * dt
 
-            self._actualiser_transition_paysage(dt)
-
             if self._x_gare + largeur_gare < -20:
                 self._terminer_gare()
 
@@ -1271,8 +1259,6 @@ class AnimationTrainPublication(QWidget):
             self._definir_feu_gare("vert")
 
             self._x_gare -= vitesse_gare * dt
-
-            self._actualiser_transition_paysage(dt)
 
             if self._x_gare + largeur_gare < -20:
                 self._terminer_gare()
@@ -1368,6 +1354,12 @@ class AnimationTrainPublication(QWidget):
         # ------------------------------------------------------------------
 
         self._actualiser_gare(dt)
+
+        # ------------------------------------------------------------------
+        # Paysage
+        # ------------------------------------------------------------------
+
+        self._preparer_paysage()
 
         self.update()
 
@@ -1512,60 +1504,54 @@ class AnimationTrainPublication(QWidget):
         rect_scene: QRectF,
         y_rail: float,
     ) -> None:
-        """Dessine le paysage courant et son éventuelle transition."""
+        """
+        Dessine le paysage courant et, derrière une gare, le suivant.
 
-        if self._paysage_suivant is None:
+        Les deux décors se rejoignent au centre de la gare, qui est opaque.
+        """
+        largeur = rect_scene.width()
 
-            self._paysage_courant.peindre(
+        x_limite = largeur
+
+        if self._paysage_suivant is not None:
+
+            x_limite = round(self._x_gare + self._largeur_gare() / 2)
+
+            x_limite = max(
+                0.0,
+                min(
+                    largeur,
+                    x_limite,
+                ),
+            )
+
+        for paysage, x_debut, x_fin in (
+            (self._paysage_courant, 0.0, x_limite),
+            (self._paysage_suivant, x_limite, largeur),
+        ):
+
+            if x_fin <= x_debut:
+                continue
+
+            painter.save()
+
+            painter.setClipRect(
+                QRectF(
+                    x_debut,
+                    0.0,
+                    x_fin - x_debut,
+                    rect_scene.height(),
+                )
+            )
+
+            paysage.peindre(
                 painter=painter,
                 rect_scene=rect_scene,
                 y_rail=y_rail,
                 distance=self.distance_parcourue,
             )
 
-            return
-
-        alpha = max(
-            0.0,
-            min(
-                1.0,
-                self._fondu_paysage,
-            ),
-        )
-
-        # ------------------------------------------------------------------
-        # Ancien paysage
-        # ------------------------------------------------------------------
-
-        painter.save()
-
-        painter.setOpacity(1.0 - alpha)
-
-        self._paysage_courant.peindre(
-            painter=painter,
-            rect_scene=rect_scene,
-            y_rail=y_rail,
-            distance=self.distance_parcourue,
-        )
-
-        painter.restore()
-
-        # ------------------------------------------------------------------
-        # Nouveau paysage
-        # ------------------------------------------------------------------
-
-        painter.save()
-
-        painter.setOpacity(alpha)
-
-        self._paysage_suivant.peindre(
-            painter=painter,
-            rect_scene=rect_scene,
-            y_rail=y_rail,
-            distance=self.distance_parcourue,
-        )
-
-        painter.restore()
+            painter.restore()
 
     # --------------------------------------------------------------------------
     # Dessin

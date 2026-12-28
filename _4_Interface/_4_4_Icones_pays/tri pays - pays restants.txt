@@ -41,27 +41,21 @@
 57  :  Cook Islands
 58  :  Costa Rica
 59  :  Croatia
-60  :  Cuba
 61  :  Curaçao
 63  :  Czechia
 64  :  Côte d'Ivoire
-79  :  Fiji
 80  :  Finland
 81  :  France
 84  :  French Southern Territories
 191  :  Russia
 192  :  Rwanda
-193  :  Réunion
 198  :  Saint Vincent and the Grenadines
 199  :  Saint-Barthélemy
-200  :  Saint-Martin
 203  :  Sang
 204  :  Saudi Arabia
 205  :  Senegal
 206  :  Serbia
-207  :  Seychelles
 208  :  Shaksgam Valley
-211  :  Sint Maarten
 213  :  Slovenia
 214  :  Solomon Islands
 216  :  South Africa

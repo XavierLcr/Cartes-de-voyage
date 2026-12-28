@@ -1337,7 +1337,6 @@ class GareMontagne:
     """
 
     masque_paysage = False
-    masque_rails = False
 
     def __init__(
         self,

@@ -322,7 +322,7 @@ class AnimationTrainPublication(QWidget):
         # Éléments fixes déjà peints : nom -> (clé, coin, image)
         self._couches = {}
 
-        # Décors des petites gares : gare -> (clé, coin, image)
+        # Gares déjà peintes : gare -> (scène, décor, premier plan)
         self._decors_gares = {}
 
         # Préparation de la suite du voyage, en arrière-plan
@@ -669,9 +669,8 @@ class AnimationTrainPublication(QWidget):
         """
         Peint en arrière-plan ce qui va bientôt apparaître.
 
-        Le décor de la prochaine petite gare passe d'abord, puis le prochain
-        paysage. Le fil ne touche qu'à ce qui est encore caché, jamais à la
-        fenêtre.
+        La prochaine gare passe d'abord, puis le prochain paysage. Le fil ne
+        touche qu'à ce qui est encore caché, jamais à la fenêtre.
         """
         if self._fil_preparation is not None and self._fil_preparation.is_alive():
             return
@@ -679,7 +678,7 @@ class AnimationTrainPublication(QWidget):
         if self._i_actuel < self.n:
             gare = self.gares[self._i_actuel + 1]
 
-            if hasattr(gare, "peindre_decor") and not self._decor_pret(gare):
+            if not self._decor_pret(gare):
                 self._confier_au_fil(
                     gare,
                     self._peindre_decor_gare,
@@ -739,16 +738,32 @@ class AnimationTrainPublication(QWidget):
     def _peindre_decor_gare(
         self, gare, scene: tuple[QRectF, float, float], police: QFont
     ) -> None:
-        """Peint et conserve le décor d'une petite gare."""
+        """Peint et conserve le décor d'une gare, puis son premier plan au repos."""
 
         rect, y_rail, ratio = scene
-        coin, image = _peindre_image(
-            zone=rect.adjusted(-self.MARGE_GARE, 0.0, self.MARGE_GARE, 0.0),
-            ratio=ratio,
-            police=police,
-            dessin=lambda p: gare.peindre_decor(p, rect, y_rail),
+        zone = rect.adjusted(-self.MARGE_GARE, 0.0, self.MARGE_GARE, 0.0)
+
+        self._decors_gares[gare] = (
+            scene,
+            _peindre_image(
+                zone, ratio, police, lambda p: gare.peindre_decor(p, rect, y_rail)
+            ),
+            _peindre_image(
+                zone,
+                ratio,
+                police,
+                lambda p: gare.peindre_avant(painter=p, rect=rect, y_rail=y_rail),
+            ),
         )
-        self._decors_gares[gare] = (scene, coin, image)
+
+    def _images_gare(self, gare) -> tuple[tuple, tuple]:
+        """Décor et premier plan d'une gare : (coin, image) pour chacun."""
+
+        self._attendre_preparation(gare)
+        if not self._decor_pret(gare):
+            self._peindre_decor_gare(gare, self._scene_gare(gare), self.font())
+
+        return self._decors_gares[gare][1:]
 
     # --------------------------------------------------------------------------
     # Géométrie
@@ -800,13 +815,22 @@ class AnimationTrainPublication(QWidget):
         )
 
     def _largeur_gare(self, gare=None) -> float:
-        """Largeur d'une gare (par défaut, la présente), plus longue que le train."""
+        """
+        Largeur d'une gare (par défaut, la présente), plus longue que le train.
+
+        La gare d'arrivée se poursuit jusqu'au bord droit : la voie s'y termine.
+        """
+        gare = gare or self._gare
+        rect_train = self._rect_train()
+
+        if gare is self.gares[-1]:
+            return 2 * (self.width() - rect_train.center().x())
 
         return min(
             self.width() * 0.88,
             max(
-                (gare or self._gare).largeur_recommandee(self.height()),
-                self._rect_train().width() + self.width() * 0.08,
+                gare.largeur_recommandee(self.height()),
+                rect_train.width() + self.width() * 0.08,
             ),
         )
 
@@ -869,9 +893,20 @@ class AnimationTrainPublication(QWidget):
             coin, image = _peindre_image(zone, ratio, self.font(), dessin)
             self._couches[nom] = (cle, coin, image)
 
-        # Pixel pour pixel : annuler l'échelle de l'écran évite à Qt un
-        # redimensionnement inutile, deux fois plus lent.
         _, coin, image = self._couches[nom]
+        self._poser_image(painter, coin, image, x)
+
+    def _poser_image(
+        self, painter: QPainter, coin: QPointF, image: QImage, x: float
+    ) -> None:
+        """
+        Pose une image de `_peindre_image`, décalée de `x`, pixel pour pixel.
+
+        Annuler l'échelle de l'écran évite à Qt un redimensionnement inutile,
+        deux fois plus lent.
+        """
+        ratio = self.devicePixelRatioF()
+
         painter.save()
         painter.scale(1 / ratio, 1 / ratio)
         painter.drawImage(
@@ -942,14 +977,21 @@ class AnimationTrainPublication(QWidget):
 
         if avant:
 
+            # Seule une barrière qui bouge oblige à repeindre le premier plan.
             message = self.message_fin if self._etat == "termine" else None
-            aspect = (self._ouverture_barriere, message)
+            ouverture = self._ouverture_barriere if hasattr(gare, "barriere") else 0.0
+            aspect = (ouverture, message)
+
+            if ouverture == 0 and message is None:
+                _, (coin, image) = self._images_gare(gare)
+                self._poser_image(painter, coin, image, self._x_gare())
+                return
 
             dessin = lambda p: gare.peindre_avant(
                 painter=p,
                 rect=rect,
                 y_rail=y_rail,
-                ouverture_barriere=self._ouverture_barriere,
+                ouverture_barriere=ouverture,
                 message_final=message,
             )
 
@@ -967,17 +1009,9 @@ class AnimationTrainPublication(QWidget):
 
             def dessin(p: QPainter) -> None:
 
-                if not hasattr(gare, "peindre_decor"):
-                    gare.peindre_arriere(painter=p, rect=rect, y_rail=y_rail, **textes)
-                    return
-
-                # Petite gare : le nom et le feu se posent sur le décor prêt.
-                self._attendre_preparation(gare)
-                if not self._decor_pret(gare):
-                    self._peindre_decor_gare(gare, self._scene_gare(gare), self.font())
-
-                _, coin, decor = self._decors_gares[gare]
-                p.drawImage(coin, decor)
+                # Le nom et le feu se posent sur le décor déjà prêt.
+                (coin, image), _ = self._images_gare(gare)
+                p.drawImage(coin, image)
                 gare.peindre_signaletique(painter=p, rect=rect, y_rail=y_rail, **textes)
 
         self._peindre_couche(
@@ -1010,19 +1044,12 @@ class AnimationTrainPublication(QWidget):
         rect_train = self._rect_train()
         y_rail = self.rails.y_roulement(self._rect_rails())
 
-        # Une grande gare recouvre les rails, une petite les laisse visibles.
-        gare_presente = self._gare is not None
-        gare_sur_rails = getattr(self._gare, "masque_rails", False)
-
         self._peindre_paysages(painter, y_rail)
 
-        if gare_presente and not gare_sur_rails:
+        if self._gare is not None:
             self._peindre_gare(painter, y_rail, avant=False)
 
         self._peindre_rails(painter)
-
-        if gare_presente and gare_sur_rails:
-            self._peindre_gare(painter, y_rail, avant=False)
 
         phase_roues, tours_par_image = self._rotation_roues(rect_train)
         self.train.peindre_roues(painter, rect_train, phase_roues, tours_par_image)
@@ -1036,7 +1063,7 @@ class AnimationTrainPublication(QWidget):
         )
         self.train.peindre_bielles(painter, rect_train, phase_roues)
 
-        if gare_presente:
+        if self._gare is not None:
             self._peindre_gare(painter, y_rail, avant=True)
 
         painter.end()

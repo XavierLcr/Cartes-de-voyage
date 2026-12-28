@@ -290,6 +290,29 @@ class VoitureRegionale:
         self, painter: QPainter, rect: QRectF, phase_roues: float = 0.0
     ) -> None:
         """Dessine la voiture dans `rect`."""
+        self.peindre_caisse(painter, rect)
+        self.peindre_roues(painter, rect, phase_roues)
+
+    def peindre_roues(
+        self, painter: QPainter, rect: QRectF, phase_roues: float = 0.0
+    ) -> None:
+        """Dessine seulement les roues, la partie mobile de la voiture."""
+        if rect.width() <= 0 or rect.height() <= 0:
+            return
+
+        rayon_roue = rect.height() * 0.11
+        y_roue = rect.bottom() - rayon_roue - rect.height() * 0.03
+
+        for proportion in (0.23, 0.43, 0.62, 0.82):
+            self.roue.peindre(
+                painter,
+                QPointF(rect.left() + rect.width() * proportion, y_roue),
+                rayon_roue,
+                rotation_deg=(phase_roues % 1.0) * 360.0,
+            )
+
+    def peindre_caisse(self, painter: QPainter, rect: QRectF) -> None:
+        """Dessine toute la voiture, sauf les roues."""
         if rect.width() <= 0 or rect.height() <= 0:
             return
 
@@ -538,23 +561,6 @@ class VoitureRegionale:
             rect_bogie_d, rect_bogie_d.height() * 0.30, rect_bogie_d.height() * 0.30
         )
 
-        # Roues
-        rayon_roue = rect.height() * 0.11
-        y_roue = rect.bottom() - rayon_roue - rect.height() * 0.03
-        rotation_deg = (phase_roues % 1.0) * 360.0
-
-        x_roues = (
-            rect.left() + rect.width() * 0.23,
-            rect.left() + rect.width() * 0.43,
-            rect.left() + rect.width() * 0.62,
-            rect.left() + rect.width() * 0.82,
-        )
-
-        for x in x_roues:
-            self.roue.peindre(
-                painter, QPointF(x, y_roue), rayon_roue, rotation_deg=rotation_deg
-            )
-
         # Attelage
         pen_attelage = QPen(_assombrir(self.couleur_bas, 0.05))
         pen_attelage.setWidthF(max(1.5, rect.height() * 0.012))
@@ -620,20 +626,78 @@ class MotriceRegionale:
         `sens = -1` : avant vers la gauche
         `phase_roues` sert à animer les roues / la bielle.
         """
-        if rect.width() <= 0 or rect.height() <= 0:
-            return
-
         painter.save()
-        painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
 
         if sens < 0:
             painter.translate(rect.center().x(), 0)
             painter.scale(-1, 1)
             painter.translate(-rect.center().x(), 0)
 
+        self.peindre_caisse(painter, rect)
+        self.peindre_roues(painter, rect, phase_roues)
+
+        painter.restore()
+
+    def peindre_roues(
+        self, painter: QPainter, rect: QRectF, phase_roues: float = 0.0
+    ) -> None:
+        """Dessine seulement les roues et la bielle, les parties mobiles."""
+        if rect.width() <= 0 or rect.height() <= 0:
+            return
+
+        painter.save()
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+
+        x, w, h = rect.left(), rect.width(), rect.height()
+
         phase = phase_roues % 1.0
         angle_deg = phase * 360.0
         theta = phase * 2 * math.pi
+
+        # Roues
+        rayon_grand = h * 0.125
+        rayon_petit = h * 0.090
+        y_roue = rect.bottom() - rayon_grand - h * 0.03
+
+        c_arriere = QPointF(x + w * 0.24, y_roue)
+        c_1 = QPointF(x + w * 0.49, y_roue)
+        c_2 = QPointF(x + w * 0.69, y_roue)
+        c_avant = QPointF(x + w * 0.86, rect.bottom() - rayon_petit - h * 0.04)
+
+        self.roue.peindre(painter, c_arriere, rayon_petit, rotation_deg=angle_deg)
+        self.roue.peindre(painter, c_1, rayon_grand, rotation_deg=angle_deg)
+        self.roue.peindre(painter, c_2, rayon_grand, rotation_deg=angle_deg)
+        self.roue.peindre(painter, c_avant, rayon_petit, rotation_deg=angle_deg)
+
+        # Bielle motrice
+        pin_r = rayon_grand * 0.55
+        p1 = QPointF(
+            c_1.x() + math.cos(theta) * pin_r, c_1.y() + math.sin(theta) * pin_r
+        )
+        p2 = QPointF(
+            c_2.x() + math.cos(theta) * pin_r, c_2.y() + math.sin(theta) * pin_r
+        )
+
+        pen_bielle = QPen(QColor("#C9CED3"))
+        pen_bielle.setWidthF(max(2.0, h * 0.015))
+        pen_bielle.setCapStyle(Qt.PenCapStyle.RoundCap)
+        painter.setPen(pen_bielle)
+        painter.drawLine(p1, p2)
+
+        painter.setBrush(QColor("#E2E7EB"))
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.drawEllipse(p1, h * 0.018, h * 0.018)
+        painter.drawEllipse(p2, h * 0.018, h * 0.018)
+
+        painter.restore()
+
+    def peindre_caisse(self, painter: QPainter, rect: QRectF) -> None:
+        """Dessine toute la motrice, sauf les roues et la bielle."""
+        if rect.width() <= 0 or rect.height() <= 0:
+            return
+
+        painter.save()
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
 
         # Ombre
         ombre = QRectF(
@@ -825,41 +889,6 @@ class MotriceRegionale:
                 QPointF(x_tampons, y_tampons + dy), rayon_tampon, rayon_tampon
             )
 
-        # Roues
-        rayon_grand = h * 0.125
-        rayon_petit = h * 0.090
-        y_roue = rect.bottom() - rayon_grand - h * 0.03
-
-        c_arriere = QPointF(x + w * 0.24, y_roue)
-        c_1 = QPointF(x + w * 0.49, y_roue)
-        c_2 = QPointF(x + w * 0.69, y_roue)
-        c_avant = QPointF(x + w * 0.86, rect.bottom() - rayon_petit - h * 0.04)
-
-        self.roue.peindre(painter, c_arriere, rayon_petit, rotation_deg=angle_deg)
-        self.roue.peindre(painter, c_1, rayon_grand, rotation_deg=angle_deg)
-        self.roue.peindre(painter, c_2, rayon_grand, rotation_deg=angle_deg)
-        self.roue.peindre(painter, c_avant, rayon_petit, rotation_deg=angle_deg)
-
-        # Bielle motrice
-        pin_r = rayon_grand * 0.55
-        p1 = QPointF(
-            c_1.x() + math.cos(theta) * pin_r, c_1.y() + math.sin(theta) * pin_r
-        )
-        p2 = QPointF(
-            c_2.x() + math.cos(theta) * pin_r, c_2.y() + math.sin(theta) * pin_r
-        )
-
-        pen_bielle = QPen(QColor("#C9CED3"))
-        pen_bielle.setWidthF(max(2.0, h * 0.015))
-        pen_bielle.setCapStyle(Qt.PenCapStyle.RoundCap)
-        painter.setPen(pen_bielle)
-        painter.drawLine(p1, p2)
-
-        painter.setBrush(QColor("#E2E7EB"))
-        painter.setPen(Qt.PenStyle.NoPen)
-        painter.drawEllipse(p1, h * 0.018, h * 0.018)
-        painter.drawEllipse(p2, h * 0.018, h * 0.018)
-
         # Attelage arrière vers le wagon
         pen_attelage = QPen(QColor("#42484D"))
         pen_attelage.setWidthF(max(1.8, h * 0.013))
@@ -940,6 +969,35 @@ class TrainRegional:
             )
         return self.wagon.largeur_recommandee()
 
+    def _disposer(self, rect: QRectF) -> tuple[QRectF, QRectF | None]:
+        """Répartit `rect` entre le wagon et la motrice éventuelle."""
+        largeur_ref = self.largeur_recommandee()
+        hauteur_ref = 140.0
+
+        echelle = min(rect.width() / largeur_ref, rect.height() / hauteur_ref)
+
+        largeur = largeur_ref * echelle
+        hauteur = hauteur_ref * echelle
+
+        x0 = rect.center().x() - largeur / 2
+        y0 = rect.center().y() - hauteur / 2
+
+        if not self.avec_motrice:
+            return QRectF(x0, y0, largeur, hauteur), None
+
+        largeur_wagon = self.wagon.largeur_recommandee() * echelle
+        largeur_motrice = self.motrice.largeur_recommandee() * echelle
+        espace = 4 * echelle
+
+        rect_wagon = QRectF(x0, y0, largeur_wagon, hauteur)
+
+        return rect_wagon, QRectF(
+            rect_wagon.right() + espace - largeur_motrice * 0.075,
+            y0,
+            largeur_motrice,
+            hauteur,
+        )
+
     def peindre(
         self, painter: QPainter, rect: QRectF, sens: int = 1, phase_roues: float = 0.0
     ) -> None:
@@ -950,66 +1008,60 @@ class TrainRegional:
         `sens = -1` : symétrie horizontale complète
         `phase_roues` permet d'animer le roulement.
         """
-        if rect.width() <= 0 or rect.height() <= 0:
-            return
-
         painter.save()
-        painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
 
         if sens < 0:
             painter.translate(rect.center().x(), 0)
             painter.scale(-1, 1)
             painter.translate(-rect.center().x(), 0)
 
-        largeur_ref = self.largeur_recommandee()
-        hauteur_ref = 140.0
+        self.peindre_caisse(painter, rect)
+        self.peindre_roues(painter, rect, phase_roues)
 
-        scale_x = rect.width() / largeur_ref
-        scale_y = rect.height() / hauteur_ref
-        echelle = min(scale_x, scale_y)
+        painter.restore()
 
-        largeur_utilisee = largeur_ref * echelle
-        hauteur_utilisee = hauteur_ref * echelle
+    def peindre_roues(
+        self, painter: QPainter, rect: QRectF, phase_roues: float = 0.0
+    ) -> None:
+        """Dessine seulement les parties mobiles du train."""
+        if rect.width() <= 0 or rect.height() <= 0:
+            return
 
-        x0 = rect.center().x() - largeur_utilisee / 2
-        y0 = rect.center().y() - hauteur_utilisee / 2
+        rect_wagon, rect_motrice = self._disposer(rect)
 
-        if self.avec_motrice:
-            largeur_wagon = self.wagon.largeur_recommandee() * echelle
-            largeur_motrice = self.motrice.largeur_recommandee() * echelle
-            espace = 4 * echelle
+        self.wagon.peindre_roues(painter, rect_wagon, phase_roues)
 
-            rect_wagon = QRectF(x0, y0, largeur_wagon, hauteur_utilisee)
+        if rect_motrice is not None:
+            self.motrice.peindre_roues(painter, rect_motrice, phase_roues)
 
-            rect_motrice = QRectF(
-                rect_wagon.right() + espace - largeur_motrice * 0.075,
-                y0,
-                largeur_motrice,
-                hauteur_utilisee,
-            )
+    def peindre_caisse(self, painter: QPainter, rect: QRectF) -> None:
+        """Dessine tout ce qui ne bouge pas quand le train roule."""
+        if rect.width() <= 0 or rect.height() <= 0:
+            return
 
-            # Wagon puis motrice : lecture visuelle bien plus claire
-            self.wagon.peindre(painter, rect_wagon, phase_roues=phase_roues)
-            self.motrice.peindre(painter, rect_motrice, sens=1, phase_roues=phase_roues)
+        rect_wagon, rect_motrice = self._disposer(rect)
 
-            # Attelage compact
-            y_attelage = y0 + hauteur_utilisee * 0.63
+        # Wagon puis motrice : lecture visuelle bien plus claire
+        self.wagon.peindre_caisse(painter, rect_wagon)
 
-            pen_attelage = QPen(QColor("#42484D"))
-            pen_attelage.setWidthF(max(1.6, hauteur_utilisee * 0.012))
-            pen_attelage.setCapStyle(Qt.PenCapStyle.RoundCap)
-            painter.setPen(pen_attelage)
+        if rect_motrice is None:
+            return
 
-            x_g = rect_wagon.right()
-            x_d = rect_motrice.left()
+        self.motrice.peindre_caisse(painter, rect_motrice)
 
-            painter.drawLine(QPointF(x_g, y_attelage), QPointF(x_d, y_attelage))
+        # Attelage compact
+        hauteur = rect_wagon.height()
+        y_attelage = rect_wagon.top() + hauteur * 0.63
 
-        else:
-            self.wagon.peindre(
-                painter,
-                QRectF(x0, y0, largeur_utilisee, hauteur_utilisee),
-                phase_roues=phase_roues,
-            )
+        pen_attelage = QPen(QColor("#42484D"))
+        pen_attelage.setWidthF(max(1.6, hauteur * 0.012))
+        pen_attelage.setCapStyle(Qt.PenCapStyle.RoundCap)
 
+        painter.save()
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+        painter.setPen(pen_attelage)
+        painter.drawLine(
+            QPointF(rect_wagon.right(), y_attelage),
+            QPointF(rect_motrice.left(), y_attelage),
+        )
         painter.restore()

@@ -600,6 +600,10 @@ class OngletParametres(QWidget):
         self._indice_publication = 0
         self._nettoyer_progression()  # sécurité si un ancien widget traîne
 
+        # Aucune carte à créer : `_fin_creation` rendra aussitôt la main.
+        if n <= 0:
+            return
+
         if self.mode_progression == "immersif":
             self._demarrer_progression_immersive(n)
         else:
@@ -608,7 +612,11 @@ class OngletParametres(QWidget):
     def _demarrer_progression_immersive(self, n: int) -> None:
         """Remplace toute la page des paramètres (train)."""
 
-        self.animation_publication = AnimationTrainPublication(n=n, vitesse=130.0)
+        self.animation_publication = AnimationTrainPublication(
+            n=n,
+            message_fin=self.fonction_traduction("animation_immersive_fin"),
+            texte_retour=self.fonction_traduction("animation_immersive_retour"),
+        )
         self.animation_publication.retour_parametres.connect(self._nettoyer_progression)
 
         self.layout_animation.addWidget(self.animation_publication)
@@ -651,6 +659,7 @@ class OngletParametres(QWidget):
             self.progression_locale = None
 
         if self.animation_publication is not None:
+            self.animation_publication.arreter()
             self.layout_animation.removeWidget(self.animation_publication)
             self.animation_publication.deleteLater()
             self.animation_publication = None
@@ -840,8 +849,10 @@ class OngletParametres(QWidget):
     def _fin_creation(self) -> None:
         """Fin normale : le retour à l'état initial dépend du mode."""
 
-        # Immersif : on attend que l'utilisateur clique sur « retour ».
+        # Immersif : le train rejoint son terminus, puis on attend que
+        # l'utilisateur clique sur « retour ».
         if self.animation_publication is not None:
+            self.animation_publication.terminer_publication()
             return
 
         # Local : on laisse 100 % visible un instant, puis on remet le bouton.

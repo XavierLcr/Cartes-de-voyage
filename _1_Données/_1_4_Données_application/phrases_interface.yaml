@@ -102,6 +102,8 @@ description_bouton_publier_cartes : "Publier les cartes sauvegarde également le
 progression_locale_texte_bas : Création de vos cartes de voyage
 progression_locale_texte_haut_init : Préparation des données
 progression_locale_texte_haut : Carte en cours de création
+animation_immersive_fin : Toutes les cartes ont été ajoutées
+animation_immersive_retour : Revenir aux paramètres de carte
 
 # Onglet 2
 telecharger_lieux_visites : Exporter le fichier YAML des voyages effectués

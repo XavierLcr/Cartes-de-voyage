@@ -1242,7 +1242,7 @@ class GareDepartArrivee:
 
         h = rect.height()
 
-        largeur = min(rect.width() * 0.50, h * 1.95)
+        largeur = min(rect.width() * 0.62, h * 1.95)
         hauteur = h * 0.16
 
         rect_panneau = QRectF(
@@ -1294,12 +1294,18 @@ class GareDepartArrivee:
         font.setPointSizeF(max(8.0, h * 0.043))
         painter.setFont(font)
 
+        # Un texte trop long est réduit pour tenir dans le panneau.
+        rect_texte = rect_interieur.adjusted(h * 0.020, 0, -h * 0.020, 0)
+        largeur_texte = max(1, painter.fontMetrics().horizontalAdvance(texte))
+
+        if largeur_texte > rect_texte.width():
+            font.setPointSizeF(
+                font.pointSizeF() * 0.97 * rect_texte.width() / largeur_texte
+            )
+            painter.setFont(font)
+
         painter.setPen(QColor("#353B3E"))
-        painter.drawText(
-            rect_interieur.adjusted(h * 0.020, 0, -h * 0.020, 0),
-            Qt.AlignmentFlag.AlignCenter,
-            texte,
-        )
+        painter.drawText(rect_texte, Qt.AlignmentFlag.AlignCenter, texte)
 
     # --------------------------------------------------------------------------
     # Bloc de quai au premier plan

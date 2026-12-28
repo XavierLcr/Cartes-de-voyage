@@ -10,12 +10,14 @@
 
 import math
 import random
+import threading
 import time
 
 from collections import deque
+from typing import Callable
 
-from PyQt6.QtCore import QElapsedTimer, QRectF, QTimer, pyqtSignal, Qt
-from PyQt6.QtGui import QPainter
+from PyQt6.QtCore import QRectF, QTimer, pyqtSignal, Qt
+from PyQt6.QtGui import QImage, QPainter
 from PyQt6.QtWidgets import QWidget, QPushButton
 
 from _4_Interface._4_3_Dessins._4_3_4_Transports._4_3_4_4_vieux_train import (
@@ -23,23 +25,24 @@ from _4_Interface._4_3_Dessins._4_3_4_Transports._4_3_4_4_vieux_train import (
 )
 from _4_Interface._4_3_Dessins._4_3_4_Transports._4_3_4_5_rails import Rails
 from _4_Interface._4_3_Dessins._4_3_5_Gares._4_3_5_1_gare_campagne import GareCampagne
-from _4_Interface._4_3_Dessins._4_3_6_Paysages._4_3_6_1_campagne import PaysageCampagne
 from _4_Interface._4_3_Dessins._4_3_5_Gares._4_3_5_2_gare_ancienne import GareAncienne
-from _4_Interface._4_3_Dessins._4_3_6_Paysages._4_3_6_2_foret import PaysageForet
 from _4_Interface._4_3_Dessins._4_3_5_Gares._4_3_5_3_gare_depart import (
     GareDepartArrivee,
-)
-from _4_Interface._4_3_Dessins._4_3_6_Paysages._4_3_6_3_montagnes_neige import (
-    PaysageMontagneEnneigee,
 )
 from _4_Interface._4_3_Dessins._4_3_5_Gares._4_3_5_4_gare_moderne import GareModerne
 from _4_Interface._4_3_Dessins._4_3_5_Gares._4_3_5_5_gare_brighton import (
     GareBalneaireBritannique,
 )
 from _4_Interface._4_3_Dessins._4_3_5_Gares._4_3_5_6_gare_montagne import GareMontagne
+from _4_Interface._4_3_Dessins._4_3_6_Paysages._4_3_6_1_campagne import PaysageCampagne
+from _4_Interface._4_3_Dessins._4_3_6_Paysages._4_3_6_2_foret import PaysageForet
+from _4_Interface._4_3_Dessins._4_3_6_Paysages._4_3_6_3_montagnes_neige import (
+    PaysageMontagneEnneigee,
+)
 from _4_Interface._4_3_Dessins._4_3_6_Paysages._4_3_6_4_paysage_maritime import (
     PaysageMaritime,
 )
+
 
 # 1 -- Génération des gares et paysages ---------------------------------------
 
@@ -47,19 +50,38 @@ from _4_Interface._4_3_Dessins._4_3_6_Paysages._4_3_6_4_paysage_maritime import 
 ### Gares ---------------------------------------------------------------------
 
 
-POIDS_GARES = {
-    "campagne": 3,
-    "ancienne": 1,
-    "moderne": 1,
-    "maritime": 0.5,
-    "montagne": 0.3,
+# Plus le poids est élevé, plus la gare revient souvent.
+GARES_DISPONIBLES = {
+    "campagne": {
+        "poids": 3.0,
+        "fabrique": lambda rng: GareCampagne(
+            avec_maison=rng.random() < 0.7,
+            maison_a_gauche=rng.choice((True, False)),
+            lampadaire_allume=False,
+        ),
+    },
+    "ancienne": {
+        "poids": 1.0,
+        "fabrique": lambda rng: GareAncienne(lampes_allumees=True),
+    },
+    "moderne": {
+        "poids": 1.0,
+        "fabrique": lambda rng: GareModerne(lampes_allumees=True),
+    },
+    "maritime": {
+        "poids": 0.5,
+        "fabrique": lambda rng: GareBalneaireBritannique(lampes_allumees=True),
+    },
+    "montagne": {
+        "poids": 0.3,
+        "fabrique": lambda rng: GareMontagne(
+            lampes_allumees=True, avec_neige=rng.random() < 0.7
+        ),
+    },
 }
 
 
-def generer_gares(
-    n: int,
-    graine: int | None = None,
-):
+def generer_gares(n: int, graine: int | None = None) -> list:
     """
     Génère les `n + 1` gares de l'animation.
 
@@ -70,85 +92,19 @@ def generer_gares(
 
     Sans `graine`, le tirage est différent à chaque appel.
     """
-
     rng = random.Random(graine)
 
-    # ----------------------------------------------------------------------
-    # Gare de départ
-    # ----------------------------------------------------------------------
-
-    gares = [
-        GareDepartArrivee(
-            sens=1,
-            lampes_allumees=True,
-            etat_feu="rouge",
-        )
-    ]
-
-    # ----------------------------------------------------------------------
-    # Gares intermédiaires
-    # ----------------------------------------------------------------------
-
-    types_gares = list(POIDS_GARES)
-    poids_gares = list(POIDS_GARES.values())
-
-    for _ in range(max(0, n - 1)):
-
-        type_gare = rng.choices(
-            types_gares,
-            weights=poids_gares,
-            k=1,
-        )[0]
-
-        if type_gare == "campagne":
-
-            gare = GareCampagne(
-                avec_maison=rng.random() < 0.7,
-                maison_a_gauche=rng.choice((True, False)),
-                lampadaire_allume=False,
-            )
-
-        elif type_gare == "ancienne":
-
-            gare = GareAncienne(
-                lampes_allumees=True,
-                etat_feu="rouge",
-            )
-
-        elif type_gare == "moderne":
-
-            gare = GareModerne(
-                lampes_allumees=True,
-                etat_feu="rouge",
-            )
-
-        elif type_gare == "maritime":
-
-            gare = GareBalneaireBritannique(
-                lampes_allumees=True,
-                etat_feu="rouge",
-            )
-        elif type_gare == "montagne":
-
-            gare = GareMontagne(
-                lampes_allumees=True, etat_feu="rouge", avec_neige=rng.random() < 0.7
-            )
-
-        gares.append(gare)
-
-    # ----------------------------------------------------------------------
-    # Gare d'arrivée
-    # ----------------------------------------------------------------------
-
-    gares.append(
-        GareDepartArrivee(
-            sens=-1,
-            lampes_allumees=True,
-            etat_feu="rouge",
-        )
+    intermediaires = rng.choices(
+        population=list(GARES_DISPONIBLES),
+        weights=[gare["poids"] for gare in GARES_DISPONIBLES.values()],
+        k=max(0, n - 1),
     )
 
-    return gares
+    return [
+        GareDepartArrivee(sens=1, lampes_allumees=True),
+        *(GARES_DISPONIBLES[nom]["fabrique"](rng) for nom in intermediaires),
+        GareDepartArrivee(sens=-1, lampes_allumees=True),
+    ]
 
 
 ### Paysages ------------------------------------------------------------------
@@ -157,15 +113,11 @@ def generer_gares(
 PAYSAGES_DISPONIBLES = {
     "campagne": {
         "poids": 1.0,
-        "fabrique": lambda graine: PaysageCampagne(
-            graine=graine,
-        ),
+        "fabrique": lambda graine: PaysageCampagne(graine=graine),
     },
     "foret": {
         "poids": 1.0,
-        "fabrique": lambda graine: PaysageForet(
-            graine=graine,
-        ),
+        "fabrique": lambda graine: PaysageForet(graine=graine),
     },
     "montagnes": {
         "poids": 1.0,
@@ -175,128 +127,52 @@ PAYSAGES_DISPONIBLES = {
     },
     "maritime": {
         "poids": 1.0,
-        "fabrique": PaysageMaritime,
+        "fabrique": lambda graine: PaysageMaritime(graine=graine),
     },
 }
 
 
-def _tirer_paysage(
-    rng: random.Random,
-    graine: int,
-    type_precedent: str | None = None,
-):
+def generer_paysages(gares: list, graine: int | None = None) -> list:
     """
-    Tire un nouveau paysage parmi ceux enregistrés.
+    Génère les paysages des trajets : `paysages[i]` suit `gares[i]`.
 
-    Si plusieurs types existent, évite si possible de reprendre immédiatement
-    le même type afin qu'un changement de décor soit réellement perceptible.
-    """
+    Une gare intermédiaire ne change le paysage que si son attribut
+    `masque_paysage` vaut True. Après une petite gare de campagne, la liste
+    reprend donc exactement le même objet paysage.
 
-    types = list(PAYSAGES_DISPONIBLES)
-
-    types_valides = [
-        type_paysage for type_paysage in types if type_paysage != type_precedent
-    ]
-
-    if not types_valides:
-        types_valides = types
-
-    poids = [
-        PAYSAGES_DISPONIBLES[type_paysage]["poids"] for type_paysage in types_valides
-    ]
-
-    type_paysage = rng.choices(
-        population=types_valides,
-        weights=poids,
-        k=1,
-    )[0]
-
-    paysage = PAYSAGES_DISPONIBLES[type_paysage]["fabrique"](graine)
-
-    return type_paysage, paysage
-
-
-def generer_paysages(
-    gares: list,
-    graine: int | None = None,
-) -> list:
-    """
-    Génère les paysages des trajets.
-
-    Avec `n + 1` gares, il existe exactement `n` trajets :
-
-        gare départ -> gare 1
-        gare 1      -> gare 2
-        ...
-        gare n - 1  -> gare arrivée
-
-    Il faut donc `len(gares) - 1` paysages.
-
-    Une gare intermédiaire ne change le paysage suivant que si son attribut
-    `masque_paysage` vaut True. Une petite gare de campagne conserve ainsi
-    exactement le même objet paysage.
+    Deux paysages voisins sont toujours de types différents, pour que le
+    changement de décor se remarque.
 
     Sans `graine`, le tirage est différent à chaque appel.
     """
-
-    n_trajets = max(
-        0,
-        len(gares) - 1,
-    )
-
-    if n_trajets == 0:
-        return []
-
-    if graine is None:
-        graine = random.Random().randrange(1_000_000)
-
     rng = random.Random(graine)
-
     paysages = []
+    type_courant = None
 
-    # ----------------------------------------------------------------------
-    # Premier trajet : départ -> pays 1
-    # ----------------------------------------------------------------------
+    # La gare d'arrivée n'a aucun paysage après elle.
+    for i, gare in enumerate(gares[:-1]):
 
-    type_courant, paysage_courant = _tirer_paysage(
-        rng=rng,
-        graine=graine,
-    )
+        if i > 0 and not getattr(gare, "masque_paysage", False):
+            paysages.append(paysages[-1])
+            continue
 
-    paysages.append(paysage_courant)
-
-    # ----------------------------------------------------------------------
-    # Trajets suivants
-    # ----------------------------------------------------------------------
-
-    # La gare d'indice i sépare :
-    #
-    #     paysages[i - 1] -> gare[i] -> paysages[i]
-    #
-    # La gare finale n'a aucun paysage après elle, donc elle n'est pas
-    # parcourue ici.
-    for i in range(
-        1,
-        n_trajets,
-    ):
-
-        gare = gares[i]
-
-        if getattr(
-            gare,
-            "masque_paysage",
-            False,
-        ):
-
-            type_courant, paysage_courant = _tirer_paysage(
-                rng=rng,
-                graine=graine + i * 37,
-                type_precedent=type_courant,
-            )
-
-        paysages.append(paysage_courant)
+        types = [nom for nom in PAYSAGES_DISPONIBLES if nom != type_courant]
+        type_courant = rng.choices(
+            population=types,
+            weights=[PAYSAGES_DISPONIBLES[nom]["poids"] for nom in types],
+        )[0]
+        fabrique = PAYSAGES_DISPONIBLES[type_courant]["fabrique"]
+        paysages.append(fabrique(rng.randrange(1_000_000)))
 
     return paysages
+
+
+def _preparer_en_entier(
+    paysage, rect_scene: QRectF, y_rail: float, ratio: float
+) -> None:
+    """Peint tous les plans d'un paysage qui n'est pas encore affiché."""
+    while not paysage.preparer(rect_scene=rect_scene, y_rail=y_rail, ratio=ratio):
+        pass
 
 
 # 2 -- Classe d'animation ------------------------------------------------------
@@ -308,47 +184,77 @@ class AnimationTrainPublication(QWidget):
 
     Déroulement
     -----------
-    Au lancement :
-        - le train est déjà dans la gare de départ ;
-        - le feu est rouge ;
-        - après quelques secondes, le feu passe au vert ;
-        - le train quitte la gare.
-
-    Ensuite, chaque appel à :
+    Au lancement, le train attend au feu rouge de la gare de départ, puis s'en
+    va. Ensuite, chaque appel à :
 
         recevoir_signal(i, nom_pays)
 
-    déclenche l'arrivée de la gare correspondant au pays `i`.
+    fait venir la gare du pays `i`. Si les signaux arrivent trop vite, les
+    gares intermédiaires sont traversées sans arrêt et le train accélère pour
+    rattraper son retard.
 
-    Si les résultats arrivent trop rapidement, les gares intermédiaires peuvent
-    être traversées sans arrêt et le train accélère pour rattraper son retard.
+    La gare `n` est la gare d'arrivée : le train s'y arrête toujours. Le
+    message de fin et le bouton de retour apparaissent quand le train est à
+    quai et que `terminer_publication()` a été appelée.
 
-    La gare `n` est toujours la gare d'arrivée :
-        - elle ne peut jamais être traversée ;
-        - le train s'y immobilise ;
-        - l'animation s'arrête définitivement en conservant la scène affichée.
+    Mouvement
+    ---------
+    Une seule grandeur fait avancer la scène : `distance_parcourue`. Une gare
+    est posée à une distance donnée de la voie, `_distance_gare`. Elle avance
+    donc toujours exactement comme les rails et le bord de voie, y compris
+    pendant un freinage.
+
+    États successifs (`_etat`) :
+        - "arret"    : le train est immobile, à quai ;
+        - "depart"   : il quitte la gare ;
+        - "trajet"   : aucune gare n'est visible ;
+        - "approche" : une gare arrive par la droite ;
+        - "termine"  : tout est fini, la scène reste affichée.
     """
 
     retour_parametres = pyqtSignal()
+
+    # Vitesses, en pixels et en secondes
+    ACCELERATION = 130.0
+    FREINAGE = 120.0
+    RATTRAPAGE_PAR_SIGNAL = 0.30
+    RATTRAPAGE_MAX = 2.2
+
+    # Durées, en secondes
+    ATTENTE_DEPART = 2.3
+    ATTENTE_GARE = 0.55
+    ATTENTE_FIN = 0.40
+    DUREE_FEU_VERT = 0.75
+
+    # Débord autour d'une gare : elle entre et sort entièrement hors de l'écran.
+    MARGE_GARE = 20.0
+
+    ESPACEMENT_TRAVERSES = 46.0
 
     def __init__(
         self,
         n: int,
         parent=None,
-        vitesse: float = 130.0,
+        vitesse: float = 300.0,
         avec_motrice: bool = True,
         anime: bool = True,
         delai_arret: float = 2.0,
+        message_fin: str = "Toutes les cartes ont été ajoutées",
+        texte_retour: str = "Revenir aux paramètres de carte",
     ):
         super().__init__(parent)
 
-        self.n = max(
-            1,
-            int(n),
-        )
+        self.n = max(1, int(n))
+        self.message_fin = message_fin
+
+        # Le train s'arrête en gare si les signaux sont espacés d'au moins
+        # `delai_arret` secondes.
+        self.delai_arret = max(0.0, float(delai_arret))
+
+        self.definir_vitesse(vitesse)
 
         # ------------------------------------------------------------------
-        # Train
+        # Éléments de la scène
         # ------------------------------------------------------------------
 
         self.train = TrainRegional(
@@ -362,132 +268,26 @@ class AnimationTrainPublication(QWidget):
             couleur_filet="#C9A86A",
         )
 
-        # ------------------------------------------------------------------
-        # Rails
-        # ------------------------------------------------------------------
-
         self.rails = Rails(
             couleur_rail="#515A60",
             couleur_traverse="#70513A",
             couleur_ballast="#A6A7A3",
-            espacement_traverses=46.0,
             ballast=True,
             boulons=True,
             texture_bois=True,
         )
 
-        # ------------------------------------------------------------------
-        # Gares et paysages
-        # ------------------------------------------------------------------
-
         self.gares = generer_gares(self.n)
-
         self.paysages = generer_paysages(gares=self.gares)
 
-        self._paysage_courant = self.paysages[0]
+        # Éléments fixes déjà peints : nom -> (clé, image)
+        self._couches = {}
 
-        self._paysage_suivant = None
+        # Préparation du prochain paysage, en arrière-plan
+        self._fil_preparation = None
+        self._cle_preparation = None
 
-        # ------------------------------------------------------------------
-        # Animation générale
-        # ------------------------------------------------------------------
-
-        self.vitesse = max(
-            0.0,
-            float(vitesse),
-        )
-
-        # Le train commence à l'arrêt.
-        self.vitesse_courante = 0.0
-
-        self.distance_parcourue = 0.0
-
-        self._anime = anime
-
-        self._horloge = QElapsedTimer()
-        self._horloge.start()
-
-        self._timer = QTimer(self)
-        self._timer.setInterval(33)
-
-        self._timer.timeout.connect(self._actualiser_animation)
-
-        if self._anime:
-            self._timer.start()
-
-        # ------------------------------------------------------------------
-        # Signaux reçus
-        # ------------------------------------------------------------------
-
-        # Chaque élément vaut :
-        #
-        #     (i, nom_pays, signal_rapide)
-        #
-        self._file_signaux = deque()
-
-        self._dernier_signal = None
-
-        self.delai_arret = max(
-            0.0,
-            float(delai_arret),
-        )
-
-        # ------------------------------------------------------------------
-        # Gare active
-        # ------------------------------------------------------------------
-
-        # Au lancement, la gare de départ est déjà présente.
-        self._gare_active = self.gares[0]
-        self._index_gare_active = 0
-
-        self._i_actuel = 0
-        self._nom_pays_actuel = None
-
-        self._x_gare = 0.0
-        self._x_gare_depart = 0.0
-
-        # La vraie taille du widget n'est pas encore forcément connue dans
-        # __init__. La gare sera centrée sur le train à la première frame.
-        self._gare_depart_positionnee = False
-
-        self._passage_sans_arret = False
-
-        # États :
-        #
-        #     depart_attente
-        #     depart_feu_vert
-        #     depart_initial
-        #
-        #     trajet
-        #     approche
-        #     arret
-        #     passage
-        #     depart_gare
-        #
-        #     arrivee
-        #     termine
-        #
-        self._etat = "depart_attente"
-
-        self._temps_etat = 0.0
-
-        # ------------------------------------------------------------------
-        # Gare de départ
-        # ------------------------------------------------------------------
-
-        self.duree_attente_depart = 2.3
-        self.duree_feu_vert_depart = 0.7
-
-        self._definir_feu_gare("rouge")
-
-        # ------------------------------------------------------------------
-        # Arrêts intermédiaires
-        # ------------------------------------------------------------------
-
-        self._ouverture_barriere = 0.0
-
-        self.duree_attente_gare = 0.55
-        self.duree_ouverture_barriere = 0.75
+        self._initialiser_voyage()
 
         # ------------------------------------------------------------------
         # Affichage
@@ -495,11 +295,10 @@ class AnimationTrainPublication(QWidget):
 
         self.setMinimumHeight(160)
 
-        # ------------------------------------------------------------------
-        # Bouton de fin
-        # ------------------------------------------------------------------
+        # Le paysage couvre toute la scène : inutile d'effacer le fond.
+        self.setAttribute(Qt.WidgetAttribute.WA_OpaquePaintEvent, True)
 
-        self.bouton_retour = QPushButton("Revenir aux paramètres de carte", self)
+        self.bouton_retour = QPushButton(texte_retour, self)
         self.bouton_retour.setStyleSheet("""
             QPushButton {
                 background-color: rgba(232, 222, 204, 235);
@@ -522,263 +321,52 @@ class AnimationTrainPublication(QWidget):
                 background-color: rgba(210, 200, 182, 245);
             }
         """)
-
         self.bouton_retour.setVisible(False)
         self.bouton_retour.setCursor(Qt.CursorShape.PointingHandCursor)
         self.bouton_retour.clicked.connect(self.retour_parametres.emit)
 
-    # --------------------------------------------------------------------------
-    # Utilitaires de gare
-    # --------------------------------------------------------------------------
-
-    def _definir_feu_gare(
-        self,
-        etat: str,
-    ) -> None:
-        """Modifie le feu si la gare active en possède un."""
-
-        if self._gare_active is None:
-            return
-
-        if hasattr(
-            self._gare_active,
-            "etat_feu",
-        ):
-            self._gare_active.etat_feu = etat
-
-    # --------------------------------------------------------------------------
-    # Réception des signaux
-    # --------------------------------------------------------------------------
-
-    def recevoir_signal(
-        self,
-        i: int,
-        nom_pays: str,
-    ) -> None:
-        """
-        Signale qu'une nouvelle carte vient d'être publiée.
-
-        `i` doit être compris entre 1 et `n`.
-        """
-
-        if not 1 <= i <= self.n:
-            return
-
-        maintenant = time.monotonic()
-
-        signal_rapide = (
-            self._dernier_signal is not None
-            and (maintenant - self._dernier_signal) < self.delai_arret
-        )
-
-        self._dernier_signal = maintenant
-
-        self._file_signaux.append(
-            (
-                i,
-                nom_pays,
-                signal_rapide,
-            )
-        )
-
         # ------------------------------------------------------------------
-        # Gare de départ
+        # Horloge : 60 images par seconde
         # ------------------------------------------------------------------
 
-        # Les signaux peuvent déjà arriver pendant les trois secondes de
-        # départ. On les conserve simplement dans la file.
-        if self._index_gare_active == 0:
-            return
+        self._instant = time.perf_counter()
 
-        # ------------------------------------------------------------------
-        # Aucune gare actuellement affichée
-        # ------------------------------------------------------------------
+        self._timer = QTimer(self)
+        self._timer.setTimerType(Qt.TimerType.PreciseTimer)
+        self._timer.setInterval(16)
+        self._timer.timeout.connect(self._actualiser_animation)
 
-        if self._gare_active is None:
+        if anime:
+            self.demarrer()
 
-            self._demarrer_gare_suivante()
+    def _initialiser_voyage(self) -> None:
+        """Place le train à l'arrêt dans la gare de départ."""
 
-            return
+        self.vitesse_courante = 0.0
+        self.distance_parcourue = 0.0
 
-        # ------------------------------------------------------------------
-        # Gare intermédiaire déjà en cours
-        # ------------------------------------------------------------------
+        # Signaux en attente : (i, nom_pays, signal_rapide)
+        self._file_signaux = deque()
+        self._dernier_signal = -math.inf
+        self._publication_terminee = False
 
-        # La gare finale doit toujours provoquer un vrai arrêt.
-        if self._index_gare_active == self.n:
-            return
-
-        # Un nouveau résultat existe déjà pendant que la gare précédente
-        # n'est pas terminée : on cherche donc à rattraper le retard.
-        if self._etat == "approche":
-
-            self._passage_sans_arret = True
-
-            self._definir_feu_gare("vert")
-
-        elif self._etat == "arret":
-
-            # On écourte immédiatement l'arrêt.
-            self._passage_sans_arret = True
-
-            self._ouverture_barriere = 1.0
-
-            self._definir_feu_gare("vert")
-
-            self._etat = "depart_gare"
-            self._temps_etat = 0.0
-
-    # --------------------------------------------------------------------------
-    # Gestion des gares
-    # --------------------------------------------------------------------------
-
-    def _demarrer_gare_suivante(self) -> None:
-        """Démarre l'animation du prochain signal reçu."""
-
-        if not self._file_signaux:
-
-            self._etat = "trajet"
-
-            return
-
-        (
-            i,
-            nom_pays,
-            signal_rapide,
-        ) = self._file_signaux.popleft()
-
-        self._i_actuel = i
-        self._nom_pays_actuel = nom_pays
-
-        # Les indices correspondent directement :
-        #
-        #     gare[0] = départ
-        #     gare[1] = pays 1
-        #     ...
-        #     gare[n] = arrivée
-        #
-        self._index_gare_active = i
-
-        self._gare_active = self.gares[i]
-
-        self._choisir_paysage_suivant()
-
-        largeur_gare = self._largeur_gare()
-
-        # La gare arrive de la droite.
-        self._x_gare_depart = self.width() - largeur_gare * 0.10
-
-        self._x_gare = self._x_gare_depart
-
-        # ------------------------------------------------------------------
-        # Arrêt ou passage
-        # ------------------------------------------------------------------
-
-        if i == self.n:
-
-            # La gare d'arrivée n'est jamais traversée.
-            self._passage_sans_arret = False
-
-        else:
-
-            self._passage_sans_arret = signal_rapide or len(self._file_signaux) > 0
-
-        self._ouverture_barriere = 0.0
-
-        self._temps_etat = 0.0
-
-        self._etat = "approche"
-
-        self._definir_feu_gare("vert" if self._passage_sans_arret else "rouge")
-
-    def _terminer_gare(self) -> None:
-        """
-        Retire une gare intermédiaire et traite éventuellement la suivante.
-
-        Cette méthode n'est jamais appelée pour la gare d'arrivée.
-        """
-
-        # Le paysage d'avant la gare a quitté l'écran.
-        if self._paysage_suivant is not None:
-
-            self._paysage_courant.liberer()
-
-            self._paysage_courant = self._paysage_suivant
-
-            self._paysage_suivant = None
-
-        self._gare_active = None
-        self._index_gare_active = None
-
+        # Dernière gare rencontrée ; `_gare` vaut None entre deux gares.
+        self._i_actuel = 0
         self._nom_pays_actuel = None
+        self._gare = self.gares[0]
 
+        # Distance à laquelle le train est centré dans la gare
+        self._distance_gare = 0.0
+
+        self._sans_arret = False
+        self._freinage = self.FREINAGE
         self._ouverture_barriere = 0.0
 
-        self._passage_sans_arret = False
+        self._paysage_courant = self.paysages[0]
+        self._paysage_suivant = None
 
-        self._etat = "trajet"
-        self._temps_etat = 0.0
-
-        if self._file_signaux:
-
-            self._demarrer_gare_suivante()
-
-    # --------------------------------------------------------------------------
-    # Paysages
-    # --------------------------------------------------------------------------
-
-    def _choisir_paysage_suivant(self) -> None:
-        """
-        Place derrière la gare qui arrive le paysage du trajet suivant.
-
-        La gare cache la limite entre les deux décors : l'ancien reste visible
-        à sa gauche et le nouveau l'est aussitôt à sa droite.
-
-        La gare d'arrivée ne possède aucun paysage après elle.
-        """
-        if not 0 < self._i_actuel < len(self.paysages):
-            return
-
-        paysage = self.paysages[self._i_actuel]
-
-        # Petite gare de campagne : même objet paysage.
-        if paysage is not self._paysage_courant:
-
-            self._paysage_suivant = paysage
-
-    def _preparer_paysage(self) -> None:
-        """
-        Peint à l'avance le prochain paysage, un plan par image.
-
-        Le travail se fait de préférence quand le train est à l'arrêt. Sinon,
-        il est terminé pendant l'approche, tant que la gare cache le décor.
-        """
-        paysage = None
-
-        if self._etat == "approche":
-
-            paysage = self._paysage_suivant
-
-        elif (
-            self._etat in ("depart_attente", "depart_feu_vert", "arret")
-            and self.vitesse_courante <= 0.7
-        ):
-
-            affiches = (self._paysage_courant, self._paysage_suivant)
-
-            paysage = next(
-                (p for p in self.paysages[self._i_actuel :] if p not in affiches),
-                None,
-            )
-
-        if paysage is None or not self.isVisible():
-            return
-
-        paysage.preparer(
-            rect_scene=self._rect_scene(),
-            y_rail=self.rails.y_roulement(self._rect_rails()),
-            ratio=self.devicePixelRatioF(),
-        )
+        self._changer_etat("arret")
+        self._definir_feu("rouge")
 
     # --------------------------------------------------------------------------
     # Contrôle de l'animation
@@ -788,921 +376,577 @@ class AnimationTrainPublication(QWidget):
         """Démarre ou reprend l'animation."""
 
         # Une animation terminée reste volontairement figée.
-        if self._etat == "termine":
+        if self._etat == "termine" or self._timer.isActive():
             return
 
-        if self._timer.isActive():
-            return
-
-        self._anime = True
-
-        self._horloge.restart()
-
+        self._instant = time.perf_counter()
         self._timer.start()
 
     def arreter(self) -> None:
         """Met l'animation en pause."""
-
-        self._anime = False
 
         self._timer.stop()
 
     def reinitialiser(self) -> None:
         """Replace complètement l'animation dans sa gare de départ."""
 
-        self.distance_parcourue = 0.0
-        self.vitesse_courante = 0.0
-
-        # ------------------------------------------------------------------
-        # Signaux
-        # ------------------------------------------------------------------
-
-        self._file_signaux.clear()
-
-        self._dernier_signal = None
-
-        # ------------------------------------------------------------------
-        # Gare de départ
-        # ------------------------------------------------------------------
-
-        self._gare_active = self.gares[0]
-
-        self._index_gare_active = 0
-
-        self._i_actuel = 0
-        self._nom_pays_actuel = None
-
-        self._x_gare = 0.0
-        self._x_gare_depart = 0.0
-
-        self._gare_depart_positionnee = False
-
-        self._passage_sans_arret = False
-
-        self._ouverture_barriere = 0.0
-
-        self._etat = "depart_attente"
-        self._temps_etat = 0.0
-
-        # Tous les feux repartent au rouge.
-        for gare in self.gares:
-
-            if hasattr(
-                gare,
-                "etat_feu",
-            ):
-                gare.etat_feu = "rouge"
-
-        self._definir_feu_gare("rouge")
-
-        # ------------------------------------------------------------------
-        # Paysage initial
-        # ------------------------------------------------------------------
+        if self._fil_preparation is not None:
+            self._fil_preparation.join()
 
         for paysage in self.paysages:
             paysage.liberer()
 
-        self._paysage_courant = self.paysages[0]
+        self._cle_preparation = None
+        self._initialiser_voyage()
 
-        self._paysage_suivant = None
-
-        # ------------------------------------------------------------------
-        # Redémarrage du moteur
-        # ------------------------------------------------------------------
-
-        self._anime = True
-
-        self._horloge.restart()
-
-        if not self._timer.isActive():
-            self._timer.start()
-
+        self.bouton_retour.setVisible(False)
+        self.demarrer()
         self.update()
 
-    def definir_vitesse(
-        self,
-        vitesse: float,
-    ) -> None:
-        """Modifie la vitesse de croisière."""
+    def definir_vitesse(self, vitesse: float) -> None:
+        """Modifie la vitesse de croisière, en pixels par seconde."""
 
-        self.vitesse = max(
-            0.0,
-            float(vitesse),
-        )
+        self.vitesse = max(0.0, float(vitesse))
 
     # --------------------------------------------------------------------------
-    # Vitesse
+    # Réception des signaux
     # --------------------------------------------------------------------------
 
-    def _vitesse_cible(self) -> float:
-        """Retourne la vitesse visuelle souhaitée."""
+    def recevoir_signal(self, i: int, nom_pays: str) -> None:
+        """
+        Signale que la création de la carte `i` commence.
 
-        retard = len(self._file_signaux)
+        `i` doit être compris entre 1 et `n`.
+        """
+        if not 1 <= i <= self.n:
+            return
 
-        # ------------------------------------------------------------------
-        # Gare de départ
-        # ------------------------------------------------------------------
+        maintenant = time.monotonic()
+        rapide = maintenant - self._dernier_signal < self.delai_arret
+        self._dernier_signal = maintenant
 
-        if self._etat in (
-            "depart_attente",
-            "depart_feu_vert",
-        ):
-            return 0.0
-
-        if self._etat == "depart_initial":
-            return self.vitesse
-
-        # ------------------------------------------------------------------
-        # Arrivée
-        # ------------------------------------------------------------------
-
-        if self._etat in (
-            "arrivee",
-            "termine",
-        ):
-            return 0.0
-
-        # ------------------------------------------------------------------
-        # Trajet normal
-        # ------------------------------------------------------------------
+        self._file_signaux.append((i, nom_pays, rapide))
 
         if self._etat == "trajet":
+            self._demarrer_gare_suivante()
 
-            if retard == 0:
-                return self.vitesse
+        # Une gare intermédiaire est déjà là : le train est donc en retard.
+        elif 0 < self._i_actuel < self.n:
 
-            facteur = min(
-                1.60,
-                1.10 + retard * 0.15,
-            )
+            if self._etat == "approche":
+                self._sans_arret = True
+                self._definir_feu("vert")
 
-            return self.vitesse * facteur
+            elif self._etat == "arret":
+                self._temps_etat = max(self._temps_etat, self.ATTENTE_GARE)
 
-        # ------------------------------------------------------------------
-        # Approche
-        # ------------------------------------------------------------------
+    def terminer_publication(self) -> None:
+        """Signale que toutes les cartes sont créées."""
 
-        if self._etat == "approche":
-
-            if self._passage_sans_arret:
-
-                return self.vitesse * 0.85
-
-            return self.vitesse * 0.55
-
-        # ------------------------------------------------------------------
-        # Arrêt
-        # ------------------------------------------------------------------
-
-        if self._etat == "arret":
-            return 0.0
-
-        # ------------------------------------------------------------------
-        # Passage rapide
-        # ------------------------------------------------------------------
-
-        if self._etat == "passage":
-
-            facteur = min(
-                1.80,
-                1.25 + retard * 0.20,
-            )
-
-            return self.vitesse * facteur
-
-        # ------------------------------------------------------------------
-        # Départ d'une gare intermédiaire
-        # ------------------------------------------------------------------
-
-        if self._etat == "depart_gare":
-
-            facteur = min(
-                1.60,
-                1.0 + retard * 0.15,
-            )
-
-            return self.vitesse * facteur
-
-        return self.vitesse
-
-    def _actualiser_vitesse(
-        self,
-        dt: float,
-    ) -> None:
-        """Approche progressivement la vitesse cible."""
-
-        cible = self._vitesse_cible()
-
-        facteur = min(
-            1.0,
-            dt * 4.0,
-        )
-
-        self.vitesse_courante += (cible - self.vitesse_courante) * facteur
-
-        if abs(self.vitesse_courante - cible) < 0.05:
-
-            self.vitesse_courante = cible
+        self._publication_terminee = True
 
     # --------------------------------------------------------------------------
-    # Géométrie des gares
+    # Déroulement du voyage
     # --------------------------------------------------------------------------
 
-    def _x_arret_gare(self) -> float:
-        """
-        Centre la gare autour du train lorsque celui-ci est à quai.
+    def _changer_etat(self, etat: str) -> None:
+        """Passe à un nouvel état et remet son chronomètre à zéro."""
 
-        Cela garantit notamment que l'arrière du train reste bien à
-        l'intérieur de la gare.
-        """
+        self._etat = etat
+        self._temps_etat = 0.0
 
-        rect_train = self._rect_train(self._rect_rails())
+    def _definir_feu(self, couleur: str) -> None:
+        """Modifie le feu de la gare présente, si elle en possède un."""
 
-        largeur_gare = self._largeur_gare()
+        if hasattr(self._gare, "etat_feu"):
+            self._gare.etat_feu = couleur
 
-        return rect_train.center().x() - largeur_gare / 2
+    def _demarrer_gare_suivante(self) -> None:
+        """Pose la gare du prochain signal juste après le bord droit."""
+
+        i, nom_pays, rapide = self._file_signaux.popleft()
+
+        self._i_actuel = i
+        self._nom_pays_actuel = nom_pays
+        self._gare = self.gares[i]
+
+        reste = self.width() + self.MARGE_GARE - self._x_arret()
+        self._distance_gare = self.distance_parcourue + reste
+
+        # La gare d'arrivée n'est jamais traversée.
+        self._sans_arret = i < self.n and (rapide or len(self._file_signaux) > 0)
+
+        # Un train lancé très vite freine plus fort, mais toujours en douceur.
+        self._freinage = max(self.FREINAGE, self.vitesse_courante**2 / (2 * reste))
+
+        self._ouverture_barriere = 0.0
+        self._definir_feu("vert" if self._sans_arret else "rouge")
+
+        # Le décor change derrière la gare, sauf si elle ne le cache pas.
+        if i < self.n and self.paysages[i] is not self._paysage_courant:
+            self._paysage_suivant = self.paysages[i]
+
+        self._changer_etat("approche")
+
+    def _quitter_gare(self) -> None:
+        """Retire la gare sortie de l'écran et appelle éventuellement la suivante."""
+
+        if self._paysage_suivant is not None:
+            self._paysage_courant.liberer()
+            self._paysage_courant = self._paysage_suivant
+            self._paysage_suivant = None
+
+        self._gare = None
+        self._changer_etat("trajet")
+
+        if self._file_signaux:
+            self._demarrer_gare_suivante()
+
+    def _afficher_fin(self) -> None:
+        """Fige la scène et propose de revenir aux paramètres."""
+
+        self._changer_etat("termine")
+        self._timer.stop()
+
+        self.bouton_retour.setVisible(True)
+        self._positionner_bouton_retour()
+        self.update()
 
     # --------------------------------------------------------------------------
-    # Animation des gares
-    # --------------------------------------------------------------------------
-
-    def _actualiser_gare(
-        self,
-        dt: float,
-    ) -> None:
-        """Met à jour la position et l'état de la gare active."""
-
-        if self._gare_active is None:
-            return
-
-        # ------------------------------------------------------------------
-        # Position initiale de la gare de départ
-        # ------------------------------------------------------------------
-
-        if self._etat == "depart_attente" and not self._gare_depart_positionnee:
-
-            self._x_gare = self._x_arret_gare()
-
-            self._gare_depart_positionnee = True
-
-        self._temps_etat += dt
-
-        largeur_gare = self._largeur_gare()
-
-        x_arret = self._x_arret_gare()
-
-        # Une gare est très proche de la voie et défile donc rapidement.
-        facteur_gare = 2.6
-
-        vitesse_gare = max(
-            90.0,
-            self.vitesse_courante * facteur_gare,
-        )
-
-        # ------------------------------------------------------------------
-        # Gare de départ : feu rouge
-        # ------------------------------------------------------------------
-
-        if self._etat == "depart_attente":
-
-            self._definir_feu_gare("rouge")
-
-            if self._temps_etat >= self.duree_attente_depart:
-
-                self._definir_feu_gare("vert")
-
-                self._etat = "depart_feu_vert"
-
-                self._temps_etat = 0.0
-
-            return
-
-        # ------------------------------------------------------------------
-        # Gare de départ : feu vert
-        # ------------------------------------------------------------------
-
-        if self._etat == "depart_feu_vert":
-
-            self._definir_feu_gare("vert")
-
-            if self._temps_etat >= self.duree_feu_vert_depart:
-
-                self._etat = "depart_initial"
-
-                self._temps_etat = 0.0
-
-            return
-
-        # ------------------------------------------------------------------
-        # Sortie de la gare de départ
-        # ------------------------------------------------------------------
-
-        if self._etat == "depart_initial":
-
-            self._definir_feu_gare("vert")
-
-            self._x_gare -= vitesse_gare * dt
-
-            if self._x_gare + largeur_gare < -20:
-
-                self._gare_active = None
-                self._index_gare_active = None
-
-                self._etat = "trajet"
-                self._temps_etat = 0.0
-
-                if self._file_signaux:
-                    self._demarrer_gare_suivante()
-
-            return
-
-        # ------------------------------------------------------------------
-        # Approche d'une gare
-        # ------------------------------------------------------------------
-
-        if self._etat == "approche":
-
-            # En cas de passage sans arrêt, la barrière de la petite gare
-            # commence à se lever avant même que le train n'arrive au centre.
-            if self._passage_sans_arret:
-
-                distance_totale = max(
-                    1.0,
-                    self._x_gare_depart - x_arret,
-                )
-
-                progression = (self._x_gare_depart - self._x_gare) / distance_totale
-
-                self._ouverture_barriere = max(
-                    0.0,
-                    min(
-                        1.0,
-                        (progression - 0.35) / 0.50,
-                    ),
-                )
-
-            self._x_gare -= vitesse_gare * dt
-
-            if self._x_gare <= x_arret:
-
-                self._x_gare = x_arret
-
-                self._temps_etat = 0.0
-
-                # ----------------------------------------------------------
-                # Gare d'arrivée
-                # ----------------------------------------------------------
-
-                if self._i_actuel == self.n:
-
-                    self._passage_sans_arret = False
-
-                    self._definir_feu_gare("rouge")
-
-                    self._etat = "arrivee"
-
-                # ----------------------------------------------------------
-                # Passage sans arrêt
-                # ----------------------------------------------------------
-
-                elif self._passage_sans_arret:
-
-                    self._definir_feu_gare("vert")
-
-                    self._etat = "passage"
-
-                # ----------------------------------------------------------
-                # Arrêt normal
-                # ----------------------------------------------------------
-
-                else:
-
-                    self._definir_feu_gare("rouge")
-
-                    self._etat = "arret"
-
-            return
-
-        # ------------------------------------------------------------------
-        # Arrêt intermédiaire
-        # ------------------------------------------------------------------
-
-        if self._etat == "arret":
-
-            # Le compteur d'arrêt ne commence qu'une fois le train réellement
-            # immobilisé.
-            if self.vitesse_courante > 0.7:
-
-                self._temps_etat = 0.0
-
-                return
-
-            debut_ouverture = self.duree_attente_gare
-
-            if self._temps_etat >= debut_ouverture:
-
-                t = (self._temps_etat - debut_ouverture) / self.duree_ouverture_barriere
-
-                self._ouverture_barriere = max(
-                    0.0,
-                    min(
-                        1.0,
-                        t,
-                    ),
-                )
-
-            duree_totale = self.duree_attente_gare + self.duree_ouverture_barriere
-
-            if self._temps_etat >= duree_totale:
-
-                self._ouverture_barriere = 1.0
-
-                self._definir_feu_gare("vert")
-
-                self._etat = "depart_gare"
-
-                self._temps_etat = 0.0
-
-            return
-
-        # ------------------------------------------------------------------
-        # Passage sans arrêt
-        # ------------------------------------------------------------------
-
-        if self._etat == "passage":
-
-            self._ouverture_barriere = min(
-                1.0,
-                self._ouverture_barriere + dt * 3.5,
-            )
-
-            facteur_rattrapage = 1.0 + min(
-                1.25,
-                len(self._file_signaux) * 0.25,
-            )
-
-            self._x_gare -= vitesse_gare * facteur_rattrapage * dt
-
-            if self._x_gare + largeur_gare < -20:
-                self._terminer_gare()
-
-            return
-
-        # ------------------------------------------------------------------
-        # Départ après un arrêt intermédiaire
-        # ------------------------------------------------------------------
-
-        if self._etat == "depart_gare":
-
-            self._ouverture_barriere = 1.0
-
-            self._definir_feu_gare("vert")
-
-            self._x_gare -= vitesse_gare * dt
-
-            if self._x_gare + largeur_gare < -20:
-                self._terminer_gare()
-
-            return
-
-        # ------------------------------------------------------------------
-        # Gare d'arrivée
-        # ------------------------------------------------------------------
-
-        if self._etat == "arrivee":
-
-            # La gare reste parfaitement immobile autour du train.
-            self._x_gare = x_arret
-
-            self._definir_feu_gare("rouge")
-
-            # La vitesse est ramenée progressivement à zéro par
-            # _actualiser_vitesse().
-            if self.vitesse_courante <= 0.5:
-
-                self.vitesse_courante = 0.0
-                self._etat = "termine"
-                self._anime = False
-                self._timer.stop()
-
-                # Ajout du bouton de retour
-                self.bouton_retour.setVisible(True)
-                self._positionner_bouton_retour()
-
-                self.update()
-
-            return
-
-    # --------------------------------------------------------------------------
-    # Arrêt final
-    # --------------------------------------------------------------------------
-
-    def _positionner_bouton_retour(self) -> None:
-        """Positionne le bouton de retour dans la scène finale."""
-
-        largeur = min(
-            300,
-            int(self.width() * 0.34),
-        )
-        hauteur = 42
-
-        x = (self.width() - largeur) // 2
-        y = int(self.height() * 0.82)
-
-        self.bouton_retour.setGeometry(
-            x,
-            y,
-            largeur,
-            hauteur,
-        )
-
-    # --------------------------------------------------------------------------
-    # Animation générale
+    # Mouvement
     # --------------------------------------------------------------------------
 
     def _actualiser_animation(self) -> None:
-        """Met à jour l'ensemble de la scène."""
+        """Appelée par l'horloge : met à jour puis redessine la scène."""
 
-        if not self._anime:
-            return
+        maintenant = time.perf_counter()
+        dt = min(maintenant - self._instant, 0.050)
+        self._instant = maintenant
 
-        temps_ms = self._horloge.restart()
+        self._avancer(dt)
+        self.update()
 
-        dt = min(
-            temps_ms / 1000.0,
-            0.050,
-        )
-
-        # ------------------------------------------------------------------
-        # Vitesse
-        # ------------------------------------------------------------------
+    def _avancer(self, dt: float) -> None:
+        """Fait avancer le voyage de `dt` secondes."""
 
         self._actualiser_vitesse(dt)
-
-        # ------------------------------------------------------------------
-        # Distance visuelle
-        # ------------------------------------------------------------------
-
         self.distance_parcourue += self.vitesse_courante * dt
+        self._temps_etat += dt
 
-        if self.distance_parcourue > 1_000_000:
+        if self._etat == "approche":
+            self._avancer_approche()
 
-            self.distance_parcourue %= 10_000
+        elif self._etat == "arret":
+            self._avancer_arret()
 
-        # ------------------------------------------------------------------
-        # Gare
-        # ------------------------------------------------------------------
+        elif self._etat == "depart":
 
-        self._actualiser_gare(dt)
+            if self._x_gare() + self._largeur_gare() < -self.MARGE_GARE:
+                self._quitter_gare()
 
-        # ------------------------------------------------------------------
-        # Paysage
-        # ------------------------------------------------------------------
+    def _actualiser_vitesse(self, dt: float) -> None:
+        """Rapproche la vitesse de sa cible, en accélérant ou en freinant."""
 
-        self._preparer_paysage()
+        if self._etat in ("arret", "termine"):
+            self.vitesse_courante = 0.0
+            return
 
-        self.update()
+        # Plus il y a de signaux en attente, plus le train se dépêche.
+        cible = self.vitesse * min(
+            self.RATTRAPAGE_MAX,
+            1.0 + self.RATTRAPAGE_PAR_SIGNAL * len(self._file_signaux),
+        )
+        ecart = cible - self.vitesse_courante
+        self.vitesse_courante += max(
+            -self.FREINAGE * dt, min(self.ACCELERATION * dt, ecart)
+        )
+
+        # Vitesse à ne pas dépasser pour s'arrêter pile à quai. Le second terme
+        # adoucit les derniers mètres.
+        if self._etat == "approche" and not self._sans_arret:
+            reste = max(0.0, self._distance_gare - self.distance_parcourue)
+            self.vitesse_courante = min(
+                self.vitesse_courante,
+                math.sqrt(2 * self._freinage * reste),
+                4.0 * reste,
+            )
+
+    def _avancer_approche(self) -> None:
+        """Le train rejoint la gare : il s'y arrête ou la traverse."""
+
+        reste = self._distance_gare - self.distance_parcourue
+
+        if self._sans_arret:
+
+            # La barrière se lève à temps devant le train.
+            ouverture = (0.50 - reste / max(1, self.width())) / 0.35
+            self._ouverture_barriere = max(
+                self._ouverture_barriere, min(1.0, ouverture)
+            )
+
+            if reste <= 0:
+                self._changer_etat("depart")
+
+        elif reste <= 0.5:
+            self.distance_parcourue = self._distance_gare
+            self.vitesse_courante = 0.0
+            self._changer_etat("arret")
+
+    def _avancer_arret(self) -> None:
+        """Attente à quai, puis feu vert et ouverture de la barrière."""
+
+        # Gare d'arrivée : la dernière carte peut encore être en cours.
+        if self._i_actuel == self.n:
+
+            if self._publication_terminee and self._temps_etat >= self.ATTENTE_FIN:
+                self._afficher_fin()
+
+            return
+
+        attente = self.ATTENTE_DEPART if self._i_actuel == 0 else self.ATTENTE_GARE
+
+        if self._temps_etat < attente:
+            return
+
+        self._definir_feu("vert")
+        self._ouverture_barriere = min(
+            1.0, (self._temps_etat - attente) / self.DUREE_FEU_VERT
+        )
+
+        if self._ouverture_barriere >= 1.0:
+            self._changer_etat("depart")
+
+    # --------------------------------------------------------------------------
+    # Préparation des paysages
+    # --------------------------------------------------------------------------
+
+    def _preparer_paysage(self) -> None:
+        """
+        Peint le prochain paysage en arrière-plan, avant qu'il ne soit visible.
+
+        Le fil ne touche qu'à un paysage encore caché, jamais à la fenêtre.
+        """
+        if self._fil_preparation is not None and self._fil_preparation.is_alive():
+            return
+
+        paysage = next(
+            (
+                paysage
+                for paysage in self.paysages[self._i_actuel :]
+                if paysage is not self._paysage_courant
+            ),
+            None,
+        )
+        scene = (
+            self._rect_scene(),
+            self.rails.y_roulement(self._rect_rails()),
+            self.devicePixelRatioF(),
+        )
+
+        if paysage is None or self._cle_preparation == (paysage, *scene):
+            return
+
+        self._cle_preparation = (paysage, *scene)
+        self._fil_preparation = threading.Thread(
+            target=_preparer_en_entier, args=(paysage, *scene)
+        )
+        self._fil_preparation.start()
+
+    def _attendre_preparation(self, paysage) -> None:
+        """Laisse finir le fil s'il peint encore un paysage à afficher."""
+
+        if self._cle_preparation is not None and self._cle_preparation[0] is paysage:
+            self._fil_preparation.join()
 
     # --------------------------------------------------------------------------
     # Géométrie
     # --------------------------------------------------------------------------
 
+    def _au_pixel(self, x: float) -> float:
+        """Arrondit au pixel de l'écran, comme le font les plans du paysage."""
+
+        ratio = self.devicePixelRatioF()
+        return round(x * ratio) / ratio
+
     def _rect_scene(self) -> QRectF:
         """Zone complète de la scène."""
 
-        return QRectF(
-            0.0,
-            0.0,
-            self.width(),
-            self.height(),
-        )
+        return QRectF(0.0, 0.0, self.width(), self.height())
 
     def _rect_rails(self) -> QRectF:
-        """Retourne la zone réservée à la voie ferrée."""
-
-        hauteur = max(
-            58.0,
-            min(
-                92.0,
-                self.height() * 0.32,
-            ),
-        )
-
-        y = self.height() * 0.68
+        """Zone réservée à la voie ferrée."""
 
         return QRectF(
             0.0,
-            y,
+            self.height() * 0.68,
             self.width(),
-            hauteur,
+            max(58.0, min(92.0, self.height() * 0.32)),
         )
 
-    def _rect_train(
-        self,
-        rect_rails: QRectF,
-    ) -> QRectF:
+    def _rect_train(self) -> QRectF:
         """Positionne le train sur les rails."""
 
         largeur_ref = self.train.largeur_recommandee()
-
         hauteur_ref = 140.0
 
-        largeur_max = self.width() * 0.62
-
-        hauteur_max = self.height() * 0.62
-
         echelle = min(
-            largeur_max / largeur_ref,
-            hauteur_max / hauteur_ref,
+            self.width() * 0.62 / largeur_ref,
+            self.height() * 0.62 / hauteur_ref,
         )
+        largeur = largeur_ref * echelle
+        hauteur = hauteur_ref * echelle
 
-        largeur_train = largeur_ref * echelle
-
-        hauteur_train = hauteur_ref * echelle
-
-        y_rail = self.rails.y_roulement(rect_rails)
-
-        bas_train = y_rail + hauteur_train * 0.03
-
-        haut_train = bas_train - hauteur_train
-
-        centre_x = self.width() * 0.44
+        y_rail = self.rails.y_roulement(self._rect_rails())
 
         return QRectF(
-            centre_x - largeur_train / 2,
-            haut_train,
-            largeur_train,
-            hauteur_train,
+            self.width() * 0.44 - largeur / 2,
+            y_rail - hauteur * 0.97,
+            largeur,
+            hauteur,
         )
 
     def _largeur_gare(self) -> float:
-        """
-        Retourne la largeur de la gare active.
-
-        On impose également une largeur minimale légèrement supérieure à
-        celle du train afin que toute la rame puisse être contenue à quai.
-        """
-
-        if self._gare_active is None:
-            return 0.0
-
-        largeur_recommandee = self._gare_active.largeur_recommandee(self.height())
-
-        rect_train = self._rect_train(self._rect_rails())
-
-        largeur_minimale = rect_train.width() + self.width() * 0.08
+        """Largeur de la gare présente, toujours plus longue que le train."""
 
         return min(
             self.width() * 0.88,
             max(
-                largeur_recommandee,
-                largeur_minimale,
+                self._gare.largeur_recommandee(self.height()),
+                self._rect_train().width() + self.width() * 0.08,
             ),
         )
 
-    def _rect_gare(self) -> QRectF | None:
-        """Retourne le rectangle de la gare active."""
+    def _x_arret(self) -> float:
+        """Abscisse de la gare quand le train est centré à quai."""
 
-        if self._gare_active is None:
-            return None
+        return self._rect_train().center().x() - self._largeur_gare() / 2
 
-        return QRectF(
-            self._x_gare,
-            0.0,
-            self._largeur_gare(),
-            self.height(),
+    def _x_gare(self) -> float:
+        """
+        Abscisse actuelle de la gare.
+
+        Les arrondis sont ceux du bord de voie : les deux restent solidaires
+        au pixel près.
+        """
+        return (
+            self._au_pixel(self._x_arret())
+            + self._au_pixel(self._distance_gare)
+            - self._au_pixel(self.distance_parcourue)
+        )
+
+    def _positionner_bouton_retour(self) -> None:
+        """Positionne le bouton de retour dans la scène finale."""
+
+        largeur = max(
+            self.bouton_retour.sizeHint().width(),
+            min(300, int(self.width() * 0.34)),
+        )
+
+        self.bouton_retour.setGeometry(
+            (self.width() - largeur) // 2,
+            int(self.height() * 0.82),
+            largeur,
+            42,
         )
 
     # --------------------------------------------------------------------------
-    # Roues
+    # Dessin
     # --------------------------------------------------------------------------
 
-    def _phase_roues(
-        self,
-        rect_train: QRectF,
-    ) -> float:
-        """
-        Calcule la rotation des roues à partir de la distance parcourue.
-        """
-
-        rayon_roue = rect_train.height() * 0.11
-
-        if rayon_roue <= 0:
-            return 0.0
-
-        circonference = 2 * math.pi * rayon_roue
-
-        return (self.distance_parcourue / circonference) % 1.0
-
-    # --------------------------------------------------------------------------
-    # Paysages
-    # --------------------------------------------------------------------------
-
-    def _peindre_paysages(
+    def _peindre_couche(
         self,
         painter: QPainter,
-        rect_scene: QRectF,
-        y_rail: float,
+        nom: str,
+        cle: tuple,
+        zone: QRectF,
+        x: float,
+        dessin: Callable[[QPainter], None],
     ) -> None:
+        """
+        Affiche un élément dont l'aspect change rarement.
+
+        `dessin` peint `zone` une seule fois sur une image. Celle-ci est ensuite
+        simplement posée, décalée de `x`, tant que `cle` reste identique.
+        """
+        ratio = self.devicePixelRatioF()
+        cle = (*cle, zone, ratio)
+
+        gauche = math.floor(zone.left() * ratio) / ratio
+        haut = math.floor(zone.top() * ratio) / ratio
+
+        if self._couches.get(nom, (None,))[0] != cle:
+
+            image = QImage(
+                math.ceil((zone.right() - gauche) * ratio),
+                math.ceil((zone.bottom() - haut) * ratio),
+                QImage.Format.Format_ARGB32_Premultiplied,
+            )
+            image.setDevicePixelRatio(ratio)
+            image.fill(0)
+
+            painter_image = QPainter(image)
+            painter_image.setFont(self.font())
+            painter_image.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+            painter_image.translate(-gauche, -haut)
+            dessin(painter_image)
+            painter_image.end()
+
+            self._couches[nom] = (cle, image)
+
+        # Pixel pour pixel : annuler l'échelle de l'écran évite à Qt un
+        # redimensionnement inutile, deux fois plus lent.
+        image = self._couches[nom][1]
+        painter.save()
+        painter.scale(1 / ratio, 1 / ratio)
+        painter.drawImage(
+            QRectF((x + gauche) * ratio, haut * ratio, image.width(), image.height()),
+            image,
+        )
+        painter.restore()
+
+    def _peindre_paysages(self, painter: QPainter, y_rail: float) -> None:
         """
         Dessine le paysage courant et, derrière une gare, le suivant.
 
-        Les deux décors se rejoignent au centre de la gare, qui est opaque.
+        Les deux décors se rejoignent au centre de la gare, qui est opaque :
+        l'ancien est visible à sa gauche et le nouveau à sa droite.
         """
-        largeur = rect_scene.width()
-
-        x_limite = largeur
+        rect_scene = self._rect_scene()
+        limite = rect_scene.width()
 
         if self._paysage_suivant is not None:
+            centre = self._x_gare() + self._largeur_gare() / 2
+            limite = max(0.0, min(limite, float(round(centre))))
 
-            x_limite = round(self._x_gare + self._largeur_gare() / 2)
-
-            x_limite = max(
-                0.0,
-                min(
-                    largeur,
-                    x_limite,
-                ),
-            )
-
-        for paysage, x_debut, x_fin in (
-            (self._paysage_courant, 0.0, x_limite),
-            (self._paysage_suivant, x_limite, largeur),
+        for paysage, debut, fin in (
+            (self._paysage_courant, 0.0, limite),
+            (self._paysage_suivant, limite, rect_scene.width()),
         ):
-
-            if x_fin <= x_debut:
+            if fin <= debut:
                 continue
 
+            self._attendre_preparation(paysage)
+
             painter.save()
-
-            painter.setClipRect(
-                QRectF(
-                    x_debut,
-                    0.0,
-                    x_fin - x_debut,
-                    rect_scene.height(),
-                )
-            )
-
+            painter.setClipRect(QRectF(debut, 0.0, fin - debut, rect_scene.height()))
             paysage.peindre(
                 painter=painter,
                 rect_scene=rect_scene,
                 y_rail=y_rail,
                 distance=self.distance_parcourue,
             )
-
             painter.restore()
 
-    # --------------------------------------------------------------------------
-    # Dessin
-    # --------------------------------------------------------------------------
+    def _peindre_rails(self, painter: QPainter) -> None:
+        """Dessine la voie ferrée, qui se répète à chaque traverse."""
 
-    def resizeEvent(
-        self,
-        event,
-    ) -> None:
+        pas = self._au_pixel(self.ESPACEMENT_TRAVERSES)
+        self.rails.espacement_traverses = pas
 
-        super().resizeEvent(event)
+        # Un débord de chaque côté cache les extrémités arrondies des rails.
+        zone = self._rect_rails().adjusted(-10.0, 0.0, pas + 10.0, 0.0)
 
-        if self.bouton_retour.isVisible():
-            self._positionner_bouton_retour()
-
-    def paintEvent(
-        self,
-        event,
-    ) -> None:
-
-        painter = QPainter(self)
-
-        painter.setRenderHint(
-            QPainter.RenderHint.Antialiasing,
-            True,
-        )
-
-        rect_scene = self._rect_scene()
-
-        rect_rails = self._rect_rails()
-
-        rect_train = self._rect_train(rect_rails)
-
-        y_rail = self.rails.y_roulement(rect_rails)
-
-        # ------------------------------------------------------------------
-        # Paysage
-        # ------------------------------------------------------------------
-
-        self._peindre_paysages(
+        self._peindre_couche(
             painter,
-            rect_scene,
-            y_rail,
+            nom="rails",
+            cle=(),
+            zone=zone,
+            x=-(self._au_pixel(self.distance_parcourue) % pas),
+            dessin=lambda p: self.rails.peindre(p, zone, decalage=0.0),
         )
 
-        # ------------------------------------------------------------------
-        # Gare
-        # ------------------------------------------------------------------
+    def _peindre_gare(self, painter: QPainter, y_rail: float, avant: bool) -> None:
+        """Dessine la partie de la gare située derrière ou devant le train."""
 
-        rect_gare = self._rect_gare()
+        gare = self._gare
+        rect = QRectF(0.0, 0.0, self._largeur_gare(), self.height())
 
-        gare_masque_rails = self._gare_active is not None and getattr(
-            self._gare_active,
-            "masque_rails",
-            False,
-        )
+        if avant:
 
-        # La gare de départ n'affiche ni nom, ni 0/n.
-        est_gare_depart = self._index_gare_active == 0
+            message = self.message_fin if self._etat == "termine" else None
+            aspect = (self._ouverture_barriere, message)
 
-        if est_gare_depart:
-
-            nom_pays_affiche = None
-            i_affiche = None
-            n_affiche = None
+            dessin = lambda p: gare.peindre_avant(
+                painter=p,
+                rect=rect,
+                y_rail=y_rail,
+                ouverture_barriere=self._ouverture_barriere,
+                message_final=message,
+            )
 
         else:
 
-            nom_pays_affiche = self._nom_pays_actuel
+            # La gare de départ n'affiche ni nom, ni progression.
+            depart = self._i_actuel == 0
+            aspect = (getattr(gare, "etat_feu", None),)
 
-            i_affiche = self._i_actuel
-
-            n_affiche = self.n
-
-        # ------------------------------------------------------------------
-        # Fonction commune de dessin arrière
-        # ------------------------------------------------------------------
-
-        def peindre_gare_derriere():
-
-            self._gare_active.peindre_arriere(
-                painter=painter,
-                rect=rect_gare,
-                nom_pays=nom_pays_affiche,
-                i=i_affiche,
-                n=n_affiche,
+            dessin = lambda p: gare.peindre_arriere(
+                painter=p,
+                rect=rect,
+                nom_pays=self._nom_pays_actuel,
+                i=None if depart else self._i_actuel,
+                n=None if depart else self.n,
                 y_rail=y_rail,
             )
 
-        # ------------------------------------------------------------------
-        # Gare dont les rails restent visibles
-        # ------------------------------------------------------------------
-
-        if (
-            self._gare_active is not None
-            and rect_gare is not None
-            and not gare_masque_rails
-        ):
-
-            peindre_gare_derriere()
-
-        # ------------------------------------------------------------------
-        # Rails
-        # ------------------------------------------------------------------
-
-        self.rails.peindre(
+        self._peindre_couche(
             painter,
-            rect_rails,
-            decalage=self.distance_parcourue,
+            nom="gare avant" if avant else "gare arrière",
+            cle=(gare, *aspect),
+            zone=rect.adjusted(-self.MARGE_GARE, 0.0, self.MARGE_GARE, 0.0),
+            x=self._x_gare(),
+            dessin=dessin,
         )
 
-        # ------------------------------------------------------------------
-        # Gare intérieure : elle recouvre les rails
-        # ------------------------------------------------------------------
+    def _phase_roues(self, rect_train: QRectF) -> float:
+        """Rotation des roues, déduite de la distance parcourue."""
 
-        if (
-            self._gare_active is not None
-            and rect_gare is not None
-            and gare_masque_rails
-        ):
+        circonference = 2 * math.pi * rect_train.height() * 0.11
+        return (self.distance_parcourue / max(1.0, circonference)) % 1.0
 
-            peindre_gare_derriere()
+    def resizeEvent(self, event) -> None:
 
-        # ------------------------------------------------------------------
-        # Train
-        # ------------------------------------------------------------------
+        super().resizeEvent(event)
+        self._positionner_bouton_retour()
 
-        phase_roues = self._phase_roues(rect_train)
+    def paintEvent(self, event) -> None:
 
-        self.train.peindre(
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+
+        rect_train = self._rect_train()
+        y_rail = self.rails.y_roulement(self._rect_rails())
+
+        # Une grande gare recouvre les rails, une petite les laisse visibles.
+        gare_presente = self._gare is not None
+        gare_sur_rails = getattr(self._gare, "masque_rails", False)
+
+        self._peindre_paysages(painter, y_rail)
+
+        if gare_presente and not gare_sur_rails:
+            self._peindre_gare(painter, y_rail, avant=False)
+
+        self._peindre_rails(painter)
+
+        if gare_presente and gare_sur_rails:
+            self._peindre_gare(painter, y_rail, avant=False)
+
+        self._peindre_couche(
             painter,
-            rect_train,
-            sens=1,
-            phase_roues=phase_roues,
+            nom="caisse du train",
+            cle=(rect_train,),
+            zone=rect_train.adjusted(-10.0, -10.0, 10.0, 10.0),
+            x=0.0,
+            dessin=lambda p: self.train.peindre_caisse(p, rect_train),
+        )
+        self.train.peindre_roues(
+            painter, rect_train, phase_roues=self._phase_roues(rect_train)
         )
 
-        # ------------------------------------------------------------------
-        # Premier plan de la gare
-        # ------------------------------------------------------------------
-
-        kwargs_avant = {
-            "ouverture_barriere": self._ouverture_barriere,
-        }
-
-        if self._etat == "termine" and self._index_gare_active == self.n:
-            kwargs_avant["message_final"] = "Toutes les cartes ont été ajoutées"
-
-        if self._gare_active is not None and rect_gare is not None:
-
-            self._gare_active.peindre_avant(
-                painter=painter, rect=rect_gare, y_rail=y_rail, **kwargs_avant
-            )
+        if gare_presente:
+            self._peindre_gare(painter, y_rail, avant=True)
 
         painter.end()
+
+        # Une fois l'image finie, le fil peut prendre de l'avance.
+        self._preparer_paysage()

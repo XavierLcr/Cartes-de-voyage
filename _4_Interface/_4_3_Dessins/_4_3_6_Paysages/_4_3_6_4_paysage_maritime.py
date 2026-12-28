@@ -137,6 +137,22 @@ def _decalage(bande: _Bande, distance: float, temps: float) -> float:
     return -round(decalage * ratio) / ratio
 
 
+def _poser_image(painter: QPainter, image: QImage, x: float, y: float) -> None:
+    """
+    Pose une image pixel pour pixel.
+
+    Annuler l'échelle de l'écran évite à Qt un redimensionnement inutile, deux
+    fois plus lent.
+    """
+    ratio = image.devicePixelRatio()
+    painter.save()
+    painter.scale(1 / ratio, 1 / ratio)
+    painter.drawImage(
+        QRectF(x * ratio, y * ratio, image.width(), image.height()), image
+    )
+    painter.restore()
+
+
 def _poser_bande(
     painter: QPainter, bande: _Bande, largeur: float, distance: float, temps: float
 ) -> None:
@@ -144,7 +160,7 @@ def _poser_bande(
     x = _decalage(bande, distance, temps)
 
     while x < largeur:
-        painter.drawImage(QPointF(x, bande.y), bande.image)
+        _poser_image(painter, bande.image, x, bande.y)
         x += bande.periode
 
 
@@ -1071,17 +1087,17 @@ class PaysageMaritime:
 
         r = y_rail
         self._plans = [
-            bande(self._peindre_nuages, 1.8, 0.0, r * 0.58, 0.012, 1.8),
-            bande(self._peindre_iles, 1.8, r * 0.44, r * 0.62, 0.020),
-            bande(self._peindre_cap, 2.4, r * 0.22, r * 0.66, 0.045),
-            bande(self._peindre_houle_loin, 1.7, r * 0.60, r * 0.72, 0.07, -2.0),
-            bande(self._peindre_houle_moyenne, 1.8, r * 0.64, r * 0.82, 0.12, 3.0),
-            bande(self._peindre_houle_proche, 1.9, r * 0.70, r * 0.95, 0.19, -4.0),
-            bande(self._peindre_sable, 2.6, r * 0.84, r + 2, 0.26),
-            bande(self._peindre_ecume_large, 2.6, r * 0.76, r, 0.26),
-            bande(self._peindre_ecume_bord, 2.6, r * 0.76, r, 0.26),
-            bande(self._peindre_plage, 2.6, r * 0.60, r + 2, 0.26),
-            bande(self._peindre_dunes, 2.8, r * 0.78, r + 2, 0.44),
+            bande(self._peindre_nuages, 1.8, 0.0, r * 0.58, 0.007, 1.8),
+            bande(self._peindre_iles, 1.8, r * 0.44, r * 0.62, 0.011),
+            bande(self._peindre_cap, 2.4, r * 0.22, r * 0.66, 0.025),
+            bande(self._peindre_houle_loin, 1.7, r * 0.60, r * 0.72, 0.040, -2.0),
+            bande(self._peindre_houle_moyenne, 1.8, r * 0.64, r * 0.82, 0.067, 3.0),
+            bande(self._peindre_houle_proche, 1.9, r * 0.70, r * 0.95, 0.105, -4.0),
+            bande(self._peindre_sable, 2.6, r * 0.84, r + 2, 0.145),
+            bande(self._peindre_ecume_large, 2.6, r * 0.76, r, 0.145),
+            bande(self._peindre_ecume_bord, 2.6, r * 0.76, r, 0.145),
+            bande(self._peindre_plage, 2.6, r * 0.60, r + 2, 0.145),
+            bande(self._peindre_dunes, 2.8, r * 0.78, r + 2, 0.24),
             bande(self._peindre_bord_de_voie, 2.4, r - h * 0.06, h, 1.0),
         ]
 
@@ -1756,7 +1772,7 @@ class PaysageMaritime:
             etendue = w + 4 * taille
             x = (
                 voilier["x"] * etendue
-                - distance * (0.045 + 0.20 * p)
+                - distance * (0.025 + 0.11 * p)
                 + temps * voilier["derive"] * h
             ) % etendue - 2 * taille
             phase = temps * 1.1 + voilier["phase"]
@@ -1784,7 +1800,7 @@ class PaysageMaritime:
             etendue = w + h * 0.2
             x = (
                 mouette["x"] * etendue
-                - distance * 0.035
+                - distance * 0.020
                 + temps * mouette["derive"] * h
             ) % etendue - h * 0.1
             phase = temps * 0.55 + mouette["phase"]
@@ -1815,7 +1831,7 @@ class PaysageMaritime:
     ) -> None:
         """Superpose les plans, du plus lointain au plus proche."""
         _, h, y_rail, ratio = self._cle
-        painter.drawImage(QPointF(0.0, 0.0), self._ciel)
+        _poser_image(painter, self._ciel, 0.0, 0.0)
 
         for i, bande in enumerate(self._bandes):
             dy = round(self._balancement(i, h, temps) * ratio) / ratio

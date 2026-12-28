@@ -1210,25 +1210,33 @@ class GareModerne:
         painter.setFont(police)
         painter.setPen(QColor("#EAF7FF"))
 
+        # Début et largeur de chaque colonne
+        colonnes = ((0.08, 0.24), (0.34, 0.26), (0.62, 0.32))
+
+        # Sur un tableau étroit, le texte est réduit pour tenir en entier.
+        mesures = painter.fontMetrics()
+        echelle = min(
+            rect.width() * largeur / mesures.horizontalAdvance(texte)
+            for ligne in lignes
+            for texte, (_, largeur) in zip(ligne, colonnes)
+        )
+
+        if echelle < 1.0:
+            police.setPointSizeF(police.pointSizeF() * echelle * 0.95)
+            painter.setFont(police)
+
         y = rect.top() + rect.height() * 0.28
         pas = rect.height() * 0.22
 
-        for type_train, heure, voie in lignes:
-            painter.drawText(
-                QRectF(rect.left() + rect.width() * 0.08, y, rect.width() * 0.20, pas),
-                Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft,
-                type_train,
-            )
-            painter.drawText(
-                QRectF(rect.left() + rect.width() * 0.34, y, rect.width() * 0.25, pas),
-                Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft,
-                heure,
-            )
-            painter.drawText(
-                QRectF(rect.left() + rect.width() * 0.62, y, rect.width() * 0.28, pas),
-                Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft,
-                voie,
-            )
+        for ligne in lignes:
+            for texte, (x, largeur) in zip(ligne, colonnes):
+                painter.drawText(
+                    QRectF(
+                        rect.left() + rect.width() * x, y, rect.width() * largeur, pas
+                    ),
+                    Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft,
+                    texte,
+                )
             y += pas
 
         painter.restore()

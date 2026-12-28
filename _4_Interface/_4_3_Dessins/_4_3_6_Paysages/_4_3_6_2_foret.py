@@ -137,6 +137,22 @@ def _decalage(bande: _Bande, distance: float, temps: float) -> float:
     return -round(decalage * ratio) / ratio
 
 
+def _poser_image(painter: QPainter, image: QImage, x: float, y: float) -> None:
+    """
+    Pose une image pixel pour pixel.
+
+    Annuler l'échelle de l'écran évite à Qt un redimensionnement inutile, deux
+    fois plus lent.
+    """
+    ratio = image.devicePixelRatio()
+    painter.save()
+    painter.scale(1 / ratio, 1 / ratio)
+    painter.drawImage(
+        QRectF(x * ratio, y * ratio, image.width(), image.height()), image
+    )
+    painter.restore()
+
+
 def _poser_bande(
     painter: QPainter, bande: _Bande, largeur: float, distance: float, temps: float
 ) -> None:
@@ -144,7 +160,7 @@ def _poser_bande(
     x = _decalage(bande, distance, temps)
 
     while x < largeur:
-        painter.drawImage(QPointF(x, bande.y), bande.image)
+        _poser_image(painter, bande.image, x, bande.y)
         x += bande.periode
 
 
@@ -882,11 +898,11 @@ class PaysageForet:
 
         r = y_rail
         self._plans = [
-            bande(self._peindre_cretes, 1.8, r * 0.28, r * 0.86, 0.025),
-            bande(self._peindre_lisiere, 2.0, r * 0.26, r * 0.92, 0.075),
-            bande(self._peindre_clairiere, 2.6, r * 0.30, r + 2, 0.16),
-            bande(self._peindre_rayons, 1.8, 0.0, r, 0.02),
-            bande(self._peindre_grands_arbres, 3.2, 0.0, r + 2, 0.36),
+            bande(self._peindre_cretes, 1.8, r * 0.28, r * 0.86, 0.014),
+            bande(self._peindre_lisiere, 2.0, r * 0.26, r * 0.92, 0.042),
+            bande(self._peindre_clairiere, 2.6, r * 0.30, r + 2, 0.09),
+            bande(self._peindre_rayons, 1.8, 0.0, r, 0.011),
+            bande(self._peindre_grands_arbres, 3.2, 0.0, r + 2, 0.20),
             bande(self._peindre_bord_de_voie, 2.4, r - h * 0.075, h, 1.0),
         ]
 
@@ -1441,7 +1457,7 @@ class PaysageForet:
             phase = rng.uniform(0.0, math.tau)
             x = (
                 rng.random() * w
-                - distance * rng.uniform(0.16, 0.30)
+                - distance * rng.uniform(0.09, 0.17)
                 + 9.0 * math.sin(temps * 0.5 + phase)
             ) % w
             y = y_rail * rng.uniform(0.45, 0.93) + 7.0 * math.sin(
@@ -1461,7 +1477,7 @@ class PaysageForet:
     ) -> None:
         """Superpose les plans, du plus lointain au plus proche."""
         _, h, y_rail, _ = self._cle
-        painter.drawImage(QPointF(0.0, 0.0), self._ciel)
+        _poser_image(painter, self._ciel, 0.0, 0.0)
 
         if self._oiseaux:
             self._dessiner_oiseaux(painter, w, h, temps)

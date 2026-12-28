@@ -129,6 +129,22 @@ def _decalage(bande: _Bande, distance: float, temps: float) -> float:
     return -round(decalage * ratio) / ratio
 
 
+def _poser_image(painter: QPainter, image: QImage, x: float, y: float) -> None:
+    """
+    Pose une image pixel pour pixel.
+
+    Annuler l'échelle de l'écran évite à Qt un redimensionnement inutile, deux
+    fois plus lent.
+    """
+    ratio = image.devicePixelRatio()
+    painter.save()
+    painter.scale(1 / ratio, 1 / ratio)
+    painter.drawImage(
+        QRectF(x * ratio, y * ratio, image.width(), image.height()), image
+    )
+    painter.restore()
+
+
 def _poser_bande(
     painter: QPainter, bande: _Bande, largeur: float, distance: float, temps: float
 ) -> None:
@@ -136,7 +152,7 @@ def _poser_bande(
     x = _decalage(bande, distance, temps)
 
     while x < largeur:
-        painter.drawImage(QPointF(x, bande.y), bande.image)
+        _poser_image(painter, bande.image, x, bande.y)
         x += bande.periode
 
 
@@ -882,7 +898,7 @@ class PaysageMontagneEnneigee:
                     "y": rng.random(),
                     "rayon": 0.0014 + 0.0036 * proximite,
                     "vitesse": 0.055 + 0.085 * proximite,
-                    "defilement": 0.06 + 0.40 * proximite,
+                    "defilement": 0.035 + 0.22 * proximite,
                     "phase": rng.uniform(0.0, math.tau),
                     "alpha": round(125 + 110 * proximite),
                 }
@@ -947,11 +963,11 @@ class PaysageMontagneEnneigee:
         r = y_rail
         self._cheminees = []
         self._plans = [
-            bande(self._peindre_chaines_lointaines, 1.8, r * 0.10, r * 0.85, 0.012),
-            bande(self._peindre_chaine_proche, 2.0, r * 0.10, r * 0.90, 0.032),
-            bande(self._peindre_forets, 2.4, r * 0.42, r * 0.96, 0.085),
-            bande(self._peindre_village, 2.8, r * 0.46, r + 2, 0.17),
-            bande(self._peindre_premier_plan, 3.0, r * 0.34, r + 2, 0.36),
+            bande(self._peindre_chaines_lointaines, 1.8, r * 0.10, r * 0.85, 0.007),
+            bande(self._peindre_chaine_proche, 2.0, r * 0.10, r * 0.90, 0.018),
+            bande(self._peindre_forets, 2.4, r * 0.42, r * 0.96, 0.048),
+            bande(self._peindre_village, 2.8, r * 0.46, r + 2, 0.095),
+            bande(self._peindre_premier_plan, 3.0, r * 0.34, r + 2, 0.20),
             bande(self._peindre_bord_de_voie, 2.4, r - h * 0.05, h, 1.0),
         ]
 
@@ -1454,7 +1470,7 @@ class PaysageMontagneEnneigee:
     ) -> None:
         """Superpose les plans, du plus lointain au plus proche."""
         h = self._cle[1]
-        painter.drawImage(QPointF(0.0, 0.0), self._ciel)
+        _poser_image(painter, self._ciel, 0.0, 0.0)
 
         for i, bande in enumerate(self._bandes):
             _poser_bande(painter, bande, w, distance, temps)

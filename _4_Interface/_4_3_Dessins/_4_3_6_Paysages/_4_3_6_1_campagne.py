@@ -137,6 +137,22 @@ def _decalage(bande: _Bande, distance: float, temps: float) -> float:
     return -round(decalage * ratio) / ratio
 
 
+def _poser_image(painter: QPainter, image: QImage, x: float, y: float) -> None:
+    """
+    Pose une image pixel pour pixel.
+
+    Annuler l'échelle de l'écran évite à Qt un redimensionnement inutile, deux
+    fois plus lent.
+    """
+    ratio = image.devicePixelRatio()
+    painter.save()
+    painter.scale(1 / ratio, 1 / ratio)
+    painter.drawImage(
+        QRectF(x * ratio, y * ratio, image.width(), image.height()), image
+    )
+    painter.restore()
+
+
 def _poser_bande(
     painter: QPainter, bande: _Bande, largeur: float, distance: float, temps: float
 ) -> None:
@@ -144,7 +160,7 @@ def _poser_bande(
     x = _decalage(bande, distance, temps)
 
     while x < largeur:
-        painter.drawImage(QPointF(x, bande.y), bande.image)
+        _poser_image(painter, bande.image, x, bande.y)
         x += bande.periode
 
 
@@ -824,11 +840,11 @@ class PaysageCampagne:
 
         r = y_rail
         self._plans = [
-            bande(self._peindre_nuages, 1.8, 0.0, r * 0.50, 0.012, 1.6),
-            bande(self._peindre_collines, 1.8, r * 0.30, r * 0.80, 0.030),
-            bande(self._peindre_coteau, 2.2, r * 0.25, r * 0.90, 0.075),
-            bande(self._peindre_village, 2.6, r * 0.38, r, 0.15),
-            bande(self._peindre_pre, 3.0, r * 0.36, r + 2, 0.34),
+            bande(self._peindre_nuages, 1.8, 0.0, r * 0.50, 0.007, 1.6),
+            bande(self._peindre_collines, 1.8, r * 0.30, r * 0.80, 0.017),
+            bande(self._peindre_coteau, 2.2, r * 0.25, r * 0.90, 0.042),
+            bande(self._peindre_village, 2.6, r * 0.38, r, 0.085),
+            bande(self._peindre_pre, 3.0, r * 0.36, r + 2, 0.19),
             bande(self._peindre_talus, 2.4, r - h * 0.06, h, 1.0),
         ]
 
@@ -1390,7 +1406,7 @@ class PaysageCampagne:
         self, painter: QPainter, w: float, distance: float, temps: float
     ) -> None:
         """Superpose les plans, du plus lointain au plus proche."""
-        painter.drawImage(QPointF(0.0, 0.0), self._ciel)
+        _poser_image(painter, self._ciel, 0.0, 0.0)
 
         for i, bande in enumerate(self._bandes):
             _poser_bande(painter, bande, w, distance, temps)

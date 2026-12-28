@@ -105,6 +105,13 @@ if __name__ == "__main__":
 
             self.timer_signal.timeout.connect(self._envoyer_signal_suivant)
 
+            # Durée de création de la dernière carte, après son signal.
+            self.timer_fin = QTimer(self)
+
+            self.timer_fin.setSingleShot(True)
+
+            self.timer_fin.setInterval(4000)
+
             # ------------------------------------------------------------------
             # Widget central
             # ------------------------------------------------------------------
@@ -130,7 +137,7 @@ if __name__ == "__main__":
 
             self.animation = AnimationTrainPublication(
                 n=self.n,
-                vitesse=130.0,
+                vitesse=300.0,
                 delai_arret=1.0,
             )
 
@@ -175,11 +182,11 @@ if __name__ == "__main__":
 
             self.slider_vitesse.setRange(
                 0,
-                350,
+                700,
             )
 
             self.slider_vitesse.setValue(
-                130,
+                300,
             )
 
             self.slider_vitesse.setMinimumWidth(
@@ -188,7 +195,7 @@ if __name__ == "__main__":
 
             controles_vitesse.addWidget(self.slider_vitesse)
 
-            self.label_valeur = QLabel("130 px/s")
+            self.label_valeur = QLabel("300 px/s")
 
             self.label_valeur.setMinimumWidth(80)
 
@@ -237,6 +244,8 @@ if __name__ == "__main__":
             self.bouton_pause.clicked.connect(self.animation.arreter)
 
             self.bouton_reprendre.clicked.connect(self.animation.demarrer)
+
+            self.timer_fin.timeout.connect(self.animation.terminer_publication)
 
             self.bouton_signal.clicked.connect(self._envoyer_signal_suivant)
 
@@ -390,6 +399,9 @@ if __name__ == "__main__":
 
             self.index_signal += 1
 
+            if self.index_signal == self.n:
+                self.timer_fin.start()
+
             # Informations de test.
             self.label_progression.setText(f"Signal : {i} / {self.n}")
 
@@ -433,6 +445,8 @@ if __name__ == "__main__":
             """Recommence entièrement la simulation."""
 
             self.timer_signal.stop()
+
+            self.timer_fin.stop()
 
             self.index_signal = 0
 

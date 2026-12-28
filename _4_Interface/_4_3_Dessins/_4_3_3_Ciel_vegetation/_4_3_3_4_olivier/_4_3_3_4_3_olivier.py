@@ -15,19 +15,22 @@ from PyQt6.QtCore import QPointF, QRectF, Qt
 from PyQt6.QtGui import (
     QBrush,
     QColor,
+    QImage,
     QLinearGradient,
     QPainter,
     QPainterPath,
     QPen,
+    QPolygonF,
+    QRadialGradient,
 )
 
-# À adapter selon l'emplacement de tes scripts
 from _4_Interface._4_3_Dessins._4_3_3_Ciel_vegetation._4_3_3_4_olivier._4_3_3_4_1_olive import (
     Olive,
 )
 from _4_Interface._4_3_Dessins._4_3_3_Ciel_vegetation._4_3_3_4_olivier._4_3_3_4_2_feuille_olivier import (
     FeuilleOlivier,
 )
+
 
 # 1 -- Classe Olivier ----------------------------------------------------------
 
@@ -37,15 +40,22 @@ class Olivier:
     Représente un olivier méditerranéen stylisé.
 
     L'arbre possède :
-        - un tronc épais, noueux et torsadé ;
-        - plusieurs grosses branches irrégulières ;
-        - une écorce gris-beige striée et creusée ;
-        - un feuillage composé de FeuilleOlivier ;
+        - un tronc épais, fait de brins torsadés qui deviennent les branches ;
+        - une écorce gris-beige dont les stries suivent la torsion ;
+        - des bouquets de feuillage ombrés, éclairés par le haut à gauche ;
+        - des rameaux de FeuilleOlivier rangées par paires ;
         - des olives dont la quantité et la maturité varient avec la saison.
 
     Le décor est généré une seule fois à partir d'une graine, de sorte que
     l'arbre conserve exactement la même forme lors des redimensionnements.
     """
+
+    # Longueurs relatives à la largeur de l'arbre
+    LONGUEUR_FEUILLE = 0.078
+    LONGUEUR_OLIVE = 0.044
+
+    # Largeur / hauteur prévue, pour garder les angles des rameaux
+    PROPORTION = 0.80
 
     def __init__(
         self,
@@ -78,9 +88,15 @@ class Olivier:
         self.maturite_olives = 0.35
 
         # Éléments générés
+        self.brins = []
         self.branches = []
+        self.bouquets = []
         self.feuilles = []
         self.olives = []
+
+        # Image conservée d'un dessin à l'autre
+        self._image = None
+        self._clef_image = None
 
         self._generer()
         self.set_mois(mois)
@@ -172,647 +188,565 @@ class Olivier:
     # 1.2 -- Génération --------------------------------------------------------
 
     def _generer(self) -> None:
-        """Génère la structure fixe de l'arbre."""
+        """Génère la structure fixe de l'arbre : bois, bouquets, feuilles, olives."""
 
         rng = random.Random(self.graine)
 
-        self._generer_branches(rng)
-        self._generer_feuilles(rng)
+        self._generer_bois(rng)
+        self._generer_bouquets(rng)
         self._generer_olives(rng)
 
-    def _generer_branches(
-        self,
-        rng: random.Random,
-    ) -> None:
-        """Génère les principales branches de l'olivier."""
+    def _generer_bois(self, rng: random.Random) -> None:
+        """
+        Génère les brins du tronc et les branches.
 
-        self.branches = []
+        Chaque brin part d'une racine, s'enroule autour des autres puis devient
+        une grosse branche : le bois est ainsi continu du sol au feuillage. Un
+        brin est une suite de points (x, y, demi-largeur).
+        """
 
-        # Grandes branches structurantes
-        destinations = [
-            (-0.34, 0.29),
-            (-0.23, 0.18),
-            (-0.10, 0.12),
-            (0.08, 0.10),
-            (0.22, 0.18),
-            (0.36, 0.30),
-            (-0.30, 0.43),
-            (0.30, 0.43),
+        def varier(points, ampleur=0.012):
+            return [
+                (
+                    x + rng.uniform(-ampleur, ampleur),
+                    y + (rng.uniform(-ampleur, ampleur) if 0.1 < y < 0.9 else 0.0),
+                    demi_largeur * rng.uniform(0.92, 1.08),
+                )
+                for x, y, demi_largeur in points
+            ]
+
+        # Du plus éloigné au plus proche
+        self.brins = [
+            varier(brin)
+            for brin in (
+                # Brin central, en retrait
+                [
+                    (-0.02, 0.995, 0.070),
+                    (0.00, 0.91, 0.100),
+                    (0.00, 0.82, 0.090),
+                    (0.02, 0.67, 0.065),
+                    (-0.01, 0.50, 0.036),
+                    (0.03, 0.30, 0.016),
+                ],
+                # Brin parti de la droite, qui devient la branche gauche
+                [
+                    (0.27, 1.000, 0.005),
+                    (0.175, 0.965, 0.034),
+                    (0.090, 0.88, 0.076),
+                    (0.055, 0.77, 0.082),
+                    (-0.020, 0.65, 0.066),
+                    (-0.14, 0.53, 0.040),
+                    (-0.30, 0.38, 0.014),
+                ],
+                # Brin parti de la gauche, qui devient la branche droite
+                [
+                    (-0.26, 1.000, 0.005),
+                    (-0.175, 0.970, 0.036),
+                    (-0.095, 0.88, 0.082),
+                    (-0.050, 0.77, 0.086),
+                    (0.030, 0.65, 0.068),
+                    (0.14, 0.53, 0.042),
+                    (0.29, 0.37, 0.014),
+                ],
+                # Racine de devant, qui recouvre le pied des deux autres
+                [
+                    (0.105, 1.005, 0.006),
+                    (0.060, 0.965, 0.038),
+                    (0.030, 0.88, 0.046),
+                    (0.035, 0.79, 0.030),
+                    (0.050, 0.71, 0.006),
+                ],
+            )
         ]
 
-        for i, (x_fin, y_fin) in enumerate(destinations):
-            x_depart = rng.uniform(
-                -0.055,
-                0.055,
+        # Branches secondaires, visibles dans les trouées du feuillage
+        self.branches = [
+            varier(branche)
+            for branche in (
+                [(-0.10, 0.60, 0.022), (-0.24, 0.52, 0.014), (-0.36, 0.44, 0.007)],
+                [(0.10, 0.59, 0.022), (0.24, 0.51, 0.014), (0.36, 0.43, 0.007)],
+                [(-0.01, 0.50, 0.024), (-0.09, 0.36, 0.014), (-0.18, 0.22, 0.006)],
+                [(0.00, 0.46, 0.022), (0.12, 0.34, 0.014), (0.21, 0.20, 0.006)],
             )
+        ]
 
-            y_depart = rng.uniform(
-                0.54,
-                0.68,
-            )
+    def _generer_bouquets(self, rng: random.Random) -> None:
+        """
+        Génère les bouquets de feuillage et leurs rameaux.
 
-            self.branches.append(
-                {
-                    "x_depart": x_depart,
-                    "y_depart": y_depart,
-                    "x_fin": x_fin,
-                    "y_fin": y_fin,
-                    "courbure": rng.uniform(-0.08, 0.08),
-                    "epaisseur": rng.uniform(0.018, 0.030),
-                    "graine": rng.randint(0, 1_000_000),
-                }
-            )
+        Les bouquets sont rangés de l'arrière vers l'avant, et de haut en bas :
+        le dessus éclairé de l'un recouvre ainsi le dessous ombré du précédent.
+        """
 
-    def _generer_feuilles(
-        self,
-        rng: random.Random,
-    ) -> None:
-        """Génère la position et l'apparence des feuilles."""
+        # (x, y, rayon x, rayon y, devant le bois)
+        modeles = [
+            (0.00, 0.27, 0.30, 0.17, False),
+            (-0.22, 0.36, 0.21, 0.13, False),
+            (0.22, 0.35, 0.21, 0.13, False),
+            (0.03, 0.14, 0.21, 0.115, True),
+            (-0.20, 0.21, 0.20, 0.120, True),
+            (0.24, 0.21, 0.19, 0.120, True),
+            (0.03, 0.31, 0.19, 0.105, True),
+            (-0.33, 0.35, 0.155, 0.105, True),
+            (0.34, 0.35, 0.150, 0.105, True),
+            (-0.17, 0.43, 0.150, 0.080, True),
+            (0.20, 0.44, 0.150, 0.080, True),
+        ]
+
+        surface_totale = sum(rx * ry for _, _, rx, ry, _ in modeles)
 
         self.feuilles = []
+        self.bouquets = []
 
-        # Plusieurs masses forment une couronne irrégulière
-        masses = [
-            (-0.26, 0.30, 0.18, 0.15),
-            (-0.10, 0.21, 0.19, 0.15),
-            (0.10, 0.20, 0.20, 0.15),
-            (0.27, 0.31, 0.18, 0.15),
-            (-0.20, 0.43, 0.20, 0.15),
-            (0.02, 0.38, 0.24, 0.18),
-            (0.23, 0.44, 0.19, 0.15),
-        ]
+        for x, y, rx, ry, devant in modeles:
+            bouquet = {
+                "x": x + rng.uniform(-0.02, 0.02),
+                "y": y + rng.uniform(-0.015, 0.015),
+                "rx": rx * rng.uniform(0.93, 1.05),
+                "ry": ry * rng.uniform(0.93, 1.05),
+                "devant": devant,
+                "contour": [rng.uniform(0.66, 0.84) for _ in range(18)],
+                "rameaux": [],
+                "olives": [],
+            }
 
-        for _ in range(self.n_feuilles):
-            cx, cy, rx, ry = rng.choice(masses)
-
-            # Répartition approximativement elliptique
-            angle = rng.uniform(
-                0,
-                2 * math.pi,
+            # Fond de feuillage : petites touches rangées de l'ombre à la lumière
+            bouquet["touches"] = sorted(
+                (
+                    self._generer_touche(rng, bouquet)
+                    for _ in range(int(5000 * rx * ry))
+                ),
+                key=lambda touche: touche["lumiere"],
             )
 
-            rayon = math.sqrt(rng.random())
+            n_feuilles = round(self.n_feuilles * rx * ry / surface_totale)
 
-            x = cx + math.cos(angle) * rx * rayon
+            while n_feuilles > 0:
+                rameau = self._generer_rameau(rng, bouquet)
+                bouquet["rameaux"].append(rameau)
+                n_feuilles -= len(rameau["feuilles"])
 
-            y = cy + math.sin(angle) * ry * rayon
+            # Les rameaux éclairés passent par-dessus les rameaux dans l'ombre
+            bouquet["rameaux"].sort(key=lambda rameau: rameau["lumiere"])
+            self.bouquets.append(bouquet)
 
-            inclinaison = rng.uniform(
-                -85,
-                85,
-            )
+    def _generer_touche(self, rng: random.Random, bouquet: dict) -> dict:
+        """Génère une feuille de fond, réduite à une simple touche de couleur."""
 
-            courbure = rng.uniform(
-                -0.55,
-                0.55,
-            )
+        angle = rng.uniform(0, 2 * math.pi)
+        rayon = math.sqrt(rng.random())
+        u, v = math.cos(angle) * rayon, math.sin(angle) * rayon
 
-            face_dessous = rng.random() < 0.34
+        return {
+            "x": bouquet["x"] + u * bouquet["rx"],
+            "y": bouquet["y"] + v * bouquet["ry"],
+            "direction": math.atan2(v - 0.35, u) + rng.gauss(0, 0.6),
+            "longueur": self.LONGUEUR_FEUILLE * rng.uniform(0.6, 0.95),
+            "lumiere": -0.35 * u - 0.75 * v + rng.gauss(0, 0.28),
+        }
 
-            echelle = rng.uniform(
-                0.75,
-                1.25,
-            )
+    def _generer_rameau(self, rng: random.Random, bouquet: dict) -> dict:
+        """Génère un rameau : une tige, des paires de feuilles et une feuille au bout."""
 
-            feuille = FeuilleOlivier(
-                couleur=self.couleur_feuille,
-                couleur_dessous=self.couleur_feuille_dessous,
-                inclinaison=inclinaison,
-                courbure=courbure,
-                face_dessous=face_dessous,
-            )
+        # Départ dans le bouquet, direction vers l'extérieur
+        angle = rng.uniform(0, 2 * math.pi)
+        rayon = math.sqrt(rng.random()) * 0.88
+        u, v = math.cos(angle) * rayon, math.sin(angle) * rayon
 
-            self.feuilles.append(
-                {
-                    "objet": feuille,
-                    "x": x,
-                    "y": y,
-                    "echelle": echelle,
-                    "visible": rng.random(),
-                }
-            )
+        direction = math.atan2(v - 0.25, u) + rng.gauss(0, 0.45)
+        longueur = rng.uniform(0.07, 0.11)
 
-    def _generer_olives(
+        # Lumière venant du haut à gauche
+        lumiere = -0.40 * u - 0.75 * v + rng.gauss(0, 0.22)
+
+        x, y = bouquet["x"] + u * bouquet["rx"], bouquet["y"] + v * bouquet["ry"]
+        tige = [(x, y)]
+        feuilles = []
+        n_paires = rng.randint(2, 4)
+
+        for i in range(n_paires + 1):
+            cote_unique = i == n_paires
+
+            for cote in (0,) if cote_unique else (-1, 1):
+                feuilles.append(
+                    self._generer_feuille(
+                        rng=rng,
+                        x=x,
+                        y=y,
+                        direction=direction + cote * rng.uniform(0.55, 0.85),
+                        lumiere=lumiere,
+                    )
+                )
+
+            if not cote_unique:
+                x += math.cos(direction) * longueur / n_paires
+                y += math.sin(direction) * longueur / n_paires * self.PROPORTION
+                tige.append((x, y))
+
+                # Le bout du rameau retombe légèrement
+                direction += 0.10 if math.cos(direction) > 0 else -0.10
+
+        self.feuilles.extend(feuilles)
+
+        return {"tige": tige, "feuilles": feuilles, "lumiere": lumiere}
+
+    def _generer_feuille(
         self,
         rng: random.Random,
-    ) -> None:
-        """Génère les fruits dans la couronne."""
+        x: float,
+        y: float,
+        direction: float,
+        lumiere: float,
+    ) -> dict:
+        """Génère une feuille attachée en (x, y), plus ou moins claire."""
+
+        echelle = rng.uniform(0.80, 1.20)
+        demi_longueur = self.LONGUEUR_FEUILLE * echelle / 2
+
+        # Le dessous argenté apparaît surtout du côté éclairé
+        face_dessous = rng.random() < 0.12 + 0.25 * max(0.0, min(1.0, lumiere))
+        clarte = round(100 + 38 * max(-1.0, min(0.7, lumiere)))
+
+        return {
+            "objet": FeuilleOlivier(
+                couleur=self._eclairer(self.couleur_feuille, clarte),
+                couleur_dessous=self._eclairer(self.couleur_feuille_dessous, clarte),
+                inclinaison=math.degrees(direction) + 90,
+                courbure=rng.uniform(-0.45, 0.45),
+                face_dessous=face_dessous,
+            ),
+            "x": x + math.cos(direction) * demi_longueur * 1.1,
+            "y": y + math.sin(direction) * demi_longueur * 1.1 * self.PROPORTION,
+            "echelle": echelle,
+            "visible": rng.random(),
+        }
+
+    def _generer_olives(self, rng: random.Random) -> None:
+        """Suspend les olives sous les rameaux des bouquets de devant."""
 
         self.olives = []
 
-        if not self.feuilles:
-            return
+        attaches = [
+            (bouquet, point)
+            for bouquet in self.bouquets
+            if bouquet["devant"]
+            for rameau in bouquet["rameaux"]
+            if rameau["lumiere"] > -0.35
+            for point in rameau["tige"][1:]
+            # Pas de fruit perché au-dessus du feuillage
+            if point[1] > bouquet["y"] - 0.6 * bouquet["ry"]
+        ]
+        rng.shuffle(attaches)
 
-        for _ in range(self.n_olives):
-            feuille_ref = rng.choice(self.feuilles)
+        for bouquet, (x, y) in attaches[: self.n_olives]:
+            olive = {
+                "objet": Olive(maturite=0.0, inclinaison=rng.uniform(-20, 20)),
+                "x": x + rng.uniform(-0.008, 0.008),
+                "y": y + 0.020,
+                "echelle": rng.uniform(0.85, 1.15),
+                "visible": rng.random(),
+                "decalage_maturite": rng.uniform(-0.14, 0.14),
+            }
 
-            x = feuille_ref["x"] + rng.uniform(-0.018, 0.018)
+            bouquet["olives"].append(olive)
+            self.olives.append(olive)
 
-            y = feuille_ref["y"] + rng.uniform(0.015, 0.045)
+    # 1.3 -- Outils ------------------------------------------------------------
 
-            olive = Olive(
-                maturite=0.0,
-                inclinaison=rng.uniform(
-                    -20,
-                    20,
-                ),
-            )
+    @staticmethod
+    def _eclairer(couleur: QColor, clarte: int) -> QColor:
+        """Éclaircit (clarte > 100) ou assombrit (clarte < 100) une couleur."""
 
-            self.olives.append(
-                {
-                    "objet": olive,
-                    "x": x,
-                    "y": y,
-                    "echelle": rng.uniform(
-                        0.75,
-                        1.15,
-                    ),
-                    "visible": rng.random(),
-                    "decalage_maturite": rng.uniform(
-                        -0.14,
-                        0.14,
-                    ),
-                }
-            )
+        if clarte >= 100:
+            return couleur.lighter(clarte)
 
-    # 1.3 -- Tronc -------------------------------------------------------------
+        return couleur.darker(round(10_000 / clarte))
 
-    def _creer_tronc(
-        self,
-        rect: QRectF,
-    ) -> QPainterPath:
+    @staticmethod
+    def _position(rect: QRectF, x: float, y: float) -> QPointF:
+        """Convertit des coordonnées relatives (x centré, y vers le bas) en pixels."""
+
+        return QPointF(
+            rect.center().x() + rect.width() * x, rect.top() + rect.height() * y
+        )
+
+    def _echantillonner(
+        self, rect: QRectF, brin: list, pas: int = 8
+    ) -> list[tuple[QPointF, QPointF]]:
         """
-        Crée le tronc massif et torsadé caractéristique de l'olivier.
+        Lisse un brin (courbe de Catmull-Rom).
 
-        La base est large et irrégulière, puis le tronc se sépare légèrement
-        en remontant, ce qui évite l'aspect de cylindre uniforme.
+        Renvoie, en pixels, chaque point de la ligne centrale et le vecteur qui
+        mène de ce point au bord droit du brin.
         """
 
-        cx = rect.center().x()
+        points = [brin[0], *brin, brin[-1]]
+        ligne = []
 
-        largeur = rect.width()
-        hauteur = rect.height()
+        for i in range(1, len(points) - 2):
+            p0, p1, p2, p3 = points[i - 1 : i + 3]
 
-        y_bas = rect.bottom()
-        y_haut = rect.top() + hauteur * 0.42
+            for k in range(pas + (i == len(points) - 3)):
+                t = k / pas
+                x, y, demi_largeur = (
+                    0.5
+                    * (
+                        2 * b
+                        + (c - a) * t
+                        + (2 * a - 5 * b + 4 * c - d) * t**2
+                        + (3 * b - a - 3 * c + d) * t**3
+                    )
+                    for a, b, c, d in zip(p0, p1, p2, p3)
+                )
+                ligne.append((self._position(rect, x, y), demi_largeur * rect.width()))
 
-        path = QPainterPath()
+        resultat = []
 
-        # Racine gauche
-        path.moveTo(
-            cx - largeur * 0.18,
-            y_bas,
-        )
+        for i, (point, demi_largeur) in enumerate(ligne):
+            ecart = ligne[min(i + 1, len(ligne) - 1)][0] - ligne[max(i - 1, 0)][0]
+            norme = math.hypot(ecart.x(), ecart.y()) or 1.0
+            normale = QPointF(-ecart.y(), ecart.x()) * (demi_largeur / norme)
+            resultat.append((point, normale))
 
-        # Côté gauche
-        path.cubicTo(
-            cx - largeur * 0.15,
-            y_bas - hauteur * 0.08,
-            cx - largeur * 0.11,
-            y_bas - hauteur * 0.23,
-            cx - largeur * 0.095,
-            y_bas - hauteur * 0.34,
-        )
+        return resultat
 
-        path.cubicTo(
-            cx - largeur * 0.10,
-            y_bas - hauteur * 0.44,
-            cx - largeur * 0.045,
-            y_haut + hauteur * 0.035,
-            cx - largeur * 0.025,
-            y_haut,
-        )
+    # 1.4 -- Bois --------------------------------------------------------------
 
-        # Partie supérieure
-        path.lineTo(
-            cx + largeur * 0.045,
-            y_haut + hauteur * 0.005,
-        )
+    def _dessiner_brin(self, painter: QPainter, rect: QRectF, brin: list) -> None:
+        """Dessine un brin de tronc ou une branche, avec son relief et son écorce."""
 
-        # Côté droit tortueux
-        path.cubicTo(
-            cx + largeur * 0.095,
-            y_haut + hauteur * 0.09,
-            cx + largeur * 0.070,
-            y_bas - hauteur * 0.34,
-            cx + largeur * 0.125,
-            y_bas - hauteur * 0.20,
-        )
+        ligne = self._echantillonner(rect, brin)
 
-        path.cubicTo(
-            cx + largeur * 0.15,
-            y_bas - hauteur * 0.11,
-            cx + largeur * 0.21,
-            y_bas - hauteur * 0.045,
-            cx + largeur * 0.22,
-            y_bas,
-        )
+        def fil(position: float) -> list[QPointF]:
+            # Ligne parallèle au brin : -1 = bord gauche, 1 = bord droit
+            return [point + normale * position for point, normale in ligne]
 
-        # Racines irrégulières
-        path.lineTo(
-            cx + largeur * 0.08,
-            y_bas - hauteur * 0.010,
-        )
+        bord_gauche, bord_droit = fil(-1.0), fil(1.0)
+        contour = QPolygonF(bord_gauche + bord_droit[::-1])
 
-        path.quadTo(
-            cx,
-            y_bas + hauteur * 0.008,
-            cx - largeur * 0.18,
-            y_bas,
-        )
+        # -- Volume, éclairé par la gauche --------------------------------------
 
-        path.closeSubpath()
+        cadre = contour.boundingRect()
+        degrade = QLinearGradient(cadre.topLeft(), cadre.topRight())
+        degrade.setColorAt(0.0, self.couleur_bois_clair)
+        degrade.setColorAt(0.5, self.couleur_bois)
+        degrade.setColorAt(1.0, self.couleur_bois.darker(125))
 
-        return path
+        painter.setPen(QPen(self.couleur_bois_sombre, max(0.5, rect.width() * 0.007)))
+        painter.setBrush(QBrush(degrade))
+        painter.drawPolygon(contour)
 
-    def _dessiner_tronc(
-        self,
-        painter: QPainter,
-        rect: QRectF,
-    ) -> None:
-        """Dessine le vieux bois torsadé de l'olivier."""
-
-        forme = self._creer_tronc(rect)
-
-        cx = rect.center().x()
-
-        # -- Dégradé principal -------------------------------------------------
-
-        gradient = QLinearGradient(
-            rect.left(),
-            0,
-            rect.right(),
-            0,
-        )
-
-        gradient.setColorAt(
-            0.0,
-            self.couleur_bois_sombre,
-        )
-
-        gradient.setColorAt(
-            0.22,
-            self.couleur_bois,
-        )
-
-        gradient.setColorAt(
-            0.43,
-            self.couleur_bois_clair,
-        )
-
-        gradient.setColorAt(
-            0.62,
-            self.couleur_bois,
-        )
-
-        gradient.setColorAt(
-            0.82,
-            self.couleur_bois_clair.darker(112),
-        )
-
-        gradient.setColorAt(
-            1.0,
-            self.couleur_bois_sombre,
-        )
-
-        painter.setPen(Qt.PenStyle.NoPen)
-
-        painter.setBrush(QBrush(gradient))
-
-        painter.drawPath(forme)
-
-        # -- Creux sombre du vieux bois ---------------------------------------
-
-        creux = QPainterPath()
-
-        creux.moveTo(
-            cx - rect.width() * 0.015,
-            rect.bottom() - rect.height() * 0.08,
-        )
-
-        creux.cubicTo(
-            cx - rect.width() * 0.045,
-            rect.bottom() - rect.height() * 0.20,
-            cx + rect.width() * 0.025,
-            rect.bottom() - rect.height() * 0.31,
-            cx + rect.width() * 0.005,
-            rect.bottom() - rect.height() * 0.43,
-        )
-
-        creux.cubicTo(
-            cx + rect.width() * 0.060,
-            rect.bottom() - rect.height() * 0.30,
-            cx + rect.width() * 0.030,
-            rect.bottom() - rect.height() * 0.16,
-            cx + rect.width() * 0.035,
-            rect.bottom() - rect.height() * 0.08,
-        )
-
-        creux.closeSubpath()
-
-        couleur_creux = QColor("#343129")
-
-        painter.setBrush(couleur_creux)
-
-        painter.drawPath(creux)
-
-        # Petit reflet interne
-        contour_creux = QPen(QColor(185, 175, 150, 70))
-
-        contour_creux.setWidthF(
-            max(
-                0.7,
-                rect.width() * 0.004,
-            )
-        )
-
-        painter.setPen(contour_creux)
+        # -- Écorce : fils qui suivent la torsion --------------------------------
 
         painter.setBrush(Qt.BrushStyle.NoBrush)
 
-        painter.drawPath(creux)
-
-        # -- Stries de l'écorce ------------------------------------------------
-
-        rng = random.Random(None if self.graine is None else self.graine + 452)
-
-        painter.save()
-        painter.setClipPath(forme)
-
-        for _ in range(22):
-            x = (
-                cx
-                + rng.uniform(
-                    -0.11,
-                    0.11,
-                )
-                * rect.width()
-            )
-
-            y1 = (
-                rect.bottom()
-                - rng.uniform(
-                    0.05,
-                    0.43,
-                )
-                * rect.height()
-            )
-
-            longueur = rect.height() * rng.uniform(
-                0.06,
-                0.18,
-            )
-
-            deviation = rect.width() * rng.uniform(
-                -0.018,
-                0.018,
-            )
-
-            couleur = QColor(self.couleur_bois_sombre)
-
-            couleur.setAlpha(
-                rng.randint(
-                    45,
-                    95,
+        for position, couleur, alpha, epaisseur in (
+            (0.62, self.couleur_bois_sombre, 150, 0.018),
+            (0.15, self.couleur_bois_sombre, 95, 0.008),
+            (-0.30, self.couleur_bois_sombre, 70, 0.006),
+            (-0.62, self.couleur_bois_clair.lighter(118), 190, 0.012),
+        ):
+            teinte = QColor(couleur)
+            teinte.setAlpha(alpha)
+            painter.setPen(
+                QPen(
+                    teinte,
+                    max(0.4, rect.width() * epaisseur),
+                    Qt.PenStyle.SolidLine,
+                    Qt.PenCapStyle.RoundCap,
+                    Qt.PenJoinStyle.RoundJoin,
                 )
             )
+            painter.drawPolyline(QPolygonF(fil(position)))
 
-            pen = QPen(couleur)
-
-            pen.setWidthF(
-                max(
-                    0.45,
-                    rect.width()
-                    * rng.uniform(
-                        0.002,
-                        0.006,
-                    ),
-                )
-            )
-
-            pen.setCapStyle(Qt.PenCapStyle.RoundCap)
-
-            painter.setPen(pen)
-
-            path = QPainterPath()
-
-            path.moveTo(
-                x,
-                y1,
-            )
-
-            path.cubicTo(
-                x + deviation,
-                y1 - longueur * 0.35,
-                x - deviation,
-                y1 - longueur * 0.70,
-                x + deviation * 0.5,
-                y1 - longueur,
-            )
-
-            painter.drawPath(path)
-
-        painter.restore()
-
-    # 1.4 -- Branches ----------------------------------------------------------
-
-    def _dessiner_branches(
-        self,
-        painter: QPainter,
-        rect: QRectF,
-    ) -> None:
-        """Dessine les grosses branches sous le feuillage."""
-
-        cx = rect.center().x()
+    def _dessiner_bois(self, painter: QPainter, rect: QRectF) -> None:
+        """Dessine les branches, puis les brins torsadés du tronc."""
 
         for branche in self.branches:
-            depart = QPointF(
-                cx + rect.width() * branche["x_depart"],
-                rect.top() + rect.height() * branche["y_depart"],
-            )
+            self._dessiner_brin(painter, rect, branche)
 
-            fin = QPointF(
-                cx + rect.width() * branche["x_fin"],
-                rect.top() + rect.height() * branche["y_fin"],
-            )
+        for brin in self.brins:
+            self._dessiner_brin(painter, rect, brin)
 
-            dx = fin.x() - depart.x()
+    def _dessiner_ombre_sol(self, painter: QPainter, rect: QRectF) -> None:
+        """Dessine l'ombre portée au pied de l'arbre."""
 
-            dy = fin.y() - depart.y()
+        painter.save()
+        painter.translate(self._position(rect, 0.04, 0.99))
+        painter.scale(1.0, 0.13)
 
-            courbure = rect.width() * branche["courbure"]
+        rayon = rect.width() * 0.42
+        ombre = QRadialGradient(QPointF(0, 0), rayon)
+        ombre.setColorAt(0.0, QColor(45, 42, 34, 120))
+        ombre.setColorAt(0.5, QColor(45, 42, 34, 65))
+        ombre.setColorAt(1.0, QColor(45, 42, 34, 0))
 
-            path = QPainterPath()
-
-            path.moveTo(depart)
-
-            path.cubicTo(
-                QPointF(
-                    depart.x() + dx * 0.30 + courbure,
-                    depart.y() + dy * 0.25,
-                ),
-                QPointF(
-                    depart.x() + dx * 0.72 - courbure * 0.4,
-                    depart.y() + dy * 0.70,
-                ),
-                fin,
-            )
-
-            largeur = rect.width() * branche["epaisseur"]
-
-            # Contour sombre
-            pen = QPen(self.couleur_bois_sombre)
-
-            pen.setWidthF(largeur * 1.25)
-
-            pen.setCapStyle(Qt.PenCapStyle.RoundCap)
-
-            pen.setJoinStyle(Qt.PenJoinStyle.RoundJoin)
-
-            painter.setPen(pen)
-
-            painter.drawPath(path)
-
-            # Bois principal
-            pen = QPen(self.couleur_bois)
-
-            pen.setWidthF(largeur)
-
-            pen.setCapStyle(Qt.PenCapStyle.RoundCap)
-
-            painter.setPen(pen)
-
-            painter.drawPath(path)
-
-            # Ligne claire irrégulière
-            couleur_reflet = QColor(self.couleur_bois_clair)
-
-            couleur_reflet.setAlpha(100)
-
-            pen = QPen(couleur_reflet)
-
-            pen.setWidthF(
-                max(
-                    0.6,
-                    largeur * 0.18,
-                )
-            )
-
-            painter.setPen(pen)
-
-            painter.drawPath(path)
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(QBrush(ombre))
+        painter.drawEllipse(QPointF(0, 0), rayon, rayon)
+        painter.restore()
 
     # 1.5 -- Feuillage ---------------------------------------------------------
 
-    def _dessiner_feuilles(
+    def _dessiner_bouquet(self, painter: QPainter, rect: QRectF, bouquet: dict) -> None:
+        """Dessine un bouquet : fond ombré, rameaux, feuilles, puis olives."""
+
+        # -- Masse de feuillage, qui bouche les vides entre les feuilles ---------
+
+        contour = bouquet["contour"]
+        n = len(contour)
+        points = [
+            self._position(
+                rect,
+                bouquet["x"] + math.cos(2 * math.pi * i / n) * bouquet["rx"] * rayon,
+                bouquet["y"] + math.sin(2 * math.pi * i / n) * bouquet["ry"] * rayon,
+            )
+            for i, rayon in enumerate(contour)
+        ]
+
+        masse = QPainterPath()
+        masse.moveTo((points[-1] + points[0]) / 2)
+        for i, point in enumerate(points):
+            masse.quadTo(point, (point + points[(i + 1) % n]) / 2)
+
+        cadre = masse.boundingRect()
+        clarte = 94 if bouquet["devant"] else 72
+        degrade = QLinearGradient(cadre.topLeft(), cadre.bottomLeft())
+        degrade.setColorAt(0.0, self._eclairer(self.couleur_feuille, clarte - 14))
+        degrade.setColorAt(1.0, self._eclairer(self.couleur_feuille, clarte - 34))
+
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(QBrush(degrade))
+        painter.drawPath(masse)
+
+        # -- Touches de feuillage ------------------------------------------------
+
+        for touche in bouquet["touches"]:
+            base = self._position(rect, touche["x"], touche["y"])
+            axe = QPointF(math.cos(touche["direction"]), math.sin(touche["direction"]))
+            axe *= touche["longueur"] * rect.width()
+            cote = QPointF(-axe.y(), axe.x()) * 0.17
+
+            feuille = QPainterPath(base - axe / 2)
+            feuille.quadTo(base + cote, base + axe / 2)
+            feuille.quadTo(base - cote, base - axe / 2)
+
+            nuance = max(-0.9, min(0.9, touche["lumiere"]))
+            painter.setBrush(
+                QBrush(
+                    self._eclairer(self.couleur_feuille, round(clarte + 38 * nuance))
+                )
+            )
+            painter.drawPath(feuille)
+
+        # -- Rameaux et feuilles -------------------------------------------------
+
+        for rameau in bouquet["rameaux"]:
+            painter.setPen(
+                QPen(self.couleur_bois_sombre, max(0.4, rect.width() * 0.004))
+            )
+            painter.drawPolyline(
+                QPolygonF([self._position(rect, x, y) for x, y in rameau["tige"]])
+            )
+
+            for feuille in rameau["feuilles"]:
+                if feuille["visible"] <= self.densite_feuillage:
+                    self._dessiner_element(
+                        painter=painter,
+                        rect=rect,
+                        element=feuille,
+                        largeur=self.LONGUEUR_FEUILLE * 0.30,
+                        hauteur=self.LONGUEUR_FEUILLE,
+                    )
+
+        # -- Olives --------------------------------------------------------------
+
+        for olive in bouquet["olives"]:
+            if olive["visible"] <= self.densite_olives:
+                self._dessiner_element(
+                    painter=painter,
+                    rect=rect,
+                    element=olive,
+                    largeur=self.LONGUEUR_OLIVE * 0.72,
+                    hauteur=self.LONGUEUR_OLIVE,
+                )
+
+    def _dessiner_element(
         self,
         painter: QPainter,
         rect: QRectF,
+        element: dict,
+        largeur: float,
+        hauteur: float,
     ) -> None:
-        largeur_base = rect.width() * 0.025
+        """Dessine une feuille ou une olive (tailles relatives à la largeur)."""
 
-        hauteur_base = rect.height() * 0.070
+        largeur *= rect.width() * element["echelle"]
+        hauteur *= rect.width() * element["echelle"]
+        centre = self._position(rect, element["x"], element["y"])
 
-        for infos in self.feuilles:
-            if infos["visible"] > self.densite_feuillage:
-                continue
+        element["objet"].dessiner(
+            painter=painter,
+            rect=QRectF(
+                centre.x() - largeur / 2, centre.y() - hauteur / 2, largeur, hauteur
+            ),
+        )
 
-            largeur = largeur_base * infos["echelle"]
+    # 1.6 -- Dessin complet ----------------------------------------------------
 
-            hauteur = hauteur_base * infos["echelle"]
+    def _dessiner_arbre(self, painter: QPainter, rect: QRectF) -> None:
+        """Dessine tout l'arbre, de l'arrière vers l'avant."""
 
-            x = rect.center().x() + rect.width() * infos["x"]
+        self._dessiner_ombre_sol(painter, rect)
 
-            y = rect.top() + rect.height() * infos["y"]
+        for bouquet in self.bouquets:
+            if not bouquet["devant"]:
+                self._dessiner_bouquet(painter, rect, bouquet)
 
-            rect_feuille = QRectF(
-                x - largeur / 2,
-                y - hauteur / 2,
-                largeur,
-                hauteur,
-            )
+        self._dessiner_bois(painter, rect)
 
-            infos["objet"].dessiner(
-                painter=painter,
-                rect=rect_feuille,
-            )
-
-    # 1.6 -- Olives ------------------------------------------------------------
-
-    def _dessiner_olives(
-        self,
-        painter: QPainter,
-        rect: QRectF,
-    ) -> None:
-        largeur_base = rect.width() * 0.020
-
-        hauteur_base = rect.height() * 0.038
-
-        for infos in self.olives:
-            if infos["visible"] > self.densite_olives:
-                continue
-
-            largeur = largeur_base * infos["echelle"]
-
-            hauteur = hauteur_base * infos["echelle"]
-
-            x = rect.center().x() + rect.width() * infos["x"]
-
-            y = rect.top() + rect.height() * infos["y"]
-
-            rect_olive = QRectF(
-                x - largeur / 2,
-                y - hauteur / 2,
-                largeur,
-                hauteur,
-            )
-
-            infos["objet"].dessiner(
-                painter=painter,
-                rect=rect_olive,
-            )
-
-    # 1.7 -- Dessin complet ----------------------------------------------------
+        for bouquet in self.bouquets:
+            if bouquet["devant"]:
+                self._dessiner_bouquet(painter, rect, bouquet)
 
     def dessiner(
         self,
         painter: QPainter,
         rect: QRectF,
     ) -> None:
-        """Dessine l'olivier complet."""
+        """
+        Dessine l'olivier complet.
+
+        L'arbre est immobile alors que la scène est redessinée en continu : il
+        est donc conservé dans une image, refaite seulement si la taille ou le
+        mois change.
+        """
 
         if rect.width() <= 0 or rect.height() <= 0:
             return
 
-        painter.save()
+        # Marge pour les feuilles et l'ombre qui dépassent du rectangle
+        marge = rect.width() * 0.25
+        cadre = rect.adjusted(-marge, -marge, marge, marge).toAlignedRect()
+        rect_image = rect.translated(-cadre.x(), -cadre.y())
+        ratio = painter.device().devicePixelRatioF()
 
-        painter.setRenderHint(
-            QPainter.RenderHint.Antialiasing,
-            True,
-        )
+        clef = (rect_image.getRect(), ratio, self.mois)
 
-        # Branches arrière
-        self._dessiner_branches(
-            painter=painter,
-            rect=rect,
-        )
+        if clef != self._clef_image:
+            image = QImage(
+                math.ceil(cadre.width() * ratio),
+                math.ceil(cadre.height() * ratio),
+                QImage.Format.Format_ARGB32_Premultiplied,
+            )
+            image.setDevicePixelRatio(ratio)
+            image.fill(Qt.GlobalColor.transparent)
 
-        # Tronc
-        self._dessiner_tronc(
-            painter=painter,
-            rect=rect,
-        )
+            peintre_image = QPainter(image)
+            peintre_image.setRenderHint(QPainter.RenderHint.Antialiasing)
+            self._dessiner_arbre(peintre_image, rect_image)
+            peintre_image.end()
 
-        # Feuillage
-        self._dessiner_feuilles(
-            painter=painter,
-            rect=rect,
-        )
+            self._image, self._clef_image = image, clef
 
-        # Fruits au premier plan
-        self._dessiner_olives(
-            painter=painter,
-            rect=rect,
-        )
-
-        painter.restore()
+        painter.drawImage(QPointF(cadre.topLeft()), self._image)

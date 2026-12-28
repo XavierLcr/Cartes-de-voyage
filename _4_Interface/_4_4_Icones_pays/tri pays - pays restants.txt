@@ -74,7 +74,3 @@
 220  :  Spain
 221  :  Spratly Islands
 226  :  Swaziland
-245  :  Uganda
-246  :  Ukraine
-250  :  United States Minor Outlying Isl
-252  :  Uzbekistan

@@ -47,69 +47,10 @@ from _4_Interface._4_3_Dessins._4_3_6_Paysages._4_3_6_4_paysage_maritime import 
 # 1 -- Génération des gares et paysages ---------------------------------------
 
 
-### Gares ---------------------------------------------------------------------
-
-
-# Plus le poids est élevé, plus la gare revient souvent.
-GARES_DISPONIBLES = {
-    "campagne": {
-        "poids": 3.0,
-        "fabrique": lambda rng: GareCampagne(
-            avec_maison=rng.random() < 0.7,
-            maison_a_gauche=rng.choice((True, False)),
-            lampadaire_allume=False,
-        ),
-    },
-    "ancienne": {
-        "poids": 1.0,
-        "fabrique": lambda rng: GareAncienne(lampes_allumees=True),
-    },
-    "moderne": {
-        "poids": 1.0,
-        "fabrique": lambda rng: GareModerne(lampes_allumees=True),
-    },
-    "maritime": {
-        "poids": 0.5,
-        "fabrique": lambda rng: GareBalneaireBritannique(lampes_allumees=True),
-    },
-    "montagne": {
-        "poids": 0.3,
-        "fabrique": lambda rng: GareMontagne(
-            lampes_allumees=True, avec_neige=rng.random() < 0.7
-        ),
-    },
-}
-
-
-def generer_gares(n: int, graine: int | None = None) -> list:
-    """
-    Génère les `n + 1` gares de l'animation.
-
-    Organisation :
-        - gares[0] : gare de départ ;
-        - gares[1] à gares[n - 1] : gares intermédiaires ;
-        - gares[n] : gare d'arrivée.
-
-    Sans `graine`, le tirage est différent à chaque appel.
-    """
-    rng = random.Random(graine)
-
-    intermediaires = rng.choices(
-        population=list(GARES_DISPONIBLES),
-        weights=[gare["poids"] for gare in GARES_DISPONIBLES.values()],
-        k=max(0, n - 1),
-    )
-
-    return [
-        GareDepartArrivee(sens=1, lampes_allumees=True),
-        *(GARES_DISPONIBLES[nom]["fabrique"](rng) for nom in intermediaires),
-        GareDepartArrivee(sens=-1, lampes_allumees=True),
-    ]
-
-
 ### Paysages ------------------------------------------------------------------
 
 
+# Plus le poids est élevé, plus le paysage revient souvent.
 PAYSAGES_DISPONIBLES = {
     "campagne": {
         "poids": 1.0,
@@ -132,39 +73,104 @@ PAYSAGES_DISPONIBLES = {
 }
 
 
-def generer_paysages(gares: list, graine: int | None = None) -> list:
+### Gares ---------------------------------------------------------------------
+
+
+# `paysages` : décors avec lesquels la gare s'accorde.
+# Le poids ne joue qu'entre les gares possibles à un endroit donné.
+GARES_DISPONIBLES = {
+    "campagne": {
+        "poids": 3.0,
+        "paysages": ("campagne", "foret"),
+        "classe": GareCampagne,
+        "options": lambda rng: {
+            "avec_maison": rng.random() < 0.7,
+            "maison_a_gauche": rng.choice((True, False)),
+        },
+    },
+    "montagne": {
+        "poids": 3.0,
+        "paysages": ("montagnes",),
+        "classe": GareMontagne,
+        "options": lambda rng: {"avec_neige": True},
+    },
+    "maritime": {
+        "poids": 1.0,
+        "paysages": ("maritime",),
+        "classe": GareBalneaireBritannique,
+        "options": lambda rng: {},
+    },
+    "ancienne": {
+        "poids": 1.0,
+        "paysages": tuple(PAYSAGES_DISPONIBLES),
+        "classe": GareAncienne,
+        "options": lambda rng: {},
+    },
+    "moderne": {
+        "poids": 1.0,
+        "paysages": tuple(PAYSAGES_DISPONIBLES),
+        "classe": GareModerne,
+        "options": lambda rng: {},
+    },
+}
+
+
+### Voyage --------------------------------------------------------------------
+
+
+def _tirer(rng: random.Random, choix: dict) -> str:
+    """Tire un des noms de `choix` en tenant compte des poids."""
+    return rng.choices(list(choix), [c["poids"] for c in choix.values()])[0]
+
+
+def generer_voyage(n: int, graine: int | None = None) -> tuple[list, list]:
     """
-    Génère les paysages des trajets : `paysages[i]` suit `gares[i]`.
+    Tire ensemble les `n + 1` gares et les `n` paysages du voyage.
 
-    Une gare intermédiaire ne change le paysage que si son attribut
-    `masque_paysage` vaut True. Après une petite gare de campagne, la liste
-    reprend donc exactement le même objet paysage.
+    Organisation :
+        - gares[0] et gares[n] : gares de départ et d'arrivée ;
+        - paysages[i] : décor entre gares[i] et gares[i + 1].
 
-    Deux paysages voisins sont toujours de types différents, pour que le
-    changement de décor se remarque.
+    Une petite gare laisse voir le décor : elle s'accorde avec lui et le
+    conserve (le même objet paysage est repris). Une grande gare le cache
+    (`masque_paysage`) : le décor change derrière elle, et elle s'accorde avec
+    celui d'avant ou celui d'après.
 
     Sans `graine`, le tirage est différent à chaque appel.
     """
     rng = random.Random(graine)
-    paysages = []
-    type_courant = None
 
-    # La gare d'arrivée n'a aucun paysage après elle.
-    for i, gare in enumerate(gares[:-1]):
+    def creer_paysage(nom: str):
+        return PAYSAGES_DISPONIBLES[nom]["fabrique"](rng.randrange(1_000_000))
 
-        if i > 0 and not getattr(gare, "masque_paysage", False):
+    decor = _tirer(rng, PAYSAGES_DISPONIBLES)
+    gares = [GareDepartArrivee(sens=1)]
+    paysages = [creer_paysage(decor)]
+
+    for _ in range(n - 1):
+
+        # Décor suivant, si la gare tirée permet d'en changer
+        suivant = _tirer(
+            rng, {nom: p for nom, p in PAYSAGES_DISPONIBLES.items() if nom != decor}
+        )
+        possibles = {
+            nom: gare
+            for nom, gare in GARES_DISPONIBLES.items()
+            if decor in gare["paysages"]
+            or (gare["classe"].masque_paysage and suivant in gare["paysages"])
+        }
+        gare = possibles[_tirer(rng, possibles)]
+        gares.append(gare["classe"](**gare["options"](rng)))
+
+        if gare["classe"].masque_paysage:
+            decor = suivant
+            paysages.append(creer_paysage(decor))
+        else:
             paysages.append(paysages[-1])
-            continue
 
-        types = [nom for nom in PAYSAGES_DISPONIBLES if nom != type_courant]
-        type_courant = rng.choices(
-            population=types,
-            weights=[PAYSAGES_DISPONIBLES[nom]["poids"] for nom in types],
-        )[0]
-        fabrique = PAYSAGES_DISPONIBLES[type_courant]["fabrique"]
-        paysages.append(fabrique(rng.randrange(1_000_000)))
+    gares.append(GareDepartArrivee(sens=-1))
 
-    return paysages
+    return gares, paysages
 
 
 def _preparer_en_entier(
@@ -277,8 +283,7 @@ class AnimationTrainPublication(QWidget):
             texture_bois=True,
         )
 
-        self.gares = generer_gares(self.n)
-        self.paysages = generer_paysages(gares=self.gares)
+        self.gares, self.paysages = generer_voyage(self.n)
 
         # Éléments fixes déjà peints : nom -> (clé, image)
         self._couches = {}

@@ -70,9 +70,6 @@ from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_29_email import (
 
 class OngletParametres(QWidget):
 
-    # Délai (ms) pendant lequel la progression locale reste visible à 100 %.
-    DELAI_FIN_PROGRESSION_LOCALE = 800
-
     def __init__(self, constantes, fct_traduction):
 
         super().__init__()
@@ -855,10 +852,17 @@ class OngletParametres(QWidget):
             self.animation_publication.terminer_publication()
             return
 
-        # Local : on laisse 100 % visible un instant, puis on remet le bouton.
         # Aucun widget (ex. 0 carte à créer) : retour immédiat.
-        delai = self.DELAI_FIN_PROGRESSION_LOCALE if self.progression_locale else 0
-        QTimer.singleShot(delai, self._nettoyer_progression)
+        if self.progression_locale is None:
+            QTimer.singleShot(0, self._nettoyer_progression)
+            return
+
+        # Local : on laisse 100 % visible un instant, ou l'avion atterrir, puis on
+        # remet le bouton.
+        self.progression_locale.fini.connect(self._nettoyer_progression)
+        self.progression_locale.terminer(
+            texte=self.fonction_traduction("animation_immersive_fin")
+        )
 
     def _terminer_processus_creation(self) -> None:
         """Nettoie le processus lorsque le calcul est terminé."""

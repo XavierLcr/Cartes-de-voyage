@@ -1376,7 +1376,7 @@ class PaysageForet:
             touffe(i * h * 0.011, y_rail + h * 0.004, h * rng.uniform(0.012, 0.030))
 
         # Sous le ballast : feuilles mortes et herbes mêlées
-        y_debut = y_rail + min(80.0, h * 0.27)
+        y_debut = y_rail + h * 0.07
         if y_debut >= h:
             return
         surface = periode * (h - y_debut) / (h * h)

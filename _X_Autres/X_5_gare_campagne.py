@@ -16,6 +16,7 @@ sys.path.append(os.getcwd())
 
 from PyQt6.QtCore import (
     QElapsedTimer,
+    QPointF,
     QRectF,
     Qt,
     QTimer,
@@ -23,6 +24,7 @@ from PyQt6.QtCore import (
 from PyQt6.QtGui import (
     QColor,
     QPainter,
+    QPixmap,
 )
 from PyQt6.QtWidgets import (
     QApplication,
@@ -91,6 +93,10 @@ class VisualisationGareCampagne(QWidget):
         self.animation_active = True
         self.vitesse = 110.0
         self.distance_parcourue = 0.0
+
+        # Voie déjà peinte, pour la taille `_cle_voie`
+        self._image_voie = None
+        self._cle_voie = None
 
         self.horloge = QElapsedTimer()
         self.horloge.start()
@@ -281,11 +287,37 @@ class VisualisationGareCampagne(QWidget):
 
         circonference = 2 * math.pi * rayon
 
-        return (self.distance_parcourue / circonference) % 1.0
+        return self.distance_parcourue / circonference
 
     # --------------------------------------------------------------------------
     # Dessin
     # --------------------------------------------------------------------------
+
+    def _peindre_rails(self, painter: QPainter, rect_rails: QRectF) -> None:
+        """Peint la voie une seule fois par taille, puis la fait glisser."""
+        ratio = self.devicePixelRatioF()
+        periode = self.rails.periode
+        cle = (rect_rails, ratio)
+
+        if self._cle_voie != cle:
+            zone = QRectF(0.0, 0.0, rect_rails.width() + periode, rect_rails.height())
+
+            self._image_voie = QPixmap(
+                math.ceil(zone.width() * ratio), math.ceil(zone.height() * ratio)
+            )
+            self._image_voie.setDevicePixelRatio(ratio)
+            self._image_voie.fill(Qt.GlobalColor.transparent)
+
+            painter_voie = QPainter(self._image_voie)
+            self.rails.peindre(painter_voie, zone, decalage=0.0)
+            painter_voie.end()
+
+            self._cle_voie = cle
+
+        painter.drawPixmap(
+            rect_rails.topLeft() - QPointF(self.distance_parcourue % periode, 0.0),
+            self._image_voie,
+        )
 
     def paintEvent(self, event) -> None:
         painter = QPainter(self)
@@ -325,17 +357,7 @@ class VisualisationGareCampagne(QWidget):
         # Rails
         # ------------------------------------------------------------------
 
-        decalage_rails = (
-            self.distance_parcourue
-            if self.animation_active
-            else self.distance_parcourue
-        )
-
-        self.rails.peindre(
-            painter,
-            rect_rails,
-            decalage=decalage_rails,
-        )
+        self._peindre_rails(painter, rect_rails)
 
         # ------------------------------------------------------------------
         # Train

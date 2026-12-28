@@ -297,6 +297,7 @@ class ScrollAreaGare(QScrollArea):
         """Ramène le train à quai."""
         self._minuterie_train.stop()
         self.decor.distance_train = 0.0
+        self.decor.avance_train = 0.0
 
     def _avancer_train(self) -> None:
         """Avance le train selon le temps réellement écoulé."""
@@ -306,7 +307,8 @@ class ScrollAreaGare(QScrollArea):
         self._vitesse_train = min(
             self.VITESSE_TRAIN, self._vitesse_train + self.ACCELERATION_TRAIN * duree
         )
-        self.decor.distance_train += self._vitesse_train * duree
+        self.decor.avance_train = self._vitesse_train * duree
+        self.decor.distance_train += self.decor.avance_train
 
         # Seule la bande où roule le train est redessinée.
         rect = QRectF(self.viewport().rect())

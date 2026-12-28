@@ -1349,7 +1349,7 @@ class PaysageMontagneEnneigee:
             )
 
         # Sous le ballast
-        y_debut = y_rail + min(80.0, h * 0.27)
+        y_debut = y_rail + h * 0.07
         if y_debut >= h:
             return
 

@@ -125,6 +125,7 @@ class DecorGare:
         self.train = TrainRegional()
         self.rails = Rails(espacement_traverses=30.0)
         self.distance_train = 0.0
+        self.avance_train = 0.0  # distance parcourue depuis l'image précédente
 
         self._fond: QPixmap | None = None
         self._clef_fond = None
@@ -140,6 +141,7 @@ class DecorGare:
         """Assombrit la gare et allume les fenêtres du train."""
         self.nuit = nuit
         self.train.definir_fenetres_wagon([nuit] * self.train.wagon.nb_fenetres)
+        self.train.definir_cabine_allumee(nuit)
 
     def invalider(self) -> None:
         """Force la reconstruction des éléments immobiles."""
@@ -596,7 +598,8 @@ class DecorGare:
             self.train.peindre(
                 painter,
                 train,
-                phase_roues=(self.distance_train / circonference) % 1.0,
+                phase_roues=self.distance_train / circonference,
+                tours_par_image=self.avance_train / circonference,
             )
             painter.restore()
 

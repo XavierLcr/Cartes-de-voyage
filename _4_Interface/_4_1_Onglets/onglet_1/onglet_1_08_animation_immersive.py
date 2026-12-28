@@ -235,7 +235,12 @@ class AnimationTrainPublication(QWidget):
     # Débord autour d'une gare : elle entre et sort entièrement hors de l'écran.
     MARGE_GARE = 20.0
 
-    ESPACEMENT_TRAVERSES = 46.0
+    # Dimensions de référence, mises à la même échelle que le train
+    HAUTEUR_TRAIN = 140.0
+    HAUTEUR_VOIE = 82.0
+    ESPACEMENT_TRAVERSES = 45.0
+
+    INTERVALLE_IMAGES = 16  # en millisecondes
 
     def __init__(
         self,
@@ -338,7 +343,7 @@ class AnimationTrainPublication(QWidget):
 
         self._timer = QTimer(self)
         self._timer.setTimerType(Qt.TimerType.PreciseTimer)
-        self._timer.setInterval(16)
+        self._timer.setInterval(self.INTERVALLE_IMAGES)
         self._timer.timeout.connect(self._actualiser_animation)
 
         if anime:
@@ -678,6 +683,14 @@ class AnimationTrainPublication(QWidget):
 
         return QRectF(0.0, 0.0, self.width(), self.height())
 
+    def _echelle_train(self) -> float:
+        """Agrandissement du train et de la voie."""
+
+        return min(
+            self.width() * 0.62 / self.train.largeur_recommandee(),
+            self.height() * 0.62 / self.HAUTEUR_TRAIN,
+        )
+
     def _rect_rails(self) -> QRectF:
         """Zone réservée à la voie ferrée."""
 
@@ -685,21 +698,15 @@ class AnimationTrainPublication(QWidget):
             0.0,
             self.height() * 0.68,
             self.width(),
-            max(58.0, min(92.0, self.height() * 0.32)),
+            min(self.HAUTEUR_VOIE * self._echelle_train(), self.height() * 0.32),
         )
 
     def _rect_train(self) -> QRectF:
         """Positionne le train sur les rails."""
 
-        largeur_ref = self.train.largeur_recommandee()
-        hauteur_ref = 140.0
-
-        echelle = min(
-            self.width() * 0.62 / largeur_ref,
-            self.height() * 0.62 / hauteur_ref,
-        )
-        largeur = largeur_ref * echelle
-        hauteur = hauteur_ref * echelle
+        echelle = self._echelle_train()
+        largeur = self.train.largeur_recommandee() * echelle
+        hauteur = self.HAUTEUR_TRAIN * echelle
 
         y_rail = self.rails.y_roulement(self._rect_rails())
 
@@ -843,20 +850,21 @@ class AnimationTrainPublication(QWidget):
             painter.restore()
 
     def _peindre_rails(self, painter: QPainter) -> None:
-        """Dessine la voie ferrée, qui se répète à chaque traverse."""
+        """Dessine la voie ferrée, dont le motif se répète."""
 
-        pas = self._au_pixel(self.ESPACEMENT_TRAVERSES)
-        self.rails.espacement_traverses = pas
+        self.rails.espacement_traverses = self._au_pixel(
+            self.ESPACEMENT_TRAVERSES * self._echelle_train()
+        )
+        periode = self.rails.periode
 
-        # Un débord de chaque côté cache les extrémités arrondies des rails.
-        zone = self._rect_rails().adjusted(-10.0, 0.0, pas + 10.0, 0.0)
+        zone = self._rect_rails().adjusted(0.0, 0.0, periode, 0.0)
 
         self._peindre_couche(
             painter,
             nom="rails",
             cle=(),
             zone=zone,
-            x=-(self._au_pixel(self.distance_parcourue) % pas),
+            x=-(self._au_pixel(self.distance_parcourue) % periode),
             dessin=lambda p: self.rails.peindre(p, zone, decalage=0.0),
         )
 
@@ -903,11 +911,13 @@ class AnimationTrainPublication(QWidget):
             dessin=dessin,
         )
 
-    def _phase_roues(self, rect_train: QRectF) -> float:
-        """Rotation des roues, déduite de la distance parcourue."""
+    def _rotation_roues(self, rect_train: QRectF) -> tuple[float, float]:
+        """Tours de roue depuis le départ, et tours entre deux images."""
 
-        circonference = 2 * math.pi * rect_train.height() * 0.11
-        return (self.distance_parcourue / max(1.0, circonference)) % 1.0
+        circonference = max(1.0, 2 * math.pi * rect_train.height() * 0.11)
+        avance = self.vitesse_courante * self.INTERVALLE_IMAGES / 1000
+
+        return self.distance_parcourue / circonference, avance / circonference
 
     def resizeEvent(self, event) -> None:
 
@@ -936,6 +946,8 @@ class AnimationTrainPublication(QWidget):
         if gare_presente and gare_sur_rails:
             self._peindre_gare(painter, y_rail, avant=False)
 
+        phase_roues, tours_par_image = self._rotation_roues(rect_train)
+        self.train.peindre_roues(painter, rect_train, phase_roues, tours_par_image)
         self._peindre_couche(
             painter,
             nom="caisse du train",
@@ -944,9 +956,7 @@ class AnimationTrainPublication(QWidget):
             x=0.0,
             dessin=lambda p: self.train.peindre_caisse(p, rect_train),
         )
-        self.train.peindre_roues(
-            painter, rect_train, phase_roues=self._phase_roues(rect_train)
-        )
+        self.train.peindre_bielles(painter, rect_train, phase_roues)
 
         if gare_presente:
             self._peindre_gare(painter, y_rail, avant=True)

@@ -1696,7 +1696,7 @@ class PaysageMaritime:
             )
 
         # Sous le ballast
-        y_debut = y_rail + min(80.0, h * 0.27)
+        y_debut = y_rail + h * 0.07
         if y_debut < h:
             for _ in range(round(periode * (h - y_debut) / (h * h) * 190)):
                 x, y = rng.uniform(0.0, periode), rng.uniform(y_debut, h * 1.01)

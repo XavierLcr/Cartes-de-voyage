@@ -1387,7 +1387,7 @@ class PaysageCampagne:
             touffe(i * h * 0.0085, y_rail + h * 0.004, h * rng.uniform(0.014, 0.036))
 
         # Bas de l'image, sous le ballast
-        y_debut = y_rail + min(80.0, h * 0.27)
+        y_debut = y_rail + h * 0.07
         rangs = max(0, math.ceil((h - y_debut) / (h * 0.016)))
         for rang in range(rangs):
             y = y_debut + (rang + 1) * h * 0.016

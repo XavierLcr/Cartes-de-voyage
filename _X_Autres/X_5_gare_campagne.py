@@ -33,7 +33,6 @@ from PyQt6.QtWidgets import (
     QLabel,
     QLineEdit,
     QMainWindow,
-    QPushButton,
     QSlider,
     QSpinBox,
     QVBoxLayout,
@@ -45,6 +44,7 @@ from _4_Interface._4_3_Dessins._4_3_4_Transports._4_3_4_4_vieux_train import (
 )
 from _4_Interface._4_3_Dessins._4_3_4_Transports._4_3_4_5_rails import Rails
 from _4_Interface._4_3_Dessins._4_3_5_Gares._4_3_5_1_gare_campagne import GareCampagne
+
 
 # 1 -- Widget de visualisation -------------------------------------------------
 
@@ -94,9 +94,8 @@ class VisualisationGareCampagne(QWidget):
         self.vitesse = 110.0
         self.distance_parcourue = 0.0
 
-        # Voie déjà peinte, pour la taille `_cle_voie`
-        self._image_voie = None
-        self._cle_voie = None
+        # Éléments fixes déjà peints : nom -> (clé, image)
+        self._images = {}
 
         self.horloge = QElapsedTimer()
         self.horloge.start()
@@ -226,15 +225,13 @@ class VisualisationGareCampagne(QWidget):
     def _rect_gare(
         self,
         rect_scene: QRectF,
+        rect_train: QRectF,
     ) -> QRectF:
-        """Zone utilisée par la petite gare."""
-        largeur = min(
-            rect_scene.width() * 0.58,
-            rect_scene.height() * 1.85,
-        )
+        """Zone de la gare, centrée sur le train comme dans l'animation."""
+        largeur = rect_train.width() * 0.88 / 0.62
 
         return QRectF(
-            rect_scene.right() - largeur - rect_scene.width() * 0.025,
+            rect_train.center().x() - largeur / 2,
             rect_scene.top(),
             largeur,
             rect_scene.height(),
@@ -248,7 +245,7 @@ class VisualisationGareCampagne(QWidget):
         largeur_ref = self.train.largeur_recommandee()
         hauteur_ref = 140.0
 
-        largeur_max = self.width() * 0.60
+        largeur_max = self.width() * 0.62
         hauteur_max = self.height() * 0.53
 
         echelle = min(
@@ -266,7 +263,7 @@ class VisualisationGareCampagne(QWidget):
         haut_train = bas_train - hauteur
 
         # Train volontairement un peu décalé vers la gauche.
-        centre_x = self.width() * 0.39
+        centre_x = self.width() * 0.44
 
         return QRectF(
             centre_x - largeur / 2,
@@ -293,30 +290,37 @@ class VisualisationGareCampagne(QWidget):
     # Dessin
     # --------------------------------------------------------------------------
 
-    def _peindre_rails(self, painter: QPainter, rect_rails: QRectF) -> None:
-        """Peint la voie une seule fois par taille, puis la fait glisser."""
+    def _image(self, nom: str, cle: tuple, zone: QRectF, dessin) -> QPixmap:
+        """Peint `zone` sur une image, gardée tant que `cle` ne change pas."""
         ratio = self.devicePixelRatioF()
-        periode = self.rails.periode
-        cle = (rect_rails, ratio)
+        cle = (*cle, zone, ratio)
 
-        if self._cle_voie != cle:
-            zone = QRectF(0.0, 0.0, rect_rails.width() + periode, rect_rails.height())
-
-            self._image_voie = QPixmap(
+        if self._images.get(nom, (None,))[0] != cle:
+            image = QPixmap(
                 math.ceil(zone.width() * ratio), math.ceil(zone.height() * ratio)
             )
-            self._image_voie.setDevicePixelRatio(ratio)
-            self._image_voie.fill(Qt.GlobalColor.transparent)
+            image.setDevicePixelRatio(ratio)
+            image.fill(Qt.GlobalColor.transparent)
 
-            painter_voie = QPainter(self._image_voie)
-            self.rails.peindre(painter_voie, zone, decalage=0.0)
-            painter_voie.end()
+            painter_image = QPainter(image)
+            painter_image.translate(-zone.topLeft())
+            dessin(painter_image)
+            painter_image.end()
 
-            self._cle_voie = cle
+            self._images[nom] = (cle, image)
 
+        return self._images[nom][1]
+
+    def _peindre_rails(self, painter: QPainter, rect_rails: QRectF) -> None:
+        """Pose la voie, qui glisse sous le train."""
+        periode = self.rails.periode
+        zone = rect_rails.adjusted(0.0, 0.0, periode, 0.0)
+
+        image = self._image(
+            "voie", (), zone, lambda p: self.rails.peindre(p, zone, decalage=0.0)
+        )
         painter.drawPixmap(
-            rect_rails.topLeft() - QPointF(self.distance_parcourue % periode, 0.0),
-            self._image_voie,
+            zone.topLeft() - QPointF(self.distance_parcourue % periode, 0.0), image
         )
 
     def paintEvent(self, event) -> None:
@@ -335,8 +339,8 @@ class VisualisationGareCampagne(QWidget):
 
         rect_scene = self._rect_scene()
         rect_rails = self._rect_rails()
-        rect_gare = self._rect_gare(rect_scene)
         rect_train = self._rect_train(rect_rails)
+        rect_gare = self._rect_gare(rect_scene, rect_train)
 
         y_rail = self.rails.y_roulement(rect_rails)
 
@@ -344,7 +348,17 @@ class VisualisationGareCampagne(QWidget):
         # Gare derrière le train
         # ------------------------------------------------------------------
 
-        self.gare.peindre_arriere(
+        gare = self.gare
+        zone_gare = rect_gare.adjusted(-20.0, 0.0, 20.0, 0.0)
+        decor = self._image(
+            "gare",
+            (gare.avec_maison, gare.maison_a_gauche, gare.lampadaire_allume),
+            zone_gare,
+            lambda p: gare.peindre_decor(p, rect_gare, y_rail),
+        )
+        painter.drawPixmap(zone_gare.topLeft(), decor)
+
+        gare.peindre_signaletique(
             painter=painter,
             rect=rect_gare,
             nom_pays=self.nom_pays,

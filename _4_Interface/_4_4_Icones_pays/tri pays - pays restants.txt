@@ -11,7 +11,6 @@
 16  :  Australia
 17  :  Austria
 18  :  Azad Kashmir
-20  :  Bahamas
 21  :  Bahrain
 22  :  Bangladesh
 23  :  Barbados
@@ -20,8 +19,6 @@
 26  :  Belize
 27  :  Benin
 28  :  Bermuda
-29  :  Bhutan
-30  :  Bolivia
 31  :  Bonaire, Sint Eustatius and Saba
 32  :  Bosnia and Herzegovina
 33  :  Botswana
@@ -41,7 +38,6 @@
 49  :  Chad
 50  :  Chile
 51  :  China
-52  :  Christmas Island
 53  :  Clipperton Island
 54  :  Cocos Islands
 55  :  Colombia
@@ -61,7 +57,6 @@
 191  :  Russia
 192  :  Rwanda
 193  :  Réunion
-194  :  Saint Helena, Ascension and Tris
 198  :  Saint Vincent and the Grenadines
 199  :  Saint-Barthélemy
 200  :  Saint-Martin

@@ -22,6 +22,7 @@ from PyQt6.QtGui import (
     QRadialGradient,
 )
 
+
 # 1 -- Fonction de création du dessin ------------------------------------------
 
 
@@ -296,7 +297,7 @@ def draw_faroe_islands_icon(painter: QPainter, centre: QPointF, taille: float):
         for x, y, rx in ((62, 40, 11), (79, 30, 8), (95, 41, 12), (47, 56, 10)):
             halo(x, y, rx, 2.4, rgba("#F2F4EE", 190))
 
-    # 1.4 -- Océan, Tindhólmur et barque --------------------------------------
+    # 1.4 -- Océan, Tindhólmur et barque ---------------------------------------
 
     def ocean():
         remplir(
@@ -679,31 +680,36 @@ def draw_faroe_islands_icon(painter: QPainter, centre: QPointF, taille: float):
         painter.restore()
         painter.restore()
 
-    # 1.8 -- Drapeau féroïen (Merkið) ------------------------------------------
+    # 1.8 -- Drapeaux féroïen (Merkið) et danois -------------------------------
 
-    def drapeau():
+    def encadrer(x, y, l, h, motif):
+        """Drapeau dans un cartouche arrondi, comme sur les autres pays."""
         painter.save()
-        painter.translate(4, 4)
-        ombre = QPainterPath()
-        ombre.addRoundedRect(QRectF(0.8, 1.0, 22.5, 15.4), 1.45, 1.45)
-        remplir(ombre, rgba("#10243F", 120))
+        painter.translate(x, y)
         fond = QPainterPath()
-        fond.addRoundedRect(QRectF(0, 0, 22.5, 15.4), 1.35, 1.35)
-        painter.save()
+        fond.addRoundedRect(QRectF(0, 0, l, h), 1.3, 1.3)
+        painter.strokePath(fond, QPen(QColor("#FFF1D6"), 1.5))
         painter.setClipPath(fond, Qt.ClipOperation.IntersectClip)
-        painter.fillRect(QRectF(0, 0, 22.5, 15.4), QColor("#FFFFFF"))
-        # Grille officielle 22 × 16 : croix bleue (4) puis croix rouge (2).
-        u, v = 22.5 / 22, 15.4 / 16
-        for couleur, debut_u, largeur in (("#005EB9", 6, 4), ("#EF303E", 7, 2)):
-            painter.fillRect(QRectF(debut_u * u, 0, largeur * u, 15.4), QColor(couleur))
-            painter.fillRect(QRectF(0, debut_u * v, 22.5, largeur * v), QColor(couleur))
-        # La bordure bleue ne doit pas couper la croix rouge au croisement.
-        painter.fillRect(QRectF(7 * u, 0, 2 * u, 15.4), QColor("#EF303E"))
+        motif(l, h)
         painter.restore()
-        trait(fond, "#F7F0E3", 0.8)
-        trait(fond, "#BDA77F", 0.25)
-        ligne(1.2, 15.9, 21.3, 15.9, "#D1B77F", 0.42)
-        painter.restore()
+
+    def bandeau(x, y, l, h, couleur):
+        painter.fillRect(QRectF(x, y, l, h), QColor(couleur))
+
+    def danemark(l, h):
+        """Dannebrog."""
+        bandeau(0, 0, l, h, "#C8102E")
+        bandeau(12 * h / 28, 0, 4 * h / 28, h, "#FFFFFF")
+        bandeau(0, 12 * h / 28, l, 4 * h / 28, "#FFFFFF")
+
+    def feroe(l, h):
+        """Merkið, sur sa grille officielle de 22 × 16."""
+        u, v = l / 22, h / 16
+        bandeau(0, 0, l, h, "#FFFFFF")
+        for couleur, debut, largeur in (("#005EB9", 6, 4), ("#EF303E", 7, 2)):
+            bandeau(debut * u, 0, largeur * u, h, couleur)
+            bandeau(0, debut * v, l, largeur * v, couleur)
+        bandeau(7 * u, 0, 2 * u, h, "#EF303E")
 
     # 1.9 -- Composition générale ----------------------------------------------
 
@@ -730,6 +736,7 @@ def draw_faroe_islands_icon(painter: QPainter, centre: QPointF, taille: float):
         macareux(8, 1.35)
         macareux(19.5, 1.15, -1)
         macareux(30, 0.95)
-        drapeau()
+        encadrer(3, 3, 14.3, 10.4, feroe)
+        encadrer(19.9, 3, 13.74, 10.4, danemark)
     finally:
         painter.restore()

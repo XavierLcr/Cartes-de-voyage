@@ -22,6 +22,7 @@ from PyQt6.QtGui import (
     QTransform,
 )
 
+
 # 1 -- Fonction de création du dessin ------------------------------------------
 
 
@@ -36,7 +37,7 @@ def draw_french_polynesia_icon(
     Le mont Otemanu de Bora Bora domine le lagon et son motu. Fares sur
     pilotis, pirogue à balancier (va'a) et son rameur, raie manta, poissons,
     coraux, tiki de pierre, perle de Tahiti, cocotiers, tiaré et hibiscus,
-    pailles-en-queue et drapeau (optionnel).
+    pailles-en-queue et drapeaux (optionnels).
     La densité des détails suit la taille demandée.
     avec_ciel=False conserve la transparence du ciel.
     """
@@ -1116,40 +1117,34 @@ def draw_french_polynesia_icon(
         tiare(75.5, 97, 2.7, -12)
         tiare(13, 98, 2.6, 20)
 
-    # 1.10 -- Drapeau ----------------------------------------------------------
+    # 1.10 -- Drapeaux ---------------------------------------------------------
 
-    def drapeau():
-        x0, y0, larg, haut = 8.0, 6.0, 23.0, 15.4
+    def encadrer(x, y, l, h, motif):
+        """Drapeau dans un cartouche arrondi, comme sur les autres pays."""
+        painter.save()
+        painter.translate(x, y)
+        fond = QPainterPath()
+        fond.addRoundedRect(QRectF(0, 0, l, h), 1.3, 1.3)
+        painter.strokePath(fond, QPen(QColor("#FFF1D6"), 1.5))
+        painter.setClipPath(fond, Qt.ClipOperation.IntersectClip)
+        motif(l, h)
+        painter.restore()
 
-        def onde(t):
-            return math.sin(t * math.pi * 2.2) * 1.15 * t
+    def bandeau(x, y, l, h, couleur):
+        painter.fillRect(QRectF(x, y, l, h), QColor(couleur))
 
-        def bande(v1, v2):
-            pts = [i / 20 for i in range(21)]
-            return poly(
-                *[(x0 + t * larg, y0 + v1 * haut + onde(t)) for t in pts],
-                *[(x0 + t * larg, y0 + v2 * haut + onde(t)) for t in reversed(pts)]
-            )
+    def france(l, h):
+        """Drapeau français."""
+        for i, c in enumerate(("#002654", "#FFFFFF", "#CE1126")):
+            bandeau(i * l / 3, 0, l / 3 + 0.05, h, c)
 
-        ligne(x0 - 0.5, y0 - 1.5, x0 - 0.5, 61, "#5E4024", 0.9)
-        ligne(x0 - 0.7, y0 - 1.5, x0 - 0.7, 61, "#D9B87C", 0.3)
-        disque(x0 - 0.5, y0 - 2.1, 0.95, "#E3B53B")
-        remplir(bande(0, 0.25), "#CE1126")
-        remplir(bande(0.25, 0.75), "#FFFFFF")
-        remplir(bande(0.75, 1), "#CE1126")
-        embleme(x0 + larg / 2, y0 + haut / 2 + onde(0.5), 4.7)
-        plis = QLinearGradient(x0, 0, x0 + larg, 0)
-        for t, c in (
-            (0, rgba("#000000", 0)),
-            (0.22, rgba("#FFFFFF", 55)),
-            (0.45, rgba("#000000", 40)),
-            (0.68, rgba("#000000", 0)),
-            (0.82, rgba("#FFFFFF", 45)),
-            (1, rgba("#000000", 50)),
-        ):
-            plis.setColorAt(t, c)
-        remplir(bande(0, 1), plis)
-        trait(bande(0, 1), rgba("#3A0A0A", 150), 0.25)
+    def polynesie(l, h):
+        """Bandes rouges et blanche, emblème à la pirogue double."""
+        bandeau(0, 0, l, h, "#FFFFFF")
+        for y in (0, 0.75 * h):
+            bandeau(0, y, l, h / 4, "#CE1126")
+        painter.scale(h / 15.4, h / 15.4)
+        embleme(7.7 * l / h, 7.7, 4.7)
 
     def embleme(x, y, r):
         """Soleil, mer en vagues et pirogue double aux cinq personnages."""
@@ -1206,8 +1201,6 @@ def draw_french_polynesia_icon(
 
         if avec_ciel:
             ciel()
-        if avec_drapeau:
-            drapeau()
         reliefs_lointains()
         montagne()
         lagon()
@@ -1237,5 +1230,8 @@ def draw_french_polynesia_icon(
             paille_en_queue(65, 13, 0.95, -10)
             paille_en_queue(74.5, 27, 0.6, 6)
             paille_en_queue(32, 24, 0.55, -4)
+        if avec_drapeau:
+            encadrer(3, 3, 15.6, 10.4, polynesie)
+            encadrer(21.2, 3, 15.6, 10.4, france)
     finally:
         painter.restore()

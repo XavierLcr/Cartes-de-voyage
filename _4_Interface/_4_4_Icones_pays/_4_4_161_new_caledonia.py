@@ -1265,10 +1265,10 @@ def draw_new_caledonia_icon(painter: QPainter, centre: QPointF, taille: float):
 
     def drapeaux():
         l, h = 15.6, 10.4
-        with cadre_drapeau(l, h):
-            for i, c in enumerate(("#002654", "#FFFFFF", "#ED2939")):
-                painter.fillRect(QRectF(i * l / 3, 0, l / 3 + 0.1, h), QColor(c))
         with cadre_drapeau(l, h, 21.2):
+            for i, c in enumerate(("#002654", "#FFFFFF", "#CE1126")):
+                painter.fillRect(QRectF(i * l / 3, 0, l / 3 + 0.1, h), QColor(c))
+        with cadre_drapeau(l, h):
             for i, c in enumerate(("#0035AD", "#ED4135", "#009543")):
                 painter.fillRect(QRectF(0, i * h / 3, l, h / 3 + 0.05), QColor(c))
             k = h / 450

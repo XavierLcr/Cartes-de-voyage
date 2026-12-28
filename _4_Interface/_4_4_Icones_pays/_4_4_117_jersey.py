@@ -704,20 +704,6 @@ def draw_jersey_icon(painter: QPainter, centre: QPointF, taille: float):
             ),
             "#4E3650",
         )
-        # Mât et pavillon de l'île
-        ligne(26.8, 20.6, 26.8, 11.0, "#F6F4F0", 0.36)
-        voile = trace(
-            (26.9, 11.2),
-            (29.2, 10.4, 31.0, 11.4),
-            (32.8, 12.2, 34.4, 11.4),
-            (34.4, 15.6),
-            (32.8, 16.4, 31.0, 15.6),
-            (29.2, 14.8, 26.9, 15.6),
-        )
-        remplir(voile, "#FFFFFF")
-        with decoupe(voile):
-            ligne(26.9, 11.0, 34.6, 16.0, "#CF142B", 0.66)
-            ligne(26.9, 15.8, 34.6, 11.2, "#CF142B", 0.66)
 
     def gorey():
         """Quai de Gorey : maisons pastel alignées au pied du château."""
@@ -1339,7 +1325,8 @@ def draw_jersey_icon(painter: QPainter, centre: QPointF, taille: float):
 
     def drapeau():
         l, h = 20.0, 12.0
-        with cadre_drapeau(l, h):
+        with cadre_drapeau(17.33, 10.4):
+            painter.scale(10.4 / h, 10.4 / h)
             painter.fillRect(QRectF(0, 0, l, h), QColor("#FFFFFF"))
             ligne(-l * 0.1, -h * 0.1, l * 1.1, h * 1.1, "#CF142B", l / 15)
             ligne(-l * 0.1, h * 1.1, l * 1.1, -h * 0.1, "#CF142B", l / 15)
@@ -1396,6 +1383,47 @@ def draw_jersey_icon(painter: QPainter, centre: QPointF, taille: float):
                 for px, yy in ((-1.0, -0.95), (0, -1.15), (1.0, -0.95)):
                     ovale(px, yy, 0.17, 0.17, "#FFC72C")
 
+    def union_jack(l, h, bleu="#012169", rouge="#C8102E"):
+        """Drapeau britannique dans le rectangle (0, 0, l, h)."""
+
+        def barre(x1, y1, x2, y2, couleur, epaisseur):
+            p = QPainterPath(QPointF(x1, y1))
+            p.lineTo(x2, y2)
+            plat, droit = Qt.PenCapStyle.FlatCap, Qt.PenStyle.SolidLine
+            painter.strokePath(p, QPen(QColor(couleur), epaisseur, droit, plat))
+
+        painter.save()
+        painter.setClipRect(QRectF(0, 0, l, h), Qt.ClipOperation.IntersectClip)
+        painter.fillRect(QRectF(0, 0, l, h), QColor(bleu))
+        for y1, y2 in ((0, h), (h, 0)):
+            barre(0, y1, l, y2, "#FFFFFF", h * 0.2)
+        triangles = QPainterPath()
+        for a, b in (
+            ((0, 0), (0, h / 2)),
+            ((l / 2, 0), (l, 0)),
+            ((l, h), (l, h / 2)),
+            ((l / 2, h), (0, h)),
+        ):
+            triangles.moveTo(l / 2, h / 2)
+            triangles.lineTo(*a)
+            triangles.lineTo(*b)
+            triangles.closeSubpath()
+        painter.save()
+        painter.setClipPath(triangles, Qt.ClipOperation.IntersectClip)
+        for y1, y2 in ((0, h), (h, 0)):
+            barre(0, y1, l, y2, rouge, h * 0.133)
+        painter.restore()
+        for couleur, e in (("#FFFFFF", h / 3), (rouge, h / 5)):
+            barre(l / 2, 0, l / 2, h, couleur, e)
+            barre(0, h / 2, l, h / 2, couleur, e)
+        painter.restore()
+
+    def drapeau_national():
+        """Drapeau de l'État dont dépend le territoire, à côté du sien."""
+        l, h = 20.8, 10.4
+        with cadre_drapeau(l, h, 22.93):
+            union_jack(l, h)
+
     # 1.7 -- Composition -------------------------------------------------------
 
     painter.save()
@@ -1442,5 +1470,6 @@ def draw_jersey_icon(painter: QPainter, centre: QPointF, taille: float):
         frise()
         assombrir_bords("#0E3A6E", 70)
         drapeau()
+        drapeau_national()
     finally:
         painter.restore()

@@ -22,6 +22,7 @@ from PyQt6.QtGui import (
     QRadialGradient,
 )
 
+
 # 1 -- Fonction de création du dessin ------------------------------------------
 
 
@@ -163,7 +164,7 @@ def draw_wallis_and_futuna_icon(
             )
             painter.restore()
 
-    # 1.2 -- Ciel et cumulus --------------------------------------------------
+    # 1.2 -- Ciel et cumulus ---------------------------------------------------
 
     def cumulus(cx, base, largeur, hauteur, graine):
         """Nuage à base plate, modelé par des touches claires et ombrées."""
@@ -796,47 +797,38 @@ def draw_wallis_and_futuna_icon(
                 trait(petale, rgba("#B9A39B", 110), 0.12)
                 painter.restore()
 
-    # 1.9 -- Drapeau local, sans mât -------------------------------------------
+    # 1.9 -- Drapeaux de Wallis-et-Futuna et de la France ----------------------
 
-    def drapeau():
-        l, h = 19.5, 13.0
-        rouge = "#CE1126"
+    def encadrer(x, y, l, h, motif):
+        """Drapeau dans un cartouche arrondi, comme sur les autres pays."""
         painter.save()
-        painter.translate(5, 5)
-        cadre = QPainterPath()
-        cadre.addRoundedRect(QRectF(0, 0, l, h), 0.7, 0.7)
-        for d, a in ((1.0, 30), (0.6, 45), (0.3, 60)):
-            ombre = QPainterPath()
-            ombre.addRoundedRect(QRectF(d * 0.6, d, l, h), 1.0, 1.0)
-            remplir(ombre, rgba("#000000", a))
-        painter.setClipPath(cadre, Qt.ClipOperation.IntersectClip)
-        painter.fillRect(QRectF(0, 0, l, h), QColor(rouge))
-
-        # Tricolore français au canton, liseré de blanc.
-        cl, ch = 8.4, 5.6
-        painter.fillRect(QRectF(0, 0, cl + 0.5, ch + 0.5), QColor("#FFFFFF"))
-        for i, couleur in enumerate(("#002654", "#FFFFFF", "#CE1126")):
-            painter.fillRect(QRectF(i * cl / 3, 0, cl / 3, ch), QColor(couleur))
-
-        # Quatre triangles blancs, pointes vers le centre.
-        cx, cy, d = l * 0.68, h * 0.55, h * 0.27
-        painter.fillRect(QRectF(cx - d, cy - d, 2 * d, 2 * d), QColor("#FFFFFF"))
-        for s in (-1, 1):
-            ligne(cx - d, cy - s * d, cx + d, cy + s * d, rouge, 0.75)
-
-        plis = degrade(
-            0,
-            0,
-            l,
-            2,
-            (0.0, rgba("#000000", 0)),
-            (0.3, rgba("#FFFFFF", 34)),
-            (0.52, rgba("#000000", 40)),
-            (0.75, rgba("#FFFFFF", 30)),
-            (1.0, rgba("#000000", 55)),
-        )
-        painter.fillRect(QRectF(0, 0, l, h), QBrush(plis))
+        painter.translate(x, y)
+        fond = QPainterPath()
+        fond.addRoundedRect(QRectF(0, 0, l, h), 1.3, 1.3)
+        painter.strokePath(fond, QPen(QColor("#FFF1D6"), 1.5))
+        painter.setClipPath(fond, Qt.ClipOperation.IntersectClip)
+        motif(l, h)
         painter.restore()
+
+    def bandeau(x, y, l, h, couleur):
+        painter.fillRect(QRectF(x, y, l, h), QColor(couleur))
+
+    def france(l, h):
+        """Drapeau français."""
+        for i, c in enumerate(("#002654", "#FFFFFF", "#CE1126")):
+            bandeau(i * l / 3, 0, l / 3 + 0.05, h, c)
+
+    def wallis(l, h):
+        """Drapeau d'Uvéa : tricolore au canton, quatre triangles blancs."""
+        rouge = "#CE1126"
+        bandeau(0, 0, l, h, rouge)
+        cl, ch = 0.43 * l, 0.43 * h
+        bandeau(0, 0, 0.46 * l, 0.47 * h, "#FFFFFF")
+        france(cl, ch)
+        cx, cy, d = 0.68 * l, 0.55 * h, 0.27 * h
+        bandeau(cx - d, cy - d, 2 * d, 2 * d, "#FFFFFF")
+        for s in (-1, 1):
+            ligne(cx - d, cy - s * d, cx + d, cy + s * d, rouge, 0.06 * h)
 
     # 1.10 -- Composition générale ---------------------------------------------
 
@@ -860,6 +852,7 @@ def draw_wallis_and_futuna_icon(
         tapa()
         tanoa()
         frangipaniers()
-        drapeau()
+        encadrer(3, 3, 15.6, 10.4, wallis)
+        encadrer(21.2, 3, 15.6, 10.4, france)
     finally:
         painter.restore()

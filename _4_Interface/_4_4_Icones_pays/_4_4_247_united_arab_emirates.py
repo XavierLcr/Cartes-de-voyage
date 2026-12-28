@@ -21,6 +21,7 @@ from PyQt6.QtGui import (
     QRadialGradient,
 )
 
+
 # 1 -- Fonction de création du dessin ------------------------------------------
 
 
@@ -117,6 +118,26 @@ def draw_united_arab_emirates_icon(painter: QPainter, centre: QPointF, taille: f
                 sy + long * s * math.sin(a) * 0.6 + long * s * 0.4,
             )
             courbe((sx, sy), ((sx + fin[0]) / 2, sy - 1.2 * s), fin, "#2A5A3A", 0.6 * s)
+
+    def encadrer(x, y, l, h, motif):
+        """Drapeau dans un cartouche arrondi, comme sur les autres pays."""
+        painter.save()
+        painter.translate(x, y)
+        fond = QPainterPath()
+        fond.addRoundedRect(QRectF(0, 0, l, h), 1.3, 1.3)
+        painter.strokePath(fond, QPen(QColor("#FFF1D6"), 1.5))
+        painter.setClipPath(fond, Qt.ClipOperation.IntersectClip)
+        motif(l, h)
+        painter.restore()
+
+    def bandeau(x, y, l, h, couleur):
+        painter.fillRect(QRectF(x, y, l, h), QColor(couleur))
+
+    def emirats(l, h):
+        """Couleurs panarabes."""
+        for i, c in enumerate(("#00843D", "#FFFFFF", "#000000")):
+            bandeau(0, i * h / 3, l, h / 3 + 0.05, c)
+        bandeau(0, 0, l / 4, h, "#C8102E")
 
     painter.save()
 
@@ -431,5 +452,7 @@ def draw_united_arab_emirates_icon(painter: QPainter, centre: QPointF, taille: f
                 (x, y), (x + hasard.uniform(3, 9), y), QColor(255, 255, 255, 110), 0.3
             )
 
+        # 1.9 -- Drapeau
+        encadrer(3, 3, 23, 11.5, emirats)
     finally:
         painter.restore()

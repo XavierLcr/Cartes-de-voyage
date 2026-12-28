@@ -1454,12 +1454,27 @@ def draw_aruba_icon(painter: QPainter, centre: QPointF, taille: float):
 
     def drapeau():
         l, h = 21.0, 14.0
-        with cadre_drapeau(l, h):
+        with cadre_drapeau(15.6, 10.4):
+            painter.scale(10.4 / h, 10.4 / h)
             remplir(rect(0, 0, l, h), "#418FDE")
             for k in (12, 14):
                 remplir(rect(0, k * h / 18, l, h / 18), "#FBE122")
             remplir(etoile(3.1, 3.1, 2.7, 0.26, 4), "#FFFFFF")
             remplir(etoile(3.1, 3.1, 2.05, 0.26, 4), "#EF3340")
+
+    def bandeau(x, y, l, h, couleur):
+        painter.fillRect(QRectF(x, y, l, h), QColor(couleur))
+
+    def pays_bas(l, h):
+        """Drapeau des Pays-Bas."""
+        for i, c in enumerate(("#AE1C28", "#FFFFFF", "#21468B")):
+            bandeau(0, i * h / 3, l, h / 3 + 0.05, c)
+
+    def drapeau_national():
+        """Drapeau de l'État dont dépend le territoire, à côté du sien."""
+        l, h = 15.6, 10.4
+        with cadre_drapeau(l, h, 21.2):
+            pays_bas(l, h)
 
     # 1.9 -- Composition -------------------------------------------------------
 
@@ -1490,5 +1505,6 @@ def draw_aruba_icon(painter: QPainter, centre: QPointF, taille: float):
         frise()
         assombrir_bords("#0E2E6E", 70)
         drapeau()
+        drapeau_national()
     finally:
         painter.restore()

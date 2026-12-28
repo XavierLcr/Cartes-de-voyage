@@ -21,6 +21,7 @@ from PyQt6.QtGui import (
     QRadialGradient,
 )
 
+
 # 1 -- Fonction de création du dessin ------------------------------------------
 
 
@@ -189,6 +190,112 @@ def draw_turkmenistan_icon(painter: QPainter, centre: QPointF, taille: float):
             "#FFB04A",
         )
         halo(x, y - s, 6 * s, 3 * s, "#FF9A3A", 120)
+
+    def encadrer(x, y, l, h, motif):
+        """Drapeau dans un cartouche arrondi, comme sur les autres pays."""
+        painter.save()
+        painter.translate(x, y)
+        fond = QPainterPath()
+        fond.addRoundedRect(QRectF(0, 0, l, h), 1.3, 1.3)
+        painter.strokePath(fond, QPen(QColor("#FFF1D6"), 1.5))
+        painter.setClipPath(fond, Qt.ClipOperation.IntersectClip)
+        motif(l, h)
+        painter.restore()
+
+    def bandeau(x, y, l, h, couleur):
+        painter.fillRect(QRectF(x, y, l, h), QColor(couleur))
+
+    def aplat(couleur, *points):
+        p = QPainterPath(QPointF(*points[0]))
+        for point in points[1:]:
+            p.lineTo(*point)
+        p.closeSubpath()
+        painter.fillPath(p, QColor(couleur))
+
+    def releve(couleur, contours, k):
+        """Contours relevés sur le drapeau officiel, pour une hauteur de 100."""
+        p = QPainterPath()
+        p.setFillRule(Qt.FillRule.WindingFill)
+        for contour in contours.split(" / "):
+            points = [[float(v) * k for v in xy.split(",")] for xy in contour.split()]
+            p.moveTo(*points[0])
+            for point in points[1:]:
+                p.lineTo(*point)
+            p.closeSubpath()
+        painter.fillPath(p, QColor(couleur))
+
+    def turkmenistan(l, h):
+        """Bande de tapis aux cinq göls, croissant et cinq étoiles."""
+        lune = (
+            "74.6,11.2 77.3,12.8 79.2,14.7 81.5,19.2 81.8,24.1 80.1,28.9 76.6,32.7 "
+            "71.6,34.7 69,34.9 66.1,34.4 61.9,32.3 66.9,33 70.8,32.2 74.5,30.1 "
+            "77,27.1 78.6,23.3 78.7,18.7 77.3,14.5 / 67.5,12.8 68.9,13.8 70.2,12.8 "
+            "69.7,14.4 71.1,15.4 69.4,15.4 68.9,17 68.4,15.4 66.7,15.4 68.1,14.4 / "
+            "61.2,9.5 62.6,10.5 63.9,9.5 63.4,11.1 64.7,12.1 63.1,12.1 62.6,13.7 "
+            "62,12.1 60.4,12.1 61.7,11.1 / 63.9,15.9 63.4,17.5 64.7,18.5 63.1,18.5 "
+            "62.6,20.1 62,18.5 60.4,18.5 61.7,17.5 61.2,16 62.5,16.9 / 61.2,22.4 "
+            "62.5,23.3 63.9,22.4 63.4,23.9 64.7,24.9 63.1,24.9 62.6,26.5 62,24.9 "
+            "60.4,24.9 61.7,23.9 / 54.9,19.1 56.2,20 57.6,19.1 57.1,20.6 58.4,21.6 "
+            "56.8,21.6 56.2,23.3 55.7,21.6 54.1,21.6 55.4,20.6"
+        )
+        k = h / 100
+        bandeau(0, 0, l, h, "#00843D")
+        bandeau(18.0 * k, 0, 26.8 * k, h, "#D22630")
+
+        def gol(y, a, b, couleur):
+            """Octogone de tapis, de demi-axes a et b."""
+            x, a, b = 31.4 * k, a * k, b * k
+            points = (
+                (-0.45, -1),
+                (0.45, -1),
+                (1, -0.4),
+                (1, 0.4),
+                (0.45, 1),
+                (-0.45, 1),
+                (-1, 0.4),
+                (-1, -0.4),
+            )
+            aplat(couleur, *((x + i * a, y * k + j * b) for i, j in points))
+
+        for i, (c1, c2, c3) in enumerate(
+            (
+                ("#00843D", "#FFFFFF", "#D22630"),
+                ("#FFC72C", "#D22630", "#FFC72C"),
+                ("#00843D", "#FFC72C", "#D22630"),
+                ("#FFC72C", "#00843D", "#FFC72C"),
+                ("#00843D", "#FFFFFF", "#D22630"),
+            )
+        ):
+            y = 9.0 + 18.6 * i
+            for a, b, c in (
+                (11.6, 7.4, c1),
+                (10.2, 6.0, c2),
+                (6.0, 3.8, c3),
+                (2.6, 1.8, c2),
+            ):
+                gol(y, a, b, c)
+            for s in (-1, 1):
+                for t in (-1, 1):
+                    gol_x = (31.4 + 7.6 * s) * k
+                    bandeau(
+                        gol_x - 0.9 * k, (y + 2.6 * t - 0.9) * k, 1.8 * k, 1.8 * k, c3
+                    )
+            if i < 4:  # losanges d'or des lisières
+                for s in (-1, 1):
+                    x, yy = 31.4 + 13.4 * s, y + 9.3
+                    aplat(
+                        "#FFC72C",
+                        (x * k, (yy - 4.4) * k),
+                        ((x - 5 * s) * k, yy * k),
+                        (x * k, (yy + 4.4) * k),
+                    )
+                    aplat(
+                        "#D22630",
+                        (x * k, (yy - 2.4) * k),
+                        ((x - 2.8 * s) * k, yy * k),
+                        (x * k, (yy + 2.4) * k),
+                    )
+        releve("#FFFFFF", lune, k)
 
     painter.save()
 
@@ -527,5 +634,7 @@ def draw_turkmenistan_icon(painter: QPainter, centre: QPointF, taille: float):
             x, y = hasard.uniform(0, 100), hasard.uniform(90, 99)
             disque(x, y, hasard.uniform(0.6, 1.4), hasard.uniform(0.3, 0.6), "#0D0812")
 
+        # 1.10 -- Drapeau
+        encadrer(3, 3, 19.5, 13, turkmenistan)
     finally:
         painter.restore()

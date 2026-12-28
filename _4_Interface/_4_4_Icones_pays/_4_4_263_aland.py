@@ -1435,11 +1435,27 @@ def draw_aland_icon(painter: QPainter, centre: QPointF, taille: float):
     def drapeau():
         l, h = 20.0, 13.08
         u = l / 52
-        with cadre_drapeau(l, h):
+        with cadre_drapeau(15.9, 10.4):
+            painter.scale(10.4 / h, 10.4 / h)
             painter.fillRect(QRectF(0, 0, l, h), QColor("#0064AD"))
             for c, w in (("#FFD300", 10), ("#DA0E15", 4)):
                 painter.fillRect(QRectF((21 - w / 2) * u, 0, w * u, h), QColor(c))
                 painter.fillRect(QRectF(0, (17 - w / 2) * u, l, w * u), QColor(c))
+
+    def bandeau(x, y, l, h, couleur):
+        painter.fillRect(QRectF(x, y, l, h), QColor(couleur))
+
+    def finlande(l, h):
+        """Drapeau finlandais."""
+        bandeau(0, 0, l, h, "#FFFFFF")
+        bandeau(5 * h / 11, 0, 3 * h / 11, h, "#002F6C")
+        bandeau(0, 4 * h / 11, l, 3 * h / 11, "#002F6C")
+
+    def drapeau_national():
+        """Drapeau de l'État dont dépend le territoire, à côté du sien."""
+        l, h = 17.02, 10.4
+        with cadre_drapeau(l, h, 21.5):
+            finlande(l, h)
 
     # 1.10 -- Composition ------------------------------------------------------
 
@@ -1480,5 +1496,6 @@ def draw_aland_icon(painter: QPainter, centre: QPointF, taille: float):
         frise()
         assombrir_bords("#1E1A5E", 90)
         drapeau()
+        drapeau_national()
     finally:
         painter.restore()

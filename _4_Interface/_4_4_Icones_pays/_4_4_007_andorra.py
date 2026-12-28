@@ -22,6 +22,7 @@ from PyQt6.QtGui import (
     QTransform,
 )
 
+
 # 1 -- Fonction de création du dessin ------------------------------------------
 
 
@@ -349,40 +350,30 @@ def draw_andorra_icon(
 
     # 1.5 -- Drapeau -----------------------------------------------------------
 
+    def encadrer(x, y, l, h, motif):
+        """Drapeau dans un cartouche arrondi, comme sur les autres pays."""
+        painter.save()
+        painter.translate(x, y)
+        fond = QPainterPath()
+        fond.addRoundedRect(QRectF(0, 0, l, h), 1.3, 1.3)
+        painter.strokePath(fond, QPen(QColor("#FFF1D6"), 1.5))
+        painter.setClipPath(fond, Qt.ClipOperation.IntersectClip)
+        motif(l, h)
+        painter.restore()
+
+    def bandeau(x, y, l, h, couleur):
+        painter.fillRect(QRectF(x, y, l, h), QColor(couleur))
+
+    def andorre(l, h):
+        """Trois bandes, celle du milieu un peu plus large, et les armoiries."""
+        for x, w, c in ((0, 8, "#10069F"), (8, 9, "#FEDD00"), (17, 8, "#D50032")):
+            bandeau(x * l / 25, 0, w * l / 25 + 0.05, h, c)
+        painter.translate(l / 2, h / 2 - 0.4)
+        painter.scale(0.72, 0.72)
+        armoiries(0, 0)
+
     def drapeau():
-        x0, y0, larg, haut = 8.0, 8.0, 23.0, 16.1
-        b1, b2 = 8 / 25, 17 / 25  # bande centrale légèrement plus large
-
-        def onde(t):
-            return math.sin(t * math.pi * 2.2) * 1.2 * t
-
-        def bande(t1, t2):
-            pts = [t1 + (t2 - t1) * i / 16 for i in range(17)]
-            return poly(
-                *[(x0 + t * larg, y0 + onde(t)) for t in pts],
-                *[(x0 + t * larg, y0 + haut + onde(t)) for t in reversed(pts)]
-            )
-
-        ligne(x0 - 0.5, y0 - 1.5, x0 - 0.5, 62, "#6B5436", 0.9)
-        ligne(x0 - 0.7, y0 - 1.5, x0 - 0.7, 62, "#D9C08C", 0.3)
-        disque(x0 - 0.5, y0 - 2.2, 0.95, "#E3B53B")
-        entier = bande(0, 1)
-        remplir(bande(0, b1), "#10299B")
-        remplir(bande(b1, b2), "#FEDD00")
-        remplir(bande(b2, 1), "#D0103A")
-        armoiries(x0 + larg / 2, y0 + haut / 2 + onde(0.5))
-        plis = QLinearGradient(x0, 0, x0 + larg, 0)
-        for t, c in (
-            (0, rgba("#000000", 0)),
-            (0.22, rgba("#FFFFFF", 55)),
-            (0.45, rgba("#000000", 45)),
-            (0.68, rgba("#000000", 0)),
-            (0.82, rgba("#FFFFFF", 45)),
-            (1, rgba("#000000", 55)),
-        ):
-            plis.setColorAt(t, c)
-        remplir(entier, plis)
-        trait(entier, rgba("#3A2A10", 150), 0.25)
+        encadrer(3, 3, 20, 14, andorre)
 
     def armoiries(x, y):
         """Écu écartelé : Urgell, Foix, Catalogne et Béarn."""
@@ -895,7 +886,6 @@ def draw_andorra_icon(
         painter.setPen(Qt.PenStyle.NoPen)
 
         ciel()
-        # drapeau()
         sommets()
         versants()
         telecabine()
@@ -914,5 +904,6 @@ def draw_andorra_icon(
         isard(67, 91.5)
         fleurs()
         gypaete(55, 14)
+        drapeau()
     finally:
         painter.restore()

@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_4_Icones_pays                                                #
-# 4.4.XXX – Singapour                                                          #
+# 4.4.210 – Singapour                                                          #
 ################################################################################
 
 
@@ -20,6 +20,7 @@ from PyQt6.QtGui import (
     QPen,
     QRadialGradient,
 )
+
 
 # 1 -- Fonction de création du dessin ------------------------------------------
 
@@ -115,6 +116,51 @@ def draw_singapore_icon(painter: QPainter, centre: QPointF, taille: float):
             )
         disque(cx, cy, 0.8, 0.8, "#FFFFFF")
 
+    def encadrer(x, y, l, h, motif):
+        """Drapeau dans un cartouche arrondi, comme sur les autres pays."""
+        painter.save()
+        painter.translate(x, y)
+        fond = QPainterPath()
+        fond.addRoundedRect(QRectF(0, 0, l, h), 1.3, 1.3)
+        painter.strokePath(fond, QPen(QColor("#FFF1D6"), 1.5))
+        painter.setClipPath(fond, Qt.ClipOperation.IntersectClip)
+        motif(l, h)
+        painter.restore()
+
+    def bandeau(x, y, l, h, couleur):
+        painter.fillRect(QRectF(x, y, l, h), QColor(couleur))
+
+    def releve(couleur, contours, k):
+        """Contours relevés sur le drapeau officiel, pour une hauteur de 100."""
+        p = QPainterPath()
+        p.setFillRule(Qt.FillRule.WindingFill)
+        for contour in contours.split(" / "):
+            points = [[float(v) * k for v in xy.split(",")] for xy in contour.split()]
+            p.moveTo(*points[0])
+            for point in points[1:]:
+                p.lineTo(*point)
+            p.closeSubpath()
+        painter.fillPath(p, QColor(couleur))
+
+    def singapour(l, h):
+        """Croissant et cinq étoiles."""
+        lune = (
+            "30.7,6.6 35.6,7.1 32.6,8 29.5,9.8 25,14.2 23.1,17.5 22,20.9 21.7,27.5 "
+            "23.2,32.7 26.3,37.4 30.8,41 35.7,42.9 31.9,43.4 28.1,43 24.6,41.9 "
+            "21.3,40.1 18,37.3 16.1,34.7 14.4,31.3 13.5,27.7 13.3,24 13.9,20.3 "
+            "15.6,16.1 17.5,13.3 20,10.8 22.7,8.9 27.2,7.1 / 51.7,17 52.8,20.3 "
+            "56.2,20.3 53.4,22.3 54.5,25.5 51.8,23.5 49,25.5 50,22.3 47.3,20.3 "
+            "50.7,20.3 / 31.7,17 32.7,20.3 36.1,20.3 33.4,22.3 34.4,25.5 31.7,23.5 "
+            "28.9,25.5 30,22.3 27.2,20.3 30.6,20.3 / 41.7,9.7 42.8,13 46.1,13 "
+            "43.4,15 44.5,18.2 41.8,16.2 39,18.2 40,15 37.3,13 40.6,13 / 47.9,28.8 "
+            "49,32.1 52.3,32.1 49.6,34 50.7,37.3 48,35.3 45.2,37.3 46.2,34.1 "
+            "43.5,32.1 46.8,32.1 / 35.5,28.8 36.6,32.1 39.9,32.1 37.2,34.1 38.3,37.3 "
+            "35.4,35.3 32.7,37.3 33.8,34 31.1,32.1 34.4,32.1"
+        )
+        bandeau(0, 0, l, h / 2, "#ED2939")
+        bandeau(0, h / 2, l, h / 2, "#FFFFFF")
+        releve("#FFFFFF", lune, h / 100)
+
     painter.save()
 
     try:
@@ -150,9 +196,9 @@ def draw_singapore_icon(painter: QPainter, centre: QPointF, taille: float):
             disque(x + w * 0.4, y - 0.7, w * 0.3, 0.8, QColor(255, 190, 160, 110))
 
         # 1.2 -- Feux d'artifice
-        feu_artifice(21, 17, 10, "#FF6FA8")
-        feu_artifice(38, 9, 6.5, "#FFD34D", 12)
-        feu_artifice(10, 30, 5.5, "#5DE0F5", 12)
+        feu_artifice(34.5, 14, 8.4, "#FF6FA8")
+        feu_artifice(53, 9, 6.5, "#FFD34D", 12)
+        feu_artifice(11, 27, 5.5, "#5DE0F5", 12)
 
         # 1.3 -- Skyline lointaine
         immeubles = [
@@ -519,5 +565,7 @@ def draw_singapore_icon(painter: QPainter, centre: QPointF, taille: float):
         halo(44, 83.5, 7, "#FFE0A0", 190)
         disque(44, 83.5, 1.2, 1.2, "#FFF4C8")
 
+        # 1.8 -- Drapeau
+        encadrer(3, 3, 19.5, 13, singapour)
     finally:
         painter.restore()

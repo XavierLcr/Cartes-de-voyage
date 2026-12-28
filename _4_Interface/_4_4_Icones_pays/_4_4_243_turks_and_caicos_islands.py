@@ -21,6 +21,7 @@ from PyQt6.QtGui import (
     QRadialGradient,
 )
 
+
 # 1 -- Fonction de création du dessin ------------------------------------------
 
 
@@ -136,8 +137,8 @@ def draw_turks_and_caicos_islands_icon(
         disque(x, y + 1.4 * e, 8.0 * e, 1.0 * e, "#C3D9EA")
 
     nuages = (
-        (30, 11, 1.1),
-        (52, 21, 0.85),
+        (30, 21, 1.0),
+        (54, 23, 0.7),
         (8, 27, 0.65),
         (66, 32, 0.45),
         (96, 16, 0.8),
@@ -765,6 +766,109 @@ def draw_turks_and_caicos_islands_icon(
     for *_, points, _teinte, _rang in bassins:
         eaux.addPath(poly(points))
 
+    # 1.6 -- Drapeaux ----------------------------------------------------------
+
+    def encadrer(x, y, l, h, motif):
+        """Drapeau dans un cartouche arrondi, comme sur les autres pays."""
+        painter.save()
+        painter.translate(x, y)
+        fond = QPainterPath()
+        fond.addRoundedRect(QRectF(0, 0, l, h), 1.3, 1.3)
+        painter.strokePath(fond, QPen(QColor("#FFF1D6"), 1.5))
+        painter.setClipPath(fond, Qt.ClipOperation.IntersectClip)
+        motif(l, h)
+        painter.restore()
+
+    def bandeau(x, y, l, h, couleur):
+        painter.fillRect(QRectF(x, y, l, h), QColor(couleur))
+
+    def releve(couleur, contours, k):
+        """Contours relevés sur le drapeau officiel, pour une hauteur de 100."""
+        p = QPainterPath()
+        p.setFillRule(Qt.FillRule.WindingFill)
+        for contour in contours.split(" / "):
+            points = [[float(v) * k for v in xy.split(",")] for xy in contour.split()]
+            p.moveTo(*points[0])
+            for point in points[1:]:
+                p.lineTo(*point)
+            p.closeSubpath()
+        painter.fillPath(p, QColor(couleur))
+
+    def union_jack(l, h, bleu="#012169", rouge="#C8102E"):
+        """Drapeau britannique dans le rectangle (0, 0, l, h)."""
+
+        def barre(x1, y1, x2, y2, couleur, epaisseur):
+            p = QPainterPath(QPointF(x1, y1))
+            p.lineTo(x2, y2)
+            plat, droit = Qt.PenCapStyle.FlatCap, Qt.PenStyle.SolidLine
+            painter.strokePath(p, QPen(QColor(couleur), epaisseur, droit, plat))
+
+        painter.save()
+        painter.setClipRect(QRectF(0, 0, l, h), Qt.ClipOperation.IntersectClip)
+        painter.fillRect(QRectF(0, 0, l, h), QColor(bleu))
+        for y1, y2 in ((0, h), (h, 0)):
+            barre(0, y1, l, y2, "#FFFFFF", h * 0.2)
+        triangles = QPainterPath()
+        for a, b in (
+            ((0, 0), (0, h / 2)),
+            ((l / 2, 0), (l, 0)),
+            ((l, h), (l, h / 2)),
+            ((l / 2, h), (0, h)),
+        ):
+            triangles.moveTo(l / 2, h / 2)
+            triangles.lineTo(*a)
+            triangles.lineTo(*b)
+            triangles.closeSubpath()
+        painter.save()
+        painter.setClipPath(triangles, Qt.ClipOperation.IntersectClip)
+        for y1, y2 in ((0, h), (h, 0)):
+            barre(0, y1, l, y2, rouge, h * 0.133)
+        painter.restore()
+        for couleur, e in (("#FFFFFF", h / 3), (rouge, h / 5)):
+            barre(l / 2, 0, l / 2, h, couleur, e)
+            barre(0, h / 2, l, h / 2, couleur, e)
+        painter.restore()
+
+    def turques_et_caiques(l, h):
+        """Pavillon bleu : écu à la conque, à la langouste et au cactus."""
+        conque = (
+            "137.6,31.7 140.8,34.4 140.3,35.8 141.9,35.7 141.6,38 142.3,33.5 "
+            "143.1,32.5 144.1,33.2 146.5,37.3 147.1,41.3 144.8,45.3 143.3,45.7 "
+            "141.7,42.2 143.4,45.9 142,46.3 139.7,43.4 136.1,41.2 135.5,40.2 "
+            "137.7,37.3 135.5,37.2 138.8,35.9 137.5,35.8 138.3,34.9 137.1,35 "
+            "138.1,34.4 136.8,34.4 137.8,33.8 137,33.8"
+        )
+        langouste = (
+            "155.9,33.5 158.2,35.1 158.2,37.9 157.4,38 158.2,38 158.2,42 157.6,42.1 "
+            "158.2,44.7 157.6,44.8 158.3,48.3 159,44.8 158.4,42.2 159.1,42.1 "
+            "158.4,42 158.7,34.3 160.6,33.5 162.7,35.5 166.2,35.3 162.7,35.5 "
+            "163,49.2 161.8,34.7 159.9,36.2 162.1,35.8 160.5,37.6 162.3,37.4 "
+            "162.2,38.1 160.5,38 160.7,39.5 162.3,39.5 160.7,40 159.3,45.5 161,47.7 "
+            "158.9,49 155.6,47.9 157.5,45.5 155.9,40.1 154.3,39.5 155.9,38.9 "
+            "154.2,37.5 155.9,38 156.2,37 154.4,36.1 156.6,36.3 155.2,34.5 "
+            "157.1,35.8 156.1,34.1 157.8,35.5 157.1,34.1 155.9,34 154.1,36.1 "
+            "154.3,46.9 153.6,49.3 153.8,35.9"
+        )
+        cactus = (
+            "146.8,50.7 149.9,51.9 153.1,50.7 155.3,54.5 156.9,62.2 156.2,63.5 "
+            "151.7,65.2 150.1,64.8 150,64 149.8,64.8 147.8,65.1 143.4,63.1 143.9,57"
+        )
+        k = h / 100
+        bandeau(0, 0, l, h, "#002868")
+        union_jack(l / 2, h / 2, "#002868", "#CE1126")
+        for couleur, d in (("#FFFFFF", 0), ("#FCD116", 1.6)):
+            ecu = QPainterPath(QPointF((131.8 + d) * k, (28.8 + d) * k))
+            ecu.lineTo((168.0 - d) * k, (28.8 + d) * k)
+            ecu.lineTo((168.0 - d) * k, 46 * k)
+            ecu.quadTo((167.6 - d) * k, 62 * k, 149.9 * k, (71.4 - d) * k)
+            ecu.quadTo((132.2 + d) * k, 62 * k, (131.8 + d) * k, 46 * k)
+            ecu.closeSubpath()
+            painter.fillPath(ecu, QColor(couleur))
+        releve("#FF9EA8", conque, k)
+        releve("#9C540A", langouste, k)
+        releve("#009E49", cactus, k)
+        bandeau(147.0 * k, 45.4 * k, 5.8 * k, 5.4 * k, "#CE1126")
+
     painter.save()
 
     try:
@@ -780,12 +884,12 @@ def draw_turks_and_caicos_islands_icon(
             QRectF(0, 0, 100, HORIZON + 1),
             degrade((0, 0), (0, HORIZON), "#2386D6", "#6CBDEA", "#D9F3F2"),
         )
-        halo = QRadialGradient(QPointF(9, 8), 16)
+        halo = QRadialGradient(QPointF(58, 9), 16)
         halo.setColorAt(0.0, QColor(255, 248, 190, 245))
         halo.setColorAt(1.0, QColor(255, 248, 190, 0))
         painter.setBrush(halo)
-        painter.drawEllipse(QPointF(9, 8), 16, 16)
-        disque(9, 8, 4.2, 4.2, "#FFF4A8")
+        painter.drawEllipse(QPointF(58, 9), 16, 16)
+        disque(58, 9, 4.2, 4.2, "#FFF4A8")
         for x, y, e in nuages:
             nuage(x, y, e)
 
@@ -992,5 +1096,8 @@ def draw_turks_and_caicos_islands_icon(
         cactus(3.0, 100.0, 4.2)
         lambi(79.0, 92.0)
 
+        # 2.8 -- Drapeaux ------------------------------------------------------
+        encadrer(3, 3, 20.8, 10.4, turques_et_caiques)
+        encadrer(26.4, 3, 20.8, 10.4, union_jack)
     finally:
         painter.restore()

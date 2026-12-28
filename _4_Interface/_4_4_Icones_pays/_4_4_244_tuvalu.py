@@ -21,6 +21,7 @@ from PyQt6.QtGui import (
     QRadialGradient,
 )
 
+
 # 1 -- Fonction de création du dessin ------------------------------------------
 
 
@@ -215,7 +216,7 @@ def draw_tuvalu_icon(
         disque(x, base, 8.4 * e, 1.0 * e, "#D9A8A6")
 
     nuages = (
-        (38, 10, 1.15),
+        (42, 9, 1.05),
         (72, 18, 0.95),
         (93, 7, 0.8),
         (56, 25.5, 0.5),
@@ -733,6 +734,90 @@ def draw_tuvalu_icon(
                 )
             disque(fx, fy, r * 0.3, r * 0.22, "#F2A31C")
 
+    # 1.7 -- Drapeau -----------------------------------------------------------
+
+    def encadrer(x, y, l, h, motif):
+        """Drapeau dans un cartouche arrondi, comme sur les autres pays."""
+        painter.save()
+        painter.translate(x, y)
+        fond = QPainterPath()
+        fond.addRoundedRect(QRectF(0, 0, l, h), 1.3, 1.3)
+        painter.strokePath(fond, QPen(QColor("#FFF1D6"), 1.5))
+        painter.setClipPath(fond, Qt.ClipOperation.IntersectClip)
+        motif(l, h)
+        painter.restore()
+
+    def bandeau(x, y, l, h, couleur):
+        painter.fillRect(QRectF(x, y, l, h), QColor(couleur))
+
+    def aplat(couleur, *points):
+        p = QPainterPath(QPointF(*points[0]))
+        for point in points[1:]:
+            p.lineTo(*point)
+        p.closeSubpath()
+        painter.fillPath(p, QColor(couleur))
+
+    def astre(x, y, r, couleur, n=5, creux=0.382, angle=-90):
+        """Étoile à n branches."""
+        points = []
+        for i in range(2 * n):
+            a, d = math.radians(angle + i * 180 / n), r * (creux if i % 2 else 1)
+            points.append((x + d * math.cos(a), y + d * math.sin(a)))
+        aplat(couleur, *points)
+
+    def union_jack(l, h, bleu="#012169", rouge="#C8102E"):
+        """Drapeau britannique dans le rectangle (0, 0, l, h)."""
+
+        def barre(x1, y1, x2, y2, couleur, epaisseur):
+            p = QPainterPath(QPointF(x1, y1))
+            p.lineTo(x2, y2)
+            plat, droit = Qt.PenCapStyle.FlatCap, Qt.PenStyle.SolidLine
+            painter.strokePath(p, QPen(QColor(couleur), epaisseur, droit, plat))
+
+        painter.save()
+        painter.setClipRect(QRectF(0, 0, l, h), Qt.ClipOperation.IntersectClip)
+        painter.fillRect(QRectF(0, 0, l, h), QColor(bleu))
+        for y1, y2 in ((0, h), (h, 0)):
+            barre(0, y1, l, y2, "#FFFFFF", h * 0.2)
+        triangles = QPainterPath()
+        for a, b in (
+            ((0, 0), (0, h / 2)),
+            ((l / 2, 0), (l, 0)),
+            ((l, h), (l, h / 2)),
+            ((l / 2, h), (0, h)),
+        ):
+            triangles.moveTo(l / 2, h / 2)
+            triangles.lineTo(*a)
+            triangles.lineTo(*b)
+            triangles.closeSubpath()
+        painter.save()
+        painter.setClipPath(triangles, Qt.ClipOperation.IntersectClip)
+        for y1, y2 in ((0, h), (h, 0)):
+            barre(0, y1, l, y2, rouge, h * 0.133)
+        painter.restore()
+        for couleur, e in (("#FFFFFF", h / 3), (rouge, h / 5)):
+            barre(l / 2, 0, l / 2, h, couleur, e)
+            barre(0, h / 2, l, h / 2, couleur, e)
+        painter.restore()
+
+    def tuvalu(l, h):
+        """Pavillon bleu clair, neuf étoiles pour neuf îles."""
+        bandeau(0, 0, l, h, "#009CDE")
+        union_jack(l / 2, h / 2)
+        k = h / 100
+        for x, y, angle in (
+            (185.6, 13.0, -90),
+            (168.2, 29.6, 90),
+            (150.6, 36.4, 90),
+            (185.6, 53.0, -90),
+            (168.2, 64.0, -90),
+            (130.0, 65.0, 90),
+            (150.6, 79.4, 90),
+            (130.0, 85.0, -90),
+            (109.2, 90.0, -90),
+        ):
+            astre(x * k, y * k, 8.4 * k, "#FEDD00", angle=angle)
+
     painter.save()
 
     try:
@@ -748,11 +833,11 @@ def draw_tuvalu_icon(
             QRectF(0, 0, 100, HORIZON + 0.5),
             degrade((0, 0), (0, HORIZON), "#3D78C2", "#82B6E0", "#F6DCC0", "#FFC78C"),
         )
-        halo = QRadialGradient(QPointF(11, 21), 24)
+        halo = QRadialGradient(QPointF(11, 23.4), 24)
         halo.setColorAt(0.0, QColor(255, 244, 190, 240))
         halo.setColorAt(1.0, QColor(255, 244, 190, 0))
         painter.fillRect(QRectF(0, 0, 36, HORIZON), halo)
-        disque(11, 21, 4.8, 4.8, "#FFF2B0")
+        disque(11, 23.4, 4.8, 4.8, "#FFF2B0")
         for x, y, e in nuages:
             nuage(x, y, e)
         fregate(57, 14, 0.75)
@@ -947,7 +1032,7 @@ def draw_tuvalu_icon(
                     0.45 * e,
                 )
 
-        # 2.7 -- Premier plan : pulaka et couronne de fleurs --------------------
+        # 2.7 -- Premier plan : pulaka et couronne de fleurs -------------------
         disque(7, 100, 17, 6.5, "#5D4A30")
         for x, y, longueur, angle in (
             (7, 93, 19, -48),
@@ -960,5 +1045,7 @@ def draw_tuvalu_icon(
             pulaka(x, y, longueur, angle)
         couronne(31.0, 92.5)
 
+        # 2.8 -- Drapeau -------------------------------------------------------
+        encadrer(3, 3, 23, 11.5, tuvalu)
     finally:
         painter.restore()

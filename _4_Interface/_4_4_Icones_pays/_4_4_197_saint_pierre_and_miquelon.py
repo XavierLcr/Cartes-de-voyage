@@ -1205,7 +1205,8 @@ def draw_saint_pierre_and_miquelon_icon(
         """Drapeau local : bandes basque, bretonne et normande, navire de Cartier."""
         l, h = 22.5, 15.0
         bleu, jaune, rouge = "#0092C8", "#FFCF00", "#CC0000"
-        with cadre_drapeau(l, h):
+        with cadre_drapeau(15.6, 10.4):
+            painter.scale(10.4 / h, 10.4 / h)
             painter.fillRect(QRectF(0, 0, l, h), QColor(bleu))
             b, c = 0.27 * l, h / 3
             # Pays basque
@@ -1311,6 +1312,20 @@ def draw_saint_pierre_and_miquelon_icon(
                         0.3,
                     )
 
+    def bandeau(x, y, l, h, couleur):
+        painter.fillRect(QRectF(x, y, l, h), QColor(couleur))
+
+    def france(l, h):
+        """Drapeau français."""
+        for i, c in enumerate(("#002654", "#FFFFFF", "#CE1126")):
+            bandeau(i * l / 3, 0, l / 3 + 0.05, h, c)
+
+    def drapeau_national():
+        """Drapeau de l'État dont dépend le territoire, à côté du sien."""
+        l, h = 15.6, 10.4
+        with cadre_drapeau(l, h, 21.2):
+            france(l, h)
+
     # 1.5 -- Composition -------------------------------------------------------
 
     painter.save()
@@ -1337,5 +1352,6 @@ def draw_saint_pierre_and_miquelon_icon(
         assombrir_bords("#060A2A", 120)
         frise()
         drapeau()
+        drapeau_national()
     finally:
         painter.restore()

@@ -22,6 +22,7 @@ from PyQt6.QtGui import (
     QTransform,
 )
 
+
 # 1 -- Fonction de création du dessin ------------------------------------------
 
 
@@ -129,14 +130,14 @@ def draw_norfolk_island_icon(
             rect(0, 0, 100, 45),
             degrade(0, 40, "#2569B0", "#5BA3D9", "#A5D4EE", "#E9F5F3"),
         )
-        halo = QRadialGradient(QPointF(64, 11), 22)
+        halo = QRadialGradient(QPointF(41, 9), 22)
         halo.setColorAt(0, rgba("#FFF4C2", 200))
         halo.setColorAt(1, rgba("#FFF4C2", 0))
-        disque(64, 11, 22, halo)
-        disque(64, 11, 4.6, degrade(6, 16, "#FFFEF4", "#FFDD7A"))
+        disque(41, 9, 22, halo)
+        disque(41, 9, 4.6, degrade(4, 14, "#FFFEF4", "#FFDD7A"))
         for x, y, e, graine in (
             (30, 30, 1.0, 3),
-            (86, 17, 1.1, 5),
+            (70, 24, 0.9, 5),
             (48, 36, 0.6, 7),
             (6, 34, 0.7, 9),
         ):
@@ -1257,7 +1258,133 @@ def draw_norfolk_island_icon(
         ):
             hibiscus(x, y, r, a)
 
-    # 1.9 -- Composition -------------------------------------------------------
+    # 1.9 -- Drapeaux ----------------------------------------------------------
+
+    def encadrer(x, y, l, h, motif):
+        """Drapeau dans un cartouche arrondi, comme sur les autres pays."""
+        painter.save()
+        painter.translate(x, y)
+        fond = QPainterPath()
+        fond.addRoundedRect(QRectF(0, 0, l, h), 1.3, 1.3)
+        painter.strokePath(fond, QPen(QColor("#FFF1D6"), 1.5))
+        painter.setClipPath(fond, Qt.ClipOperation.IntersectClip)
+        motif(l, h)
+        painter.restore()
+
+    def bandeau(x, y, l, h, couleur):
+        painter.fillRect(QRectF(x, y, l, h), QColor(couleur))
+
+    def aplat(couleur, *points):
+        p = QPainterPath(QPointF(*points[0]))
+        for point in points[1:]:
+            p.lineTo(*point)
+        p.closeSubpath()
+        painter.fillPath(p, QColor(couleur))
+
+    def astre(x, y, r, couleur, n=5, creux=0.382, angle=-90):
+        """Étoile à n branches."""
+        points = []
+        for i in range(2 * n):
+            a, d = math.radians(angle + i * 180 / n), r * (creux if i % 2 else 1)
+            points.append((x + d * math.cos(a), y + d * math.sin(a)))
+        aplat(couleur, *points)
+
+    def releve(couleur, contours, k):
+        """Contours relevés sur le drapeau officiel, pour une hauteur de 100."""
+        p = QPainterPath()
+        p.setFillRule(Qt.FillRule.WindingFill)
+        for contour in contours.split(" / "):
+            points = [[float(v) * k for v in xy.split(",")] for xy in contour.split()]
+            p.moveTo(*points[0])
+            for point in points[1:]:
+                p.lineTo(*point)
+            p.closeSubpath()
+        painter.fillPath(p, QColor(couleur))
+
+    def union_jack(l, h, bleu="#012169", rouge="#C8102E"):
+        """Drapeau britannique dans le rectangle (0, 0, l, h)."""
+
+        def barre(x1, y1, x2, y2, couleur, epaisseur):
+            p = QPainterPath(QPointF(x1, y1))
+            p.lineTo(x2, y2)
+            plat, droit = Qt.PenCapStyle.FlatCap, Qt.PenStyle.SolidLine
+            painter.strokePath(p, QPen(QColor(couleur), epaisseur, droit, plat))
+
+        painter.save()
+        painter.setClipRect(QRectF(0, 0, l, h), Qt.ClipOperation.IntersectClip)
+        painter.fillRect(QRectF(0, 0, l, h), QColor(bleu))
+        for y1, y2 in ((0, h), (h, 0)):
+            barre(0, y1, l, y2, "#FFFFFF", h * 0.2)
+        triangles = QPainterPath()
+        for a, b in (
+            ((0, 0), (0, h / 2)),
+            ((l / 2, 0), (l, 0)),
+            ((l, h), (l, h / 2)),
+            ((l / 2, h), (0, h)),
+        ):
+            triangles.moveTo(l / 2, h / 2)
+            triangles.lineTo(*a)
+            triangles.lineTo(*b)
+            triangles.closeSubpath()
+        painter.save()
+        painter.setClipPath(triangles, Qt.ClipOperation.IntersectClip)
+        for y1, y2 in ((0, h), (h, 0)):
+            barre(0, y1, l, y2, rouge, h * 0.133)
+        painter.restore()
+        for couleur, e in (("#FFFFFF", h / 3), (rouge, h / 5)):
+            barre(l / 2, 0, l / 2, h, couleur, e)
+            barre(0, h / 2, l, h / 2, couleur, e)
+        painter.restore()
+
+    def norfolk(l, h):
+        """Pin de Norfolk entre deux bandes vertes."""
+        pin = (
+            "100.7,7.1 101.2,12.7 102.6,13.2 101.3,15.1 103,14.8 101.6,17.5 103,18 "
+            "101.3,19.8 106.7,19.7 101.5,21.2 107,21.5 101.2,22.7 107.4,23 "
+            "101.6,24.6 108.1,24.8 101.5,26.9 108.4,26.7 108.4,29.9 101.9,30.8 "
+            "108.4,31.3 103.4,32.9 109.9,32.7 101.8,34.5 109.3,34.5 112.4,36.7 "
+            "101.9,39.1 115.9,38.1 115.4,40.7 111.1,42.3 116.8,43.6 117.7,44.8 "
+            "110.8,46.2 118.1,46.6 119,49.5 116.2,49.3 114.5,51.6 110.9,53 117,51.8 "
+            "118,53 121.1,51.5 117.7,54.3 112.9,55.5 111.6,57.3 119.7,55.9 "
+            "119.9,57.2 112,59.3 122,60.1 122,60.9 114.1,62.5 122.3,62.2 115.2,63.7 "
+            "112,65.9 123.4,64.2 121.4,65.8 110.3,68.3 123.8,67.6 124.3,69 "
+            "117.7,69.7 116.7,71.2 126.2,71.6 126,72.6 110.5,72.6 125.2,73.8 "
+            "125.4,75 112.1,75.1 118.7,76.6 126.1,76.6 121.2,77.9 111.7,76.5 "
+            "109.1,79.1 104.1,78.4 102.7,80.5 103.8,93.3 98.3,93.2 98.2,79.3 "
+            "92.8,79.9 91.5,78.8 79.4,80.3 76.8,79.4 77.2,78.2 82.3,78.8 82.2,77 "
+            "86.3,77.4 89.1,75.9 92.4,77.1 92.4,76.2 88.4,75 78.9,76.1 73.6,73.2 "
+            "77,71.5 81.4,73.3 81.4,71.6 76.5,68.3 80.8,68 84.5,69.8 88.2,68.4 "
+            "79,65.1 86.1,67 86.2,65.6 92,66.6 81.2,64 80.9,62.4 89.5,63.1 80.7,60.2 "
+            "87.1,61.2 87.1,59.8 90.2,61.6 90.9,60.3 99,63 96.6,61.2 81.4,57.2 "
+            "90.6,58 89.3,56 81.7,55 84,53.7 88.4,53.8 95.3,56.2 95.7,55 99.4,56.8 "
+            "95.5,54.1 84.5,52.3 84.4,51.2 87.3,51.2 83.8,49.8 82.2,47 84.6,46.3 "
+            "86.4,47.3 86.3,45.8 89.2,47 88.1,44.8 83.9,43.5 86,42.5 99.6,46.6 "
+            "95.8,44.2 85.4,40.9 87.9,39.8 85.8,38.4 89.5,37.6 99,40.1 86.7,34.6 "
+            "88.8,33.4 99.4,36.4 89.2,32.3 88.2,30.8 90.4,29.4 99.8,30.4 91.6,28.7 "
+            "99.6,28.4 92,27 90,25.5 98.8,25.9 93.3,24.5 99.9,24.7 99.4,23.7 93.7,23 "
+            "99.8,22.6 93.7,20.6 99.3,21 95,18.2 99.8,20.2 97.8,17 99.8,16.5 "
+            "98.4,14.7 99.8,14 98.4,12.6 100.2,12.3"
+        )
+        bandeau(0, 0, l, h, "#FFFFFF")
+        for x in (0, 0.695 * l):
+            bandeau(x, 0, 0.305 * l, h, "#007934")
+        releve("#007934", pin, h / 100)
+
+    def australie(l, h):
+        """Drapeau australien."""
+        bandeau(0, 0, l, h, "#012169")
+        union_jack(l / 2, h / 2, "#012169", "#E4002B")
+        astre(l / 4, 0.75 * h, 0.15 * h, "#FFFFFF", 7, 4 / 9)
+        for x, y in (
+            (3 / 4, 5 / 6),
+            (5 / 8, 7 / 16),
+            (3 / 4, 1 / 6),
+            (31 / 36, 89 / 240),
+        ):
+            astre(x * l, y * h, h / 14, "#FFFFFF", 7, 4 / 9)
+        astre(0.8 * l, 13 / 24 * h, h / 24, "#FFFFFF")
+
+    # 1.10 -- Composition ------------------------------------------------------
 
     painter.save()
     try:
@@ -1305,8 +1432,12 @@ def draw_norfolk_island_icon(
         branche_chene()
         feuillage_chene()
         perruche(17, 25.0)
-        sterne(48, 20, 1.05, 1, -12, True)
+        sterne(48, 24, 1.05, 1, -12, True)
         sterne(56, 34, 0.6, 1, 4, False)
-        sterne(83, 12, 0.6, -1, -8, True)
+        sterne(68, 20, 0.6, -1, -8, True)
+
+        # Drapeaux de Norfolk et de l'Australie
+        encadrer(52.8, 3, 20.8, 10.4, norfolk)
+        encadrer(76.2, 3, 20.8, 10.4, australie)
     finally:
         painter.restore()

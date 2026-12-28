@@ -375,11 +375,11 @@ def draw_antarctica_icon(painter: QPainter, centre: QPointF, taille: float):
                 34,
             )
         for x, y, r in (
-            (14.0, 9.0, 1.0),
-            (13.0, 17.6, 1.05),
-            (9.6, 12.4, 0.85),
-            (17.2, 13.6, 0.95),
-            (15.6, 15.2, 0.5),
+            (38.0, 5.0, 1.0),
+            (37.0, 13.6, 1.05),
+            (33.6, 8.4, 0.85),
+            (41.2, 9.6, 0.95),
+            (39.6, 11.2, 0.5),
         ):  # Croix du Sud
             halo(x, y, 2.4 * r, 2.4 * r, "#C4E2FF", 190)
             remplir(etoile(x, y, 1.15 * r, 0.3, 4), "#FFFFFF")
@@ -965,7 +965,54 @@ def draw_antarctica_icon(painter: QPainter, centre: QPointF, taille: float):
         remplir(rect(-1, 94.8, 102, 0.5), "#FFFFFF")
         remplir(rect(-1, 99.5, 102, 0.6), "#1E3E8E")
 
-    # 1.7 -- Composition -------------------------------------------------------
+    # 1.7 -- Drapeau -----------------------------------------------------------
+
+    def encadrer(x, y, l, h, motif):
+        """Drapeau dans un cartouche arrondi, comme sur les autres pays."""
+        painter.save()
+        painter.translate(x, y)
+        fond = QPainterPath()
+        fond.addRoundedRect(QRectF(0, 0, l, h), 1.3, 1.3)
+        painter.strokePath(fond, QPen(QColor("#FFF1D6"), 1.5))
+        painter.setClipPath(fond, Qt.ClipOperation.IntersectClip)
+        motif(l, h)
+        painter.restore()
+
+    def bandeau(x, y, l, h, couleur):
+        painter.fillRect(QRectF(x, y, l, h), QColor(couleur))
+
+    def releve(couleur, contours, k):
+        """Contours relevés sur le drapeau officiel, pour une hauteur de 100."""
+        p = QPainterPath()
+        p.setFillRule(Qt.FillRule.WindingFill)
+        for contour in contours.split(" / "):
+            points = [[float(v) * k for v in xy.split(",")] for xy in contour.split()]
+            p.moveTo(*points[0])
+            for point in points[1:]:
+                p.lineTo(*point)
+            p.closeSubpath()
+        painter.fillPath(p, QColor(couleur))
+
+    def antarctique(l, h):
+        """Carte blanche sur fond bleu (drapeau sans statut officiel)."""
+        carte = (
+            "72.4,8.5 73.3,10.3 83.8,10.7 90,15.2 94.4,14.5 97.4,15.7 98.7,19.8 "
+            "100.1,18.5 105.1,19.7 112.5,23.9 114.8,35.7 113,42.2 118.2,44.9 "
+            "121,44.7 120.3,47.5 121.5,50.3 119.8,54.5 122.3,56.5 121,63.3 117,66.7 "
+            "117.8,71.3 114.1,72.8 114.1,77.1 112.1,77.3 112.8,78.9 108.7,80.5 "
+            "109.9,83 107.4,85.1 108,86.5 105.3,86.4 98.6,90.7 98.6,89.5 96.5,89.9 "
+            "96.1,88.8 92.3,91.4 85.5,89.5 80.8,90.3 77.4,87.8 81.1,83.2 81.5,80 "
+            "79.6,75.5 76.7,77.5 66.3,74.8 56.4,76.4 47.8,72.1 44.9,72.3 44.8,69.9 "
+            "42.8,69.8 42.4,63 40.3,62.4 41,60.9 39.1,58.2 38.8,59.6 35.4,57.7 "
+            "35,54.9 37.4,55 36.7,49.9 39.8,46.6 39,43.7 37.3,44.9 37,41.7 35.4,40.3 "
+            "33.3,41 31.8,39.1 34.4,36.6 29.1,32 27.2,23.9 31.9,28.4 41.8,33.3 "
+            "45.3,36.5 56.1,33.7 55.9,32 57.9,31.5 59.5,22.3 61.1,20.7 60.7,17.3 "
+            "67.7,12.4 67.3,10.8 69.9,12 71.3,11"
+        )
+        bandeau(0, 0, l, h, "#009EDB")
+        releve("#FFFFFF", carte, h / 100)
+
+    # 1.8 -- Composition -------------------------------------------------------
 
     painter.save()
     try:
@@ -988,5 +1035,6 @@ def draw_antarctica_icon(painter: QPainter, centre: QPointF, taille: float):
         phoque(74.0, 91.0, 1.06)
         frise()
         assombrir_bords("#060A2A", 90)
+        encadrer(3, 3, 19.5, 13, antarctique)
     finally:
         painter.restore()

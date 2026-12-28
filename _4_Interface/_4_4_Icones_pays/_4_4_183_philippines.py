@@ -21,6 +21,7 @@ from PyQt6.QtGui import (
     QRadialGradient,
 )
 
+
 # 1 -- Fonction de création du dessin ------------------------------------------
 
 
@@ -184,6 +185,67 @@ def draw_philippines_icon(painter: QPainter, centre: QPointF, taille: float):
             )
         disque(x1 - 0.5, y1 + 1.2, 1.1, 1.1, "#6B4A2C")
         disque(x1 + 1.3, y1 + 1.6, 1.0, 1.0, "#5C3F25")
+
+    def encadrer(x, y, l, h, motif):
+        """Drapeau dans un cartouche arrondi, comme sur les autres pays."""
+        painter.save()
+        painter.translate(x, y)
+        fond = QPainterPath()
+        fond.addRoundedRect(QRectF(0, 0, l, h), 1.3, 1.3)
+        painter.strokePath(fond, QPen(QColor("#FFF1D6"), 1.5))
+        painter.setClipPath(fond, Qt.ClipOperation.IntersectClip)
+        motif(l, h)
+        painter.restore()
+
+    def bandeau(x, y, l, h, couleur):
+        painter.fillRect(QRectF(x, y, l, h), QColor(couleur))
+
+    def aplat(couleur, *points):
+        p = QPainterPath(QPointF(*points[0]))
+        for point in points[1:]:
+            p.lineTo(*point)
+        p.closeSubpath()
+        painter.fillPath(p, QColor(couleur))
+
+    def releve(couleur, contours, k):
+        """Contours relevés sur le drapeau officiel, pour une hauteur de 100."""
+        p = QPainterPath()
+        p.setFillRule(Qt.FillRule.WindingFill)
+        for contour in contours.split(" / "):
+            points = [[float(v) * k for v in xy.split(",")] for xy in contour.split()]
+            p.moveTo(*points[0])
+            for point in points[1:]:
+                p.lineTo(*point)
+            p.closeSubpath()
+        painter.fillPath(p, QColor(couleur))
+
+    def philippines(l, h):
+        """Soleil aux huit faisceaux et trois étoiles."""
+        soleil = (
+            "31.1,28.9 32.3,30.2 31.6,39.9 32.5,39.8 33.6,31.3 34.5,32.4 33,40.2 "
+            "36.6,41.6 40.9,35.2 42.4,35 37.2,41.9 37.7,42.5 44.2,35.1 45.9,35.1 "
+            "45.9,36.9 38.5,43.4 39.1,43.9 46,38.5 46,39.9 39.4,44.4 40.8,48 "
+            "48.7,46.5 49.7,47.4 41.2,48.5 40.9,49.2 50.9,48.8 52.1,49.9 50.9,51.2 "
+            "40.9,50.7 41.3,51.4 49.7,52.5 48.7,53.4 40.8,52 39.4,55.5 45.9,59.9 "
+            "46,61.4 39.1,56 38.5,56.6 45.9,63 45.9,64.8 44.2,64.8 37.7,57.4 37.2,58 "
+            "42.4,64.8 41,64.8 36.6,58.2 33,59.7 34.5,67.5 33.6,68.6 32.5,60.1 "
+            "31.7,59.8 32.3,69.7 31.1,71 29.8,69.8 30.4,59.8 29.7,59.9 28.6,68.6 "
+            "27.7,67.3 29.1,59.7 25.5,58.3 21.1,64.8 19.7,64.9 25,58 24.5,57.4 "
+            "18,64.8 16.2,64.8 16.2,63.1 23.6,56.6 23,56.1 16.2,61.3 16.3,59.8 "
+            "22.8,55.5 21.2,51.9 13.4,53.4 12.5,52.5 21.2,51.3 21.2,50.6 11.2,51.2 "
+            "10.1,50 11.2,48.8 21.2,49.3 21.2,48.6 12.5,47.4 13.4,46.5 21.2,48 "
+            "22.8,44.5 16.3,40.1 16.2,38.6 23,43.8 23.6,43.4 16.2,36.9 16.2,35.1 "
+            "18,35.1 24.5,42.5 25,42 19.7,35.1 21.1,35.1 25.5,41.7 29.1,40.2 "
+            "27.7,32.7 28.6,31.3 29.7,40 30.4,40.1 29.8,30.2 / 72.7,44.8 72.7,48.6 "
+            "76.3,49.9 72.7,51.3 72.7,55.1 70.3,52 66.6,53.1 68.8,50 66.6,46.8 "
+            "70.3,47.9 / 5.1,8.8 7.9,11.2 11.3,9.5 9.8,13 12.7,15.6 8.8,15.3 "
+            "7.2,18.8 6.2,15 2.5,14.5 5.8,12.5 / 7.2,81.1 8.8,84.6 12.7,84.3 9.8,87 "
+            "11.3,90.5 7.9,88.7 5.1,91.2 5.8,87.4 2.5,85.4 6.2,84.9"
+        )
+        bandeau(0, 0, l, h / 2, "#0038A8")
+        bandeau(0, h / 2, l, h / 2, "#CE1126")
+        aplat("#FFFFFF", (0, 0), (0.866 * h, h / 2), (0, h))
+        releve("#FCD116", soleil, h / 100)
 
     painter.save()
 
@@ -505,5 +567,7 @@ def draw_philippines_icon(painter: QPainter, centre: QPointF, taille: float):
             trait(x - 0.8, y, x + 0.8, y, "#FFFFFF", 0.4)
             trait(x, y - 0.8, x, y + 0.8, "#FFFFFF", 0.4)
 
+        # 1.12 -- Drapeau
+        encadrer(3, 3, 23, 11.5, philippines)
     finally:
         painter.restore()

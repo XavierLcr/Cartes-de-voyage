@@ -22,6 +22,7 @@ from PyQt6.QtGui import (
     QRadialGradient,
 )
 
+
 # 1 -- Fonction de création du dessin ------------------------------------------
 
 
@@ -990,18 +991,47 @@ def draw_french_guiana_icon(
         painter.restore()
         painter.restore()
 
-    # 1.9 -- Drapeau -----------------------------------------------------------
+    # 1.9 -- Drapeaux guyanais et français -------------------------------------
 
-    def drapeau():
+    def encadrer(x, y, l, h, motif):
+        """Drapeau dans un cartouche arrondi, comme sur les autres pays."""
         painter.save()
-        painter.translate(3, 3)
+        painter.translate(x, y)
         fond = QPainterPath()
-        fond.addRoundedRect(QRectF(0, 0, 19.5, 13), 1.3, 1.3)
-        trait(fond, "#FFF1D6", 1.5)
+        fond.addRoundedRect(QRectF(0, 0, l, h), 1.3, 1.3)
+        painter.strokePath(fond, QPen(QColor("#FFF1D6"), 1.5))
         painter.setClipPath(fond, Qt.ClipOperation.IntersectClip)
-        for i, c in enumerate(("#0055A4", "#FFFFFF", "#EF4135")):
-            painter.fillRect(QRectF(i * 6.5, 0, 6.55, 13), QColor(c))
+        motif(l, h)
         painter.restore()
+
+    def bandeau(x, y, l, h, couleur):
+        painter.fillRect(QRectF(x, y, l, h), QColor(couleur))
+
+    def aplat(couleur, *points):
+        p = QPainterPath(QPointF(*points[0]))
+        for point in points[1:]:
+            p.lineTo(*point)
+        p.closeSubpath()
+        painter.fillPath(p, QColor(couleur))
+
+    def astre(x, y, r, couleur, n=5, creux=0.382, angle=-90):
+        """Étoile à n branches."""
+        points = []
+        for i in range(2 * n):
+            a, d = math.radians(angle + i * 180 / n), r * (creux if i % 2 else 1)
+            points.append((x + d * math.cos(a), y + d * math.sin(a)))
+        aplat(couleur, *points)
+
+    def guyane(l, h):
+        """Drapeau adopté par le conseil général de Guyane en 2010."""
+        bandeau(0, 0, l, h, "#078930")
+        aplat("#FCDD09", (0, 0), (l, h), (0, h))
+        astre(l / 2, 0.51 * h, 0.17 * h, "#DA121A")
+
+    def france(l, h):
+        """Drapeau français."""
+        for i, c in enumerate(("#002654", "#FFFFFF", "#CE1126")):
+            bandeau(i * l / 3, 0, l / 3 + 0.05, h, c)
 
     # 1.10 -- Composition ------------------------------------------------------
 
@@ -1046,6 +1076,7 @@ def draw_french_guiana_icon(
             ibis(x, y, e, b)
         morpho(9, 56, 0.85, -18)
         morpho(88, 76, 0.7, 22)
-        drapeau()
+        encadrer(3, 3, 15.6, 10.4, guyane)
+        encadrer(21.2, 3, 15.6, 10.4, france)
     finally:
         painter.restore()

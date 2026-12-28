@@ -1410,7 +1410,8 @@ def draw_pitcairn_islands_icon(painter: QPainter, centre: QPointF, taille: float
 
     def drapeau():
         l, h = 21.0, 10.5
-        with cadre_drapeau(l, h):
+        with cadre_drapeau(20.8, 10.4):
+            painter.scale(10.4 / h, 10.4 / h)
             painter.fillRect(QRectF(0, 0, l, h), QColor("#012169"))
             union_jack(l / 2, h / 2)
             painter.translate(0.75 * l, 5.5)
@@ -1450,6 +1451,12 @@ def draw_pitcairn_islands_icon(painter: QPainter, centre: QPointF, taille: float
             remplir(rect(-0.42, 0.5, 0.84, 0.66), "#FFF6DC")
             trait(ecu, "#FFD23E", 0.16)
 
+    def drapeau_national():
+        """Drapeau de l'État dont dépend le territoire, à côté du sien."""
+        l, h = 20.8, 10.4
+        with cadre_drapeau(l, h, 26.4):
+            union_jack(l, h)
+
     # 1.10 -- Composition ------------------------------------------------------
 
     painter.save()
@@ -1476,5 +1483,6 @@ def draw_pitcairn_islands_icon(painter: QPainter, centre: QPointF, taille: float
         fauvette(71.4, 89.6, 1.06, 1)
         assombrir_bords("#0A1E44", 95)
         drapeau()
+        drapeau_national()
     finally:
         painter.restore()

@@ -41,7 +41,7 @@ def draw_montserrat_icon(painter: QPainter, centre: QPointF, taille: float):
 
     detail = taille >= 96
     densite = max(0.25, min(1.0, taille / 450))
-    SOLEIL = (37.0, 13.0)
+    SOLEIL = (54.0, 10.0)
 
     # 1.1 -- Outils ------------------------------------------------------------
 
@@ -1212,7 +1212,8 @@ def draw_montserrat_icon(painter: QPainter, centre: QPointF, taille: float):
 
     def drapeau():
         l, h = 22.0, 11.0
-        with cadre_drapeau(l, h):
+        with cadre_drapeau(20.8, 10.4):
+            painter.scale(10.4 / h, 10.4 / h)
             remplir(rect(0, 0, l, h), "#012169")
             union_jack(l / 2, h / 2)
             ecu = trace(
@@ -1239,6 +1240,12 @@ def draw_montserrat_icon(painter: QPainter, centre: QPointF, taille: float):
                     "#FFC83E",
                     0.24,
                 )
+
+    def drapeau_national():
+        """Drapeau de l'État dont dépend le territoire, à côté du sien."""
+        l, h = 20.8, 10.4
+        with cadre_drapeau(l, h, 26.4):
+            union_jack(l, h)
 
     # 1.9 -- Composition -------------------------------------------------------
 
@@ -1277,5 +1284,6 @@ def draw_montserrat_icon(painter: QPainter, centre: QPointF, taille: float):
         frise()
         assombrir_bords("#1E1A3E", 80)
         drapeau()
+        drapeau_national()
     finally:
         painter.restore()

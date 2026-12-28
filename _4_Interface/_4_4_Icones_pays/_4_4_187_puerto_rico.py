@@ -1278,7 +1278,8 @@ def draw_puerto_rico_icon(painter: QPainter, centre: QPointF, taille: float):
 
     def drapeau():
         l, h = 19.5, 13.0
-        with cadre_drapeau(l, h):
+        with cadre_drapeau(15.6, 10.4):
+            painter.scale(10.4 / h, 10.4 / h)
             for k in range(5):
                 painter.fillRect(
                     QRectF(0, k * h / 5, l, h / 5 + 0.05),
@@ -1286,6 +1287,41 @@ def draw_puerto_rico_icon(painter: QPainter, centre: QPointF, taille: float):
                 )
             remplir(trace((0, 0), (0.5774 * l, h / 2), (0, h)), "#0044FF")
             remplir(etoile(0.1925 * l, h / 2, h / 6), "#FFFFFF")
+
+    def bandeau(x, y, l, h, couleur):
+        painter.fillRect(QRectF(x, y, l, h), QColor(couleur))
+
+    def aplat(couleur, *points):
+        p = QPainterPath(QPointF(*points[0]))
+        for point in points[1:]:
+            p.lineTo(*point)
+        p.closeSubpath()
+        painter.fillPath(p, QColor(couleur))
+
+    def astre(x, y, r, couleur, n=5, creux=0.382, angle=-90):
+        """Étoile à n branches."""
+        points = []
+        for i in range(2 * n):
+            a, d = math.radians(angle + i * 180 / n), r * (creux if i % 2 else 1)
+            points.append((x + d * math.cos(a), y + d * math.sin(a)))
+        aplat(couleur, *points)
+
+    def etats_unis(l, h):
+        """Bannière étoilée : treize bandes, cinquante étoiles."""
+        for i in range(13):
+            bandeau(0, i * h / 13, l, h / 13 + 0.05, "#FFFFFF" if i % 2 else "#BF0A30")
+        cl, ch = 0.4 * l, 7 * h / 13
+        bandeau(0, 0, cl, ch, "#00205B")
+        for j in range(9):
+            for i in range(6 - j % 2):
+                x = cl * (1 + 2 * i + j % 2) / 12
+                astre(x, ch * (j + 1) / 10, 0.031 * h, "#FFFFFF")
+
+    def drapeau_national():
+        """Drapeau de l'État dont dépend le territoire, à côté du sien."""
+        l, h = 19.76, 10.4
+        with cadre_drapeau(l, h, 21.2):
+            etats_unis(l, h)
 
     # 1.8 -- Composition -------------------------------------------------------
 
@@ -1313,5 +1349,6 @@ def draw_puerto_rico_icon(painter: QPainter, centre: QPointF, taille: float):
         maga(21.4, 95.6, 4.8, -20)
         assombrir_bords("#14204E", 95)
         drapeau()
+        drapeau_national()
     finally:
         painter.restore()

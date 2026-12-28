@@ -2304,23 +2304,71 @@ def draw_guernsey_icon(painter: QPainter, centre: QPointF, taille: float):
         ovale(2.75, -0.12, 0.14, 0.14, "#1E2230")
         painter.restore()
 
-    def drapeau():
-        l, h = 19.5, 13.0
+    def encadrer(x, y, l, h, motif):
+        """Drapeau dans un cartouche arrondi, comme sur les autres pays."""
         painter.save()
-        painter.translate(3, 3)
+        painter.translate(x, y)
         fond = QPainterPath()
         fond.addRoundedRect(QRectF(0, 0, l, h), 1.3, 1.3)
-        trait(fond, "#FFF1D6", 1.5)
+        painter.strokePath(fond, QPen(QColor("#FFF1D6"), 1.5))
         painter.setClipPath(fond, Qt.ClipOperation.IntersectClip)
-        painter.fillRect(QRectF(0, 0, l, h), QColor("#FFFFFF"))
+        motif(l, h)
+        painter.restore()
+
+    def bandeau(x, y, l, h, couleur):
+        painter.fillRect(QRectF(x, y, l, h), QColor(couleur))
+
+    def aplat(couleur, *points):
+        p = QPainterPath(QPointF(*points[0]))
+        for point in points[1:]:
+            p.lineTo(*point)
+        p.closeSubpath()
+        painter.fillPath(p, QColor(couleur))
+
+    def union_jack(l, h, bleu="#012169", rouge="#C8102E"):
+        """Drapeau britannique dans le rectangle (0, 0, l, h)."""
+
+        def barre(x1, y1, x2, y2, couleur, epaisseur):
+            p = QPainterPath(QPointF(x1, y1))
+            p.lineTo(x2, y2)
+            plat, droit = Qt.PenCapStyle.FlatCap, Qt.PenStyle.SolidLine
+            painter.strokePath(p, QPen(QColor(couleur), epaisseur, droit, plat))
+
+        painter.save()
+        painter.setClipRect(QRectF(0, 0, l, h), Qt.ClipOperation.IntersectClip)
+        painter.fillRect(QRectF(0, 0, l, h), QColor(bleu))
+        for y1, y2 in ((0, h), (h, 0)):
+            barre(0, y1, l, y2, "#FFFFFF", h * 0.2)
+        triangles = QPainterPath()
+        for a, b in (
+            ((0, 0), (0, h / 2)),
+            ((l / 2, 0), (l, 0)),
+            ((l, h), (l, h / 2)),
+            ((l / 2, h), (0, h)),
+        ):
+            triangles.moveTo(l / 2, h / 2)
+            triangles.lineTo(*a)
+            triangles.lineTo(*b)
+            triangles.closeSubpath()
+        painter.save()
+        painter.setClipPath(triangles, Qt.ClipOperation.IntersectClip)
+        for y1, y2 in ((0, h), (h, 0)):
+            barre(0, y1, l, y2, rouge, h * 0.133)
+        painter.restore()
+        for couleur, e in (("#FFFFFF", h / 3), (rouge, h / 5)):
+            barre(l / 2, 0, l / 2, h, couleur, e)
+            barre(0, h / 2, l, h / 2, couleur, e)
+        painter.restore()
+
+    def guernesey(l, h):
+        """Croix de Saint-Georges et croix d'or de Guillaume le Conquérant."""
         painter.scale(l / 36, h / 24)
-        remplir(rect(15, 0, 6, 24), "#E8112D")
-        remplir(rect(0, 9, 36, 6), "#E8112D")
-        # Croix d'or de Guillaume le Conquérant
+        bandeau(0, 0, 36, 24, "#FFFFFF")
+        bandeau(15, 0, 6, 24, "#E8112D")
+        bandeau(0, 9, 36, 6, "#E8112D")
         quart = [(9, 14), (10, 13), (17, 13), (17, 20), (16, 21)]
         croix = [*quart, (20, 21), (19, 20), (19, 13), (26, 13), (27, 14)]
-        remplir(trace(*croix, *((36 - x, 24 - y) for x, y in croix)), "#F9DD16")
-        painter.restore()
+        aplat("#F9DD16", *croix, *((36 - x, 24 - y) for x, y in croix))
 
     # 1.12 -- Composition ------------------------------------------------------
 
@@ -2356,7 +2404,7 @@ def draw_guernsey_icon(painter: QPainter, centre: QPointF, taille: float):
         premier_plan()
         for x, y, e, sens in (
             (33, 21.6, 0.72, 1),
-            (41.6, 14.6, 0.5, -1),
+            (47.6, 18.4, 0.5, -1),
             (25.6, 29.4, 0.42, 1),
             (76.6, 21.5, 0.46, -1),
         ):
@@ -2367,6 +2415,7 @@ def draw_guernsey_icon(painter: QPainter, centre: QPointF, taille: float):
         bords.setColorAt(0.62, rgba("#000000", 0))
         bords.setColorAt(1.0, rgba("#06213F", 110))
         painter.fillRect(QRectF(0, 0, 100, 100), QBrush(bords))
-        drapeau()
+        encadrer(3, 3, 15.6, 10.4, guernesey)
+        encadrer(21.2, 3, 20.8, 10.4, union_jack)
     finally:
         painter.restore()

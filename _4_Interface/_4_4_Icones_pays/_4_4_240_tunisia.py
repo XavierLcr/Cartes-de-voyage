@@ -14,6 +14,7 @@ import random
 from PyQt6.QtCore import QPointF, QRectF, Qt
 from PyQt6.QtGui import QColor, QLinearGradient, QPainter, QPainterPath, QPen
 
+
 # 1 -- Fonction de création du dessin ------------------------------------------
 
 
@@ -292,6 +293,55 @@ def draw_tunisia_icon(
         path.closeSubpath()
         return path
 
+    def encadrer(x, y, l, h, motif):
+        """Drapeau dans un cartouche arrondi, comme sur les autres pays."""
+        painter.save()
+        painter.translate(x, y)
+        fond = QPainterPath()
+        fond.addRoundedRect(QRectF(0, 0, l, h), 1.3, 1.3)
+        painter.strokePath(fond, QPen(QColor("#FFF1D6"), 1.5))
+        painter.setClipPath(fond, Qt.ClipOperation.IntersectClip)
+        motif(l, h)
+        painter.restore()
+
+    def bandeau(x, y, l, h, couleur):
+        painter.fillRect(QRectF(x, y, l, h), QColor(couleur))
+
+    def releve(couleur, contours, k):
+        """Contours relevés sur le drapeau officiel, pour une hauteur de 100."""
+        p = QPainterPath()
+        p.setFillRule(Qt.FillRule.WindingFill)
+        for contour in contours.split(" / "):
+            points = [[float(v) * k for v in xy.split(",")] for xy in contour.split()]
+            p.moveTo(*points[0])
+            for point in points[1:]:
+                p.lineTo(*point)
+            p.closeSubpath()
+        painter.fillPath(p, QColor(couleur))
+
+    def tunisie(l, h):
+        """Croissant et étoile rouges dans un disque blanc."""
+        embleme = (
+            "73.6,31.3 78.5,31.6 82.7,32.9 87,35.6 89.9,38.7 85.6,36 80.7,34.9 "
+            "75.7,35.5 71.2,37.7 67.5,41.5 65.4,46.2 65,51.6 66.3,56.2 68.1,59.3 "
+            "70.3,61.5 72.8,63.2 76,64.5 79.2,65 82,64.9 86.5,63.6 89.9,61.2 "
+            "88.9,62.5 85.9,65.1 81.4,67.5 76.9,68.6 72.1,68.5 67.6,67.2 63.5,64.8 "
+            "60.4,61.7 57.9,57.6 56.6,53.9 56.2,49.5 56.8,45.3 58.8,40.5 61.1,37.4 "
+            "65.3,33.9 69.5,32 / 76.5,39.4 81.3,45.9 89,43.4 84.2,49.9 89,56.5 "
+            "81.3,54 76.5,60.6 76.5,52.5 68.8,50 76.5,47.5 / 75.2,25 99.9,25 "
+            "99.9,48.7 99.4,44.2 97.7,39.5 95.2,35.2 92.1,31.8 88.8,29.1 84.6,26.8 "
+            "80,25.4 / 50,25 74.7,25 70.2,25.4 65.3,26.8 61.2,29.1 57.7,31.8 "
+            "54.7,35.2 52.2,39.5 50.6,44.2 50,48.7 / 99.9,51.2 99.9,74.9 76.7,74.9 "
+            "80.8,74.3 85.2,72.8 89.7,70.2 93,67.4 95.6,64.1 97.9,59.9 99.5,55.2 / "
+            "50,51.1 50.4,55.2 51.8,59.5 53.7,63.3 56.6,67.1 60.2,70.2 64.7,72.8 "
+            "69.1,74.3 73.1,74.9 50,74.9"
+        )
+        bandeau(0, 0, l, h, "#E70013")
+        disque_blanc = QPainterPath()
+        disque_blanc.addEllipse(QPointF(l / 2, h / 2), h / 4, h / 4)
+        painter.fillPath(disque_blanc, QColor("#FFFFFF"))
+        releve("#E70013", embleme, h / 100)
+
     painter.save()
 
     try:
@@ -504,5 +554,7 @@ def draw_tunisia_icon(
         painter.setPen(Qt.PenStyle.NoPen)
         disque(cx + 8, cy + 1.6, 0.4, 0.3, "#E58B93")
 
+        # 1.7 -- Drapeau
+        encadrer(33, 3, 18, 12, tunisie)
     finally:
         painter.restore()

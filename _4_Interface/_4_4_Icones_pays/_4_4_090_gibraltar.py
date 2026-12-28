@@ -41,7 +41,7 @@ def draw_gibraltar_icon(painter: QPainter, centre: QPointF, taille: float):
 
     detail = taille >= 96
     densite = max(0.25, min(1.0, taille / 450))
-    SOLEIL = (35.0, 14.0)
+    SOLEIL = (56.0, 11.0)
 
     # 1.1 -- Outils ------------------------------------------------------------
 
@@ -1360,7 +1360,8 @@ def draw_gibraltar_icon(painter: QPainter, centre: QPointF, taille: float):
     def drapeau():
         l, h = 22.0, 11.0
         rouge, or_ = "#DA000C", "#F8D80E"
-        with cadre_drapeau(l, h):
+        with cadre_drapeau(20.8, 10.4):
+            painter.scale(10.4 / h, 10.4 / h)
             remplir(rect(0, 0, l, h), "#FFFFFF")
             remplir(rect(0, 2 * h / 3, l, h / 3), rouge)
             with repere(l / 2, 7.2):
@@ -1397,6 +1398,47 @@ def draw_gibraltar_icon(painter: QPainter, centre: QPointF, taille: float):
                 ligne(0, -0.6, 0, 3.0, or_, 0.26)
                 trait(trace((-0.7, 0.6), (0, 0.1), (0.7, 0.6), (0, 1.1)), or_, 0.24)
                 trait(rect(-0.8, 2.2, 0.62, 0.62), or_, 0.2)
+
+    def union_jack(l, h, bleu="#012169", rouge="#C8102E"):
+        """Drapeau britannique dans le rectangle (0, 0, l, h)."""
+
+        def barre(x1, y1, x2, y2, couleur, epaisseur):
+            p = QPainterPath(QPointF(x1, y1))
+            p.lineTo(x2, y2)
+            plat, droit = Qt.PenCapStyle.FlatCap, Qt.PenStyle.SolidLine
+            painter.strokePath(p, QPen(QColor(couleur), epaisseur, droit, plat))
+
+        painter.save()
+        painter.setClipRect(QRectF(0, 0, l, h), Qt.ClipOperation.IntersectClip)
+        painter.fillRect(QRectF(0, 0, l, h), QColor(bleu))
+        for y1, y2 in ((0, h), (h, 0)):
+            barre(0, y1, l, y2, "#FFFFFF", h * 0.2)
+        triangles = QPainterPath()
+        for a, b in (
+            ((0, 0), (0, h / 2)),
+            ((l / 2, 0), (l, 0)),
+            ((l, h), (l, h / 2)),
+            ((l / 2, h), (0, h)),
+        ):
+            triangles.moveTo(l / 2, h / 2)
+            triangles.lineTo(*a)
+            triangles.lineTo(*b)
+            triangles.closeSubpath()
+        painter.save()
+        painter.setClipPath(triangles, Qt.ClipOperation.IntersectClip)
+        for y1, y2 in ((0, h), (h, 0)):
+            barre(0, y1, l, y2, rouge, h * 0.133)
+        painter.restore()
+        for couleur, e in (("#FFFFFF", h / 3), (rouge, h / 5)):
+            barre(l / 2, 0, l / 2, h, couleur, e)
+            barre(0, h / 2, l, h / 2, couleur, e)
+        painter.restore()
+
+    def drapeau_national():
+        """Drapeau de l'État dont dépend le territoire, à côté du sien."""
+        l, h = 20.8, 10.4
+        with cadre_drapeau(l, h, 26.4):
+            union_jack(l, h)
 
     # 1.8 -- Composition -------------------------------------------------------
 
@@ -1452,5 +1494,6 @@ def draw_gibraltar_icon(painter: QPainter, centre: QPointF, taille: float):
         frise()
         assombrir_bords("#1E2E6E", 70)
         drapeau()
+        drapeau_national()
     finally:
         painter.restore()

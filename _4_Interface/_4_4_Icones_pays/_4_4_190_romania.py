@@ -21,6 +21,7 @@ from PyQt6.QtGui import (
     QRadialGradient,
 )
 
+
 # 1 -- Fonction de création du dessin ------------------------------------------
 
 
@@ -251,6 +252,25 @@ def draw_romania_icon(painter: QPainter, centre: QPointF, taille: float):
         disque(x - r * 0.35, y - r * 0.25, r * 0.62, r * 0.55, couleurs[1])
         disque(x + r * 0.45, y + r * 0.1, r * 0.45, r * 0.4, couleurs[2])
 
+    def encadrer(x, y, l, h, motif):
+        """Drapeau dans un cartouche arrondi, comme sur les autres pays."""
+        painter.save()
+        painter.translate(x, y)
+        fond = QPainterPath()
+        fond.addRoundedRect(QRectF(0, 0, l, h), 1.3, 1.3)
+        painter.strokePath(fond, QPen(QColor("#FFF1D6"), 1.5))
+        painter.setClipPath(fond, Qt.ClipOperation.IntersectClip)
+        motif(l, h)
+        painter.restore()
+
+    def bandeau(x, y, l, h, couleur):
+        painter.fillRect(QRectF(x, y, l, h), QColor(couleur))
+
+    def roumanie(l, h):
+        """Drapeau roumain."""
+        for i, c in enumerate(("#002B7F", "#FCD116", "#CE1126")):
+            bandeau(i * l / 3, 0, l / 3 + 0.05, h, c)
+
     painter.save()
 
     try:
@@ -266,7 +286,7 @@ def draw_romania_icon(painter: QPainter, centre: QPointF, taille: float):
             QRectF(0, 0, 100, 100),
             degrade(0, 62, "#0C1236", "#262463", "#5B4585", "#C96A7C", "#F0A276"),
         )
-        mx, my, mr = 30, 25, 11
+        mx, my, mr = 32, 27, 11
         for _ in range(60):
             x, y = hasard.uniform(0, 100), hasard.uniform(0, 42)
             if (x - mx) ** 2 + (y - my) ** 2 < (mr + 8) ** 2:
@@ -748,7 +768,7 @@ def draw_romania_icon(painter: QPainter, centre: QPointF, taille: float):
 
         # 1.10 -- Chauves-souris : sur la lune et près des tours
         for x, y, s, a in (
-            (24, 22, 1.25, -10),
+            (25, 25, 1.25, -10),
             (35, 30, 0.9, 14),
             (17, 34, 0.75, -18),
             (44, 7, 0.9, 8),
@@ -758,5 +778,7 @@ def draw_romania_icon(painter: QPainter, centre: QPointF, taille: float):
         ):
             chauve_souris(x, y, s, a)
 
+        # 1.11 -- Drapeau
+        encadrer(3, 3, 19.5, 13, roumanie)
     finally:
         painter.restore()

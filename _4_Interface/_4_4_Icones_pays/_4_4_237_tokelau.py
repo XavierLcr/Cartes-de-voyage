@@ -21,6 +21,7 @@ from PyQt6.QtGui import (
     QRadialGradient,
 )
 
+
 # 1 -- Fonction de création du dessin ------------------------------------------
 
 
@@ -672,6 +673,113 @@ def draw_tokelau_icon(
         disque(x, y - 0.6, 3.3, 1.5, "#FFF9EB", contour="#8A5A32", epaisseur=0.45)
         disque(x, y - 0.5, 1.9, 0.8, "#CFE9E6")
 
+    def encadrer(x, y, l, h, motif):
+        """Drapeau dans un cartouche arrondi, comme sur les autres pays."""
+        painter.save()
+        painter.translate(x, y)
+        fond = QPainterPath()
+        fond.addRoundedRect(QRectF(0, 0, l, h), 1.3, 1.3)
+        painter.strokePath(fond, QPen(QColor("#FFF1D6"), 1.5))
+        painter.setClipPath(fond, Qt.ClipOperation.IntersectClip)
+        motif(l, h)
+        painter.restore()
+
+    def bandeau(x, y, l, h, couleur):
+        painter.fillRect(QRectF(x, y, l, h), QColor(couleur))
+
+    def aplat(couleur, *points):
+        p = QPainterPath(QPointF(*points[0]))
+        for point in points[1:]:
+            p.lineTo(*point)
+        p.closeSubpath()
+        painter.fillPath(p, QColor(couleur))
+
+    def astre(x, y, r, couleur, n=5, creux=0.382, angle=-90):
+        """Étoile à n branches."""
+        points = []
+        for i in range(2 * n):
+            a, d = math.radians(angle + i * 180 / n), r * (creux if i % 2 else 1)
+            points.append((x + d * math.cos(a), y + d * math.sin(a)))
+        aplat(couleur, *points)
+
+    def releve(couleur, contours, k):
+        """Contours relevés sur le drapeau officiel, pour une hauteur de 100."""
+        p = QPainterPath()
+        p.setFillRule(Qt.FillRule.WindingFill)
+        for contour in contours.split(" / "):
+            points = [[float(v) * k for v in xy.split(",")] for xy in contour.split()]
+            p.moveTo(*points[0])
+            for point in points[1:]:
+                p.lineTo(*point)
+            p.closeSubpath()
+        painter.fillPath(p, QColor(couleur))
+
+    def union_jack(l, h, bleu="#012169", rouge="#C8102E"):
+        """Drapeau britannique dans le rectangle (0, 0, l, h)."""
+
+        def barre(x1, y1, x2, y2, couleur, epaisseur):
+            p = QPainterPath(QPointF(x1, y1))
+            p.lineTo(x2, y2)
+            plat, droit = Qt.PenCapStyle.FlatCap, Qt.PenStyle.SolidLine
+            painter.strokePath(p, QPen(QColor(couleur), epaisseur, droit, plat))
+
+        painter.save()
+        painter.setClipRect(QRectF(0, 0, l, h), Qt.ClipOperation.IntersectClip)
+        painter.fillRect(QRectF(0, 0, l, h), QColor(bleu))
+        for y1, y2 in ((0, h), (h, 0)):
+            barre(0, y1, l, y2, "#FFFFFF", h * 0.2)
+        triangles = QPainterPath()
+        for a, b in (
+            ((0, 0), (0, h / 2)),
+            ((l / 2, 0), (l, 0)),
+            ((l, h), (l, h / 2)),
+            ((l / 2, h), (0, h)),
+        ):
+            triangles.moveTo(l / 2, h / 2)
+            triangles.lineTo(*a)
+            triangles.lineTo(*b)
+            triangles.closeSubpath()
+        painter.save()
+        painter.setClipPath(triangles, Qt.ClipOperation.IntersectClip)
+        for y1, y2 in ((0, h), (h, 0)):
+            barre(0, y1, l, y2, rouge, h * 0.133)
+        painter.restore()
+        for couleur, e in (("#FFFFFF", h / 3), (rouge, h / 5)):
+            barre(l / 2, 0, l / 2, h, couleur, e)
+            barre(0, h / 2, l, h / 2, couleur, e)
+        painter.restore()
+
+    def tokelau(l, h):
+        """Pirogue jaune et Croix du Sud."""
+        pirogue = (
+            "158.8,8.2 155.1,11.6 151.9,16.2 148.4,26.8 148.4,38.9 151.8,52.4 "
+            "159.1,67.1 169,79.5 176.4,85.2 187.3,86.6 187.3,87.5 36.5,86.2 "
+            "60.7,70.2 85.8,51.2 107.1,36.9 138.8,17.9 / 35.2,88.4 180.4,89.6 "
+            "183.2,89.7 186.9,92 184.2,93.8 35.5,92.1 33.9,90.3"
+        )
+        bandeau(0, 0, l, h, "#012169")
+        releve("#FFD100", pirogue, h / 100)
+        for x, y, r in (
+            (38.2, 12.6, 5.4),
+            (15.0, 35.6, 5.4),
+            (58.0, 29.6, 4.4),
+            (38.2, 72.4, 6.2),
+        ):
+            astre(x * h / 100, y * h / 100, r * h / 100, "#FFFFFF")
+
+    def nouvelle_zelande(l, h):
+        """Drapeau néo-zélandais."""
+        bandeau(0, 0, l, h, "#012169")
+        union_jack(l / 2, h / 2)
+        for x, y, r1, r2 in (
+            (1.5, 0.2, 0.08, 0.053),
+            (1.698, 0.372, 0.071, 0.044),
+            (1.269, 0.4325, 0.08, 0.053),
+            (1.5, 0.8, 0.088, 0.061),
+        ):
+            astre(x * h, y * h, r1 * h, "#FFFFFF")
+            astre(x * h, y * h, r2 * h, "#C8102E")
+
     painter.save()
 
     try:
@@ -693,16 +801,16 @@ def draw_tokelau_icon(
             disque(x, y, r, r, QColor(255, 248, 225, alea.randint(80, 210)))
 
         # Gacrux (haut), Acrux (bas), Mimosa (gauche) et Delta (droite).
-        etoile(15.0, 6.0, 2.3)
-        etoile(16.0, 25.0, 2.7)
-        etoile(8.0, 15.6, 2.3)
-        etoile(22.0, 13.4, 1.8)
+        etoile(57.6, 3.4, 1.8)
+        etoile(58.4, 17.4, 2.1)
+        etoile(52.6, 10.4, 1.8)
+        etoile(62.6, 8.8, 1.5)
 
         # Soleil couchant sur le lagon.
         lueur(19, 41, 20, "#FFE08A", 210)
         disque(19, 40.5, 6.0, 6.0, "#FFE79B")
 
-        nuage(55, 12, 1.0, "#685A8E", "#F5A07D")
+        nuage(12, 20, 0.9, "#685A8E", "#F5A07D")
         nuage(92, 9, 0.7, "#57548A", "#E9937F")
         nuage(7, 33, 0.65, "#B96F8B", "#FFD09A")
         nuage(63, 28, 0.8, "#C27A8D", "#FFD09A")
@@ -774,5 +882,8 @@ def draw_tokelau_icon(
         leurre_en_nacre()
         coco_ouverte(33.5, 84.0)
 
+        # 1.8 -- Drapeaux de Tokelau et de la Nouvelle-Zélande -----------------
+        encadrer(3, 3, 20.8, 10.4, tokelau)
+        encadrer(26.4, 3, 20.8, 10.4, nouvelle_zelande)
     finally:
         painter.restore()

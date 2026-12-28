@@ -41,7 +41,7 @@ def draw_isle_of_man_icon(painter: QPainter, centre: QPointF, taille: float):
 
     detail = taille >= 96
     densite = max(0.25, min(1.0, taille / 450))
-    SOLEIL = (40.0, 11.0)
+    SOLEIL = (56.0, 11.0)
 
     # 1.1 -- Outils ------------------------------------------------------------
 
@@ -1309,7 +1309,8 @@ def draw_isle_of_man_icon(painter: QPainter, centre: QPointF, taille: float):
             (222, 130),
             (224, 126),
         )
-        with cadre_drapeau(l, h):
+        with cadre_drapeau(20.8, 10.4):
+            painter.scale(10.4 / h, 10.4 / h)
             remplir(rect(0, 0, l, h), "#CF142B")
             for a in (0, 120, 240):  # trois jambes en armure
                 with repere(l / 2, h / 2, l / 600, a):
@@ -1326,6 +1327,47 @@ def draw_isle_of_man_icon(painter: QPainter, centre: QPointF, taille: float):
                         (-34, -46, -20, -34),
                     ):
                         ligne(x1, y1, x2, y2, "#D8A81E", 5)
+
+    def union_jack(l, h, bleu="#012169", rouge="#C8102E"):
+        """Drapeau britannique dans le rectangle (0, 0, l, h)."""
+
+        def barre(x1, y1, x2, y2, couleur, epaisseur):
+            p = QPainterPath(QPointF(x1, y1))
+            p.lineTo(x2, y2)
+            plat, droit = Qt.PenCapStyle.FlatCap, Qt.PenStyle.SolidLine
+            painter.strokePath(p, QPen(QColor(couleur), epaisseur, droit, plat))
+
+        painter.save()
+        painter.setClipRect(QRectF(0, 0, l, h), Qt.ClipOperation.IntersectClip)
+        painter.fillRect(QRectF(0, 0, l, h), QColor(bleu))
+        for y1, y2 in ((0, h), (h, 0)):
+            barre(0, y1, l, y2, "#FFFFFF", h * 0.2)
+        triangles = QPainterPath()
+        for a, b in (
+            ((0, 0), (0, h / 2)),
+            ((l / 2, 0), (l, 0)),
+            ((l, h), (l, h / 2)),
+            ((l / 2, h), (0, h)),
+        ):
+            triangles.moveTo(l / 2, h / 2)
+            triangles.lineTo(*a)
+            triangles.lineTo(*b)
+            triangles.closeSubpath()
+        painter.save()
+        painter.setClipPath(triangles, Qt.ClipOperation.IntersectClip)
+        for y1, y2 in ((0, h), (h, 0)):
+            barre(0, y1, l, y2, rouge, h * 0.133)
+        painter.restore()
+        for couleur, e in (("#FFFFFF", h / 3), (rouge, h / 5)):
+            barre(l / 2, 0, l / 2, h, couleur, e)
+            barre(0, h / 2, l, h / 2, couleur, e)
+        painter.restore()
+
+    def drapeau_national():
+        """Drapeau de l'État dont dépend le territoire, à côté du sien."""
+        l, h = 20.8, 10.4
+        with cadre_drapeau(l, h, 26.4):
+            union_jack(l, h)
 
     # 1.7 -- Composition -------------------------------------------------------
 
@@ -1367,5 +1409,6 @@ def draw_isle_of_man_icon(painter: QPainter, centre: QPointF, taille: float):
         frise()
         assombrir_bords("#0E1E4E", 75)
         drapeau()
+        drapeau_national()
     finally:
         painter.restore()

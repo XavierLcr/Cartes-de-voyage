@@ -43,7 +43,7 @@ def draw_martinique_icon(painter: QPainter, centre: QPointF, taille: float):
 
     detail = taille >= 96
     densite = max(0.25, min(1.0, taille / 450))
-    SOLEIL = (46, 14)
+    SOLEIL = (54, 13)
 
     # 1.1 -- Outils ------------------------------------------------------------
 
@@ -1150,10 +1150,25 @@ def draw_martinique_icon(painter: QPainter, centre: QPointF, taille: float):
     def drapeau():
         """Drapeau rouge-vert-noir adopté par l'Assemblée de Martinique en 2023."""
         l, h = 22.5, 15.0
-        with cadre_drapeau(l, h):
+        with cadre_drapeau(15.6, 10.4):
+            painter.scale(10.4 / h, 10.4 / h)
             painter.fillRect(QRectF(0, 0, l, h / 2), QColor("#00A651"))
             painter.fillRect(QRectF(0, h / 2, l, h / 2 + 0.1), QColor("#231F20"))
             remplir(trace((0, 0), (l / 2, h / 2), (0, h)), "#EF1923")
+
+    def bandeau(x, y, l, h, couleur):
+        painter.fillRect(QRectF(x, y, l, h), QColor(couleur))
+
+    def france(l, h):
+        """Drapeau français."""
+        for i, c in enumerate(("#002654", "#FFFFFF", "#CE1126")):
+            bandeau(i * l / 3, 0, l / 3 + 0.05, h, c)
+
+    def drapeau_national():
+        """Drapeau de l'État dont dépend le territoire, à côté du sien."""
+        l, h = 15.6, 10.4
+        with cadre_drapeau(l, h, 21.2):
+            france(l, h)
 
     # 1.5 -- Composition -------------------------------------------------------
 
@@ -1179,5 +1194,6 @@ def draw_martinique_icon(painter: QPainter, centre: QPointF, taille: float):
         assombrir_bords("#062A4E", 100)
         frise()
         drapeau()
+        drapeau_national()
     finally:
         painter.restore()

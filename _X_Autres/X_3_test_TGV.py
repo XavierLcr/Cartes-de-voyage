@@ -27,7 +27,7 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from _4_Interface._4_3_Icones._4_3_49_TGV._4_3_49_3_TGV import TGV
+from _4_Interface._4_3_Dessins._4_3_4_Transports._4_3_4_3_TGV._4_3_4_3_3_TGV import TGV
 
 # 1 -- Zone d'aperçu -----------------------------------------------------------
 

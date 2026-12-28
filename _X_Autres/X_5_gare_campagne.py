@@ -38,9 +38,11 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from _4_Interface._4_3_Icones._4_3_50_vieux_train import TrainRegional
-from _4_Interface._4_3_Icones._4_3_51_rails import Rails
-from _4_Interface._4_3_Icones._4_3_52_gare_campagne import GareCampagne
+from _4_Interface._4_3_Dessins._4_3_4_Transports._4_3_4_4_vieux_train import (
+    TrainRegional,
+)
+from _4_Interface._4_3_Dessins._4_3_4_Transports._4_3_4_5_rails import Rails
+from _4_Interface._4_3_Dessins._4_3_5_Gares._4_3_5_1_gare_campagne import GareCampagne
 
 # 1 -- Widget de visualisation -------------------------------------------------
 

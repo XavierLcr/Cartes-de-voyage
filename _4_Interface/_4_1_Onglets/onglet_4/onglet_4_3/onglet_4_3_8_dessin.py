@@ -29,7 +29,7 @@ from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import (
     _QColor_avec_alpha,
     _trouver_police_disponible,
 )
-from _4_Interface._4_3_Icones._4_3_11_rose_des_vents import (
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_11_rose_des_vents import (
     _dessiner_icone_rose_vents,
 )
 

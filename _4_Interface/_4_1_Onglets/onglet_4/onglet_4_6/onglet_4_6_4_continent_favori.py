@@ -40,7 +40,9 @@ from _0_Utilitaires._0_2_fonctions_graphiques import (
     renvoyer_couleur_widget,
     renvoyer_couleur_texte,
 )
-from _4_Interface._4_3_Icones._4_3_05_globe_terrestre import _dessiner_badge_globe
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_05_globe_terrestre import (
+    _dessiner_badge_globe,
+)
 
 # 1 -- Répartition des pays visités par continent -----------------------------
 

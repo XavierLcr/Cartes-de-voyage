@@ -37,17 +37,27 @@ from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6 import onglet_4_6
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_7.onglet_4_7_portrait_IA import (
     ProfilVoyageurIA,
 )
-from _4_Interface._4_3_Icones._4_3_09_podium import _dessiner_icone_podium
-from _4_Interface._4_3_Icones._4_3_10_hemicycle import _dessiner_icone_hemicycle
-from _4_Interface._4_3_Icones._4_3_11_rose_des_vents import (
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_09_podium import (
+    _dessiner_icone_podium,
+)
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_10_hemicycle import (
+    _dessiner_icone_hemicycle,
+)
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_11_rose_des_vents import (
     _dessiner_icone_rose_vents,
 )
-from _4_Interface._4_3_Icones._4_3_12_diagramme_gantt import _dessiner_icone_gantt
-from _4_Interface._4_3_Icones._4_3_13_levee_drapeaux import _dessiner_icone_drapeaux
-from _4_Interface._4_3_Icones._4_3_14_tableau_de_bord import (
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_12_diagramme_gantt import (
+    _dessiner_icone_gantt,
+)
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_13_levee_drapeaux import (
+    _dessiner_icone_drapeaux,
+)
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_14_tableau_de_bord import (
     _dessiner_icone_tableau_de_bord,
 )
-from _4_Interface._4_3_Icones._4_3_15_parchemin import _dessiner_icone_parchemin
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_15_parchemin import (
+    _dessiner_icone_parchemin,
+)
 
 # 1 -- Fonctions et widgets annexes ---------------------------------------------
 

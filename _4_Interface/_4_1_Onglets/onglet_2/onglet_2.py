@@ -50,13 +50,19 @@ from _4_Interface._4_1_Onglets.onglet_2.onglet_2_arbre_voyages import ArbreVoyag
 from _4_Interface._4_1_Onglets.onglet_2.onglet_2_arbre_destinations import (
     ArbreDestinations,
 )
-from _4_Interface._4_3_Icones._4_3_22_telecharger import _dessiner_icone_telechargement
-from _4_Interface._4_3_Icones._4_3_24_eventail import (
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_22_telecharger import (
+    _dessiner_icone_telechargement,
+)
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_24_eventail import (
     _dessiner_icone_arbre_deplier,
     _dessiner_icone_arbre_replier,
 )
-from _4_Interface._4_3_Icones._4_3_26_attention import _dessiner_icone_avertissement
-from _4_Interface._4_3_Icones._4_3_28_panneaux_destination import _dessiner_icone_voyage
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_26_attention import (
+    _dessiner_icone_avertissement,
+)
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_28_panneaux_destination import (
+    _dessiner_icone_voyage,
+)
 
 
 # Correspondances entre les identifiants de tri et les critères utilisés

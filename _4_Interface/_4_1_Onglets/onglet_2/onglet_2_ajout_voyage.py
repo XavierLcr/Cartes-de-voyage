@@ -44,7 +44,9 @@ from _4_Interface._4_1_Onglets.onglet_2.onglet_2_compagnons_voyage import Saisie
 from _4_Interface._4_2_Style._4_2_2_styles_complementaires import (
     style_bouton_de_suppression,
 )
-from _4_Interface._4_3_Icones._4_3_31_calendrier import _dessiner_icone_calendrier
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_31_calendrier import (
+    _dessiner_icone_calendrier,
+)
 
 # 1 -- Fonctions utiles --------------------------------------------------------
 

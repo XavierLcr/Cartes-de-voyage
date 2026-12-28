@@ -42,7 +42,9 @@ from _4_Interface._4_1_Onglets.onglet_param_profil.onglet_param_profil_switch im
 from _4_Interface._4_2_Style._4_2_2_styles_complementaires import (
     style_bouton_de_suppression,
 )
-from _4_Interface._4_3_Icones._4_3_29_email import _dessiner_icone_email
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_29_email import (
+    _dessiner_icone_email,
+)
 
 # 1 -- Classe des paramètres individuels ---------------------------------------
 

@@ -33,8 +33,10 @@ from _4_Interface._4_1_Onglets.onglet_4.onglet_4_3.onglet_4_3_8_dessin import (
     dessiner_rivet,
     police_titre,
 )
-from _4_Interface._4_3_Icones._4_3_50_vieux_train import TrainRegional
-from _4_Interface._4_3_Icones._4_3_51_rails import Rails
+from _4_Interface._4_3_Dessins._4_3_4_Transports._4_3_4_4_vieux_train import (
+    TrainRegional,
+)
+from _4_Interface._4_3_Dessins._4_3_4_Transports._4_3_4_5_rails import Rails
 
 # Dimensions partagées avec la zone de défilement
 RAYON_COINS = 9

@@ -24,8 +24,8 @@ from PyQt6.QtGui import QPainter, QPainterPath, QBrush
 from PyQt6.QtWidgets import QWidget, QSizePolicy
 
 from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import ombre_onglet_4_6
-from _4_Interface._4_3_Icones._4_3_42_etoile import Etoiles
-from _4_Interface._4_3_Icones._4_3_43_mouette import _dessiner_mouette
+from _4_Interface._4_3_Dessins._4_3_3_Ciel_vegetation._4_3_3_1_etoile import Etoiles
+from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_11_mouette import _dessiner_mouette
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_1.onglet_4_6_1_1_theme import (
     CompteurTheme,
 )

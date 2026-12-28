@@ -14,7 +14,9 @@ from PyQt6.QtCore import QPointF, QTimer
 from PyQt6.QtGui import QPainter
 from PyQt6.QtWidgets import QPushButton, QStyle, QStyleOptionButton
 
-from _4_Interface._4_3_Icones._4_3_25_disquette import _dessiner_icone_disquette
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_25_disquette import (
+    _dessiner_icone_disquette,
+)
 
 # 1 -- Fonction générale -------------------------------------------------------
 

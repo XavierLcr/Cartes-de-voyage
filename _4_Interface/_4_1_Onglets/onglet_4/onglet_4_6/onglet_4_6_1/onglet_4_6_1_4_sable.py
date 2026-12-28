@@ -19,9 +19,13 @@ from PyQt6.QtGui import QPainter, QPainterPath, QBrush, QPen, QColor
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_1.onglet_4_6_1_1_theme import (
     interpoler_couleurs,
 )
-from _4_Interface._4_3_Icones._4_3_32_etoile_de_mer import _dessiner_etoile_mer
-from _4_Interface._4_3_Icones._4_3_33_coquillage import _dessiner_coquillage
-from _4_Interface._4_3_Icones._4_3_40_ancre_marine import _dessiner_ancre
+from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_01_etoile_de_mer import (
+    _dessiner_etoile_mer,
+)
+from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_02_coquillage import (
+    _dessiner_coquillage,
+)
+from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_09_ancre_marine import _dessiner_ancre
 
 # Type d'un grain : (nx, ny, echelle_rayon, teinte_t, etincelle)
 Grain = Tuple[float, float, float, float, bool]

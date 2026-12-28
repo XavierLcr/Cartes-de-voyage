@@ -43,13 +43,27 @@ from _4_Interface._4_2_Style._4_2_2_styles_complementaires import (
     style_bouton_de_suppression,
 )
 from _4_Interface._4_2_Style._4_2_4_pluie_emojis import VuePluieEmojis
-from _4_Interface._4_3_Icones._4_3_16_curseurs import _dessiner_icone_curseurs
-from _4_Interface._4_3_Icones._4_3_17_valise import _dessiner_icone_valise
-from _4_Interface._4_3_Icones._4_3_18_peinture import _dessiner_icone_peinture
-from _4_Interface._4_3_Icones._4_3_19_bulle_info import _dessiner_icone_information
-from _4_Interface._4_3_Icones._4_3_20_statistiques import _dessiner_icone_courbes
-from _4_Interface._4_3_Icones._4_3_21_ajout_profil import _dessiner_icone_ajout_profil
-from _4_Interface._4_3_Icones._4_3_23_balai import _dessiner_icone_balai
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_16_curseurs import (
+    _dessiner_icone_curseurs,
+)
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_17_valise import (
+    _dessiner_icone_valise,
+)
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_18_peinture import (
+    _dessiner_icone_peinture,
+)
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_19_bulle_info import (
+    _dessiner_icone_information,
+)
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_20_statistiques import (
+    _dessiner_icone_courbes,
+)
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_21_ajout_profil import (
+    _dessiner_icone_ajout_profil,
+)
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_23_balai import (
+    _dessiner_icone_balai,
+)
 from _5_Application._5_1_gestion_sauvegarde import Sauvegarde
 
 # Suppression d'alertes, d'avis et de messages additionnels

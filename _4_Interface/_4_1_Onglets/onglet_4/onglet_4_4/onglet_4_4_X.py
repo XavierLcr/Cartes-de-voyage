@@ -54,12 +54,16 @@ from _4_Interface._4_1_Onglets.onglet_4.onglet_4_4.onglet_4_4_07_temple import (
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_4.onglet_4_4_08_bloc_marbre import (
     BlocMarbre,
 )
-from _4_Interface._4_3_Icones._4_3_44_cypres import (
+from _4_Interface._4_3_Dessins._4_3_3_Ciel_vegetation._4_3_3_3_cypres import (
     Cypres,
 )
-from _4_Interface._4_3_Icones._4_3_42_etoile import Etoiles
-from _4_Interface._4_3_Icones._4_3_45_etoile_filante import EtoileFilante
-from _4_Interface._4_3_Icones._4_3_46_olivier._4_3_46_3_olivier import Olivier
+from _4_Interface._4_3_Dessins._4_3_3_Ciel_vegetation._4_3_3_1_etoile import Etoiles
+from _4_Interface._4_3_Dessins._4_3_3_Ciel_vegetation._4_3_3_2_etoile_filante import (
+    EtoileFilante,
+)
+from _4_Interface._4_3_Dessins._4_3_3_Ciel_vegetation._4_3_3_4_olivier._4_3_3_4_3_olivier import (
+    Olivier,
+)
 
 # 2 -- Widget graphique --------------------------------------------------------
 

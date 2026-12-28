@@ -18,18 +18,28 @@ from PyQt6.QtCore import QElapsedTimer, QRectF, QTimer, pyqtSignal, Qt
 from PyQt6.QtGui import QPainter
 from PyQt6.QtWidgets import QWidget, QPushButton
 
-from _4_Interface._4_3_Icones._4_3_50_vieux_train import TrainRegional
-from _4_Interface._4_3_Icones._4_3_51_rails import Rails
-from _4_Interface._4_3_Icones._4_3_52_gare_campagne import GareCampagne
-from _4_Interface._4_3_Icones._4_3_53_campagne import PaysageCampagne
-from _4_Interface._4_3_Icones._4_3_54_gare_ancienne import GareAncienne
-from _4_Interface._4_3_Icones._4_3_55_foret import PaysageForet
-from _4_Interface._4_3_Icones._4_3_56_gare_depart import GareDepartArrivee
-from _4_Interface._4_3_Icones._4_3_57_montagnes_neige import PaysageMontagneEnneigee
-from _4_Interface._4_3_Icones._4_3_58_gare_moderne import GareModerne
-from _4_Interface._4_3_Icones._4_3_59_gare_brighton import GareBalneaireBritannique
-from _4_Interface._4_3_Icones._4_3_60_gare_montagne import GareMontagne
-from _4_Interface._4_3_Icones._4_3_61_paysage_maritime import PaysageMaritime
+from _4_Interface._4_3_Dessins._4_3_4_Transports._4_3_4_4_vieux_train import (
+    TrainRegional,
+)
+from _4_Interface._4_3_Dessins._4_3_4_Transports._4_3_4_5_rails import Rails
+from _4_Interface._4_3_Dessins._4_3_5_Gares._4_3_5_1_gare_campagne import GareCampagne
+from _4_Interface._4_3_Dessins._4_3_6_Paysages._4_3_6_1_campagne import PaysageCampagne
+from _4_Interface._4_3_Dessins._4_3_5_Gares._4_3_5_2_gare_ancienne import GareAncienne
+from _4_Interface._4_3_Dessins._4_3_6_Paysages._4_3_6_2_foret import PaysageForet
+from _4_Interface._4_3_Dessins._4_3_5_Gares._4_3_5_3_gare_depart import (
+    GareDepartArrivee,
+)
+from _4_Interface._4_3_Dessins._4_3_6_Paysages._4_3_6_3_montagnes_neige import (
+    PaysageMontagneEnneigee,
+)
+from _4_Interface._4_3_Dessins._4_3_5_Gares._4_3_5_4_gare_moderne import GareModerne
+from _4_Interface._4_3_Dessins._4_3_5_Gares._4_3_5_5_gare_brighton import (
+    GareBalneaireBritannique,
+)
+from _4_Interface._4_3_Dessins._4_3_5_Gares._4_3_5_6_gare_montagne import GareMontagne
+from _4_Interface._4_3_Dessins._4_3_6_Paysages._4_3_6_4_paysage_maritime import (
+    PaysageMaritime,
+)
 
 # 1 -- Génération des gares et paysages ---------------------------------------
 

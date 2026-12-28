@@ -38,10 +38,18 @@ from _0_Utilitaires._0_2_fonctions_graphiques import (
     renvoyer_couleur_widget,
     renvoyer_couleur_texte,
 )
-from _4_Interface._4_3_Icones._4_3_01_soleil_souriant import _dessiner_icone_soleil
-from _4_Interface._4_3_Icones._4_3_02_flocon_neige import _dessiner_icone_flocon
-from _4_Interface._4_3_Icones._4_3_03_feuille_automne import _dessiner_icone_feuille
-from _4_Interface._4_3_Icones._4_3_04_jeune_pousse import _dessiner_icone_pousse
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_01_soleil_souriant import (
+    _dessiner_icone_soleil,
+)
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_02_flocon_neige import (
+    _dessiner_icone_flocon,
+)
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_03_feuille_automne import (
+    _dessiner_icone_feuille,
+)
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_04_jeune_pousse import (
+    _dessiner_icone_pousse,
+)
 
 # Initiales des mois, dans l'ordre calendaire (index 0 = janvier)
 NOMS_MOIS_INITIALES = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"]

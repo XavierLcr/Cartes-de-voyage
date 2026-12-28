@@ -26,13 +26,17 @@ from PyQt6.QtGui import (
     QLinearGradient,
 )
 
-from _4_Interface._4_3_Icones._4_3_34_poissons import _dessiner_poisson
-from _4_Interface._4_3_Icones._4_3_35_raie import _dessiner_raie
-from _4_Interface._4_3_Icones._4_3_36_tortue_de_mer import _dessiner_tortue
-from _4_Interface._4_3_Icones._4_3_37_poisson_globe import _dessiner_poisson_globe
-from _4_Interface._4_3_Icones._4_3_38_requin import _dessiner_requin
-from _4_Interface._4_3_Icones._4_3_39_bouee import _dessiner_bouee
-from _4_Interface._4_3_Icones._4_3_41_poulpe import _dessiner_poulpe
+from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_03_poissons import _dessiner_poisson
+from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_04_raie import _dessiner_raie
+from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_05_tortue_de_mer import (
+    _dessiner_tortue,
+)
+from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_06_poisson_globe import (
+    _dessiner_poisson_globe,
+)
+from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_07_requin import _dessiner_requin
+from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_08_bouee import _dessiner_bouee
+from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_10_poulpe import _dessiner_poulpe
 
 ## 0.2 -- Variables globales ---------------------------------------------------
 

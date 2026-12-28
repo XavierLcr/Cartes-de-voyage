@@ -40,8 +40,8 @@ from _4_Interface._4_1_Onglets.onglet_4.onglet_4_7.onglet_4_7_portrait_IA import
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_09_podium import (
     _dessiner_icone_podium,
 )
-from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_10_hemicycle import (
-    _dessiner_icone_hemicycle,
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_10_pays_continents import (
+    _dessiner_icone_pays_continents,
 )
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_11_rose_des_vents import (
     _dessiner_icone_rose_vents,
@@ -181,7 +181,7 @@ class OngletTopPays(QWidget):
         # pas de la langue) ; le texte, lui, est renseigné dans set_langue().
         # Pour passer à des dessins maison, il suffira de remplacer la chaîne
         # emoji par un appel à set_icone(QPixmap("chemin/icone.svg")).
-        self.btn_hemicycle = BoutonNav(_dessiner_icone_hemicycle)
+        self.btn_hemicycle = BoutonNav(_dessiner_icone_pays_continents)
         self.btn_top_pays = BoutonNav(_dessiner_icone_podium)
         self.btn_recommandations = BoutonNav(_dessiner_icone_rose_vents)
         self.btn_pays_souvent_visites = BoutonNav(_dessiner_icone_drapeaux)

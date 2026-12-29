@@ -40,7 +40,6 @@ from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import (
 )
 from _0_Utilitaires._0_11_classes_pop_up import PopupInfo
 from _0_Utilitaires._0_12_toggle_checkbox import ToggleSwitch
-from _0_Utilitaires._0_14_QPushButton_QIcon import QPushButtonSauvegarde
 from _0_Utilitaires._0_16_selecteur_valeurs import SelecteurValeurs
 from _4_Interface._4_1_Onglets.onglet_1.onglet_1_04_publication_cartes import (
     CreerCartes,
@@ -397,23 +396,18 @@ class OngletParametres(QWidget):
         self.zone_action.addWidget(self.conteneur_progression_locale)  # index 1
         self.zone_action.setCurrentWidget(self.creation_cartes_bouton)
 
-        # Bouton de sauvegarde
-        self.bouton_sauvegarde = QPushButtonSauvegarde(taille=76)
-
-        # Grille du bas : (zone d'action | sauvegarde)
         # IMPORTANT : le bouton « Créer cartes » n'est PAS ajouté ici. Il
-        # appartient déjà à `zone_action` ; l'ajouter une seconde fois à une
-        # grille l'en retirerait.
-        layout_valid_reinit = QGridLayout()
-        layout_valid_reinit.addWidget(self.zone_action, 0, 0)
-        layout_valid_reinit.addWidget(self.bouton_sauvegarde, 0, 1)
-        layout_valid_reinit.setColumnStretch(0, 1)
-
-        layout.addLayout(layout_valid_reinit, stretch=2)
+        # appartient déjà à `zone_action` ; l'ajouter une seconde fois au layout
+        # l'en retirerait.
+        layout.addWidget(self.zone_action, stretch=2)
 
     # 2 -- Langue et style -------------------------------------------------------
 
     def set_langue(self, langue: str | None):
+
+        # Les listes déroulantes vont être recréées : leurs choix sont relus dans
+        # l'ancienne langue, puis rétablis dans la nouvelle.
+        choix = self.creer_dict_parametres() if self.langue is not None else {}
 
         # Récupération de la langue
         self.langue = langue
@@ -514,9 +508,6 @@ class OngletParametres(QWidget):
 
         # Boutons en bas de l'onglet 1
         self.creation_cartes_bouton.set_langue()
-        self.bouton_sauvegarde.setToolTip(
-            self.fonction_traduction("sauvegarder_profil", suffixe=".")
-        )
 
         # Mise à jour des listes déroulantes
         liste_granularite = [
@@ -550,6 +541,8 @@ class OngletParametres(QWidget):
                 .values()
             ),
         )
+
+        self.restaurer_listes(**choix)
 
     def set_style(self, style, preset, teintes):
         self.style = style
@@ -822,6 +815,39 @@ class OngletParametres(QWidget):
 
     # 6 -- Initialisation et export des paramètres -------------------------------
 
+    def restaurer_listes(self, **kwargs):
+        """Sélectionne dans les listes déroulantes les valeurs d'un profil."""
+
+        combo_configs = {
+            # Thème
+            self.theme_combo: {
+                "dict_key": "themes_cartes",
+                "valeur": kwargs.get("theme"),
+            },
+            # Teintes
+            self.color_combo: {
+                "dict_key": "teintes_couleurs",
+                "valeur": kwargs.get("couleur"),
+            },
+            # Couleur de la mer
+            self.combo_couleur_fond: {
+                "dict_key": "arrière_plans",
+                "valeur": kwargs.get("couleur_fond_carte"),
+            },
+        }
+
+        trads = self.constantes.parametres_traduits
+        for combo, config in combo_configs.items():
+            restaurer_valeur_combo(
+                combo=combo,
+                dict_parent=trads.get(config["dict_key"], {}),
+                langue=self.langue,
+                valeur=config["valeur"] or None,
+                defaut_index=0,
+            )
+
+        self.cartes_pays_detail.setCurrentIndex(kwargs.get("cartes_pays_detail", 0))
+
     def initialiser_onglet(self, **kwargs):
 
         # Indicatrices
@@ -871,36 +897,7 @@ class OngletParametres(QWidget):
             selecteur.definir_valeur(index=valeur)
 
         # Menus déroulants
-        combo_configs = {
-            # Thème
-            self.theme_combo: {
-                "dict_key": "themes_cartes",
-                "valeur": kwargs.get("theme"),
-            },
-            # Teintes
-            self.color_combo: {
-                "dict_key": "teintes_couleurs",
-                "valeur": kwargs.get("couleur"),
-            },
-            # Couleur de la mer
-            self.combo_couleur_fond: {
-                "dict_key": "arrière_plans",
-                "valeur": kwargs.get("couleur_fond_carte"),
-            },
-        }
-
-        # Boucle pour restaurer les valeurs
-        trads = self.constantes.parametres_traduits
-        for combo, config in combo_configs.items():
-            restaurer_valeur_combo(
-                combo=combo,
-                dict_parent=trads.get(config["dict_key"], {}),
-                langue=self.langue,
-                valeur=config["valeur"] or None,
-                defaut_index=0,
-            )
-
-        self.cartes_pays_detail.setCurrentIndex(kwargs.get("cartes_pays_detail", 0))
+        self.restaurer_listes(**kwargs)
 
     def creer_dict_parametres(self):
 

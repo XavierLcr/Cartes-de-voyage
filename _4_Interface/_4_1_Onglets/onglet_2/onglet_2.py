@@ -41,7 +41,6 @@ from _0_Utilitaires._0_07_fonctions_voyages import (
 )
 from _0_Utilitaires._0_11_classes_pop_up import PopupInfo
 from _0_Utilitaires._0_14_QPushButton_QIcon import (
-    QPushButtonSauvegarde,
     QPushButtonIcone,
 )
 from _0_Utilitaires._0_15_dates import formater_temps_actuel
@@ -99,7 +98,7 @@ class OngletSelectionnerDestinations(QWidget):
     # Signal de modification des lieux visités
     dict_modif = pyqtSignal(dict)
 
-    def __init__(self, constantes, fct_sauvegarde, fct_traduire, longueur=10):
+    def __init__(self, constantes, fct_traduire, longueur=10):
         super().__init__()
 
         # Variables globales de la classe
@@ -162,10 +161,6 @@ class OngletSelectionnerDestinations(QWidget):
         )
         self.chargement_yaml_bouton.clicked.connect(self.charger_yaml)
 
-        # Bouton de sauvegarde
-        self.bouton_sauvegarde = QPushButtonSauvegarde(parent=self, taille=35)
-        self.bouton_sauvegarde.clicked.connect(fct_sauvegarde)
-
         # Bouton de dépliage
         self.deplier = QPushButtonIcone(
             fonction_dessin=_dessiner_icone_arbre_deplier, taille=40
@@ -183,7 +178,6 @@ class OngletSelectionnerDestinations(QWidget):
         toolbar_temp.setMovable(False)  # On ne peut pas la déplacer
         toolbar_temp.setFloatable(False)
         toolbar_temp.addWidget(self.ajouter_voyage_bouton)
-        toolbar_temp.addWidget(self.bouton_sauvegarde)
         toolbar_temp.addWidget(self.telecharger_lieux_visites)
         toolbar_temp.addWidget(self.chargement_yaml_bouton)
         toolbar_temp.addWidget(spacer)
@@ -392,9 +386,6 @@ class OngletSelectionnerDestinations(QWidget):
 
         self.telecharger_lieux_visites.setToolTip(
             self.fonction_traduire("telecharger_lieux_visites", suffixe=".")
-        )
-        self.bouton_sauvegarde.setToolTip(
-            self.fonction_traduire("sauvegarder_profil", suffixe=".")
         )
 
         # Chargement des YAMLs

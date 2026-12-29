@@ -9,6 +9,7 @@
 
 
 import copy
+import filecmp
 import os
 import re
 import shutil
@@ -92,6 +93,20 @@ class CopiesSecours:
             self.supprimer_anciennes()
         except OSError as e:
             print(f"Copie de secours impossible : {e}")
+
+    def creer_si_different(self, chemin: str):
+        """Copie le fichier s'il n'est pas identique à la dernière copie."""
+
+        if not os.path.exists(chemin):
+            return
+
+        copies = self.lister()
+        if copies and filecmp.cmp(
+            chemin, os.path.join(self.dossier, copies[-1]), shallow=False
+        ):
+            return
+
+        self.creer(chemin=chemin)
 
     def supprimer_anciennes(self):
         """Applique la règle de conservation des copies."""
@@ -198,13 +213,16 @@ class Sauvegarde(dict):
         if recuperation and self.sauvegarde:
             self.exporter_sauvegarde()
 
+        # Copie de secours à l'ouverture
+        self.copier_si_different()
+
+    def copier_si_different(self):
+        """Crée une copie de secours si la dernière n'est plus à jour."""
+
+        self.copies.creer_si_different(chemin=self.chemin_fichier)
+
     def exporter_sauvegarde(self):
         """Enregistre les profils, avec une copie si un voyage ou un profil change."""
-
-        # Point de départ : l'état d'avant la toute première copie
-        if self.voyages_enregistres and not self.copies.lister():
-            if os.path.exists(self.chemin_fichier):
-                self.copies.creer(chemin=self.chemin_fichier)
 
         exporter_fichier(
             objet=self.sauvegarde,
@@ -243,7 +261,8 @@ class Sauvegarde(dict):
         self.exporter_sauvegarde()
 
     def renvoyer_profil(self, nom: str):
-        return self.sauvegarde.get(nom, {})
+        """Renvoie une copie du profil : la modifier ne change pas la sauvegarde."""
+        return copy.deepcopy(self.sauvegarde.get(nom, {}))
 
     def profil_existant(self, profil):
         return profil in self.renvoyer_liste_profils()

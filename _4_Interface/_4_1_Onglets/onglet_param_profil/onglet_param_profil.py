@@ -34,7 +34,6 @@ from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import (
     creer_ligne_horizontale,
     _QLabelIcone,
 )
-from _0_Utilitaires._0_14_QPushButton_QIcon import QPushButtonSauvegarde
 from _0_Utilitaires._0_16_selecteur_valeurs import SelecteurValeurs
 from _4_Interface._4_1_Onglets.onglet_param_profil.onglet_param_profil_switch import (
     BoutonSwitch,
@@ -181,9 +180,6 @@ class OngletParametresProfil(QWidget):
         )
         email_layout.addWidget(self.email_input)
 
-        # Bouton de sauvegarde
-        self.bouton_sauvegarde = QPushButtonSauvegarde()
-
         # Suppression du profil
         self.suppression_profil = QPushButton()
 
@@ -210,7 +206,6 @@ class OngletParametresProfil(QWidget):
 
         # Layout des boutons
         layout_boutons_finaux = QHBoxLayout()
-        layout_boutons_finaux.addWidget(self.bouton_sauvegarde)
         layout_boutons_finaux.addStretch()
         layout_boutons_finaux.addWidget(self.suppression_profil)
         layout.addLayout(layout_boutons_finaux)
@@ -306,11 +301,6 @@ class OngletParametresProfil(QWidget):
         )
         self.type_animation_groupbox.setToolTip(
             self.fonction_traduction("type_animation_tooltip", suffixe=".")
-        )
-
-        # Bouton de sauvegarde
-        self.bouton_sauvegarde.setToolTip(
-            self.fonction_traduction("sauvegarder_profil", suffixe=".")
         )
 
         # Bouton de suppression

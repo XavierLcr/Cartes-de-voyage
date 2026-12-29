@@ -101,6 +101,11 @@ class MesVoyagesApplication(QWidget):
         self.voyages = {}
         self.longueur_id_voyage = 10
 
+        # Enregistrement automatique : profil affiché et dernier état enregistré
+        self.profil_actif = None
+        self.etat_enregistre = None
+        self.chargement_en_cours = False
+
         # Sauvegarde
         self.sauvegarde = Sauvegarde(
             chemin_sauvegarde=constantes.direction_donnees_application
@@ -151,10 +156,6 @@ class MesVoyagesApplication(QWidget):
         self.nom_individu.currentIndexChanged.connect(
             lambda: self.initialiser_sauvegarde(reinitialiser=False)
         )
-        # Export
-        self.onglet_parametres.bouton_sauvegarde.clicked.connect(
-            lambda: self.exporter_liste_parametres(date_publication=False)
-        )
         # Publication des cartes
         self.onglet_parametres.creation_cartes_bouton.clicked.connect(
             self.publier_cartes
@@ -175,14 +176,9 @@ class MesVoyagesApplication(QWidget):
         self.onglet_selection_destinations = onglet_2.OngletSelectionnerDestinations(
             constantes=self.constantes,
             fct_traduire=self.traduire_depuis_id,
-            fct_sauvegarde=lambda: self.exporter_liste_parametres(
-                date_publication=False
-            ),
             longueur=self.longueur_id_voyage,
         )
-        self.onglet_selection_destinations.dict_modif.connect(
-            self.set_dictionnaire_destinations
-        )
+        self.onglet_selection_destinations.dict_modif.connect(self.modifier_voyages)
 
         # === Quatrième onglet ===
 
@@ -207,11 +203,6 @@ class MesVoyagesApplication(QWidget):
 
         # Dossier de stockage
         self.onglet_param_profil.signal_dossier.connect(self.set_dossier)
-
-        # Sauvegarde d'un individu
-        self.onglet_param_profil.bouton_sauvegarde.clicked.connect(
-            lambda: self.exporter_liste_parametres(date_publication=False)
-        )
 
         # Suppression d'un individu
         self.onglet_param_profil.suppression_profil.clicked.connect(
@@ -276,6 +267,12 @@ class MesVoyagesApplication(QWidget):
                 parent=self,
             )
             self.vue_pluie.show()
+
+        # Enregistrement régulier des paramètres modifiés
+        self.timer_enregistrement = QTimer(self)
+        self.timer_enregistrement.setInterval(2000)
+        self.timer_enregistrement.timeout.connect(self.enregistrer_si_modifie)
+        self.timer_enregistrement.start()
 
         # Une fois la fenêtre affichée, signale une sauvegarde illisible.
         if self.sauvegarde.probleme_ouverture is not None:
@@ -521,8 +518,65 @@ class MesVoyagesApplication(QWidget):
         ]:
             self.nom_individu.addItem(parametres["nom"])
 
+        # Sans profil choisi, celui qui vient d'être créé devient le profil affiché.
+        if self.profil_actif is None:
+            self.nom_individu.blockSignals(True)
+            self.nom_individu.setCurrentText(parametres["nom"])
+            self.nom_individu.blockSignals(False)
+            self.profil_actif = parametres["nom"]
+
+        self.etat_enregistre = self.lire_etat()
+
         # Gestion des autres onglets
         self.onglet_selection_destinations.set_nom_individu(nom=parametres["nom"])
+
+    def lire_etat(self) -> dict:
+        """Renvoie une copie de l'état actuel du profil affiché."""
+
+        etat = copy.deepcopy(self.creer_liste_parametres())
+
+        # La liste déroulante peut déjà afficher le profil suivant.
+        etat["nom"] = self.profil_actif
+
+        # Si Ollama est fermé, le modèle choisi auparavant est conservé.
+        if not etat.get("modele_IA"):
+            etat["modele_IA"] = self.sauvegarde.renvoyer_profil(
+                nom=self.profil_actif
+            ).get("modele_IA")
+
+        return etat
+
+    def enregistrer_si_modifie(self):
+        """Enregistre le profil affiché s'il a changé depuis la dernière fois."""
+
+        if self.profil_actif is None or self.chargement_en_cours:
+            return
+
+        etat = self.lire_etat()
+        if etat == self.etat_enregistre:
+            return
+
+        # En cas d'échec, l'état reste « modifié » : un nouvel essai suivra.
+        try:
+            self.sauvegarde.actualiser_profil(parametres=etat, date_publication=False)
+        except OSError as e:
+            print(f"Enregistrement impossible : {e}")
+            return
+
+        self.etat_enregistre = etat
+
+    def modifier_voyages(self, dictionnaire: dict):
+        """Prend en compte des voyages modifiés et les enregistre aussitôt."""
+
+        self.set_dictionnaire_destinations(dictionnaire=dictionnaire)
+        self.enregistrer_si_modifie()
+
+    def closeEvent(self, event):
+        """Enregistre les dernières modifications avant la fermeture."""
+
+        self.timer_enregistrement.stop()
+        self.enregistrer_si_modifie()
+        super().closeEvent(event)
 
     def set_dictionnaire_destinations(self, dictionnaire: dict):
         self.voyages = dictionnaire
@@ -549,6 +603,23 @@ class MesVoyagesApplication(QWidget):
         )
 
     def initialiser_sauvegarde(self, reinitialiser: bool):
+        """Enregistre le profil affiché, puis charge celui qui est sélectionné."""
+
+        self.enregistrer_si_modifie()
+        self.sauvegarde.copier_si_different()
+
+        # Pendant le chargement, les réglages changent un par un.
+        self.chargement_en_cours = True
+        try:
+            self.charger_profil(reinitialiser=reinitialiser)
+        finally:
+            self.chargement_en_cours = False
+
+        nom = self.nom_individu.currentText()
+        self.profil_actif = nom if self.sauvegarde.profil_existant(nom) else None
+        self.etat_enregistre = self.lire_etat()
+
+    def charger_profil(self, reinitialiser: bool):
 
         if not reinitialiser:
             nom = self.nom_individu.currentText()
@@ -616,6 +687,9 @@ class MesVoyagesApplication(QWidget):
         suppression_ok = self.sauvegarde.supprimer_profil(clef=clef)
 
         if suppression_ok:
+
+            # Le profil supprimé ne doit pas être enregistré à nouveau.
+            self.profil_actif = None
 
             # Mise à jour de la liste déroulante
             self.nom_individu.clear()

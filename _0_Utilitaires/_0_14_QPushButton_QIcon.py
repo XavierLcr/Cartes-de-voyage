@@ -14,9 +14,6 @@ from PyQt6.QtCore import QPointF, QTimer
 from PyQt6.QtGui import QPainter
 from PyQt6.QtWidgets import QPushButton, QStyle, QStyleOptionButton
 
-from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_25_disquette import (
-    _dessiner_icone_disquette,
-)
 
 # 1 -- Fonction générale -------------------------------------------------------
 
@@ -178,25 +175,3 @@ class QPushButtonIcone(QPushButton):
             temps_ms,
             lambda: self.definir_validee(False),
         )
-
-
-# 2 -- Application -------------------------------------------------------------
-
-
-## 2.1 -- Bouton de sauvegarde -------------------------------------------------
-
-
-class QPushButtonSauvegarde(QPushButtonIcone):
-    """Bouton de sauvegarde avec validation visuelle temporaire au clic."""
-
-    def __init__(self, taille=32, parent=None):
-        """Initialise le bouton avec l'icône de disquette et un padding réduit."""
-
-        super().__init__(
-            fonction_dessin=_dessiner_icone_disquette,
-            taille=taille,
-            parent=parent,
-            padding=2,
-        )
-
-        self.clicked.connect(lambda: self.valider_temporairement(temps_ms=3000))

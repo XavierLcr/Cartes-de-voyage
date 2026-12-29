@@ -27,6 +27,7 @@ if getattr(sys, "frozen", False):
     )
     direction_donnees_drapeaux = os.path.join(direction_donnees_application, "Drapeaux")
     direction_donnees_traductions = os.path.join(direction_donnees, "3 – Traductions")
+    chemin_licence = os.path.join(direction_base, "LICENSE – MesVoyages.md")
     compilation = True
 else:
     direction_base = os.path.dirname(os.path.abspath(__file__))
@@ -44,6 +45,7 @@ else:
     direction_donnees_drapeaux = os.path.join(direction_donnees_application, "Drapeaux")
     direction_donnees_traductions = os.path.join(direction_donnees, "_1_5_Traductions")
     direction_donnees_autres = os.path.join(direction_donnees, "_1_X_Autres")
+    chemin_licence = os.path.join(direction_donnees_autres, "LICENSE – MesVoyages.md")
     compilation = False
 
 

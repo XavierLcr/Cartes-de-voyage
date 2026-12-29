@@ -11,8 +11,6 @@
 from copy import deepcopy
 from html import escape
 
-import pandas as pd
-
 from PyQt6.QtWidgets import (
     QDialog,
     QVBoxLayout,
@@ -24,15 +22,11 @@ from PyQt6.QtWidgets import (
     QListWidgetItem,
     QLineEdit,
 )
-from PyQt6.QtCore import Qt, QSize
+from PyQt6.QtCore import Qt, QSize, QTimer
 
 from _0_Utilitaires._0_10_selecteur_date import SelecteurDate
 from _0_Utilitaires._0_12_toggle_checkbox import ToggleSwitch
 
-from _0_Utilitaires._0_1_fonctions_utiles_gen import (
-    construire_dictionnaire_imbrique,
-    tronquer_dict,
-)
 from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import (
     _QLabelIcone,
     creer_ligne_verticale,
@@ -42,6 +36,7 @@ from _0_Utilitaires._0_11_classes_pop_up import PopupInfo, PopupOuiNon
 from _0_Utilitaires._0_16_selecteur_valeurs import SelecteurValeurs
 from _0_Utilitaires._0_18_liste_deroulante import ListeDeroulante
 from _4_Interface._4_1_Onglets.onglet_2.onglet_2_compagnons_voyage import SaisieTags
+from _4_Interface._4_1_Onglets.onglet_2.onglet_2_recherche_lieux import RechercheLieux
 from _4_Interface._4_2_Style._4_2_2_styles_complementaires import (
     style_bouton_de_suppression,
 )
@@ -49,67 +44,18 @@ from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_31_calendrier import (
     _dessiner_icone_calendrier,
 )
 
-# 1 -- Fonctions utiles --------------------------------------------------------
+# Nombre de lettres à partir duquel la recherche s'étend aux autres pays
+LETTRES_AUTRES_PAYS = 3
+
+# Nombre de lieux affichés au plus dans les autres pays
+LIMITE_AUTRES_PAYS = 40
+
+# Largeur des colonnes de la liste, avec et sans les autres pays
+LARGEUR_LIEU = 180
+LARGEUR_LIEU_AUTRES_PAYS = 270
 
 
-## 1.1 -- Fonction de filtrage de la table -------------------------------------
-
-
-def filtrer_df(df: pd.DataFrame, pays: str, pattern: str | None):
-    """Filtre la hiérarchie d'un pays et, optionnellement, ses subdivisions.
-
-    La recherche textuelle est insensible à la casse et n'interprète pas
-    ``pattern`` comme une expression régulière. Le DataFrame d'origine n'est
-    pas modifié.
-    """
-
-    # Filtre sur le pays
-    df_temp = df[df["name_0"] == pays].copy().drop(columns=["name_0"])
-
-    # Filtre sur la valeur (si souhaité)
-    if pattern:
-
-        mask = (
-            # Sélection des colonnes
-            df_temp[[f"name_{i}" for i in range(1, 6)]].fillna("")
-            # Agrégation des colonnes
-            .agg(" ".join, axis=1)
-            # Détection
-            .str.contains(pattern, case=False, regex=False)
-        )
-
-        # Filtre
-        df_temp = df_temp[mask]
-
-    # Le filtre et la copie initiale garantissent déjà un DataFrame indépendant.
-    return df_temp
-
-
-## 1.2 -- Fonction de création du dictionnaire de destinations -----------------
-
-
-def creer_dictionnaire(
-    df: pd.DataFrame, pays: str, pattern: str | None, niveau_tronc: int
-):
-    """Construit la liste ou la hiérarchie des lieux à afficher.
-
-    ``niveau_tronc`` détermine si le résultat est une liste de régions ou un
-    dictionnaire région vers départements.
-    """
-
-    return tronquer_dict(
-        d=construire_dictionnaire_imbrique(
-            df=filtrer_df(df=df, pays=pays, pattern=pattern)[
-                ["name_1", "name_2", "name_3"]
-            ],
-            niveaux=[f"name_{i}" for i in range(1, 3)],
-            colonne_valeur="name_3",
-        ),
-        n=niveau_tronc,
-    )
-
-
-# 2 -- Pop-up d'ajout d'un voyage ----------------------------------------------
+# 1 -- Pop-up d'ajout d'un voyage ----------------------------------------------
 
 
 class CreerVoyage(QDialog):
@@ -125,6 +71,7 @@ class CreerVoyage(QDialog):
         clef: str | None,
         constantes,
         fct_traduction,
+        recherche: RechercheLieux,
         parent=None,
         style: int = 1,
         longueur: int = 10,
@@ -138,7 +85,8 @@ class CreerVoyage(QDialog):
             "granularite", {}
         )
         self.liste_pays = list(constantes.hierarchie_par_pays.keys())
-        self.df_hierarchie = constantes.hierarchie_complete_par_pays
+        self.recherche = recherche
+        self.traductions_pays = constantes.pays_differentes_langues
         self.granularite_max_pays = constantes.granularite_max_pays
         self.clef = clef
         self.visites = visites
@@ -245,13 +193,20 @@ class CreerVoyage(QDialog):
             valeurs=["Régions", "Départements"],
             style="clair" if style == 1 else "sombre",
         )
-        self.liste_niveaux.valeur_changee.connect(self.supprimer_filtre_pattern)
         self.liste_niveaux.valeur_changee.connect(self.maj_liste_reg_dep_pays)
 
-        # Filtre textuel
+        # Filtre textuel, appliqué une fois la saisie en pause
+        self.attente_recherche = QTimer(self)
+        self.attente_recherche.setSingleShot(True)
+        self.attente_recherche.setInterval(250)
+        self.attente_recherche.timeout.connect(self.maj_liste_reg_dep_pays)
+
         self.filtre_pattern = QLineEdit()
         self.filtre_pattern.setPlaceholderText("...")
-        self.filtre_pattern.textChanged.connect(self.maj_liste_reg_dep_pays)
+        self.filtre_pattern.setClearButtonEnabled(True)
+        self.filtre_pattern.textChanged.connect(
+            lambda _: self.attente_recherche.start()
+        )
 
         layout_selection_params = QHBoxLayout()
         layout_selection_params.addWidget(self.liste_des_pays, stretch=3)
@@ -262,7 +217,7 @@ class CreerVoyage(QDialog):
         self.liste_endroits = QListWidget()
         self.liste_endroits.setWrapping(True)
         self.liste_endroits.setResizeMode(QListWidget.ResizeMode.Adjust)
-        self.liste_endroits.setGridSize(QSize(180, 25))
+        self.liste_endroits.setGridSize(QSize(LARGEUR_LIEU, 25))
         self.liste_endroits.itemChanged.connect(self.changer_item_liste_pays)
 
         layout_selection_lieux.addLayout(layout_selection_params)
@@ -429,13 +384,20 @@ class CreerVoyage(QDialog):
         - Si niveau == "Régions" : on affiche une liste de régions cochables.
         - Si niveau == "Départements" : on affiche les régions (non cochables) puis
         les départements (cochables) sous chaque région.
+        - Si un lieu est recherché, ceux des autres pays s'ajoutent à la suite.
         """
 
-        # Récupération du pays
-        pays_i = self.liste_des_pays.currentText()
+        self.attente_recherche.stop()
 
-        # Si le pays a moins de deux niveaux de granularité, mise automatique sur la Région
-        if self.granularite_max_pays.get(pays_i, 2) < 2:
+        # Récupération du pays et de la recherche
+        pays_i = self.liste_des_pays.currentText()
+        texte = self.filtre_pattern.text().strip()
+        chercher_ailleurs = len(texte) >= LETTRES_AUTRES_PAYS
+
+        # Si le pays a moins de deux niveaux de granularité, mise automatique sur la
+        # Région, sauf si la recherche porte aussi sur d'autres pays
+        sans_departement = self.granularite_max_pays.get(pays_i, 2) < 2
+        if sans_departement and not chercher_ailleurs:
             self.liste_niveaux.blockSignals(True)
             self.liste_niveaux.definir_valeur(index=0)
             self.liste_niveaux.setEnabled(False)
@@ -444,94 +406,110 @@ class CreerVoyage(QDialog):
             self.liste_niveaux.setEnabled(True)
 
         # Récupération du niveau de granularité
-        niveau_i = self.liste_niveaux.obtenir_valeur(index=True)
+        departements = self.liste_niveaux.obtenir_valeur(index=True) == 1
 
         # Liste vidée
         self.liste_endroits.blockSignals(True)
         self.liste_endroits.clear()
-
-        # Création des données à utiliser
-        data = creer_dictionnaire(
-            df=self.df_hierarchie,
-            pays=pays_i,
-            pattern=self.filtre_pattern.text(),
-            niveau_tronc=niveau_i + 1,
+        self.liste_endroits.setGridSize(
+            QSize(LARGEUR_LIEU_AUTRES_PAYS if chercher_ailleurs else LARGEUR_LIEU, 25)
         )
 
-        if not data:
-            self.liste_endroits.blockSignals(False)
-            return
+        self.ajouter_lieux_du_pays(
+            pays=pays_i,
+            data=self.recherche.lieux_du_pays(pays=pays_i, texte=texte),
+            departements=departements and not sans_departement,
+        )
 
-        if niveau_i == 0:
-
-            # Liste plate de régions cochables
-            for region in data:
-
-                self.liste_endroits.addItem(
-                    self.creer_item(
-                        texte=region,
-                        coche=region
-                        in (self.dicts_granu.get("granu_1", {}).get(pays_i, [])),
-                        gras=False,
-                        souligne=False,
-                        selectable=True,
-                        enabled=True,
-                    )
+        if chercher_ailleurs:
+            self.ajouter_lieux_ailleurs(
+                lieux=self.recherche.lieux_ailleurs(
+                    texte=texte, pays_exclu=pays_i, departements=departements
                 )
-
-        else:
-
-            # Afficher régions (non cochables) puis départements cochables
-            for i, region in enumerate(sorted(data.keys())):
-
-                self.liste_endroits.addItem(
-                    self.creer_item(
-                        texte=region,
-                        coche=None,
-                        gras=True,
-                        souligne=True,
-                        selectable=False,
-                        enabled=True,
-                    )
-                )
-
-                for dep in sorted(data[region]):
-
-                    self.liste_endroits.addItem(
-                        self.creer_item(
-                            texte=dep,
-                            coche=dep
-                            in (self.dicts_granu.get("granu_2", {}).get(pays_i, [])),
-                            gras=False,
-                            souligne=False,
-                            selectable=True,
-                            enabled=True,
-                        )
-                    )
-
-                # Ligne vide pour lisibilité
-                if i < len(data) - 1:
-                    spacer = QListWidgetItem()
-                    spacer.setFlags(Qt.ItemFlag.NoItemFlags)
-                    spacer.setSizeHint(QSize(0, 3))
-                    self.liste_endroits.addItem(spacer)
+            )
 
         # La connexion itemChanged est conservée : les signaux étaient bloqués
         # pendant le repeuplement, il n'est pas nécessaire de la reconnecter.
         self.liste_endroits.blockSignals(False)
 
+    def ajouter_titre(self, texte: str):
+        """Ajoute un titre à la liste, précédé d'une ligne vide si besoin."""
+
+        if self.liste_endroits.count():
+            spacer = QListWidgetItem()
+            spacer.setFlags(Qt.ItemFlag.NoItemFlags)
+            spacer.setSizeHint(QSize(0, 3))
+            self.liste_endroits.addItem(spacer)
+
+        self.liste_endroits.addItem(
+            self.creer_item(texte=texte, gras=True, souligne=True, selectable=False)
+        )
+
+    def ajouter_lieu(self, texte: str, pays: str, clef: str, lieu: str):
+        """Ajoute un lieu cochable, qui retient son pays et sa granularité."""
+
+        item = self.creer_item(
+            texte=texte, coche=lieu in self.dicts_granu.get(clef, {}).get(pays, [])
+        )
+        item.setData(Qt.ItemDataRole.UserRole, (pays, clef, lieu))
+        self.liste_endroits.addItem(item)
+
+        return item
+
+    def ajouter_lieux_du_pays(self, pays: str, data: dict, departements: bool):
+        """Ajoute à la liste les régions ou les départements du pays choisi."""
+
+        if not departements:
+            for region in data:
+                self.ajouter_lieu(texte=region, pays=pays, clef="granu_1", lieu=region)
+            return
+
+        # Afficher régions (non cochables) puis départements cochables
+        for region in sorted(data):
+            self.ajouter_titre(region)
+            for dep in sorted(data[region]):
+                self.ajouter_lieu(texte=dep, pays=pays, clef="granu_2", lieu=dep)
+
+    def ajouter_lieux_ailleurs(self, lieux: list):
+        """Ajoute à la liste les lieux trouvés dans les autres pays."""
+
+        if not lieux:
+            return
+
+        self.ajouter_titre(self.fct_traduction("recherche_autres_pays"))
+
+        for trouve in lieux[:LIMITE_AUTRES_PAYS]:
+
+            pays = self.traductions_pays.get(trouve.pays, {}).get(
+                self.langue, trouve.pays
+            )
+            commune = f"{trouve.nom_trouve} → "
+            item = self.ajouter_lieu(
+                texte=(commune if trouve.nom_trouve != trouve.lieu else "")
+                + f"{trouve.lieu} ({pays})",
+                pays=trouve.pays,
+                clef=trouve.clef,
+                lieu=trouve.lieu,
+            )
+
+            # Chemin complet, de la commune trouvée au pays
+            chemin = [trouve.nom_trouve, trouve.lieu, trouve.region, pays]
+            item.setToolTip(" › ".join(dict.fromkeys(chemin)))
+
+        if len(lieux) > LIMITE_AUTRES_PAYS:
+            self.liste_endroits.addItem(
+                self.creer_item(
+                    texte=self.fct_traduction("recherche_a_preciser", suffixe="..."),
+                    selectable=False,
+                    enabled=False,
+                )
+            )
+
     def changer_item_liste_pays(self, item):
         """Met à jour les destinations après un changement de case à cocher."""
 
-        pays_i = self.liste_des_pays.currentText()
-        texte = item.text()
-
-        # Détermine la clé du dictionnaire selon le niveau
-        clef = (
-            "granu_1"
-            if self.liste_niveaux.obtenir_valeur(index=True) == 0
-            else "granu_2"
-        )
+        # Pays, clé du dictionnaire selon le niveau, et nom du lieu
+        pays_i, clef, texte = item.data(Qt.ItemDataRole.UserRole)
 
         # Initialise le dictionnaire pour le pays s’il n’existe pas
         self.dicts_granu[clef] = self.dicts_granu.get(clef) or {}
@@ -623,7 +601,9 @@ class CreerVoyage(QDialog):
 
     def supprimer_filtre_pattern(self, *_):
         """Efface le filtre, en ignorant les arguments des signaux Qt."""
-        self.filtre_pattern.setText("")
+        self.filtre_pattern.blockSignals(True)
+        self.filtre_pattern.clear()
+        self.filtre_pattern.blockSignals(False)
 
     def keyPressEvent(self, event):
         """Empêche la validation implicite lorsque la touche Entrée est pressée."""

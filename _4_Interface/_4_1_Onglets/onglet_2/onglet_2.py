@@ -49,6 +49,7 @@ from _4_Interface._4_1_Onglets.onglet_2.onglet_2_arbre_voyages import ArbreVoyag
 from _4_Interface._4_1_Onglets.onglet_2.onglet_2_arbre_destinations import (
     ArbreDestinations,
 )
+from _4_Interface._4_1_Onglets.onglet_2.onglet_2_recherche_lieux import RechercheLieux
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_22_telecharger import (
     _dessiner_icone_telechargement,
 )
@@ -116,6 +117,15 @@ class OngletSelectionnerDestinations(QWidget):
         # Fonctions et constantes
         self.constantes = constantes
         self.fonction_traduire = fct_traduire
+
+        # Recherche de lieux, gardée d'une fenêtre de voyage à l'autre
+        self.recherche = RechercheLieux(
+            df=constantes.hierarchie_complete_par_pays,
+            granularite_max_pays={
+                pays: constantes.granularite_max_pays.get(pays, 2)
+                for pays in constantes.hierarchie_par_pays
+            },
+        )
 
         # Layout de l'onglet
         layout = QVBoxLayout()
@@ -449,6 +459,7 @@ class OngletSelectionnerDestinations(QWidget):
             clef=clef,
             constantes=self.constantes,
             fct_traduction=self.fonction_traduire,
+            recherche=self.recherche,
             parent=self,
             longueur=self.longueur,
             langue=self.langue,

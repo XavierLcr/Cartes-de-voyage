@@ -187,7 +187,11 @@ def recuperer_drapeau_icon(
     if fallback_onu:
 
         return recuperer_drapeau_icon(
-            chemin=chemin, pays="United Nations", taille=taille, fallback_onu=False
+            chemin=chemin,
+            pays="United Nations",
+            taille=taille,
+            fallback_onu=False,
+            icone=icone,
         )
 
     return None

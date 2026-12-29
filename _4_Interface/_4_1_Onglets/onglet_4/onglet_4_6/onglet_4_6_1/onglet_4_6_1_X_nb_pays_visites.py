@@ -9,23 +9,25 @@
 
 
 from __future__ import annotations
-import random, time, math
-from typing import Optional
+
+import math
+import time
+from collections.abc import Callable
 
 from PyQt6.QtCore import (
-    Qt,
-    QRectF,
+    QEasingCurve,
     QPointF,
     QPropertyAnimation,
-    QEasingCurve,
+    QRectF,
+    QSize,
+    Qt,
+    QTimer,
     pyqtProperty,
 )
-from PyQt6.QtGui import QPainter, QPainterPath, QBrush
-from PyQt6.QtWidgets import QWidget, QSizePolicy
+from PyQt6.QtGui import QColor, QPainter, QPainterPath, QPen, QPixmap
+from PyQt6.QtWidgets import QSizePolicy, QWidget
 
 from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import ombre_onglet_4_6
-from _4_Interface._4_3_Dessins._4_3_3_Ciel_vegetation._4_3_3_1_etoile import Etoiles
-from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_11_mouette import _dessiner_mouette
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_1.onglet_4_6_1_1_theme import (
     CompteurTheme,
 )
@@ -37,47 +39,43 @@ from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_1.onglet_4_6_1_3_i
 )
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_1.onglet_4_6_1_4_sable import (
     SableEtDecorMarin,
+    part_versee,
 )
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_1.onglet_4_6_1_5_bouteille import (
-    BocalVerre,
+    BouteilleVerre,
 )
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_1.onglet_4_6_1_6_ciel import (
+    CielMarin,
+)
+
 
 # 1 -- Classe du compteur ------------------------------------------------------
 
 
 class CompteurCirculaireWidget(QWidget):
     """
-    Bocal de sable qui se remplit, associé à un cercle de progression qui
-    reprend les données (valeur, libellé, pourcentage) — pour visualiser
-    une progression (ex. "12 / 20 pays visités") dans une carte à coins
-    arrondis identique à celle du widget voisin, pour que les deux
-    widgets forment un ensemble cohérent sur le tableau de bord.
+    Compteur de pays visités, sous la forme d'une plage au bord de l'eau.
 
-    Fonctionnalités :
-    - Animation fluide et interruptible du niveau de sable (pas de
-      glitch si on change la valeur pendant l'animation en cours).
-    - En plus de la montée du niveau, une pluie de grains tombe depuis
-      le haut du widget à chaque augmentation de la valeur (voir
-      `SableEtDecorMarin`, qui porte toute la logique du sable, de la
-      plage et du décor marin).
-    - Le bocal (géométrie et rendu "verre" : corps renflé, col évasé,
-      teinte translucide, contour en dégradé, reflets) est délégué à
-      `BocalVerre` ; il est légèrement penché, comme planté de travers
-      dans le sable plutôt que posé bien droit.
-    - Une plage de sable, quelques coquillages et une étoile de mer
-      stylisés occupent le bas-gauche de la carte (délégués eux aussi à
-      `SableEtDecorMarin`).
-    - À droite du bocal, un cercle reprend les données : anneau à
-      dégradé conique qui s'intensifie avec le pourcentage (même
-      famille de couleurs que le sable), petit curseur lumineux en
-      bout d'arc, valeur centrale, libellé et pourcentage dans une
-      bulle, le tout contenu dans le cercle.
-    - Léger halo doré autour du cercle de données quand le bocal est
-      presque plein.
-    - Entièrement redimensionnable (rien n'est codé en dur en pixels) ;
-      la densité de grains se réajuste sur un redimensionnement notable.
-    - Thème personnalisable via CompteurTheme.
+    - Une bouteille plantée dans la dune se remplit de sable, à proportion des
+      pays visités. Quand le nombre augmente, un seau vient y verser le sable.
+    - Le cercle de données donne le nombre et le pourcentage. Il fait office de
+      soleil le jour et de lune la nuit : les couleurs suivent l'heure.
+    - La mer, vue en coupe, abrite des animaux différents à chaque ouverture.
+
+    Ce qui est immobile (ciel, plage, bouteille au repos) est gardé en image ;
+    seuls les nuages, la mouette et la mer sont redessinés en continu.
     """
+
+    INTERVALLE_ANIMATION_MS = 30
+
+    # Les couleurs suivent l'heure : elles sont recalculées toutes les minutes
+    INTERVALLE_COULEURS_S = 60
+
+    # Verser du sable prend plus de temps que de faire défiler un nombre
+    FACTEUR_VERSEMENT = 1.7
+
+    # Part des pays à partir de laquelle le halo doré se déclenche
+    SEUIL_PRESQUE_PLEIN = 0.92
 
     def __init__(
         self,
@@ -85,7 +83,7 @@ class CompteurCirculaireWidget(QWidget):
         plage_hauteur_debut_ratio: float = 0.6,
         value: int = 0,
         maximum: int = 220,
-        parent: Optional[QWidget] = None,
+        parent: QWidget | None = None,
         duree_animation: int = 1000,
         n_poissons: int = 6,
         n_bouees: int = 2,
@@ -93,386 +91,374 @@ class CompteurCirculaireWidget(QWidget):
         super().__init__(parent)
 
         self.fonction_traduction = fonction_traduction
-        self._value = (
-            0.0  # valeur animée, affichée à l'écran (niveau du sable / anneau)
-        )
-        self.target_value = 0  # dernière valeur demandée (source de vérité)
         self.maximum = max(1, maximum)  # jamais 0, évite la division par zéro
         self.duree_animation = duree_animation
-        self.set_langue()
 
-        # Mise à jour du style
-        self.set_style()
-
-        # --- Anneau de progression (cercle de données) ---
-        self._cercle = CercleDonnees(start_angle=90, arc_width_ratio=0.10)
-        self._echelle_cercle = 0.7
-
-        # --- comportement du halo "presque plein" ---
-        self._seuil_presque_plein = (
-            0.92  # % du maximum à partir duquel le halo se déclenche
-        )
-
-        # --- bocal (géométrie + rendu "verre"), voir onglet_4_6_1_5_bocal.py ---
-        self._bocal = BocalVerre(angle_inclinaison=10.0, echelle=0.6)
-
-        # --- sable (bocal + plage), pluie et décor marin ---
-        # Toute cette logique est déléguée : voir `onglet_4_6_1_4_sable.py`.
-        self._sable = SableEtDecorMarin(
-            plage_hauteur_debut_ratio=plage_hauteur_debut_ratio,
-        )
-
-        # --- mer (bas du widget, sous/au-delà de la plage) ---
-        self._mer = MerAnimee(
-            n_bulles=25, n_poissons=n_poissons, n_bouees=n_bouees, parent=self
-        )
-        self._mer.demarrer(on_tick=self.update)
-
+        # Valeur affichée, valeur de départ de l'animation et valeur demandée
+        self._value = 0.0
+        self._valeur_depart = 0.0
+        self.target_value = 0
+        self._progression = 1.0
         self._glow_opacity = 0.0
+
+        # Éléments de la scène
+        self._ciel = CielMarin()
+        self._cercle = CercleDonnees(start_angle=90, arc_width_ratio=0.10)
+        self._bouteille = BouteilleVerre(angle_inclinaison=10.0)
+        self._sable = SableEtDecorMarin(
+            plage_hauteur_debut_ratio=plage_hauteur_debut_ratio
+        )
+        self._mer = MerAnimee(n_bulles=18, n_poissons=n_poissons, n_bouees=n_bouees)
+
+        # Images des parties immobiles : nom -> (clé, image)
+        self._couches = {}
 
         self.setMinimumSize(140, 90)
         self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Preferred)
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
 
-        self._value_anim = QPropertyAnimation(self, b"animatedValue", self)
-        self._value_anim.setEasingCurve(QEasingCurve.Type.OutCubic)
-        self._value_anim.finished.connect(self._on_anim_terminee)
+        # Animations
+        self._saluer = False
+        self._timer = QTimer(self)
+        self._timer.setInterval(self.INTERVALLE_ANIMATION_MS)
+        self._timer.timeout.connect(self._animer)
+        self._instant = time.monotonic()
+        self._instant_couleurs = self._instant
+        self._temps = 0.0
+
+        self._anim_versement = QPropertyAnimation(self, b"progression", self)
+        self._anim_versement.setStartValue(0.0)
+        self._anim_versement.setEndValue(1.0)
 
         self._glow_anim = QPropertyAnimation(self, b"glowOpacity", self)
-        self._glow_anim.setDuration(700)
+        self._glow_anim.setDuration(1400)
         self._glow_anim.setStartValue(0.0)
         self._glow_anim.setKeyValueAt(0.5, 1.0)
         self._glow_anim.setEndValue(0.0)
         self._glow_anim.setEasingCurve(QEasingCurve.Type.InOutQuad)
 
-        self._etait_presque_plein = False
-
-        self._etoiles = Etoiles(n=20)
-        self._rng_mouette = random.Random()  # non seedé : vol réellement aléatoire
-        self._mouette = {
-            "active": False,
-            "debut": 0.0,
-            "duree": 0.0,
-            "y_ratio": 0.0,
-            "sens": 1,
-            "prochain_vol": time.monotonic() + self._rng_mouette.uniform(4.0, 12.0),
-        }
-
+        self.set_langue()
+        self.set_style()
         self.set_value(value, animate=True)
 
-    # ---------------------------------------------------------------
-    # Compat : la plage s'ajuste désormais dans SableEtDecorMarin, mais on
-    # garde cet attribut lisible depuis l'extérieur au cas où du code
-    # appelant s'y référait déjà.
-    # ---------------------------------------------------------------
-    @property
-    def plage_hauteur_debut_ratio(self) -> float:
-        return self._sable.plage_hauteur_debut_ratio
+    # 1.1 -- Propriétés animables ----------------------------------------------
 
-    # ---------------------------------------------------------------
-    # Propriétés animables Qt (indispensable pour QPropertyAnimation)
-    # ---------------------------------------------------------------
-    def _get_animated_value(self) -> float:
-        return self._value
+    def _get_progression(self) -> float:
+        return self._progression
 
-    def _set_animated_value(self, v: float) -> None:
-        self._value = v
-        # La pluie de sable suit la même horloge que l'animation de
-        # niveau : on dérive sa progression globale (0-1) du temps
-        # courant de l'animation, sans timer dédié.
-        duree = self._value_anim.duration()
-        if duree > 0:
-            self._sable.pluie_progress = self._value_anim.currentTime() / duree
+    def _set_progression(self, progression: float) -> None:
+        self._progression = progression
+
+        if self.target_value >= self._valeur_depart:
+            # Le nombre monte au rythme du sable qui arrive dans la bouteille
+            part = part_versee(progression)
         else:
-            self._sable.pluie_progress = 1.0
+            part = 1 - (1 - progression) ** 3
+
+        self._value = (
+            self._valeur_depart + (self.target_value - self._valeur_depart) * part
+        )
+
+        # Le halo salue une bouteille presque pleine, une fois le sable tombé
+        if progression >= 1.0 and self._saluer:
+            self._saluer = False
+            self._glow_anim.start()
+
         self.update()
 
-    animatedValue = pyqtProperty(float, _get_animated_value, _set_animated_value)
+    progression = pyqtProperty(float, _get_progression, _set_progression)
 
     def _get_glow_opacity(self) -> float:
         return self._glow_opacity
 
-    def _set_glow_opacity(self, v: float) -> None:
-        self._glow_opacity = v
+    def _set_glow_opacity(self, opacite: float) -> None:
+        self._glow_opacity = opacite
         self.update()
 
     glowOpacity = pyqtProperty(float, _get_glow_opacity, _set_glow_opacity)
 
-    # ---------------------------------------------------------------
-    # API publique
-    # ---------------------------------------------------------------
+    # 1.2 -- Données et réglages -----------------------------------------------
+
     def set_value(self, value: int | None, animate: bool = True) -> None:
-        """Met à jour le niveau affiché (sable + anneau), avec ou sans animation."""
-        ancienne_cible = self.target_value
-        if value is not None:
-            value = max(0, min(value, self.maximum))
-            self.target_value = value
-        else:
+        """Change le nombre de pays visités, avec ou sans animation."""
+
+        if value is None:
             value = self.target_value
+        value = max(0, min(value, self.maximum))
 
-        self._value_anim.stop()  # évite les à-coups si on change en plein vol
-        self._value_anim.setDuration(self.duree_animation if animate else 0)
-        self._value_anim.setStartValue(self._value)
-        self._value_anim.setEndValue(float(value))
+        # Même nombre : on laisse finir l'animation en cours
+        if value == self.target_value and animate:
+            return
 
-        # Une pluie de sable n'a de sens que si le niveau augmente : on
-        # ne fait pas "remonter" des grains si la valeur diminue.
-        delta = value - ancienne_cible
-        if animate and delta > 0:
-            self._sable.generer_pluie(delta, value, self.maximum)
-        else:
-            self._sable.vider_pluie()
+        etait_plein = self.target_value >= self.SEUIL_PRESQUE_PLEIN * self.maximum
+        est_plein = value >= self.SEUIL_PRESQUE_PLEIN * self.maximum
+        self._lancer(
+            depart=self._value if animate else value,
+            arrivee=value,
+            saluer=est_plein and not etait_plein,
+            animate=animate,
+        )
 
-        self._value_anim.start()
+    def relancer_animation(self) -> None:
+        """Rejoue le versement depuis une bouteille vide."""
 
-        presque_plein = (value / self.maximum) >= self._seuil_presque_plein
-        if presque_plein and not self._etait_presque_plein:
-            self._glow_anim.stop()
-            self._glow_anim.start()
-        self._etait_presque_plein = presque_plein
+        self._lancer(
+            depart=0.0,
+            arrivee=self.target_value,
+            saluer=self.target_value >= self.SEUIL_PRESQUE_PLEIN * self.maximum,
+        )
+
+    def _lancer(
+        self, depart: float, arrivee: int, saluer: bool, animate: bool = True
+    ) -> None:
+        """Anime le niveau du sable de depart à arrivee."""
+
+        self._anim_versement.stop()
+        self._valeur_depart = float(depart)
+        self.target_value = arrivee
+        self._saluer = saluer
+
+        if not animate or arrivee == depart:
+            self._set_progression(1.0)
+            return
+
+        facteur = self.FACTEUR_VERSEMENT if arrivee > depart else 1.0
+        self._anim_versement.setDuration(max(1, round(self.duree_animation * facteur)))
+        self._anim_versement.start()
 
     def set_maximum(self, maximum: int) -> None:
         self.maximum = max(1, maximum)
         self.update()
 
-    def set_langue(self):
+    def set_langue(self) -> None:
         self.label_text = self.fonction_traduction("granularite_pays_visites")
         self.update()
 
-    def set_style(self, style: int | None = None):
+    def set_style(self, style: int | None = None) -> None:
         self._PALETTE = CompteurTheme()._PALETTE
         if style is not None:
             self.setGraphicsEffect(ombre_onglet_4_6(style=style, parent=self))
         self.update()
 
-    def sizeHint(self):
-        from PyQt6.QtCore import QSize
-
+    def sizeHint(self) -> QSize:
         return QSize(240, 150)
 
-    def resizeEvent(self, event) -> None:
-        super().resizeEvent(event)
-        # La densité de grains (bocal + plage) suit (grossièrement) l'aire
-        # du widget ; voir `SableEtDecorMarin.ajuster_densite` pour la
-        # règle exacte (on ne régénère que sur un écart notable).
-        aire = max(1, self.width() * self.height())
-        self._sable.ajuster_densite(aire)
+    # 1.3 -- Animation continue ------------------------------------------------
 
-    def _on_anim_terminee(self) -> None:
-        """Nettoyage une fois l'animation de niveau terminée : la pluie de
-        sable encore affichée (s'il en reste) est retirée — le sable
-        statique a de toute façon atteint le niveau final au même
-        moment, donc rien ne "disparaît" visuellement."""
-        self._sable.vider_pluie()
+    def showEvent(self, event) -> None:
+        super().showEvent(event)
+        self._PALETTE = CompteurTheme()._PALETTE
+        self._instant = self._instant_couleurs = time.monotonic()
+        self._timer.start()
+
+    def hideEvent(self, event) -> None:
+        self._timer.stop()
+        super().hideEvent(event)
+
+    def _animer(self) -> None:
+        """Fait avancer le ciel et la mer du temps réellement écoulé."""
+
+        maintenant = time.monotonic()
+        delta_s = min(0.1, maintenant - self._instant)
+        self._instant = maintenant
+        self._temps += delta_s
+
+        if maintenant - self._instant_couleurs > self.INTERVALLE_COULEURS_S:
+            self._instant_couleurs = maintenant
+            self._PALETTE = CompteurTheme()._PALETTE
+
+        self._ciel.avancer(delta_s)
+        self._mer.avancer(delta_s)
         self.update()
 
-    def _dessiner_mouette_animee(
-        self, painter: QPainter, rect_carte: QRectF, side: float
-    ) -> None:
+    # 1.4 -- Rendu -------------------------------------------------------------
 
-        jour = 1.0 - self._PALETTE.get("nuit", 0.0)
-        if jour <= 0.0:
-            return  # pleine nuit : pas de mouette
+    def _couche(self, nom: str, cle: tuple, dessin: Callable, ratio: float) -> QPixmap:
+        """Image d'une partie immobile, redessinée seulement si sa clé change."""
 
-        now = time.monotonic()
-        m = self._mouette
-
-        # -- Déclenchement d'un nouveau vol ------------------------------------
-        if not m["active"] and now >= m["prochain_vol"]:
-            m["active"] = True
-            m["debut"] = now
-            m["duree"] = self._rng_mouette.uniform(4.0, 7.0)
-            m["y_ratio"] = self._rng_mouette.uniform(0.05, 0.28)  # tiers supérieur
-            m["sens"] = self._rng_mouette.choice([-1, 1])
-
-        if not m["active"]:
-            return
-
-        # -- Progression du vol -------------------------------------------------
-        progress = (now - m["debut"]) / m["duree"]
-        if progress >= 1.0:
-            m["active"] = False
-            m["prochain_vol"] = now + self._rng_mouette.uniform(8.0, 20.0)
-            return
-
-        # Traverse un peu au-delà des bords, pour une entrée/sortie naturelle
-        marge = rect_carte.width() * 0.12
-        if m["sens"] == 1:
-            x = rect_carte.left() - marge + progress * (rect_carte.width() + 2 * marge)
-        else:
-            x = rect_carte.right() + marge - progress * (rect_carte.width() + 2 * marge)
-
-        # Léger bobbing vertical, pour une trajectoire moins rectiligne
-        y = (
-            rect_carte.top()
-            + m["y_ratio"] * rect_carte.height()
-            + math.sin(progress * math.pi * 3) * side * 0.02
+        cle = (
+            self.width(),
+            self.height(),
+            ratio,
+            *cle,
+            *(
+                valeur.rgba() if isinstance(valeur, QColor) else valeur
+                for valeur in self._PALETTE.values()
+            ),
         )
+        if self._couches.get(nom, (None,))[0] == cle:
+            return self._couches[nom][1]
 
-        # Fondu en entrée/sortie de vol
-        fondu = min(1.0, progress / 0.1, (1.0 - progress) / 0.1)
-
-        taille = side * 0.09
-
-        phase_battement = progress * m["duree"] * 9.0  # fréquence du battement d'ailes
-
-        painter.save()
-        painter.setOpacity(jour * fondu)
-        _dessiner_mouette(
-            painter,
-            centre=QPointF(x, y),
-            taille=taille,
-            rotation=0.0,
-            phase=phase_battement,
-            inverse=m["sens"] != 1,
+        image = QPixmap(
+            math.ceil(self.width() * ratio), math.ceil(self.height() * ratio)
         )
-        painter.restore()
+        image.setDevicePixelRatio(ratio)
+        image.fill(Qt.GlobalColor.transparent)
+        painter = QPainter(image)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        painter.setRenderHint(QPainter.RenderHint.TextAntialiasing)
+        dessin(painter)
+        painter.end()
 
-    # ---------------------------------------------------------------
-    # Rendu global
-    # ---------------------------------------------------------------
+        self._couches[nom] = (cle, image)
+        return image
+
     def paintEvent(self, event) -> None:
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        painter.setRenderHint(QPainter.RenderHint.TextAntialiasing)
 
-        w, h = self.width(), self.height()
-        side = min(w, h)
+        palette = self._PALETTE
+        ratio = painter.device().devicePixelRatioF()
+        largeur, hauteur = self.width(), self.height()
+        cote = min(largeur, hauteur)
 
-        # --- carte à coins arrondis : même formule que la carte voisine ---
-        rect_carte = QRectF(0, 0, w, h).adjusted(2, 2, -2, -2)
-        rayon_carte = min(24, side * 0.18)
-        chemin_carte = QPainterPath()
-        chemin_carte.addRoundedRect(rect_carte, rayon_carte, rayon_carte)
-        painter.fillPath(chemin_carte, QBrush(self._PALETTE["fond"]))
-        painter.setClipPath(chemin_carte)
+        # Carte aux coins arrondis, comme les cartes voisines
+        rect = QRectF(0, 0, largeur, hauteur).adjusted(2, 2, -2, -2)
+        rayon = min(24, cote * 0.18)
+        carte = QPainterPath()
+        carte.addRoundedRect(rect, rayon, rayon)
+        painter.setClipPath(carte)
 
-        self._etoiles.dessiner_etoiles(
-            painter=painter,
-            rect=rect_carte,
-            side=side,
-            opacite=self._PALETTE.get("nuit", 0.0),
-        )
-        self._dessiner_mouette_animee(painter, rect_carte, side)
-
-        # --- zone de contenu : bocal à gauche, cercle de données à droite
-        # (widget plus large que haut, donc pas d'empilement vertical) ---
-        marge_h = side * 0.2
-        marge_v = side * 0.1
-        content_rect = rect_carte.adjusted(marge_h, marge_v, -marge_h, -marge_v)
-
-        jar_h_max = content_rect.height()
-        jar_w_max = min(jar_h_max * 0.62, content_rect.width() * 0.34)
-
-        jar_h = jar_h_max * self._bocal.echelle
-        jar_w = jar_w_max * self._bocal.echelle
-        jar_rect = QRectF(
-            content_rect.left(),
-            content_rect.top() + (content_rect.height() - jar_h) / 2,
-            jar_w,
-            jar_h,
+        # Cercle de données, en haut à droite
+        diametre = min(rect.height() * 0.56, rect.width() * 0.36)
+        marge = cote * 0.05
+        cercle = QRectF(
+            rect.right() - diametre - marge, rect.top() + marge, diametre, diametre
         )
 
-        gap = content_rect.width() * 0.06
-        zone_droite_w = max(0.0, content_rect.right() - (jar_rect.right() + gap))
-        diam_cercle_max = min(content_rect.height(), zone_droite_w)
-        diam_cercle = diam_cercle_max * self._echelle_cercle
-
-        marge_cercle = (
-            side * 0.05
-        )  # marge propre au cercle, ajuste à ton goût (0 = collé au bord)
-        cercle_rect = QRectF(
-            rect_carte.right() - diam_cercle - marge_cercle,
-            rect_carte.top() + marge_cercle,
-            diam_cercle,
-            diam_cercle,
+        # Bouteille : son pied s'enfonce dans le sable de la plage
+        h_bouteille = cote * 0.445
+        l_bouteille = h_bouteille * BouteilleVerre.PROPORTION
+        x_bouteille = rect.left() + cote * 0.105
+        y_sable = self._sable.y_plage(rect, x_bouteille + l_bouteille * 0.5)
+        self._bouteille.placer(
+            QRectF(
+                x_bouteille,
+                y_sable - h_bouteille * 0.88,
+                l_bouteille,
+                h_bouteille,
+            )
         )
-
-        percent = self._value / self.maximum if self.maximum else 0.0
-        percent = max(0.0, min(1.0, percent))
-
-        m = self._bocal.mesures(jar_rect)
-
-        # Zone d'enfoncement du bocal courant : la plage ne pourra pas
-        # recouvrir plus que `enfoncement_bocal_ratio` de sa hauteur.
-        self._sable.calculer_zone_bocal(jar_rect)
-
-        # --- bocal, légèrement penché : tout le rendu du bocal (sable,
-        # pluie, contour, reflet) tourne autour du pied du bocal, comme
-        # s'il avait été planté de travers plutôt que posé bien droit. ---
-        painter.save()
-        pivot = QPointF(jar_rect.center().x(), jar_rect.bottom())
-        painter.translate(pivot)
-        painter.rotate(self._bocal.angle_inclinaison)
-        painter.translate(-pivot)
-
-        contour = self._bocal.chemin_corps(m)
-        m["chemin_corps"] = (
-            contour  # évite de recalculer la géométrie du bocal côté sable
+        # Le remplissage commence là où la dune cesse de cacher le verre : un seul
+        # pays suffit pour voir du sable
+        y_sable = min(
+            self._sable.y_plage(rect, x_bouteille + l_bouteille * t)
+            for t in (0.08, 0.30, 0.55, 0.80)
         )
+        part = self._value / self.maximum
+        verse = self._progression < 1.0 and self.target_value > self._valeur_depart
 
-        # Teinte de verre sur tout le corps, pour que les parois se lisent
-        # même là où le sable n'a pas encore atteint — sinon le bocal reste
-        # quasi invisible tant qu'il n'est pas assez rempli.
-        self._bocal.dessiner_verre_corps(painter, contour)
-
-        self._sable.dessiner_sable_bocal(painter, m, percent, self._PALETTE)
-
-        self._bocal.dessiner_contour(painter, m, contour, self._PALETTE, side)
-        self._bocal.dessiner_col(painter, m, self._PALETTE)
-        self._bocal.dessiner_reflet(painter, m, contour)
-
-        painter.restore()
-
-        # Pluie de sable dessinée hors rotation, pour une chute verticale
-        # indépendante de l'inclinaison du bocal.
-        self._sable.dessiner_pluie(
-            painter, m, pivot, self._bocal.angle_inclinaison, self._PALETTE
+        # Ciel
+        painter.drawPixmap(
+            0,
+            0,
+            self._couche(
+                "ciel",
+                (),
+                lambda p: self._ciel.dessiner_fond(p, rect, palette, cercle),
+                ratio,
+            ),
         )
+        self._ciel.dessiner(painter, rect, palette)
 
-        self._mer.dessiner(painter, rect_carte)
-
-        # --- plage de sable : dessinée après le bocal, pour que sa base
-        # se retrouve naturellement enfouie dans le sable ---
-        self._sable.dessiner_plage(painter, rect_carte, self._PALETTE)
-        self._sable.dessiner_decor_marin(
-            painter, rect_carte, self._PALETTE, zone="plage"
-        )
-
-        if diam_cercle > 0:
+        if diametre > 0:
             self._cercle.dessiner_glow(
-                painter, cercle_rect, diam_cercle, self._PALETTE, self._glow_opacity
+                painter, cercle, diametre, palette, self._glow_opacity
             )
-            self._cercle.dessiner(
-                painter=painter,
-                cercle_rect=cercle_rect,
-                percent=percent,
-                valeur=self._value,
-                label_text=self.label_text,
-                palette=self._PALETTE,
+            painter.drawPixmap(
+                0,
+                0,
+                self._couche(
+                    "cercle",
+                    (self._value, self.maximum, self.label_text),
+                    lambda p: self._cercle.dessiner(
+                        painter=p,
+                        cercle_rect=cercle,
+                        percent=part,
+                        valeur=self._value,
+                        label_text=self.label_text,
+                        palette=palette,
+                    ),
+                    ratio,
+                ),
             )
 
-    def relancer_animation(self) -> None:
-        """Relance l'animation du compteur sans modifier les données."""
+        # Mer, bouteille puis plage : chacune cache le pied de la précédente
+        self._mer.dessiner(painter, rect, palette, self._sable.y_plage)
 
-        # --- Animation du niveau de sable / anneau, avec une pluie complète ---
-        self._value_anim.stop()
-        self._value_anim.setDuration(self.duree_animation)
-        self._value_anim.setStartValue(0.0)
-        self._value_anim.setEndValue(float(self.target_value))
-
-        if self.target_value > 0:
-            self._sable.generer_pluie(
-                self.target_value, self.target_value, self.maximum
+        if verse:
+            self._sable.dessiner_seau(
+                painter, palette, self._bec(cote), cote, self._progression
             )
+            self._dessiner_bouteille(painter, rect, y_sable, part, True)
         else:
-            self._sable.vider_pluie()
+            painter.drawPixmap(
+                0,
+                0,
+                self._couche(
+                    "bouteille",
+                    (part,),
+                    lambda p: self._dessiner_bouteille(p, rect, y_sable, part, False),
+                    ratio,
+                ),
+            )
 
-        self._value_anim.start()
+        niveau_mer = self._mer.niveau(rect)
+        painter.drawPixmap(
+            0,
+            0,
+            self._couche(
+                "plage",
+                (),
+                lambda p: self._sable.dessiner_plage(
+                    p,
+                    rect,
+                    palette,
+                    niveau_mer,
+                    x_bouchon=x_bouteille + l_bouteille * 1.30,
+                ),
+                ratio,
+            ),
+        )
+        self._sable.dessiner_ecume(painter, rect, palette, niveau_mer, self._temps)
 
-        # --- Rejoue le halo si la valeur cible est presque pleine ---
-        presque_plein = (self.target_value / self.maximum) >= self._seuil_presque_plein
+        # Liseré clair, pour détacher la scène de la page
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        painter.setPen(QPen(QColor(255, 255, 255, 70), 1.6))
+        painter.drawPath(carte)
 
-        if presque_plein:
-            self._glow_anim.stop()
-            self._glow_anim.start()
+    def _bec(self, cote: float) -> QPointF:
+        """Bord du seau d'où tombe le sable, à l'aplomb du goulot."""
+
+        return self._bouteille.goulot - QPointF(0, cote * 0.088)
+
+    def _dessiner_bouteille(
+        self, painter: QPainter, rect: QRectF, y_sable: float, part: float, verse: bool
+    ) -> None:
+        """Dessine la bouteille, son sable et le filet qui y tombe."""
+
+        palette = self._PALETTE
+        progression = self._progression if verse else 1.0
+
+        self._bouteille.dessiner_arriere(painter, palette)
+        sommet = self._sable.dessiner_sable_bouteille(
+            painter,
+            self._bouteille,
+            palette,
+            y_sable,
+            part,
+            self._sable.debit(progression),
+        )
+        if verse:
+            cote = min(rect.width(), rect.height())
+            bec = self._bec(cote)
+            self._sable.dessiner_filet(
+                painter,
+                palette,
+                bec.x(),
+                bec.y(),
+                sommet,
+                largeur=cote * 0.021,
+                progression=progression,
+            )
+        self._bouteille.dessiner_avant(painter, palette)

@@ -263,6 +263,10 @@ class LeveeDrapeaux(QWidget):
 
         self._temps_animation_ms += self.INTERVALLE_ANIMATION_MS
 
+        # Le ciel suit l'heure tant que l'onglet reste ouvert
+        if self._temps_animation_ms % 60_000 < self.INTERVALLE_ANIMATION_MS:
+            self.theme.actualiser()
+
         for drapeau in self.drapeaux:
             drapeau.animer(temps_ecoule_ms=self._temps_animation_ms, delta_s=delta_s)
 

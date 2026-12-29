@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_1_Onglets/onglet_4/onglet_4_6/onglet_4_6_1                   #
-# Onglet 4.6.1.5 – Bocal de verre (géométrie + rendu du bocal)                 #
+# Onglet 4.6.1.5 – Bouteille de verre plantée dans le sable                    #
 ################################################################################
 
 
@@ -10,217 +10,314 @@
 
 from __future__ import annotations
 
-from PyQt6.QtCore import Qt, QRectF, QPointF
+from PyQt6.QtCore import QPointF, QRectF, Qt
 from PyQt6.QtGui import (
+    QColor,
+    QLinearGradient,
     QPainter,
     QPainterPath,
-    QBrush,
-    QPen,
-    QColor,
-    QRadialGradient,
-    QLinearGradient,
+    QTransform,
 )
 
-# 1 -- Classe du bocal ---------------------------------------------------------
+from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import (
+    crayon,
+    melanger,
+    ruban,
+    translucide,
+)
 
 
-class BocalVerre:
+# 1 -- Classe de la bouteille --------------------------------------------------
+
+
+class BouteilleVerre:
     """
-    Porte toute la géométrie et le rendu "verre" du bocal du compteur
-    circulaire (onglet_4_6_1) : calcul des mesures du corps et du col,
-    tracé du contour (corps renflé + col légèrement évasé, bourrelet
-    d'ouverture), teinte translucide du verre, dégradé du contour et
-    reflets — indépendamment du remplissage de sable, de la pluie de
-    grains ou du décor marin, qui restent gérés par `SableEtDecorMarin`.
+    Bouteille au long col, un peu penchée, comme échouée sur la plage.
 
-    Le bocal est pensé pour être dessiné légèrement incliné : les
-    méthodes de ce module ne s'occupent pas de la rotation elle-même
-    (à la charge de l'appelant, autour du pied du bocal), seulement de
-    sa forme et de son rendu une fois le repère mis en place.
+    ``placer`` fixe sa taille et sa position. Ses parois sont ensuite connues
+    à l'écran (``interieur``, ``goulot``) : le sable peut ainsi tomber droit et
+    rester à plat, quelle que soit l'inclinaison du verre.
+
+    Le verre se dessine en deux temps, derrière puis devant le sable.
     """
 
-    def __init__(self, angle_inclinaison: float = 10.0, echelle: float = 0.6) -> None:
-        # Légère inclinaison, comme un bocal planté un peu de travers dans
-        # le sable plutôt que posé bien droit — l'angle est positif car
-        # `QPainter.rotate` tourne dans le sens horaire : le col penche
-        # donc vers la droite, dans le sens où la plage s'enfonce.
+    # Largeur de la bouteille par rapport à sa hauteur
+    PROPORTION = 0.60
+
+    def __init__(self, angle_inclinaison: float = 10.0) -> None:
+
         self.angle_inclinaison = angle_inclinaison
-        self.echelle = echelle
+        self.placer(QRectF(0, 0, 60, 100))
 
-    # ---------------------------------------------------------------
-    # Géométrie
-    # ---------------------------------------------------------------
-    def mesures(self, rect: QRectF) -> dict:
-        """Calcule les dimensions clés du bocal à partir de son rectangle englobant."""
-        w, h = rect.width(), rect.height()
-        return {
-            "x0": rect.left(),
-            "x1": rect.right(),
-            "y0": rect.top(),
-            "y1": rect.bottom(),
-            "cx": rect.center().x(),
-            "corps_haut": rect.top() + h * 0.30,
-            "col_largeur": w * 0.40,
-            "rayon_coin": min(w, h) * 0.16,
-        }
+    # 1.1 -- Géométrie ---------------------------------------------------------
 
-    def chemin_corps(self, m: dict) -> QPainterPath:
-        x0, x1, y0, y1 = m["x0"], m["x1"], m["y0"], m["y1"]
-        cx = m["cx"]
-        corps_haut = m["corps_haut"]
-        col_largeur = m["col_largeur"]
-        r = m["rayon_coin"]
-        haut_col = y0
-        marge_epaule = (y1 - corps_haut) * 0.16
+    def placer(self, rect: QRectF) -> None:
+        """Place la bouteille, qui penche autour du milieu de son pied."""
 
-        # Léger évasement du bord du col (bourrelet), plutôt que des parois
-        # parfaitement parallèles jusqu'en haut.
-        evasement = col_largeur * 0.08
-        col_x0_haut = cx - col_largeur / 2 - evasement
-        col_x1_haut = cx + col_largeur / 2 + evasement
-        col_x0_bas = cx - col_largeur / 2
-        col_x1_bas = cx + col_largeur / 2
+        self.rect = QRectF(rect)
 
-        # Renflement du corps : les parois bombent légèrement vers
-        # l'extérieur au lieu d'être des lignes droites, comme un bocal
-        # soufflé plutôt qu'un cylindre.
-        bulge = (x1 - x0) * 0.045
-        corps_milieu_y = corps_haut + (y1 - (corps_haut + marge_epaule)) * 0.55
+        self._rotation = QTransform()
+        self._rotation.translate(rect.center().x(), rect.bottom())
+        self._rotation.rotate(self.angle_inclinaison)
+        self._rotation.translate(-rect.center().x(), -rect.bottom())
 
-        chemin = QPainterPath()
-        chemin.moveTo(col_x0_haut, haut_col)
-        chemin.lineTo(col_x0_bas, corps_haut)
-        chemin.quadTo(x0 - bulge * 0.2, corps_haut, x0, corps_haut + marge_epaule)
-        chemin.quadTo(x0 - bulge, corps_milieu_y, x0, y1 - r)
-        chemin.quadTo(x0, y1, x0 + r, y1)
-        chemin.lineTo(x1 - r, y1)
-        chemin.quadTo(x1, y1, x1, y1 - r)
-        chemin.quadTo(x1 + bulge, corps_milieu_y, x1, corps_haut + marge_epaule)
-        chemin.quadTo(x1 + bulge * 0.2, corps_haut, col_x1_bas, corps_haut)
-        chemin.lineTo(col_x1_haut, haut_col)
+        # Milieu de l'ouverture et contour intérieur, à l'écran
+        self.goulot = self._rotation.map(QPointF(rect.center().x(), rect.top()))
+        self.interieur = self._rotation.map(self._contour(rect.width() * 0.042))
+
+    def hauteur_epaules(self) -> float:
+        """Ordonnée, à l'écran, du sable quand la bouteille est pleine."""
+
+        rect = self.rect
+        return self._rotation.map(
+            QPointF(rect.center().x(), rect.top() + rect.height() * 0.335)
+        ).y()
+
+    def _contour(self, marge: float = 0.0) -> QPainterPath:
+        """Contour du verre, rétréci de ``marge`` pour sa face intérieure."""
+
+        x0, x1 = self.rect.left() + marge, self.rect.right() - marge
+        haut, h = self.rect.top(), self.rect.height()
+        bas = self.rect.bottom() - marge * 1.7
+        cx = self.rect.center().x()
+        col = self.rect.width() * 0.185 - marge
+        rayon = self.rect.width() * 0.17
+        ventre = self.rect.width() * 0.020
+
+        chemin = QPainterPath(QPointF(cx - col, haut))
+        # Col, un peu évasé vers l'épaule
+        chemin.cubicTo(
+            cx - col,
+            haut + h * 0.12,
+            cx - col * 0.96,
+            haut + h * 0.17,
+            cx - col * 1.06,
+            haut + h * 0.235,
+        )
+        # Épaule arrondie
+        chemin.cubicTo(
+            cx - col * 1.25,
+            haut + h * 0.335,
+            x0,
+            haut + h * 0.300,
+            x0,
+            haut + h * 0.470,
+        )
+        # Flanc à peine bombé, puis fond aux coins ronds
+        chemin.quadTo(x0 - ventre, haut + h * 0.72, x0, bas - rayon)
+        chemin.quadTo(x0, bas, x0 + rayon, bas)
+        chemin.quadTo(cx, bas - marge * 1.2, x1 - rayon, bas)
+        chemin.quadTo(x1, bas, x1, bas - rayon)
+        chemin.quadTo(x1 + ventre, haut + h * 0.72, x1, haut + h * 0.470)
+        chemin.cubicTo(
+            x1,
+            haut + h * 0.300,
+            cx + col * 1.25,
+            haut + h * 0.335,
+            cx + col * 1.06,
+            haut + h * 0.235,
+        )
+        chemin.cubicTo(
+            cx + col * 0.96, haut + h * 0.17, cx + col, haut + h * 0.12, cx + col, haut
+        )
         chemin.closeSubpath()
+
         return chemin
 
-    # ---------------------------------------------------------------
-    # Rendu du verre
-    # ---------------------------------------------------------------
-    def dessiner_verre_corps(self, painter: QPainter, contour: QPainterPath) -> None:
-        """Légère teinte bleu-vert translucide sur tout le corps, pour que les
-        parois se lisent comme du verre même là où il n'y a pas encore de
-        sable — plutôt qu'un bocal invisible tant qu'il n'est pas assez
-        rempli."""
+    # 1.2 -- Verre derrière le sable -------------------------------------------
+
+    def dessiner_arriere(self, painter: QPainter, palette: dict) -> None:
+        """Teinte le verre et dessine le bord arrière du goulot."""
+
+        verre = palette["verre"]
+        clair = melanger(verre, "#FFFFFF", 0.55)
+        x0, x1 = self.rect.left(), self.rect.right()
+
         painter.save()
-        painter.setClipPath(contour)
-        bbox = contour.boundingRect()
-        gradient = QLinearGradient(bbox.left(), 0, bbox.right(), 0)
-        c_bord = QColor("#BFD9E0")
-        c_bord.setAlphaF(0.24)
-        c_centre = QColor("#EAF5F7")
-        c_centre.setAlphaF(0.09)
-        gradient.setColorAt(0.0, c_bord)
-        gradient.setColorAt(0.5, c_centre)
-        gradient.setColorAt(1.0, c_bord)
+        painter.setTransform(self._rotation, True)
+
+        teinte = QLinearGradient(x0, 0, x1, 0)
+        teinte.setColorAt(0.0, translucide(verre, 120))
+        teinte.setColorAt(0.22, translucide(clair, 62))
+        teinte.setColorAt(0.60, translucide(clair, 48))
+        teinte.setColorAt(1.0, translucide(verre, 135))
         painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(QBrush(gradient))
-        painter.drawRect(bbox)
-        painter.restore()
+        painter.setBrush(teinte)
+        painter.drawPath(self._contour())
 
-    def dessiner_contour(
-        self,
-        painter: QPainter,
-        m: dict,
-        contour: QPainterPath,
-        palette: dict,
-        side: float,
-    ) -> None:
-        """Contour en dégradé horizontal (bords plus sombres, centre plus
-        clair) pour suggérer la courbure/épaisseur du verre plutôt
-        qu'un simple trait uni."""
-        grad_contour = QLinearGradient(m["x0"], 0, m["x1"], 0)
-        c_bord_sombre = QColor(palette["piste"]).darker(130)
-        c_bord_sombre.setAlpha(palette["piste"].alpha())
-        c_milieu = QColor(palette["piste"])
-        c_milieu.setAlpha(int(palette["piste"].alpha() * 0.5))
-        grad_contour.setColorAt(0.0, c_bord_sombre)
-        grad_contour.setColorAt(0.5, c_milieu)
-        grad_contour.setColorAt(1.0, c_bord_sombre)
-        pen_contour = QPen(QBrush(grad_contour), max(1.2, side * 0.012))
-        painter.setPen(pen_contour)
-        painter.setBrush(Qt.BrushStyle.NoBrush)
-        painter.drawPath(contour)
-
-    def dessiner_col(self, painter: QPainter, m: dict, palette: dict) -> None:
-        """Petit raffinement du bocal : un léger bourrelet à l'ouverture du
-        col, pour suggérer l'épaisseur du verre plutôt qu'une simple
-        tranche plate, avec un discret reflet dessus comme sur le reste
-        du bocal."""
-        col_x0 = m["cx"] - m["col_largeur"] / 2
-        col_x1 = m["cx"] + m["col_largeur"] / 2
-        haut_col = m["y0"]
-        rim_h = max(2.0, (col_x1 - col_x0) * 0.16)
-        rect_rim = QRectF(col_x0, haut_col - rim_h * 0.5, col_x1 - col_x0, rim_h)
-
-        painter.save()
-        pen = QPen(palette["piste"])
-        pen.setWidthF(max(1.0, rim_h * 0.35))
-        painter.setPen(pen)
-        painter.setBrush(Qt.BrushStyle.NoBrush)
-        painter.drawArc(rect_rim, 0, 180 * 16)
-
-        reflet = QColor("#FFFFFF")
-        reflet.setAlphaF(0.35)
-        pen_reflet = QPen(reflet)
-        pen_reflet.setWidthF(max(0.8, rim_h * 0.22))
-        pen_reflet.setCapStyle(Qt.PenCapStyle.RoundCap)
-        painter.setPen(pen_reflet)
-        rect_reflet = rect_rim.adjusted(rim_h * 0.3, rim_h * 0.15, -rim_h * 0.3, 0)
-        painter.drawArc(rect_reflet, 20 * 16, 140 * 16)
-        painter.restore()
-
-    def dessiner_reflet(
-        self, painter: QPainter, m: dict, contour: QPainterPath
-    ) -> None:
-        painter.save()
-        painter.setClipPath(contour)
-
-        # --- halo diffus ---
-        foyer = QPointF(
-            m["x0"] + (m["x1"] - m["x0"]) * 0.28,
-            m["corps_haut"] + (m["y1"] - m["corps_haut"]) * 0.18,
+        largeur = self.rect.width() * 0.44
+        painter.setPen(crayon(translucide(melanger(verre, "#10303A", 0.45), 150), 0.9))
+        painter.setBrush(translucide(verre, 70))
+        painter.drawEllipse(
+            QPointF(self.rect.center().x(), self.rect.top()),
+            largeur / 2,
+            largeur * 0.13,
         )
-        rayon = (m["x1"] - m["x0"]) * 1.1
-        gradient = QRadialGradient(foyer, rayon)
-        couleur_centre = QColor("#FFFFFF")
-        couleur_centre.setAlphaF(0.10)
-        couleur_bord = QColor("#FFFFFF")
-        couleur_bord.setAlphaF(0.0)
-        gradient.setColorAt(0.0, couleur_centre)
-        gradient.setColorAt(1.0, couleur_bord)
+        painter.restore()
+
+    # 1.3 -- Verre devant le sable ---------------------------------------------
+
+    def dessiner_avant(self, painter: QPainter, palette: dict) -> None:
+        """Dessine l'épaisseur du verre, ses reflets, le goulot et la ficelle."""
+
+        verre = palette["verre"]
+        sombre = melanger(verre, "#0C2A36", 0.55)
+        eclat = 1.0 - 0.45 * palette["nuit"]
+        rect = self.rect
+        x0, cx, haut = rect.left(), rect.center().x(), rect.top()
+        w, h = rect.width(), rect.height()
+
+        painter.save()
+        painter.setTransform(self._rotation, True)
+
+        # Épaisseur de la paroi
+        exterieur = self._contour()
+        paroi = exterieur.subtracted(self._contour(w * 0.042))
+        epaisseur = QLinearGradient(x0, 0, rect.right(), 0)
+        epaisseur.setColorAt(0.0, translucide(sombre, 120))
+        epaisseur.setColorAt(0.5, translucide(verre, 105))
+        epaisseur.setColorAt(1.0, translucide(sombre, 150))
         painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(QBrush(gradient))
-        painter.drawRect(QRectF(m["x0"], m["y0"], m["x1"] - m["x0"], m["y1"] - m["y0"]))
+        painter.setBrush(epaisseur)
+        painter.drawPath(paroi)
 
-        # --- reflet linéaire (bande verticale), typique du verre courbe ---
-        largeur = m["x1"] - m["x0"]
-        streak_x = m["x0"] + largeur * 0.24
-        streak_w = largeur * 0.09
-        streak_rect = QRectF(
-            streak_x - streak_w / 2,
-            m["corps_haut"],
-            streak_w,
-            (m["y1"] - m["corps_haut"]) * 0.82,
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        painter.setPen(crayon(translucide(sombre, 205), max(1.0, w * 0.022)))
+        painter.drawPath(exterieur)
+
+        # Grand reflet courbe à gauche, plus fin à droite
+        def reflet(points: list, largeur: float, alpha: int) -> None:
+            n = len(points)
+            largeurs = [
+                largeur
+                * w
+                * (0.25 + 0.75 * min(1.0, 2.6 * min(i, n - 1 - i) / (n - 1)))
+                for i in range(n)
+            ]
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.setBrush(QColor(255, 255, 255, round(alpha * eclat)))
+            painter.drawPath(
+                ruban([(x0 + w * x, haut + h * y) for x, y in points], largeurs)
+            )
+
+        reflet(
+            [
+                (0.235, 0.405),
+                (0.135, 0.475),
+                (0.115, 0.60),
+                (0.115, 0.72),
+                (0.125, 0.84),
+            ],
+            0.060,
+            190,
         )
-        grad_streak = QLinearGradient(streak_rect.left(), 0, streak_rect.right(), 0)
-        c_out = QColor("#FFFFFF")
-        c_out.setAlphaF(0.0)
-        c_in = QColor("#FFFFFF")
-        c_in.setAlphaF(0.22)
-        grad_streak.setColorAt(0.0, c_out)
-        grad_streak.setColorAt(0.5, c_in)
-        grad_streak.setColorAt(1.0, c_out)
-        chemin_streak = QPainterPath()
-        chemin_streak.addRoundedRect(streak_rect, streak_w / 2, streak_w / 2)
-        painter.setBrush(QBrush(grad_streak))
-        painter.drawPath(chemin_streak)
+        reflet([(0.225, 0.50), (0.215, 0.60), (0.215, 0.69)], 0.026, 130)
+        reflet([(0.865, 0.52), (0.885, 0.64), (0.885, 0.76), (0.865, 0.87)], 0.030, 120)
+        reflet([(0.395, 0.075), (0.390, 0.135), (0.392, 0.205)], 0.040, 185)
 
+        # Bague du goulot
+        bague = QRectF(cx - w * 0.235, haut - h * 0.012, w * 0.47, h * 0.052)
+        verre_bague = QLinearGradient(bague.left(), 0, bague.right(), 0)
+        verre_bague.setColorAt(0.0, translucide(verre, 235))
+        verre_bague.setColorAt(0.28, translucide(melanger(verre, "#FFFFFF", 0.70), 235))
+        verre_bague.setColorAt(0.65, translucide(verre, 225))
+        verre_bague.setColorAt(1.0, translucide(sombre, 225))
+        painter.setPen(crayon(translucide(sombre, 215), max(0.9, w * 0.018)))
+        painter.setBrush(verre_bague)
+        painter.drawRoundedRect(bague, h * 0.024, h * 0.024)
+
+        # Ficelle enroulée autour du col
+        for i in range(3):
+            y = haut + h * (0.168 + 0.020 * i)
+            tour = QPainterPath(QPointF(cx - w * 0.190, y))
+            tour.quadTo(cx, y + h * 0.024, cx + w * 0.190, y)
+            painter.setBrush(Qt.BrushStyle.NoBrush)
+            painter.setPen(crayon("#8A6233", h * 0.021))
+            painter.drawPath(tour)
+            painter.setPen(crayon("#DDBB82", h * 0.012))
+            painter.drawPath(tour)
+        noeud = self._rotation.map(QPointF(cx + w * 0.150, haut + h * 0.205))
         painter.restore()
+
+        self._dessiner_etiquette(painter, noeud, palette)
+
+    def _dessiner_etiquette(
+        self, painter: QPainter, noeud: QPointF, palette: dict
+    ) -> None:
+        """Dessine l'étiquette de voyage, qui pend bien droite sous la ficelle."""
+
+        h = self.rect.height()
+        carton = melanger("#F6E3BE", palette["mer_bas"], 0.35 * palette["nuit"])
+        contour = melanger("#8A6233", palette["mer_bas"], 0.35 * palette["nuit"])
+        large, haut = h * 0.115, h * 0.165
+
+        painter.save()
+        painter.translate(noeud)
+        painter.rotate(-7)
+        painter.setPen(crayon(contour, h * 0.012))
+        painter.drawLine(QPointF(0, 0), QPointF(0, h * 0.060))
+        painter.translate(0, h * 0.048)
+
+        # Coins du haut coupés, comme une étiquette de bagage
+        forme = QPainterPath(QPointF(-large * 0.22, 0))
+        forme.lineTo(large * 0.22, 0)
+        forme.lineTo(large * 0.50, haut * 0.24)
+        forme.lineTo(large * 0.50, haut)
+        forme.lineTo(-large * 0.50, haut)
+        forme.lineTo(-large * 0.50, haut * 0.24)
+        forme.closeSubpath()
+        painter.setBrush(carton)
+        painter.drawPath(forme)
+        painter.setBrush(contour)
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.drawEllipse(QPointF(0, haut * 0.17), h * 0.009, h * 0.009)
+
+        # Petit cœur
+        r = large * 0.17
+        coeur = QPainterPath(QPointF(0, haut * 0.80))
+        coeur.cubicTo(-r * 2.6, haut * 0.50, -r * 0.9, haut * 0.30, 0, haut * 0.52)
+        coeur.cubicTo(r * 0.9, haut * 0.30, r * 2.6, haut * 0.50, 0, haut * 0.80)
+        painter.setBrush(QColor("#D8513F"))
+        painter.drawPath(coeur)
+        painter.restore()
+
+
+# 2 -- Bouchon -----------------------------------------------------------------
+
+
+def dessiner_bouchon(
+    painter: QPainter, centre: QPointF, taille: float, angle: float = 0.0
+) -> None:
+    """Dessine le bouchon de liège, tombé dans le sable."""
+
+    painter.save()
+    painter.translate(centre)
+    painter.rotate(angle)
+    painter.scale(taille, taille)
+
+    liege = QLinearGradient(0, -0.32, 0, 0.32)
+    liege.setColorAt(0.0, QColor("#E9C896"))
+    liege.setColorAt(0.5, QColor("#CFA068"))
+    liege.setColorAt(1.0, QColor("#99693A"))
+    painter.setPen(crayon("#6E4722", 0.055))
+    painter.setBrush(liege)
+    corps = QPainterPath(QPointF(-0.42, -0.27))
+    corps.lineTo(0.42, -0.33)
+    corps.quadTo(0.58, 0.0, 0.42, 0.33)
+    corps.lineTo(-0.42, 0.27)
+    corps.quadTo(-0.56, 0.0, -0.42, -0.27)
+    painter.drawPath(corps)
+    painter.setBrush(QColor("#E2BD88"))
+    painter.drawEllipse(QPointF(0.42, 0.0), 0.12, 0.33)
+
+    painter.setPen(Qt.PenStyle.NoPen)
+    painter.setBrush(QColor(110, 71, 34, 170))
+    for x, y in (
+        (-0.25, -0.08),
+        (-0.05, 0.10),
+        (0.12, -0.13),
+        (-0.12, -0.19),
+        (0.18, 0.15),
+    ):
+        painter.drawEllipse(QPointF(x, y), 0.045, 0.030)
+    painter.restore()

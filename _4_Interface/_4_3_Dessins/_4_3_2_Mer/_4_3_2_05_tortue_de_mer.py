@@ -11,9 +11,67 @@
 import math
 
 from PyQt6.QtCore import QPointF, Qt
-from PyQt6.QtGui import QBrush, QColor, QPainter, QPainterPath, QPen, QRadialGradient
+from PyQt6.QtGui import QColor, QPainter, QPainterPath
 
-# 1 -- Fonction de création de la tortue de mer --------------------------------
+from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import (
+    courbe,
+    crayon,
+    degrade_haut_bas,
+    dessiner_oeil,
+    melanger,
+    nageoire,
+    preparer,
+    translucide,
+)
+
+
+# 1 -- Palette natatoire -------------------------------------------------------
+
+
+def _dessiner_patte(
+    painter: QPainter,
+    x: float,
+    y: float,
+    longueur: float,
+    angle: float,
+    peau: QColor,
+    contour: QColor,
+) -> None:
+    """Dessine une patte en forme de pale, avec ses écailles."""
+
+    painter.save()
+    painter.translate(x, y)
+    painter.rotate(angle)
+    painter.scale(longueur, longueur)
+
+    patte = courbe(
+        [
+            (-0.06, -0.10),
+            (0.25, -0.20),
+            (0.62, -0.17),
+            (1.00, 0.05),
+            (0.66, 0.10),
+            (0.30, 0.13),
+            (-0.06, 0.12),
+        ],
+        fermee=True,
+    )
+    painter.setPen(crayon(contour, 0.017 / longueur))
+    painter.setBrush(peau)
+    painter.drawPath(patte)
+
+    painter.setPen(Qt.PenStyle.NoPen)
+    painter.setBrush(translucide(contour, 105))
+    for i, (px, py) in enumerate(
+        ((0.16, -0.06), (0.36, -0.08), (0.56, -0.06), (0.30, 0.03), (0.52, 0.03))
+    ):
+        r = 0.060 - 0.004 * i
+        painter.drawEllipse(QPointF(px, py), r * 1.25, r)
+
+    painter.restore()
+
+
+# 2 -- Fonction de création de la tortue de mer --------------------------------
 
 
 def _dessiner_tortue(
@@ -21,154 +79,141 @@ def _dessiner_tortue(
     centre: QPointF,
     taille: float,
     sens: float,
-    couleur: QColor,
+    couleur: QColor | None = None,
     phase: float = 0.0,
-    degrade: bool = True,
-    **kwargs
+    **kwargs,
 ) -> None:
-    """Dessine une tortue de mer stylisée, vue de dessus, en pleine nage.
-    Orientée vers la droite si `sens > 0`.
+    """Dessine une tortue de mer de profil, dont les pattes battent l'eau."""
 
-    Les 4 nageoires battent par paire opposée (avant-gauche + arrière-droite
-    ensemble, puis l'inverse), comme une vraie tortue qui "vole" sous l'eau.
-    `phase` pilote ce battement ; à faire varier dans le temps par l'appelant,
-    idéalement plus lentement que pour un poisson (la nage de tortue est ample
-    mais peu fréquente).
-    """
-    painter.save()
-    painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
-    painter.translate(centre)
-    if sens < 0:
-        painter.scale(-1, 1)
+    teinte = QColor(couleur) if couleur else QColor("#6E9455")
+    carapace = melanger(teinte, "#7A4A22", 0.45)
+    peau = melanger(teinte, "#E9EFC2", 0.35)
+    contour = melanger(teinte, "#1E2416", 0.62)
+    trait = crayon(contour, 0.018)
+    battement = math.sin(phase)
 
-    carapace_l = taille * 0.55
-    carapace_h = taille * 0.42
+    preparer(painter, centre, taille, sens)
+    painter.translate(-0.03, 0.02)
 
-    trait = QColor(couleur).darker(140)
-    trait.setAlpha(210)
-    pen = QPen(trait)
-    pen.setWidthF(max(0.8, taille * 0.025))
-    painter.setPen(pen)
+    # Pattes du fond, plus sombres
+    peau_loin = melanger(peau, contour, 0.30)
+    _dessiner_patte(painter, 0.17, 0.0, 0.31, 100 + 34 * battement, peau_loin, contour)
+    _dessiner_patte(
+        painter, -0.21, 0.03, 0.17, 150 - 14 * battement, peau_loin, contour
+    )
 
-    battement = math.sin(phase) * taille * 0.16
-
-    # --- nageoires (dessinées avant la carapace pour passer dessous) ---
-    couleur_nageoire = QColor(couleur).darker(112)
-    painter.setBrush(QBrush(couleur_nageoire))
-
-    def _nageoire(
-        x0: float, y0: float, avant: bool, angle_battement: float
-    ) -> QPainterPath:
-        # nageoire en forme de goutte allongée, pivotant autour de son
-        # point d'attache pour simuler le battement
-        longueur = taille * (0.30 if avant else 0.22)
-        largeur = taille * (0.14 if avant else 0.11)
-        chemin = QPainterPath()
-        dy = angle_battement
-        chemin.moveTo(x0, y0)
-        chemin.quadTo(
-            x0 - longueur * 0.3,
-            y0 + largeur * 0.9 + dy,
-            x0 - longueur,
-            y0 + largeur * 0.2 + dy * 1.4,
-        )
-        chemin.quadTo(
-            x0 - longueur * 0.7,
-            y0 - largeur * 0.5 + dy * 0.6,
-            x0,
-            y0,
-        )
-        chemin.closeSubpath()
-        return chemin
-
-    # avant-gauche + arrière-droite en phase ;
-    # avant-droite + arrière-gauche en opposition
-    painter.drawPath(_nageoire(carapace_l * 0.30, -carapace_h * 0.55, True, battement))
-    painter.drawPath(_nageoire(-carapace_l * 0.30, carapace_h * 0.50, False, battement))
-    painter.drawPath(_nageoire(carapace_l * 0.30, carapace_h * 0.55, True, -battement))
+    # Queue, cou et tête
+    painter.setPen(trait)
+    painter.setBrush(peau)
     painter.drawPath(
-        _nageoire(-carapace_l * 0.30, -carapace_h * 0.50, False, -battement)
-    )
-
-    # --- queue (courte, discrète) ---
-    queue = QPainterPath()
-    xq = -carapace_l * 0.48
-    queue.moveTo(xq, 0)
-    queue.lineTo(xq - taille * 0.08, -taille * 0.03)
-    queue.lineTo(xq - taille * 0.08, taille * 0.03)
-    queue.closeSubpath()
-    painter.setBrush(QBrush(couleur_nageoire))
-    painter.drawPath(queue)
-
-    # --- tête + cou (dépasse à l'avant) ---
-    tete_ondulation = math.sin(phase * 0.5) * taille * 0.015  # léger dandinement
-    cou = QPainterPath()
-    xc = carapace_l * 0.42
-    cou.moveTo(xc - taille * 0.03, -taille * 0.06)
-    cou.quadTo(
-        xc + taille * 0.10,
-        -taille * 0.05 + tete_ondulation,
-        xc + taille * 0.16,
-        tete_ondulation,
-    )
-    cou.quadTo(
-        xc + taille * 0.10,
-        taille * 0.05 + tete_ondulation,
-        xc - taille * 0.03,
-        taille * 0.06,
-    )
-    cou.closeSubpath()
-    painter.setBrush(QBrush(couleur_nageoire))
-    painter.drawPath(cou)
-
-    # --- carapace (dôme avec dégradé pour l'effet de volume) ---
-    if degrade:
-        carapace_brush = QRadialGradient(
-            QPointF(-carapace_l * 0.05, -carapace_h * 0.15), carapace_l * 0.6
+        nageoire(
+            (-0.28, 0.0),
+            ((-0.33, 0.01), (-0.37, 0.045)),
+            ((-0.32, 0.05), (-0.27, 0.045)),
         )
-        carapace_brush.setColorAt(0.0, QColor(couleur).lighter(125))
-        carapace_brush.setColorAt(1.0, QColor(couleur).darker(120))
-        pinceau_carapace = QBrush(carapace_brush)
-    else:
-        pinceau_carapace = QBrush(couleur)
-    painter.setBrush(pinceau_carapace)
-
-    carapace = QPainterPath()
-    carapace.addEllipse(QPointF(0, 0), carapace_l / 2, carapace_h / 2)
-    painter.drawPath(carapace)
-
-    # --- motif écailles de la carapace (petits hexagones simplifiés) ---
-    motif_pen = QPen(trait)
-    motif_pen.setWidthF(max(0.5, taille * 0.015))
-    painter.setPen(motif_pen)
-    painter.setBrush(Qt.BrushStyle.NoBrush)
-    for ligne, dy in enumerate((-carapace_h * 0.20, 0.0, carapace_h * 0.20)):
-        decalage = (carapace_l * 0.13) if ligne % 2 else 0.0
-        for i in range(-2, 3):
-            cx = i * carapace_l * 0.22 + decalage
-            cy = dy
-            # simple losange pour évoquer une écaille, seulement si dans l'ellipse
-            if (cx / (carapace_l / 2)) ** 2 + (cy / (carapace_h / 2)) ** 2 < 0.75:
-                ecaille = QPainterPath()
-                r = taille * 0.045
-                ecaille.moveTo(cx, cy - r)
-                ecaille.lineTo(cx + r, cy)
-                ecaille.lineTo(cx, cy + r)
-                ecaille.lineTo(cx - r, cy)
-                ecaille.closeSubpath()
-                painter.drawPath(ecaille)
-
-    # --- œil ---
-    painter.setPen(Qt.PenStyle.NoPen)
-    oeil_centre = QPointF(xc + taille * 0.10, -taille * 0.02 + tete_ondulation)
-    oeil_r = taille * 0.028
-    painter.setBrush(QBrush(QColor("#1c1f2b")))
-    painter.drawEllipse(oeil_centre, oeil_r, oeil_r)
-    painter.setBrush(QBrush(QColor(255, 255, 255, 200)))
-    painter.drawEllipse(
-        QPointF(oeil_centre.x() + oeil_r * 0.2, oeil_centre.y() - oeil_r * 0.2),
-        oeil_r * 0.25,
-        oeil_r * 0.25,
     )
+    tete = courbe(
+        [
+            (0.13, -0.045),
+            (0.24, -0.075),
+            (0.33, -0.135),
+            (0.43, -0.120),
+            (0.482, -0.050),
+            (0.42, -0.015),
+            (0.32, 0.0),
+            (0.22, 0.035),
+            (0.13, 0.050),
+        ],
+        fermee=True,
+    )
+    painter.setBrush(
+        degrade_haut_bas(
+            -0.14, 0.05, (0.0, melanger(peau, "#FFFFFF", 0.30)), (1.0, peau)
+        )
+    )
+    painter.drawPath(tete)
+    painter.setPen(Qt.PenStyle.NoPen)
+    painter.setBrush(translucide(contour, 95))
+    for x, y, r in (
+        (0.345, -0.108, 0.018),
+        (0.300, -0.068, 0.016),
+        (0.330, -0.036, 0.015),
+        (0.245, -0.030, 0.018),
+        (0.215, 0.010, 0.015),
+    ):
+        painter.drawEllipse(QPointF(x, y), r * 1.2, r)
+    painter.setPen(crayon(contour, 0.013))
+    painter.setBrush(Qt.BrushStyle.NoBrush)
+    bouche = QPainterPath(QPointF(0.468, -0.042))
+    bouche.quadTo(0.430, -0.032, 0.395, -0.042)
+    painter.drawPath(bouche)
+    dessiner_oeil(painter, 0.405, -0.078, 0.027)
+
+    # Plastron clair, sous la carapace
+    painter.setPen(trait)
+    painter.setBrush(melanger(peau, "#FFF6D8", 0.55))
+    painter.drawPath(
+        nageoire(
+            (0.19, 0.025),
+            ((0.10, 0.125), (-0.05, 0.110)),
+            ((-0.22, 0.10), (-0.29, 0.03)),
+        )
+    )
+
+    # Carapace
+    dome = courbe(
+        [
+            (0.215, 0.030),
+            (0.175, -0.075),
+            (0.060, -0.165),
+            (-0.075, -0.180),
+            (-0.215, -0.105),
+            (-0.320, 0.035),
+            (-0.180, 0.066),
+            (0.020, 0.075),
+        ],
+        fermee=True,
+    )
+    painter.setBrush(
+        degrade_haut_bas(
+            -0.18,
+            0.075,
+            (0.0, melanger(carapace, "#FFE9B0", 0.42)),
+            (0.55, carapace),
+            (1.0, melanger(carapace, "#24190C", 0.35)),
+        )
+    )
+    painter.drawPath(dome)
+
+    # Écailles : une rangée haute, une rangée basse et la bordure
+    painter.save()
+    painter.setClipPath(dome, Qt.ClipOperation.IntersectClip)
+    painter.setBrush(Qt.BrushStyle.NoBrush)
+    painter.setPen(crayon(melanger(carapace, "#FFEFC4", 0.58), 0.014))
+    painter.drawPath(
+        courbe([(0.20, 0.02), (0.10, 0.026), (-0.08, 0.030), (-0.30, 0.012)])
+    )
+    ligne = [
+        (0.19, -0.045),
+        (0.115, -0.060),
+        (0.065, -0.105),
+        (-0.025, -0.085),
+        (-0.085, -0.118),
+        (-0.165, -0.070),
+        (-0.235, -0.070),
+    ]
+    for (x0, y0), (x1, y1) in zip(ligne, ligne[1:]):
+        painter.drawLine(QPointF(x0, y0), QPointF(x1, y1))
+    for x, y in (ligne[1], ligne[3], ligne[5]):
+        painter.drawLine(QPointF(x, y), QPointF(x - 0.012, 0.028))
+    for x, y in (ligne[2], ligne[4]):
+        painter.drawLine(QPointF(x, y), QPointF(x + 0.008, -0.20))
+    for x in (0.13, 0.05, -0.03, -0.11, -0.19):
+        painter.drawLine(QPointF(x, 0.028), QPointF(x - 0.012, 0.085))
+    painter.restore()
+
+    # Pattes de devant, au premier plan
+    _dessiner_patte(painter, -0.24, 0.05, 0.19, 146 + 14 * battement, peau, contour)
+    _dessiner_patte(painter, 0.115, 0.045, 0.37, 112 + 36 * battement, peau, contour)
 
     painter.restore()

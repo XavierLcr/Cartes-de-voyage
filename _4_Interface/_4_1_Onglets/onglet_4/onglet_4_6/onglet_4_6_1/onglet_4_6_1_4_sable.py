@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_1_Onglets/onglet_4/onglet_4_6/onglet_4_6_1                   #
-# Onglet 4.6.1.4 – Sable (bocal + plage + pluie) et décor marin                #
+# Onglet 4.6.1.4 – Sable : plage, bouteille, versement et décor de la plage    #
 ################################################################################
 
 
@@ -9,15 +9,30 @@
 
 
 from __future__ import annotations
+
 import math
 import random
-from typing import List, Optional, Tuple
 
-from PyQt6.QtCore import Qt, QRectF, QPointF, QEasingCurve
-from PyQt6.QtGui import QPainter, QPainterPath, QBrush, QPen, QColor
+from PyQt6.QtCore import QPointF, QRectF, Qt
+from PyQt6.QtGui import (
+    QColor,
+    QLinearGradient,
+    QPainter,
+    QPainterPath,
+    QPen,
+    QPixmap,
+    QPolygonF,
+)
 
-from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_1.onglet_4_6_1_1_theme import (
-    interpoler_couleurs,
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_1.onglet_4_6_1_5_bouteille import (
+    BouteilleVerre,
+    dessiner_bouchon,
+)
+from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import (
+    crayon,
+    melanger,
+    ruban,
+    translucide,
 )
 from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_01_etoile_de_mer import (
     _dessiner_etoile_mer,
@@ -26,707 +41,650 @@ from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_02_coquillage import (
     _dessiner_coquillage,
 )
 from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_09_ancre_marine import _dessiner_ancre
+from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_12_seau_de_plage import _dessiner_seau
 
-# Type d'un grain : (nx, ny, echelle_rayon, teinte_t, etincelle)
-Grain = Tuple[float, float, float, float, bool]
-
-NB_GRAINS_BOCAL_DEFAUT = 1000
-NB_GRAINS_PLAGE_DEFAUT = 480
-
-
-# 1 -- Fonctions libres ---------------------------------------------------------
-
-
-## 1.1 -- Fonction de génération des grains de sable ----------------------------
+# Étapes du versement, en fraction de l'animation : le seau arrive, bascule,
+# verse, se redresse puis repart. CHUTE est le temps que met un grain à tomber.
+SEAU_EN_PLACE = 0.12
+VERSE_DEBUT = 0.22
+VERSE_FIN = 0.80
+SEAU_REPART = 0.86
+CHUTE = 0.045
 
 
-def generer_grains(n: int) -> List[Grain]:
-    """
-    Prégénère n grains de sable en coordonnées normalisées (0-1) sur une
-    zone rectangulaire quelconque (le bocal ou la plage, selon l'appelant),
-    une fois pour toutes, pour un rendu stable d'un repaint à l'autre.
-    Chaque grain porte (nx, ny, echelle_rayon, teinte_t, etincelle).
-    """
-    rng = random.Random()
-    grains: List[Grain] = []
-    for _ in range(n):
-        nx = rng.random()
-        ny = rng.random()
-        echelle = rng.uniform(0.40, 1.15)  # hétérogénéité de taille (grains fins)
-        teinte_t = rng.uniform(0.0, 1.0)  # hétérogénéité de teinte
-        etincelle = rng.random() < 0.05  # quelques grains qui accrochent la lumière
-        grains.append((nx, ny, echelle, teinte_t, etincelle))
-    return grains
+# 1 -- Fonctions libres --------------------------------------------------------
 
 
-## 1.2 -- Fonction d'ajustement du nombre de grains ----------------------------
+def _avancee(debut: float, fin: float, x: float) -> float:
+    """Passe de 0 à 1 quand x va de debut à fin."""
+
+    return max(0.0, min(1.0, (x - debut) / (fin - debut)))
 
 
-def ajuster_densite_grains(
-    grains: List[Grain], aire: float, diviseur: float, minimum: int, maximum: int
-) -> List[Grain]:
-    """
-    Renvoie une nouvelle liste de grains si la densité cible (dérivée de
-    `aire`) s'écarte notablement de la densité actuelle, sinon renvoie
-    `grains` inchangé. Centralise la règle "on ne régénère que sur un
-    écart notable", commune au bocal et à la plage, pour éviter de la
-    dupliquer à chaque appelant.
-    """
-    cible = max(minimum, min(maximum, int(aire / diviseur)))
-    if abs(cible - len(grains)) > max(20, int(len(grains) * 0.25)):
-        return generer_grains(cible)
-    return grains
+def _lisser(t: float) -> float:
+    """Adoucit le départ et l'arrivée d'une progression entre 0 et 1."""
+
+    return t * t * (3 - 2 * t)
 
 
-## 1.3 -- Fonction de pivot d'objets -------------------------------------------
+def part_versee(progression: float) -> float:
+    """Part du sable déjà tombée dans la bouteille (0-1)."""
+
+    t = _avancee(VERSE_DEBUT + CHUTE, VERSE_FIN + CHUTE, progression)
+    return 0.6 * t + 0.4 * _lisser(t)
 
 
-def rotor_point(point: QPointF, pivot: QPointF, angle_deg: float) -> QPointF:
-    """
-    Applique une rotation d'angle `angle_deg` autour de `pivot` à `point`.
-    Utilisé pour convertir un point calculé dans le repère local (non
-    incliné) du bocal vers ses coordonnées réelles à l'écran, une fois le
-    bocal incliné — notamment pour faire tomber la pluie de sable au bon
-    endroit malgré l'inclinaison.
-    """
-    angle = math.radians(angle_deg)
-    dx = point.x() - pivot.x()
-    dy = point.y() - pivot.y()
-    cos_a, sin_a = math.cos(angle), math.sin(angle)
-    x = dx * cos_a - dy * sin_a
-    y = dx * sin_a + dy * cos_a
-    return QPointF(pivot.x() + x, pivot.y() + y)
-
-
-## 1.4 -- Fonction d'éclairsissement d'une QColor ------------------------------
-
-
-def eclaircir(couleur: QColor, quantite: float) -> QColor:
-    """Renvoie une version plus claire de `couleur`, mélangée avec du blanc
-    à hauteur de `quantite` (0 = inchangée, 1 = blanc pur)."""
-    blanc = QColor("#FFFFFF")
-    r = couleur.red() + (blanc.red() - couleur.red()) * quantite
-    g = couleur.green() + (blanc.green() - couleur.green()) * quantite
-    b = couleur.blue() + (blanc.blue() - couleur.blue()) * quantite
-    return QColor(int(r), int(g), int(b))
-
-
-# 2 -- Classe sable + décor marin -------------------------------------------
+# 2 -- Classe du sable ---------------------------------------------------------
 
 
 class SableEtDecorMarin:
     """
-    Regroupe tout ce qui concerne le sable (bocal, pluie de grains, plage)
-    et le décor marin (étoiles de mer / coquillages) semé sur la plage.
+    Tout le sable de la scène, et ce qui est posé dessus.
 
-    Ne dépend d'aucun widget Qt : les méthodes de dessin reçoivent le
-    QPainter, les rectangles et la palette en paramètres — c'est le widget
-    hôte (le compteur circulaire) qui pilote quand peindre quoi.
-
-    Cycle de vie attendu côté widget hôte :
-    - à la construction : instancier une fois.
-    - `resizeEvent` : appeler `ajuster_densite(aire)`.
-    - `set_value` (si la valeur augmente) : appeler `generer_pluie(...)`.
-    - animation de niveau : refléter la progression via `pluie_progress`.
-    - fin d'animation : appeler `vider_pluie()`.
-    - `paintEvent` : appeler `calculer_zone_bocal(jar_rect)` puis les
-      méthodes `dessiner_*` dans l'ordre bocal -> pluie -> plage -> décor.
+    La plage descend sous l'eau jusqu'au fond marin : ``y_plage`` donne sa
+    surface en tout point, de la dune de gauche au bord droit de la carte.
     """
 
     def __init__(
         self,
-        plage_hauteur_debut_ratio: float = 0.4,
-        plage_x_fin_ratio: float = 0.7,
-        enfoncement_bocal_ratio: float = 0.14,
-        nb_grains_bocal: int = NB_GRAINS_BOCAL_DEFAUT,
-        nb_grains_plage: int = NB_GRAINS_PLAGE_DEFAUT,
-        nb_decor_plage: Optional[int] = None,
+        plage_hauteur_debut_ratio: float = 0.6,
+        plage_x_fin_ratio: float = 0.78,
+        nb_decor_plage: int | None = None,
     ) -> None:
-        # --- plage de sable (façon plage qui s'enfonce dans la mer) ---
-        # `plage_hauteur_debut_ratio` : à quelle hauteur (0 = haut de la
-        # carte, 1 = bas) le sable démarre tout à gauche de la carte.
+
+        # Hauteur de la dune à gauche (0 = haut de la carte, 1 = bas), et
+        # abscisse où la pente rejoint le fond marin
         self.plage_hauteur_debut_ratio = max(0.05, min(0.95, plage_hauteur_debut_ratio))
-        # Le sable s'arrête (déjà "sous l'eau") à cette fraction de la
-        # largeur de la carte : au-delà, plus de sable visible — c'est là
-        # que la mer prend le relais.
-        self._plage_x_fin_ratio = plage_x_fin_ratio
+        self._x_fin = plage_x_fin_ratio
 
-        # Enfoncement du bocal dans le sable : fraction (0-1) de sa hauteur
-        # que la plage a le droit de recouvrir.
-        self._enfoncement_bocal_ratio = enfoncement_bocal_ratio
-        # Rempli par `calculer_zone_bocal` avec (x_gauche, x_droite,
-        # y_limite, marge) du bocal courant, pour que `plage_y_surface`
-        # aplanisse localement.
-        self._jar_zone: Optional[Tuple[float, float, float, float]] = None
-
-        # --- sable (bocal) ---
-        self._grains_bocal = generer_grains(nb_grains_bocal)
-        self._phase_vagues = random.Random(7).uniform(0.0, math.tau)
-
-        # --- sable (plage, au pied du bocal) ---
-        self._grains_plage = generer_grains(nb_grains_plage)
-        self._profil_plage = self._generer_profil_plage()
-
-        # --- pluie de sable (chute depuis le haut du widget) ---
-        self._pluie: List[dict] = []
-        self._pluie_progress: float = 0.0
-        self._easing_chute = QEasingCurve(QEasingCurve.Type.InQuad)
-
-        # --- décor marin (sur la plage) ---
-        n = nb_decor_plage if nb_decor_plage is not None else random.randint(8, 12)
-        self._decor_plage = self._generer_decor_marin(
-            n, zone="plage", graine=random.randint(0, 10**5)
-        )
-
-    # ---------------------------------------------------------------
-    # Densité / resize
-    # ---------------------------------------------------------------
-    def ajuster_densite(self, aire: float) -> None:
-        """
-        À appeler depuis `resizeEvent` du widget hôte. La densité de
-        grains suit (grossièrement) l'aire disponible, pour rester ni
-        trop clairsemée sur un grand bocal, ni trop chargée sur un petit.
-        Bocal et plage sont recalculés indépendamment : ce ne sont pas
-        les mêmes grains, ni la même surface.
-        """
-        self._grains_bocal = ajuster_densite_grains(
-            self._grains_bocal, aire, diviseur=40, minimum=220, maximum=1200
-        )
-        self._grains_plage = ajuster_densite_grains(
-            self._grains_plage, aire, diviseur=55, minimum=200, maximum=1400
-        )
-
-    # ---------------------------------------------------------------
-    # Pluie de sable
-    # ---------------------------------------------------------------
-    @property
-    def pluie_progress(self) -> float:
-        return self._pluie_progress
-
-    @pluie_progress.setter
-    def pluie_progress(self, valeur: float) -> None:
-        self._pluie_progress = max(0.0, min(1.0, valeur))
-
-    def vider_pluie(self) -> None:
-        """À appeler une fois l'animation de niveau terminée : le sable
-        statique a de toute façon atteint le niveau final au même moment,
-        donc rien ne "disparaît" visuellement en retirant la pluie."""
-        self._pluie = []
-
-    def generer_pluie(self, delta: float, value_finale: float, maximum: int) -> None:
-        """
-        Prépare une pluie de grains qui tombent du haut du widget vers la
-        surface du sable en formation, pour accompagner la montée du
-        niveau d'un effet de versement plutôt que d'un remplissage
-        instantané. N'a de sens que si le niveau augmente (delta > 0) :
-        c'est à l'appelant de ne pas invoquer cette méthode sinon.
-        """
-        rng = random.Random()  # volontairement non stable : on veut de la variété
-        proportion = max(0.0, min(1.0, delta / maximum))
-        n = int(max(6, min(150, 10 + proportion * 260)))
-
-        percent_final = max(0.0, min(1.0, value_finale / maximum))
-        ny_surface = 1.0 - percent_final
-
-        grains = []
-        for _ in range(n):
-            grains.append(
-                {
-                    "nx_neck": rng.uniform(0.14, 0.86),
-                    "ny_cible": max(
-                        0.0, min(1.0, ny_surface + rng.uniform(-0.03, 0.07))
-                    ),
-                    "delay": rng.uniform(0.0, 0.5),
-                    "duree": rng.uniform(0.25, 0.55),
-                    "echelle": rng.uniform(0.5, 1.2),
-                    "teinte_t": rng.uniform(0.0, 1.0),
-                    "etincelle": rng.random() < 0.05,
-                    "freq_jitter": rng.uniform(1.5, 3.2),
-                    "phase_jitter": rng.uniform(0.0, math.tau),
-                    "amplitude_jitter": rng.uniform(0.4, 1.1),
-                }
-            )
-        self._pluie = grains
-
-    # ---------------------------------------------------------------
-    # Géométrie de la plage
-    # ---------------------------------------------------------------
-    def _generer_profil_plage(self, n: int = 16) -> List[float]:
-        """Prégénère un léger bruit vertical (mais stable), réparti le long
-        de la plage, pour que la ligne de sable ne soit pas une pente
-        parfaitement droite/lisse mais garde un aspect naturel."""
         rng = random.Random()
-        return [rng.uniform(-1.0, 1.0) for _ in range(n)]
+        self._phases = [rng.uniform(0.0, math.tau) for _ in range(4)]
 
-    def _jitter_plage(self, t: float, amplitude: float) -> float:
-        """Décalage vertical (autour de 0) à l'abscisse relative `t`
-        (0-1) le long de la plage, combinant le bruit prégénéré et une
-        légère ondulation, pour une ligne de sable pas parfaitement
-        lisse."""
-        pts = self._profil_plage
-        n = len(pts)
-        pos = max(0.0, min(0.999999, t)) * (n - 1)
-        i = int(pos)
-        frac = pos - i
-        bruit = pts[i] + (pts[min(i + 1, n - 1)] - pts[i]) * frac
-        vague = math.sin(t * math.tau * 2.3 + self._phase_vagues) * 0.4
-        return (bruit + vague) * amplitude
+        self._texture = None
+        self._cle_texture = None
 
-    def calculer_zone_bocal(self, jar_rect: QRectF, marge_ratio: float = 0.9) -> None:
-        """
-        À appeler à chaque `paintEvent`, avec le rectangle courant du
-        bocal : mémorise la zone (x_gauche, x_droite, y_limite, marge)
-        dans laquelle `plage_y_surface` doit aplanir localement la pente
-        de la plage, pour que le bocal ne s'y enterre pas au-delà de
-        `enfoncement_bocal_ratio` de sa hauteur.
-        """
-        marge_transition = jar_rect.width() * marge_ratio
-        self._jar_zone = (
-            jar_rect.left(),
-            jar_rect.right(),
-            jar_rect.bottom() - jar_rect.height() * self._enfoncement_bocal_ratio,
-            marge_transition,
+        # Volume de la bouteille sous chaque hauteur, pour bien la remplir
+        self._jauge = None
+        self._cle_jauge = None
+
+        self._decor = self._generer_decor(
+            rng.randint(7, 9) if nb_decor_plage is None else nb_decor_plage
         )
 
-    def plage_y_surface(self, rect_carte: QRectF, x: float) -> float:
-        x0 = rect_carte.left()
-        x_fin = rect_carte.left() + rect_carte.width() * self._plage_x_fin_ratio
-        y0 = rect_carte.top() + rect_carte.height() * self.plage_hauteur_debut_ratio
-        y_fin = rect_carte.bottom()
+    # 2.1 -- Relief de la plage ------------------------------------------------
 
-        t = 0.0 if x_fin <= x0 else max(0.0, min(1.0, (x - x0) / (x_fin - x0)))
-        y_base = y0 + (y_fin - y0) * t
-        amplitude = rect_carte.height() * 0.018
+    def y_plage(self, rect: QRectF, x: float) -> float:
+        """Ordonnée de la surface du sable à l'abscisse x."""
 
-        # Le bruit vertical est atténué sur la fin de la plage (t -> 1) :
-        # à cet endroit, la ligne de base atteint déjà `y_fin` (le bas de
-        # la carte), donc tout bruit orienté vers le bas ferait déborder
-        # le point hors de la carte, juste avant le raccord avec le coin
-        # arrondi inférieur droit — ça créait un petit "bout" qui semblait
-        # ne pas toucher le fond. On ramène donc l'amplitude à 0 pile à
-        # t = 1, en douceur sur les derniers 20 % de la plage.
-        attenuation_fin = 1.0 if t <= 0.8 else max(0.0, (1.0 - t) / 0.2)
-        amplitude *= attenuation_fin
+        t = max(0.0, min(1.0, (x - rect.left()) / max(1.0, rect.width())))
 
-        y = y_base + self._jitter_plage(t, amplitude)
+        # Dune, puis replat où est plantée la bouteille
+        replat = self.plage_hauteur_debut_ratio + 0.030
+        y = replat - 0.055 * (1 - _lisser(min(1.0, t / 0.13)))
 
-        # Aplanit localement la pente au droit du bocal.
-        if self._jar_zone is not None:
-            xg, xd, y_limite, marge = self._jar_zone
-            if marge > 0 and xg - marge <= x <= xd + marge:
-                if x < xg:
-                    poids = (x - (xg - marge)) / marge
-                elif x > xd:
-                    poids = ((xd + marge) - x) / marge
-                else:
-                    poids = 1.0
-                poids = max(0.0, min(1.0, poids))
-                y_plafonne = max(y, y_limite)
-                y = y + (y_plafonne - y) * poids
+        # Pente douce au départ, forte sous la rive, puis de plus en plus faible
+        u = max(0.0, min(1.0, (t - 0.27) / (self._x_fin - 0.27))) ** 1.35
+        y += (0.958 - replat) * (1 - (1 - u) ** 2)
 
-        # Filet de sécurité : quoi qu'il arrive, ne jamais dépasser le bas
-        # de la carte (cf. attenuation_fin ci-dessus pour la vraie cause).
-        return min(y, y_fin)
+        # Relief naturel, plus calme autour de la bouteille
+        a, b, c, d = self._phases
+        relief = 0.0035 + 0.0065 * _lisser(_avancee(0.30, 0.50, t))
+        y += relief * (math.sin(17 * t + a) + 0.55 * math.sin(39 * t + b))
 
-    def chemin_plage(self, rect_carte: QRectF) -> QPainterPath:
-        """Construit le contour de la plage : de la gauche de la carte
-        jusqu'à `_plage_x_fin_ratio` de sa largeur, avec une ligne de
-        surface légèrement irrégulière et des coins inférieurs arrondis.
+        return rect.top() + rect.height() * y
 
-        Le coin inférieur gauche coïncide exactement avec le coin
-        inférieur gauche de la carte elle-même (x0 = rect_carte.left(),
-        y_bas = rect_carte.bottom()) : son rayon n'a donc pas besoin de
-        correspondre pile à celui de la carte (`rayon_carte`, dans le
-        widget) — voir `dessiner_plage`, qui intersecte son clip avec
-        celui déjà posé par le widget plutôt que de le remplacer, pour
-        que le sable ne puisse de toute façon jamais dépasser le vrai
-        contour arrondi de la carte à cet endroit.
-        """
-        x0 = rect_carte.left()
-        x_fin = rect_carte.left() + rect_carte.width() * self._plage_x_fin_ratio
-        y_bas = rect_carte.bottom()
+    def _chemin_plage(self, rect: QRectF) -> QPainterPath:
+        """Contour du sable. Il dépasse sous la carte, qui le découpe."""
 
-        if x_fin <= x0:
-            return QPainterPath()
-
-        rayon = min(24.0, rect_carte.width() * 0.05, rect_carte.height() * 0.18)
-
-        chemin = QPainterPath()
-
-        # --- Bord supérieur de la plage ---
-        n_points = 40
-        for i in range(n_points + 1):
-            x = x0 + (x_fin - x0) * (i / n_points)
-            y = self.plage_y_surface(rect_carte, x)
-
-            if i == 0:
-                chemin.moveTo(x, y)
-            else:
-                chemin.lineTo(x, y)
-
-        # --- Coin inférieur droit ---
-        chemin.lineTo(x_fin, y_bas - rayon)
-        chemin.quadTo(x_fin, y_bas, x_fin - rayon, y_bas)
-
-        # --- Bord inférieur ---
-        chemin.lineTo(x0 + rayon, y_bas)
-
-        # --- Coin inférieur gauche ---
-        chemin.quadTo(x0, y_bas, x0, y_bas - rayon)
-
+        n = 72
+        chemin = QPainterPath(QPointF(rect.left() - 2, rect.bottom() + 4))
+        chemin.lineTo(rect.left() - 2, self.y_plage(rect, rect.left()))
+        for i in range(n + 1):
+            x = rect.left() + rect.width() * i / n
+            chemin.lineTo(x, self.y_plage(rect, x))
+        chemin.lineTo(rect.right() + 2, self.y_plage(rect, rect.right()))
+        chemin.lineTo(rect.right() + 2, rect.bottom() + 4)
         chemin.closeSubpath()
 
         return chemin
 
-    def point_sur_plage(
-        self, rect_carte: QRectF, t: float, profondeur: float
-    ) -> QPointF:
-        """Point posé sur la plage à l'abscisse relative `t` (0-1, sur
-        `_plage_x_fin_ratio` de la largeur de la carte), enfoncé de
-        `profondeur` (0-1) entre la ligne de surface et le bas de la
-        carte — utilisé pour ancrer les coquillages/étoile dans le sable
-        plutôt que de les faire flotter au-dessus."""
-        x0 = rect_carte.left()
-        x_fin = rect_carte.left() + rect_carte.width() * self._plage_x_fin_ratio
-        x = x0 + (x_fin - x0) * max(0.0, min(1.0, t))
-        y_surface = self.plage_y_surface(rect_carte, x)
-        y_fond = rect_carte.bottom()
-        y = y_surface + (y_fond - y_surface) * max(0.0, min(1.0, profondeur))
-        return QPointF(x, y)
+    # 2.2 -- Grains ------------------------------------------------------------
 
-    # ---------------------------------------------------------------
-    # Rendu du sable
-    # ---------------------------------------------------------------
-    def dessiner_sable_bocal(
-        self, painter: QPainter, m: dict, percent: float, palette: dict
-    ) -> None:
-        """Remplit le bocal de grains individuels jusqu'au niveau courant.
-        `m` est le dict de mesures du bocal produit par
-        `CompteurCirculaireWidget._mesures_bocal`, et `_chemin_corps` doit
-        être fourni via `chemin_corps` (voir plus bas) — pour éviter de
-        dupliquer la géométrie du bocal ici, cette méthode reçoit le
-        contour déjà découpé sous forme de rectangle de remplissage."""
-        x0, x1, y1 = m["x0"], m["x1"], m["y1"]
-        corps_haut = m["corps_haut"]
-        hauteur_dispo = y1 - corps_haut
-        if hauteur_dispo <= 0 or percent <= 0:
-            return
+    def _grains(self, palette: dict, ratio: float) -> QPixmap:
+        """Carreau de grains de sable sur fond transparent, à répéter."""
 
-        niveau_y = y1 - percent * hauteur_dispo
+        fonce, clair = palette["sable_debut"], palette["sable_fin"]
+        eclat = 1.0 - 0.65 * palette["nuit"]
+        cle = (fonce.rgba(), clair.rgba(), eclat, ratio)
+        if self._cle_texture == cle:
+            return self._texture
 
-        corps = m["chemin_corps"]
-        rect_sable = QPainterPath()
-        rect_sable.addRect(QRectF(x0 - 2, niveau_y, (x1 - x0) + 4, (y1 - niveau_y) + 2))
-        zone_sable = corps.intersected(rect_sable)
+        cote = 160
+        image = QPixmap(math.ceil(cote * ratio), math.ceil(cote * ratio))
+        image.setDevicePixelRatio(ratio)
+        image.fill(Qt.GlobalColor.transparent)
 
-        painter.save()
-        painter.setClipPath(zone_sable)
+        rng = random.Random(12)
+        painter = QPainter(image)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
 
-        # légère teinte de fond, pour que les interstices entre grains ne
-        # laissent pas voir le fond de carte
-        fond_sable = QColor(palette["sable_debut"])
-        fond_sable.setAlpha(45)
-        painter.fillPath(zone_sable, QBrush(fond_sable))
-
-        largeur = x1 - x0
-        rayon_base = largeur * 0.020  # grains plus fins qu'auparavant
-        rayon_max = rayon_base * 1.35
-
-        painter.setPen(Qt.PenStyle.NoPen)
-        for nx, ny, echelle, teinte_t, etincelle in self._grains_bocal:
-            y_reel = corps_haut + ny * hauteur_dispo
-            if y_reel < niveau_y - rayon_max:
-                continue  # grain encore au-dessus du sable : pas la peine de le dessiner
-            x_reel = x0 + nx * largeur
-            rayon = rayon_base * echelle
-            if etincelle:
-                couleur = QColor("#FFF4DA")
-                couleur.setAlpha(190)
-            else:
-                couleur = interpoler_couleurs(
-                    couleurs=[palette["sable_debut"], palette["sable_fin"]],
-                    poids=[1 - teinte_t, teinte_t],
-                    retour="qcolor",
+        for couleur, n, taille in (
+            (translucide(melanger(fonce, "#5A3A1E", 0.35), 120), 900, 1.0),
+            (translucide(fonce, 190), 1100, 1.3),
+            (translucide(melanger(clair, "#FFFFFF", 0.35 * eclat), 200), 1100, 1.2),
+            (translucide(melanger(clair, "#FFFFFF", 0.75 * eclat), 215), 260, 1.0),
+            (translucide(melanger(fonce, "#3A2414", 0.60), 170), 130, 1.1),
+        ):
+            pinceau = QPen(couleur, taille)
+            pinceau.setCapStyle(Qt.PenCapStyle.RoundCap)
+            painter.setPen(pinceau)
+            painter.drawPoints(
+                QPolygonF(
+                    [
+                        QPointF(rng.uniform(1, cote - 1), rng.uniform(1, cote - 1))
+                        for _ in range(n)
+                    ]
                 )
-                couleur.setAlpha(min(255, int(150 + 90 * (1 - ny))))
-            painter.setBrush(QBrush(couleur))
-            painter.drawEllipse(QPointF(x_reel, y_reel), rayon, rayon)
-
-        # quelques touches sur la ligne de surface, pour un niveau
-        # légèrement irrégulier plutôt qu'une ligne parfaitement plate
-        pen_surface = QPen(palette["sable_debut"])
-        pen_surface.setWidthF(max(1.0, largeur * 0.009))
-        pen_surface.setCapStyle(Qt.PenCapStyle.RoundCap)
-        painter.setPen(pen_surface)
-        pas = max(4.0, largeur / 14)
-        x = x0
-        while x < x1:
-            vague = math.sin(x * 0.09 + self._phase_vagues) * largeur * 0.006
-            painter.drawPoint(QPointF(x, niveau_y + vague))
-            x += pas
-
-        painter.restore()
-
-    def dessiner_pluie(
-        self,
-        painter: QPainter,
-        m: dict,
-        pivot: QPointF,
-        angle_deg: float,
-        palette: dict,
-    ) -> None:
-        """Dessine les grains actuellement 'en vol'. Le point d'ENTRÉE (haut
-        du col) est calculé dans le repère local du bocal puis tourné comme
-        le bocal -- il doit rester aligné avec le col tel qu'il apparaît,
-        incliné, à l'écran, sinon le sable semble tomber à côté de
-        l'ouverture. Le point d'ARRIVÉE (sur le tas de sable) est lui aussi
-        tourné, pour tomber au bon endroit sur le tas. Entre les deux, la
-        chute reste presque verticale (x quasi constant, ancré au col) et
-        ne dérive vers la position d'arrivée qu'en toute fin de course,
-        comme un grain qui se tasse en se posant plutôt qu'une ligne
-        diagonale rigide."""
-        if not self._pluie:
-            return
-
-        x0, x1, y1 = m["x0"], m["x1"], m["y1"]
-        corps_haut = m["corps_haut"]
-        hauteur_dispo = y1 - corps_haut
-        if hauteur_dispo <= 0:
-            return
-
-        col_x0 = m["cx"] - m["col_largeur"] / 2
-        col_x1 = m["cx"] + m["col_largeur"] / 2
-        largeur = x1 - x0
-        rayon_base = largeur * 0.020
-        global_t = self._pluie_progress
-
-        painter.save()
-        painter.setPen(Qt.PenStyle.NoPen)
-        for grain in self._pluie:
-            delai = grain["delay"]
-            fin = min(1.0, delai + grain["duree"])
-            if global_t <= delai or global_t >= fin:
-                continue
-            local_t = (global_t - delai) / max(1e-6, fin - delai)
-            eased = self._easing_chute.valueForProgress(max(0.0, min(1.0, local_t)))
-
-            # -- Point d'entrée : haut du col, en repère local, tourné
-            # comme le bocal -- c'est LA référence visuelle pour l'ouverture.
-            x_local_entree = col_x0 + grain["nx_neck"] * (col_x1 - col_x0)
-            point_entree = rotor_point(
-                QPointF(x_local_entree, m["y0"]), pivot, angle_deg
             )
+        painter.end()
 
-            # -- Point d'arrivée : sur le tas de sable, en repère local,
-            # tourné pareillement, pour se poser au bon endroit du tas.
-            y_cible_local = corps_haut + grain["ny_cible"] * hauteur_dispo
-            point_arrivee = rotor_point(
-                QPointF(x_local_entree, y_cible_local), pivot, angle_deg
-            )
+        self._cle_texture, self._texture = cle, image
+        return image
 
-            # Départ, au-dessus du bocal, aligné en x avec le point d'entrée
-            # pour que le grain vienne bien d'au-dessus de l'ouverture telle
-            # qu'elle apparaît à l'écran.
-            y_depart = point_entree.y() - (y1 - m["y0"]) * 0.4
-
-            # X : quasi figé sur le point d'entrée pendant la majorité de la
-            # chute (verticale), et ne dérive vers le point d'arrivée que
-            # sur la fin (tassement), via un blend non-linéaire.
-            blend_x = eased**2.4
-            x_reel = point_entree.x() + (point_arrivee.x() - point_entree.x()) * blend_x
-
-            # Y : interpolation classique entre départ et arrivée.
-            y_reel = y_depart + (point_arrivee.y() - y_depart) * eased
-
-            # Léger tremblement horizontal, nul au départ et à l'arrivée.
-            jitter = (
-                math.sin(
-                    local_t * grain["freq_jitter"] * math.tau + grain["phase_jitter"]
-                )
-                * grain["amplitude_jitter"]
-                * rayon_base
-                * 2.5
-                * math.sin(local_t * math.pi)
-            )
-            x_reel += jitter
-
-            rayon = rayon_base * grain["echelle"]
-            if grain["etincelle"]:
-                couleur = QColor("#FFF4DA")
-                couleur.setAlpha(200)
-            else:
-                couleur = interpoler_couleurs(
-                    couleurs=[palette["sable_debut"], palette["sable_fin"]],
-                    poids=[1 - grain["teinte_t"], grain["teinte_t"]],
-                    retour="qcolor",
-                )
-                couleur.setAlpha(215)
-            painter.setBrush(QBrush(couleur))
-            painter.drawEllipse(QPointF(x_reel, y_reel), rayon, rayon)
-        painter.restore()
+    # 2.3 -- Plage -------------------------------------------------------------
 
     def dessiner_plage(
-        self, painter: QPainter, rect_carte: QRectF, palette: dict
-    ) -> None:
-        """Dessine la plage de sable en bas à gauche de la carte, qui
-        s'enfonce progressivement vers la mer (ajoutée séparément par
-        ailleurs). À appeler après le bocal : la partie basse du bocal se
-        retrouve ainsi naturellement recouverte, pour un bocal qui semble
-        planté dans le sable plutôt que simplement posé devant."""
-        chemin = self.chemin_plage(rect_carte)
-        if chemin.isEmpty():
-            return
-
-        # Sable légèrement plus clair que celui qui tombe dans le bocal,
-        # pour distinguer les deux tout en restant dans la même famille.
-        couleur_debut = eclaircir(palette["sable_debut"], 0.22)
-        couleur_fin = eclaircir(palette["sable_fin"], 0.16)
-
-        painter.save()
-        # IntersectClip (et non le ReplaceClip par défaut) : on cumule avec
-        # le clip déjà posé par le widget sur la carte à coins arrondis,
-        # plutôt que de le remplacer. Sans ça, le rayon d'arrondi de la
-        # plage n'a plus aucune contrainte du côté du coin bas-gauche
-        # (qui coïncide avec celui de la carte) et peut légèrement déborder
-        # du vrai contour arrondi de la carte, visible comme un petit
-        # "patch" carré juste au niveau du coin.
-        painter.setClipPath(chemin, Qt.ClipOperation.IntersectClip)
-
-        fond_sable = QColor(couleur_debut)
-        fond_sable.setAlpha(235)
-        painter.fillPath(chemin, QBrush(fond_sable))
-
-        bbox = chemin.boundingRect()
-        largeur = max(1.0, bbox.width())
-        rayon_base = largeur * 0.020
-
-        painter.setPen(Qt.PenStyle.NoPen)
-        for nx, ny, echelle, teinte_t, etincelle in self._grains_plage:
-            x_reel = bbox.left() + nx * bbox.width()
-            y_reel = bbox.top() + ny * bbox.height()
-            rayon = rayon_base * echelle
-            if etincelle:
-                couleur = QColor("#FFFBF0")
-                couleur.setAlpha(185)
-            else:
-                couleur = interpoler_couleurs(
-                    couleurs=[couleur_debut, couleur_fin],
-                    poids=[1 - teinte_t, teinte_t],
-                    retour="qcolor",
-                )
-                couleur.setAlpha(min(255, int(150 + 90 * ny)))
-            painter.setBrush(QBrush(couleur))
-            painter.drawEllipse(QPointF(x_reel, y_reel), rayon, rayon)
-
-        painter.restore()
-
-    # ---------------------------------------------------------------
-    # Décor marin (étoiles de mer / coquillages)
-    # ---------------------------------------------------------------
-    def _generer_decor_marin(
-        self,
-        n: int,
-        zone: str = "plage",
-        graine: int = 31415,
-    ) -> List[dict]:
-        """
-        Prégénère n éléments de décor marin (étoiles de mer / coquillages),
-        plus une ancre systématique en supplément (indépendante de n),
-        destinés soit à la plage (zone="plage", ancrés via
-        `point_sur_plage`), soit au fond de la mer (zone="mer", en
-        coordonnées normalisées dans son rectangle).
-        """
-        rng = random.Random(graine)
-        palette_fond = ["#FFF7EA", "#FDEBD3", "#F7DCC6", "#FFE9D6", "#F3E1EE"]
-        palette_ancre = ["#7A6455", "#8A6A54", "#6E5647", "#82624D"]
-        items = []
-
-        for _ in range(n):
-            item = {
-                "type": rng.choice(["etoile", "coquillage"]),
-                "echelle": rng.uniform(0.45, 1),
-                "angle": rng.uniform(-40.0, 40.0),
-                "fond": QColor(rng.choice(palette_fond)),
-                "graine_forme": rng.randint(0, 99999),
-            }
-            if zone == "plage":
-                item["t"] = rng.uniform(0.04, 0.96)
-                item["profondeur"] = rng.uniform(0.05, 0.95)
-            else:
-                item["nx"] = rng.uniform(0.06, 0.94)
-                item["ny"] = rng.uniform(0.55, 0.92)
-            items.append(item)
-
-        # -- Ancre systématique, en plus des n éléments ci-dessus --
-        ancre = {
-            "type": "ancre",
-            "echelle": rng.uniform(0.7, 1.0),
-            "angle": rng.uniform(-25.0, 25.0),
-            "fond": QColor(rng.choice(palette_ancre)),
-            "graine_forme": rng.randint(0, 99999),
-            "phase": rng.uniform(0.0, math.tau),
-        }
-        if zone == "plage":
-            ancre["t"] = rng.uniform(0.10, 0.90)
-            ancre["profondeur"] = rng.uniform(0.15, 0.85)
-        else:
-            ancre["nx"] = rng.uniform(0.10, 0.90)
-            ancre["ny"] = rng.uniform(0.55, 0.92)
-        items.append(ancre)
-
-        return items
-
-    def dessiner_decor_marin(
         self,
         painter: QPainter,
-        rect_zone: QRectF,
+        rect: QRectF,
         palette: dict,
-        zone: str = "plage",
+        niveau_mer: float,
+        x_bouchon: float,
     ) -> None:
-        """Place les éléments prégénérés — sur la plage (ancrés dans le
-        sable via `point_sur_plage`) ou au fond de la mer (positions
-        normalisées dans `rect_zone`)."""
-        items = self._decor_plage  # seule la zone "plage" est stockée en instance
+        """Dessine la dune, la plage, ce qui y est posé et le fond marin."""
 
-        side = min(rect_zone.width(), rect_zone.height())
-        taille_base = side * 0.07  # discret par rapport au décor de la mer
+        ratio = painter.device().devicePixelRatioF()
+        fonce, clair = palette["sable_debut"], palette["sable_fin"]
+        chemin = self._chemin_plage(rect)
+        haut = self.y_plage(rect, rect.left())
+        echelle = rect.height() / 220
 
-        trait = QColor(palette.get("texte"))
-        trait.setAlpha(110)
+        self._dessiner_oyats(painter, rect, palette)
 
-        for item in items:
-            if zone == "plage":
-                centre = self.point_sur_plage(rect_zone, item["t"], item["profondeur"])
-            else:
-                centre = QPointF(
-                    rect_zone.left() + item["nx"] * rect_zone.width(),
-                    rect_zone.top() + item["ny"] * rect_zone.height(),
+        painter.save()
+        painter.setClipPath(chemin, Qt.ClipOperation.IntersectClip)
+
+        volume = QLinearGradient(0, haut, 0, rect.bottom())
+        volume.setColorAt(0.0, melanger(clair, "#FFFFFF", 0.22))
+        volume.setColorAt(0.35, clair)
+        volume.setColorAt(1.0, fonce)
+        painter.fillPath(chemin, volume)
+        painter.drawTiledPixmap(rect, self._grains(palette, ratio))
+
+        # Rides laissées par le vent : un creux sombre, une crête claire
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        for k, ecart in enumerate((9, 20, 33, 48, 65)):
+            creux = QPainterPath()
+            for i in range(41):
+                x = rect.left() + rect.width() * (0.62 * i / 40)
+                y = self.y_plage(rect, x) + echelle * (
+                    ecart
+                    + 1.9 * math.sin(0.085 * (x - rect.left()) / echelle + 1.9 * k)
+                    + 0.9 * math.sin(0.19 * (x - rect.left()) / echelle + 0.7 * k)
                 )
-            taille = taille_base * item["echelle"]
-            fond = QColor(item["fond"])
-            fond.setAlpha(210 if zone == "plage" else 175)
+                creux.lineTo(x, y) if i else creux.moveTo(x, y)
+            painter.setPen(
+                crayon(translucide(melanger(fonce, "#5A3A1E", 0.3), 70), 1.5)
+            )
+            painter.drawPath(creux)
+            painter.setPen(crayon(QColor(255, 255, 255, 60), 1.0))
+            painter.drawPath(creux.translated(0, 1.4 * echelle))
 
-            if item["type"] == "etoile":
+        # Arête de la plage, éclairée par le ciel
+        painter.setPen(crayon(QColor(255, 255, 255, 120), 2.6 * echelle))
+        painter.drawPath(chemin)
+
+        # Sable mouillé puis noyé : l'eau fonce et bleuit dans la pente
+        noye = QLinearGradient(
+            QPointF(rect.left() + rect.width() * 0.350, niveau_mer - 3 * echelle),
+            QPointF(rect.left() + rect.width() * 0.62, rect.bottom()),
+        )
+        eau = palette["mer_bas"]
+        noye.setColorAt(0.0, translucide(eau, 0))
+        noye.setColorAt(0.16, translucide(melanger(fonce, "#4A2F1C", 0.50), 78))
+        noye.setColorAt(0.45, translucide(melanger(eau, "#4A3A3C", 0.45), 105))
+        noye.setColorAt(1.0, translucide(eau, 150))
+        painter.fillPath(chemin, noye)
+        painter.restore()
+
+        self._dessiner_decor(painter, rect, palette, x_bouchon, ratio)
+
+    def _dessiner_oyats(self, painter: QPainter, rect: QRectF, palette: dict) -> None:
+        """Dessine la touffe d'herbes de la dune, à gauche."""
+
+        cote = rect.height()
+        vert = melanger("#7F9A4E", palette["mer_bas"], 0.55 * palette["nuit"])
+        rng = random.Random(4)
+
+        painter.setPen(Qt.PenStyle.NoPen)
+        for i in range(11):
+            x = rect.left() + cote * (0.004 + 0.0075 * i)
+            y = self.y_plage(rect, x) + 3
+            haut = cote * rng.uniform(0.075, 0.150)
+            vent = cote * (0.012 + 0.0065 * i) * rng.uniform(0.6, 1.3)
+            large = cote * 0.0075
+            brin = QPainterPath(QPointF(x - large, y))
+            brin.quadTo(x - large * 0.5, y - haut * 0.65, x + vent, y - haut)
+            brin.quadTo(x + large * 0.9, y - haut * 0.55, x + large, y)
+            brin.closeSubpath()
+            painter.setBrush(melanger(vert, "#E8E29A", rng.uniform(0.0, 0.45)))
+            painter.drawPath(brin)
+
+    def dessiner_ecume(
+        self,
+        painter: QPainter,
+        rect: QRectF,
+        palette: dict,
+        niveau: float,
+        temps: float,
+    ) -> None:
+        """Dessine l'écume qui monte et redescend au bord de l'eau."""
+
+        # Point où l'eau rencontre le sable
+        x = rect.left() + rect.width() * 0.27
+        while x < rect.right() and self.y_plage(rect, x) < niveau:
+            x += 1.0
+
+        echelle = rect.height() / 220
+        flux = 0.5 + 0.5 * math.sin(temps * 1.25)
+        painter.setPen(Qt.PenStyle.NoPen)
+
+        # Une nappe fine qui s'étale, puis un ourlet plus épais au bord de l'eau
+        for avance, epaisseur, alpha in (
+            (4 + 9 * flux, 1.3, 130),
+            (2 + 3 * flux, 2.6, 215),
+        ):
+            debut, fin = x - avance * echelle, x + 4 * echelle
+            points = []
+            for i in range(7):
+                xi = debut + (fin - debut) * i / 6
+                points.append((xi, self.y_plage(rect, xi) - 0.2))
+            painter.setBrush(translucide(palette["ecume"], alpha))
+            painter.drawPath(
+                ruban(
+                    points,
+                    [
+                        echelle * epaisseur * math.sin(math.pi * (0.06 + 0.86 * i / 6))
+                        for i in range(7)
+                    ],
+                )
+            )
+
+    # 2.4 -- Coquillages, étoiles et ancre -------------------------------------
+
+    def _generer_decor(self, n: int) -> list[dict]:
+        """
+        Sème n coquillages et étoiles de mer, sans qu'ils se touchent, et une
+        ancre au fond de l'eau.
+        """
+
+        rng = random.Random()
+        carte = QRectF(0, 0, 353, 218)
+        cote = carte.height()
+
+        def element(genre: str, taille: float, couleurs: list, **options) -> dict:
+            return {
+                "genre": genre,
+                "taille": taille * rng.uniform(0.88, 1.12),
+                "couleur": rng.choice(couleurs),
+                "angle": rng.uniform(-38, 38),
+                "graine": rng.randint(0, 99999),
+            } | options
+
+        etoiles = ["#EE7B4E", "#D9536A", "#F2A23C", "#B565A7"]
+        nacres = ["#F2A98C", "#F4C7B0", "#C79AC0", "#EBC07F", "#E98F86"]
+        cones = ["#E8C08E", "#D99C7C", "#CDB59A"]
+        modeles = [
+            ("etoile", 0.110, etoiles),
+            ("saint-jacques", 0.088, nacres),
+            ("vis", 0.092, cones),
+            ("saint-jacques", 0.076, nacres),
+        ]
+
+        ancre = element("ancre", 0.175, ["#5C6878", "#6A5F62"], x=0.545)
+        ancre["angle"] = rng.choice([-1, 1]) * rng.uniform(14, 26)
+        ancre["profondeur"] = 0.30
+        semes = [ancre]
+
+        # Place prise au pied de la bouteille par son bouchon
+        bouchon = {"x": 0.28, "profondeur": 0.0, "taille": 0.085}
+
+        for i in range(n):
+            nouveau = element(*modeles[i % len(modeles)])
+            for _ in range(200):
+                x = rng.uniform(0.035, 0.70)
+                profondeur = rng.uniform(0.10, 0.90)
+                centre = self._point_plage(carte, x, profondeur)
+                rayon = nouveau["taille"] * cote / 2
+                surface = self.y_plage(carte, centre.x())
+                if centre.y() - surface < rayon * 0.7:
+                    continue  # trop près du bord
+                if carte.bottom() - centre.y() < rayon * 1.05:
+                    continue
+                if any(
+                    math.hypot(
+                        centre.x()
+                        - self._point_plage(carte, a["x"], a["profondeur"]).x(),
+                        centre.y()
+                        - self._point_plage(carte, a["x"], a["profondeur"]).y(),
+                    )
+                    < rayon + a["taille"] * cote / 2 + 5
+                    for a in (bouchon, *semes)
+                ):
+                    continue
+                semes.append(nouveau | {"x": x, "profondeur": profondeur})
+                break
+
+        return semes
+
+    def _point_plage(self, rect: QRectF, x: float, profondeur: float) -> QPointF:
+        """Point de la plage, entre sa surface (0) et le bas de la carte (1)."""
+
+        px = rect.left() + rect.width() * x
+        surface = self.y_plage(rect, px)
+        return QPointF(px, surface + (rect.bottom() - surface) * profondeur)
+
+    def _dessiner_decor(
+        self,
+        painter: QPainter,
+        rect: QRectF,
+        palette: dict,
+        x_bouchon: float,
+        ratio: float,
+    ) -> None:
+        """Dessine ce qui est posé sur le sable, assombri la nuit et sous l'eau."""
+
+        cote = min(rect.width(), rect.height())
+
+        for element in self._decor:
+            centre = self._point_plage(rect, element["x"], element["profondeur"])
+            taille = cote * element["taille"]
+            sous_eau = _lisser(_avancee(0.36, 0.58, element["x"]))
+            voile = 0.42 * palette["nuit"] + 0.26 * sous_eau
+
+            # Chaque objet est peint à part, pour ne voiler que lui
+            demi = taille * 0.80
+            image = QPixmap(math.ceil(2 * demi * ratio), math.ceil(2 * demi * ratio))
+            image.setDevicePixelRatio(ratio)
+            image.fill(Qt.GlobalColor.transparent)
+            pinceau = QPainter(image)
+            milieu = QPointF(demi, demi)
+
+            if element["genre"] == "etoile":
                 _dessiner_etoile_mer(
-                    painter,
-                    centre,
-                    taille * 0.8,
-                    fond,
-                    trait,
-                    item["angle"],
-                    graine=item["graine_forme"],
+                    pinceau,
+                    milieu,
+                    taille,
+                    element["couleur"],
+                    element["angle"],
+                    element["graine"],
                 )
-            elif item["type"] == "coquillage":
-                _dessiner_coquillage(
-                    painter, centre, taille, fond, trait, item["angle"]
-                )
-            else:  # "ancre"
+            elif element["genre"] == "ancre":
                 _dessiner_ancre(
-                    painter,
-                    centre,
-                    taille
-                    * 1.3,  # un peu plus grande pour rester lisible face aux autres décors
-                    inclinaison=math.radians(item["angle"]),
-                    couleur=fond,
-                    phase=item["phase"],
+                    pinceau, milieu, taille, element["angle"], element["couleur"]
                 )
+            else:
+                _dessiner_coquillage(
+                    pinceau,
+                    milieu,
+                    taille,
+                    element["couleur"],
+                    element["angle"],
+                    forme=element["genre"],
+                )
+            self._voiler(pinceau, 2 * demi, palette, voile)
+            painter.drawPixmap(centre - milieu, image)
+
+        # Bouchon de la bouteille
+        taille = cote * 0.062
+        image = QPixmap(math.ceil(2 * taille * ratio), math.ceil(2 * taille * ratio))
+        image.setDevicePixelRatio(ratio)
+        image.fill(Qt.GlobalColor.transparent)
+        pinceau = QPainter(image)
+        pinceau.setRenderHint(QPainter.RenderHint.Antialiasing)
+        dessiner_bouchon(pinceau, QPointF(taille, taille), taille, angle=14)
+        self._voiler(pinceau, 2 * taille, palette, 0.42 * palette["nuit"])
+        y = self.y_plage(rect, x_bouchon) + taille * 0.10
+        painter.drawPixmap(QPointF(x_bouchon - taille, y - taille), image)
+
+    @staticmethod
+    def _voiler(painter: QPainter, cote: float, palette: dict, force: float) -> None:
+        """Teinte ce qui vient d'être peint avec la couleur de l'eau, et termine."""
+
+        painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_SourceAtop)
+        painter.fillRect(
+            QRectF(0, 0, cote, cote),
+            translucide(palette["mer_bas"], round(255 * force)),
+        )
+        painter.end()
+
+    # 2.5 -- Sable de la bouteille ---------------------------------------------
+
+    def _mesurer_bouteille(self, bouteille: BouteilleVerre, y_bas: float) -> list:
+        """
+        Mesure la place disponible sous chaque hauteur de la bouteille.
+
+        Renvoie des couples (ordonnée, part du volume), du sable de la plage
+        jusqu'aux épaules. La moitié des pays remplit ainsi la moitié de la
+        bouteille, malgré ses épaules rondes et son inclinaison.
+        """
+
+        cle = (bouteille.rect, bouteille.angle_inclinaison, y_bas)
+        if self._cle_jauge == cle:
+            return self._jauge
+
+        points = list(bouteille.interieur.toFillPolygon())
+        cotes = list(zip(points, points[1:]))
+        y_plein = bouteille.hauteur_epaules()
+        n = 60
+        jauge, total = [], 0.0
+
+        for i in range(n + 1):
+            y = y_bas + (y_plein - y_bas) * i / n
+            xs = [
+                a.x() + (b.x() - a.x()) * (y - a.y()) / (b.y() - a.y())
+                for a, b in cotes
+                if (a.y() <= y) != (b.y() <= y)
+            ]
+            total += (max(xs) - min(xs)) if xs and i else 0.0
+            jauge.append((y, total))
+
+        self._cle_jauge = cle
+        self._jauge = [(y, volume / (total or 1.0)) for y, volume in jauge]
+        return self._jauge
+
+    def niveau_sable(
+        self, bouteille: BouteilleVerre, y_bas: float, part: float
+    ) -> float:
+        """Ordonnée moyenne du sable quand la bouteille est remplie à ``part``."""
+
+        jauge = self._mesurer_bouteille(bouteille, y_bas)
+        for (y0, v0), (y1, v1) in zip(jauge, jauge[1:]):
+            if part <= v1:
+                return y0 + (y1 - y0) * (part - v0) / ((v1 - v0) or 1.0)
+        return jauge[-1][0]
+
+    def dessiner_sable_bouteille(
+        self,
+        painter: QPainter,
+        bouteille: BouteilleVerre,
+        palette: dict,
+        y_bas: float,
+        part: float,
+        debit: float,
+    ) -> float:
+        """
+        Remplit la bouteille, et renvoie l'ordonnée du sommet du tas.
+
+        Le sable reste à l'horizontale, avec un petit tas à l'aplomb du
+        goulot : bien marqué pendant qu'on verse (debit = 1), tassé ensuite.
+        """
+
+        if part <= 0:
+            return y_bas
+
+        niveau = self.niveau_sable(bouteille, y_bas, part)
+        largeur = bouteille.rect.width()
+        x_tas = bouteille.goulot.x()
+
+        # Le tas s'élève et le reste baisse d'autant : le volume ne change pas
+        tas = largeur * (0.045 + 0.095 * debit) * min(1.0, part * 8)
+        niveau += tas * 0.42
+
+        def surface(x: float) -> float:
+            ecart = abs(x - x_tas) / (largeur * 0.30)
+            return niveau - tas * math.exp(-(ecart**1.35))
+
+        forme = bouteille.interieur.boundingRect()
+        sable = QPainterPath(QPointF(forme.left(), forme.bottom() + 1))
+        for i in range(33):
+            x = forme.left() + forme.width() * i / 32
+            sable.lineTo(x, surface(x))
+        sable.lineTo(forme.right(), forme.bottom() + 1)
+        sable.closeSubpath()
+        sable = sable.intersected(bouteille.interieur)
+
+        fonce, clair = palette["sable_debut"], palette["sable_fin"]
+        volume = QLinearGradient(forme.left(), 0, forme.right(), 0)
+        volume.setColorAt(0.0, melanger(fonce, "#5A3A1E", 0.12))
+        volume.setColorAt(0.35, melanger(clair, "#FFFFFF", 0.12))
+        volume.setColorAt(1.0, melanger(fonce, "#5A3A1E", 0.18))
+
+        painter.save()
+        painter.setClipPath(sable, Qt.ClipOperation.IntersectClip)
+        painter.fillPath(sable, volume)
+        painter.drawTiledPixmap(
+            forme, self._grains(palette, painter.device().devicePixelRatioF())
+        )
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        painter.setPen(crayon(QColor(255, 255, 255, 130), 1.8))
+        crete = QPainterPath()
+        for i in range(33):
+            x = forme.left() + forme.width() * i / 32
+            crete.lineTo(x, surface(x)) if i else crete.moveTo(x, surface(x))
+        painter.drawPath(crete)
+        painter.restore()
+
+        return surface(x_tas)
+
+    # 2.6 -- Versement ---------------------------------------------------------
+
+    @staticmethod
+    def debit(progression: float) -> float:
+        """Force du filet de sable (0-1), pour gonfler puis tasser le tas."""
+
+        return _lisser(
+            _avancee(VERSE_DEBUT + CHUTE, VERSE_DEBUT + 0.18, progression)
+        ) * (1 - _lisser(_avancee(VERSE_FIN, 1.0, progression)))
+
+    def dessiner_filet(
+        self,
+        painter: QPainter,
+        palette: dict,
+        x: float,
+        y_haut: float,
+        y_bas: float,
+        largeur: float,
+        progression: float,
+    ) -> None:
+        """
+        Dessine le filet de sable, qui tombe droit du seau au sommet du tas.
+
+        Il accélère en tombant, donc il s'affine et ses grains s'espacent.
+        """
+
+        tete = _avancee(VERSE_DEBUT, VERSE_DEBUT + CHUTE, progression)
+        queue = _avancee(VERSE_FIN, VERSE_FIN + CHUTE, progression)
+        if tete <= 0 or queue >= 1:
+            return
+
+        hauteur = y_bas - y_haut
+        y0, y1 = y_haut + hauteur * queue**2, y_haut + hauteur * tete**2
+        if queue <= 0:
+            y0 -= largeur * 0.9  # il déborde de l'ouverture du seau
+        fonce, clair = palette["sable_debut"], palette["sable_fin"]
+
+        bord = 0.62 - 0.40 * queue
+        filet = QPainterPath(QPointF(x - largeur * bord, y0))
+        filet.quadTo(x - largeur * 0.30, y0 + (y1 - y0) * 0.30, x - largeur * 0.26, y1)
+        filet.lineTo(x + largeur * 0.26, y1)
+        filet.quadTo(x + largeur * 0.30, y0 + (y1 - y0) * 0.30, x + largeur * bord, y0)
+        filet.closeSubpath()
+        volume = QLinearGradient(x - largeur / 2, 0, x + largeur / 2, 0)
+        volume.setColorAt(0.0, fonce)
+        volume.setColorAt(0.4, melanger(clair, "#FFFFFF", 0.25))
+        volume.setColorAt(1.0, fonce)
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(volume)
+        painter.drawPath(filet)
+
+        # Grains détachés du filet, chacun sur sa verticale
+        rng = random.Random(8)
+        teintes = (
+            melanger(fonce, "#5A3A1E", 0.25),
+            clair,
+            melanger(clair, "#FFFFFF", 0.55),
+        )
+        for i in range(54):
+            chute = (progression / CHUTE + rng.random()) % 1.0
+            ecart = rng.gauss(0.0, 0.42) * largeur
+            y = y_haut + hauteur * chute**2
+            rayon = largeur * rng.uniform(0.10, 0.19)
+            if y0 <= y <= y1:
+                painter.setBrush(teintes[i % 3])
+                painter.drawEllipse(QPointF(x + ecart, y), rayon, rayon)
+
+        # Quelques grains rebondissent sur le tas
+        if tete >= 1:
+            for i in range(9):
+                saut = (progression / 0.10 + rng.random()) % 1.0
+                cote = rng.uniform(-1, 1) * largeur * 3.2
+                y = y_bas - 4 * saut * (1 - saut) * largeur * rng.uniform(0.7, 1.7)
+                painter.setBrush(teintes[i % 3])
+                painter.drawEllipse(
+                    QPointF(x + cote * saut, y + abs(cote) * saut * 0.22),
+                    largeur * 0.13,
+                    largeur * 0.13,
+                )
+
+    def dessiner_seau(
+        self,
+        painter: QPainter,
+        palette: dict,
+        bec: QPointF,
+        cote: float,
+        progression: float,
+    ) -> None:
+        """Dessine le seau : il descend, bascule, verse, puis remonte."""
+
+        if not 0 < progression < 1:
+            return
+
+        arrivee = _lisser(_avancee(0.0, SEAU_EN_PLACE, progression))
+        depart = _avancee(SEAU_REPART, 1.0, progression) ** 2
+        bascule = _lisser(_avancee(0.10, VERSE_DEBUT + 0.02, progression)) - _lisser(
+            _avancee(VERSE_FIN, SEAU_REPART + 0.04, progression)
+        )
+        # Il tremble un peu pendant qu'il verse
+        secousse = 2.2 * math.sin(progression * 95) * bascule
+
+        absent = (1 - arrivee) + depart
+        _dessiner_seau(
+            painter,
+            bec
+            + QPointF(-cote * (0.004 + 0.095 * (1 - bascule)), -cote * 0.42 * absent),
+            cote * 0.138,
+            rotation=106 * bascule + secousse,
+            couleur=melanger("#E2483D", palette["mer_bas"], 0.35 * palette["nuit"]),
+            couleur_sable=palette["sable_fin"],
+        )

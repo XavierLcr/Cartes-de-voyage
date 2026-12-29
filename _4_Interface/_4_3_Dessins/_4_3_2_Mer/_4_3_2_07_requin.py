@@ -11,9 +11,21 @@
 import math
 
 from PyQt6.QtCore import QPointF, Qt
-from PyQt6.QtGui import QBrush, QColor, QPainter, QPainterPath, QPen, QRadialGradient
+from PyQt6.QtGui import QColor, QPainter, QPainterPath
 
-# 1 -- Fonction de création du requin (dédiée) ---------------------------------
+from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import (
+    courbe,
+    crayon,
+    degrade_haut_bas,
+    dessiner_oeil,
+    melanger,
+    nageoire,
+    preparer,
+    translucide,
+)
+
+
+# 1 -- Fonction de création du requin ------------------------------------------
 
 
 def _dessiner_requin(
@@ -21,145 +33,186 @@ def _dessiner_requin(
     centre: QPointF,
     taille: float,
     sens: float,
-    couleur: QColor,
+    couleur: QColor | None = None,
     phase: float = 0.0,
-    degrade: bool = True,
-    **kwargs
+    **kwargs,
 ) -> None:
-    """Dessine un requin stylisé : corps fuselé en torpille, museau
-    pointu, queue en croissant asymétrique (hétérocerque, comme chez le
-    vrai requin), nageoire dorsale triangulaire haute, nageoires
-    pectorales anguleuses inclinées vers le bas, contre-ombrage
-    (dos plus foncé que le ventre). Orienté vers la droite si `sens > 0`.
+    """Dessine un requin de profil : dos sombre, ventre blanc et grand sourire."""
 
-    `phase` anime uniquement la queue (le corps d'un requin ondule peu
-    en comparaison d'un poisson classique).
-    """
-    painter.save()
-    painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
-    painter.translate(centre)
-    if sens < 0:
-        painter.scale(-1, 1)
+    teinte = QColor(couleur) if couleur else QColor("#6C8AA6")
+    contour = melanger(teinte, "#142032", 0.60)
+    trait = crayon(contour, 0.013)
+    battement = math.sin(phase)
 
-    corps_l = taille * 0.78
-    corps_h = taille * 0.26
+    preparer(painter, centre, taille, sens)
+    painter.translate(0.02, 0.03)
 
-    trait = QColor(couleur).darker(150)
-    trait.setAlpha(210)
-    pen = QPen(trait)
-    pen.setWidthF(max(0.8, taille * 0.025))
-    painter.setPen(pen)
+    dos = degrade_haut_bas(
+        -0.27,
+        0.12,
+        (0.0, melanger(teinte, "#142032", 0.12)),
+        (0.45, melanger(teinte, "#FFFFFF", 0.14)),
+        (1.0, melanger(teinte, "#142032", 0.10)),
+    )
 
-    ondulation_queue = math.sin(phase) * taille * 0.05
-
-    # --- contre-ombrage : dégradé vertical dos foncé -> ventre clair ---
-    if degrade:
-        corps_brush = QRadialGradient(
-            QPointF(-corps_l * 0.05, -corps_h * 0.5), corps_h * 1.8
+    # Nageoires du côté caché
+    painter.setPen(trait)
+    painter.setBrush(melanger(teinte, "#142032", 0.32))
+    painter.drawPath(
+        nageoire(
+            (0.21, 0.055), ((0.19, 0.12), (0.12, 0.175)), ((0.12, 0.11), (0.13, 0.07))
         )
-        corps_brush.setColorAt(0.0, QColor(couleur).darker(125))
-        corps_brush.setColorAt(0.55, QColor(couleur))
-        corps_brush.setColorAt(1.0, QColor(couleur).lighter(160))
-        pinceau_corps = QBrush(corps_brush)
-    else:
-        pinceau_corps = QBrush(couleur)
-    painter.setBrush(pinceau_corps)
+    )
 
-    # --- corps : torpille effilée aux deux bouts (museau pointu, arrière fin) ---
-    corps = QPainterPath()
-    xm = corps_l / 2  # museau
-    xa = -corps_l / 2  # arrière (pédoncule caudal)
-    corps.moveTo(xm, 0)
-    corps.quadTo(corps_l * 0.30, -corps_h / 2, 0, -corps_h * 0.42)
-    corps.quadTo(xa * 0.55, -corps_h * 0.28, xa, -corps_h * 0.08)
-    corps.quadTo(xa, corps_h * 0.08, xa * 0.55, corps_h * 0.28)
-    corps.quadTo(0, corps_h * 0.42, corps_l * 0.30, corps_h / 2)
-    corps.closeSubpath()
+    # Queue : le lobe du haut est le plus long
+    painter.save()
+    painter.translate(-0.37, 0)
+    painter.scale(0.84 + 0.16 * battement, 1)
+    painter.translate(0.37, 0)
+    painter.setBrush(dos)
+    painter.drawPath(
+        nageoire(
+            (-0.345, -0.034),
+            ((-0.435, -0.080), (-0.530, -0.255)),
+            ((-0.500, -0.090), (-0.440, 0.000)),
+            ((-0.465, 0.060), (-0.500, 0.130)),
+            ((-0.410, 0.075), (-0.345, 0.022)),
+        )
+    )
+    painter.restore()
+
+    # Ailerons du dos et du ventre
+    painter.setBrush(dos)
+    painter.drawPath(
+        nageoire(
+            (0.115, -0.105),
+            ((0.045, -0.225), (-0.065, -0.275)),
+            ((-0.045, -0.175), (-0.075, -0.090)),
+        )
+    )
+    painter.drawPath(
+        nageoire(
+            (-0.225, -0.055),
+            ((-0.265, -0.100), (-0.305, -0.105)),
+            ((-0.295, -0.070), (-0.295, -0.040)),
+        )
+    )
+    painter.drawPath(
+        nageoire(
+            (-0.150, 0.050),
+            ((-0.195, 0.105), (-0.245, 0.115)),
+            ((-0.230, 0.070), (-0.235, 0.035)),
+        )
+    )
+
+    # Corps fuselé
+    corps = courbe(
+        [
+            (0.490, -0.018),
+            (0.430, -0.058),
+            (0.300, -0.102),
+            (0.110, -0.122),
+            (-0.110, -0.098),
+            (-0.300, -0.045),
+            (-0.400, -0.018),
+            (-0.400, 0.012),
+            (-0.260, 0.040),
+            (-0.050, 0.086),
+            (0.150, 0.102),
+            (0.310, 0.082),
+            (0.430, 0.040),
+        ],
+        fermee=True,
+    )
+    painter.save()
+    painter.setClipPath(corps, Qt.ClipOperation.IntersectClip)
+    painter.fillPath(
+        corps,
+        degrade_haut_bas(
+            -0.125,
+            0.05,
+            (0.0, melanger(teinte, "#FFFFFF", 0.34)),
+            (0.35, teinte),
+            (1.0, melanger(teinte, "#142032", 0.10)),
+        ),
+    )
+    ventre = courbe(
+        [
+            (0.55, 0.000),
+            (0.40, 0.022),
+            (0.26, 0.014),
+            (0.12, 0.034),
+            (-0.10, 0.030),
+            (-0.42, 0.004),
+        ]
+    )
+    ventre.lineTo(-0.42, 0.30)
+    ventre.lineTo(0.55, 0.30)
+    ventre.closeSubpath()
+    painter.fillPath(
+        ventre, degrade_haut_bas(0.0, 0.11, (0.0, "#FFFFFF"), (1.0, "#C9D6E0"))
+    )
+
+    # Bouche ouverte en sourire, et ses dents
+    bouche = nageoire(
+        (0.425, 0.032),
+        ((0.365, 0.046), (0.290, 0.030)),
+        ((0.345, 0.086), (0.425, 0.032)),
+    )
+    painter.fillPath(bouche, QColor("#7A2E3A"))
+    painter.setPen(Qt.PenStyle.NoPen)
+    painter.setBrush(QColor("#FFFFFF"))
+    for i in range(6):
+        x = 0.305 + i * 0.019
+        dent = QPainterPath(QPointF(x, 0.034))
+        dent.lineTo(x + 0.018, 0.035)
+        dent.lineTo(x + 0.009, 0.053)
+        painter.drawPath(dent)
+    painter.setPen(crayon(contour, 0.010))
+    painter.setBrush(Qt.BrushStyle.NoBrush)
+    painter.drawPath(bouche)
+    painter.restore()
+
+    painter.setPen(trait)
+    painter.setBrush(Qt.BrushStyle.NoBrush)
     painter.drawPath(corps)
 
-    # --- queue en croissant asymétrique (lobe haut plus grand que le lobe bas) ---
-    painter.setBrush(pinceau_corps)
-    queue = QPainterPath()
-    xq = xa - taille * 0.01
-    queue.moveTo(xq, -corps_h * 0.06)
-    queue.quadTo(
-        xq - taille * 0.16,
-        -taille * 0.28 + ondulation_queue,
-        xq - taille * 0.06,
-        -taille * 0.34 + ondulation_queue,
-    )
-    queue.quadTo(xq - taille * 0.10, -taille * 0.06, xq - taille * 0.02, 0)
-    queue.quadTo(
-        xq - taille * 0.07,
-        taille * 0.14 + ondulation_queue * 0.6,
-        xq - taille * 0.02,
-        taille * 0.18 + ondulation_queue * 0.6,
-    )
-    queue.quadTo(xq - taille * 0.01, taille * 0.04, xq, corps_h * 0.06)
-    queue.closeSubpath()
-    painter.drawPath(queue)
-
-    # --- nageoire dorsale (grand triangle, penché vers l'arrière) ---
-    dorsale = QPainterPath()
-    dorsale.moveTo(taille * 0.02, -corps_h * 0.40)
-    dorsale.lineTo(-taille * 0.02, -taille * 0.40)
-    dorsale.lineTo(taille * 0.16, -corps_h * 0.40)
-    dorsale.closeSubpath()
-    painter.drawPath(dorsale)
-
-    # --- nageoires pectorales (anguleuses, pointant vers le bas) ---
-    pectorale = QPainterPath()
-    px = corps_l * 0.12
-    pectorale.moveTo(px, corps_h * 0.30)
-    pectorale.lineTo(px - taille * 0.05, taille * 0.20)
-    pectorale.lineTo(px + taille * 0.08, corps_h * 0.35)
-    pectorale.closeSubpath()
-    pinceau_nageoire = QColor(couleur).darker(112)
-    pinceau_nageoire.setAlpha(235)
-    painter.setBrush(QBrush(pinceau_nageoire))
-    painter.drawPath(pectorale)
-
-    # --- nageoire anale (petite, sous le pédoncule) ---
-    anale = QPainterPath()
-    ax = xa * 0.45
-    anale.moveTo(ax, corps_h * 0.20)
-    anale.lineTo(ax - taille * 0.03, taille * 0.10)
-    anale.lineTo(ax + taille * 0.05, corps_h * 0.22)
-    anale.closeSubpath()
-    painter.drawPath(anale)
-
-    # --- ouïes : 5 fentes courbes derrière la tête
-    # (trait caractéristique du requin) ---
-    ouies_pen = QPen(trait)
-    ouies_pen.setWidthF(max(0.6, taille * 0.018))
-    painter.setPen(ouies_pen)
-    painter.setBrush(Qt.BrushStyle.NoBrush)
-    for i in range(5):
-        ox = corps_l * 0.16 + i * taille * 0.022
-        fente = QPainterPath()
-        fente.moveTo(ox, -corps_h * 0.30)
-        fente.quadTo(ox - taille * 0.015, 0, ox, corps_h * 0.30)
+    # Ouïes
+    painter.setPen(crayon(translucide(contour, 170), 0.011))
+    for i in range(4):
+        x = 0.225 - i * 0.026
+        fente = QPainterPath(QPointF(x + 0.006, -0.048))
+        fente.quadTo(x - 0.014, -0.010, x + 0.002, 0.026)
         painter.drawPath(fente)
 
-    # --- œil (petit, façon prédateur, pas de reflet mignon) ---
-    painter.setPen(Qt.PenStyle.NoPen)
-    painter.setBrush(QBrush(QColor("#1c1f2b")))
-    oeil_r = taille * 0.03
-    oeil_centre = QPointF(corps_l * 0.38, -corps_h * 0.12)
-    painter.drawEllipse(oeil_centre, oeil_r, oeil_r)
-    painter.setBrush(QBrush(QColor(255, 255, 255, 160)))
-    painter.drawEllipse(
-        QPointF(oeil_centre.x() + oeil_r * 0.2, oeil_centre.y() - oeil_r * 0.25),
-        oeil_r * 0.2,
-        oeil_r * 0.2,
-    )
+    # Œil, narine et arcade
+    dessiner_oeil(painter, 0.345, -0.030, 0.021, regard=0.15)
+    painter.setPen(crayon(contour, 0.013))
+    painter.drawLine(QPointF(0.318, -0.060), QPointF(0.372, -0.050))
+    painter.setPen(crayon(translucide(contour, 180), 0.010))
+    painter.drawLine(QPointF(0.440, -0.016), QPointF(0.448, -0.010))
 
-    # --- bouche (fente en dessous du museau, légèrement incurvée) ---
-    painter.setPen(pen)
-    painter.setBrush(Qt.BrushStyle.NoBrush)
-    bouche = QPainterPath()
-    bouche.moveTo(corps_l * 0.42, corps_h * 0.10)
-    bouche.quadTo(corps_l * 0.32, corps_h * 0.26, corps_l * 0.18, corps_h * 0.14)
-    painter.drawPath(bouche)
+    # Nageoire pectorale, au premier plan
+    painter.save()
+    painter.translate(0.135, 0.055)
+    painter.rotate(5 * math.sin(phase + 0.8))
+    painter.setPen(trait)
+    painter.setBrush(
+        degrade_haut_bas(
+            0.0,
+            0.20,
+            (0.0, teinte),
+            (1.0, melanger(teinte, "#142032", 0.30)),
+        )
+    )
+    painter.drawPath(
+        nageoire(
+            (0.025, 0.0),
+            ((-0.030, 0.125), (-0.150, 0.195)),
+            ((-0.115, 0.085), (-0.100, 0.010)),
+            ((-0.030, 0.015), (0.025, 0.0)),
+        )
+    )
+    painter.restore()
 
     painter.restore()

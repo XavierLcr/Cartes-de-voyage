@@ -11,7 +11,7 @@
 from PyQt6.QtGui import QColor
 
 from _0_Utilitaires._0_2_fonctions_graphiques import interpoler_couleurs
-from _0_Utilitaires._0_15_dates import phase_journee, _poids_moments
+from _0_Utilitaires._0_15_dates import poids_moments
 
 
 # 1 -- Classe du thème ---------------------------------------------------------
@@ -24,8 +24,8 @@ class ThemeLeveeDrapeaux:
 
     def __init__(
         self,
-        latitude: float = 50.63,
-        longitude: float = 5.57,
+        latitude: float | None = None,
+        longitude: float | None = None,
     ):
 
         self.latitude = latitude
@@ -58,7 +58,7 @@ class ThemeLeveeDrapeaux:
                 "montagne_proche": "#716C72",
                 "pierre_claire": "#C1B4A8",
                 "pierre_foncee": "#8C8179",
-                "titre_couleur": "#4F4650",
+                "titre_couleur": "#37303D",
                 "astre": "#FFE9BF",
                 "nuage": "#FBE3D2",
                 "nuage_ombre": "#C99FA6",
@@ -120,20 +120,28 @@ class ThemeLeveeDrapeaux:
     def actualiser(self) -> None:
         """Actualise toutes les couleurs de la scène."""
 
-        poids = _poids_moments(
-            phase=phase_journee(),
-            latitude=self.latitude,
-            longitude=self.longitude,
-        )
+        poids = poids_moments(latitude=self.latitude, longitude=self.longitude)
 
         self._TEINTES = {
             cle: interpoler_couleurs(
                 couleurs={moment: self._PALETTE[moment][cle] for moment in poids},
                 poids=poids,
                 retour="qcolor",
+                espace="rvb",
             )
             for cle in self._PALETTE["nuit"]
         }
+
+        # Titre : clair sur un ciel sombre, foncé sur un ciel clair. Mélanger les
+        # deux donnerait un gris illisible pendant les transitions.
+        sombre = poids["nuit"] + poids["crepuscule"] > 0.5
+        moments = ("nuit", "crepuscule") if sombre else ("jour", "aube")
+        self._TEINTES["titre_couleur"] = interpoler_couleurs(
+            couleurs=[self._PALETTE[moment]["titre_couleur"] for moment in moments],
+            poids=[poids[moment] for moment in moments],
+            retour="qcolor",
+            espace="rvb",
+        )
 
         self._TEINTES |= poids
 

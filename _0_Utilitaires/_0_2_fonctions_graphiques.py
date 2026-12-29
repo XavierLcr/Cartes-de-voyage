@@ -10,6 +10,7 @@ from PIL import Image
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QColor, QPixmap, QIcon
 
+
 # 1 -- Générer une couleur aléatoire selon des contraintes HSV -----------------
 
 
@@ -253,9 +254,10 @@ def interpoler_couleurs(
     couleurs,
     poids=None,
     retour="qcolor",
+    espace="hsv",
 ):
     """
-    Interpole plusieurs couleurs en espace HSV.
+    Interpole plusieurs couleurs.
 
     Paramètres
     ----------
@@ -274,6 +276,12 @@ def interpoler_couleurs(
         - "hsv"    : renvoie un tuple (h, s, v).
 
         Pour "hsv", h, s et v sont dans [0, 1].
+
+    espace : {"hsv", "rvb"}
+        Espace dans lequel se fait le mélange :
+        - "hsv" : garde des couleurs vives, pour des teintes proches ;
+        - "rvb" : passe par des tons neutres, pour des teintes éloignées. En
+          "hsv", un mélange d'orange et de bleu deviendrait vert ou mauve.
 
     Retour
     ------
@@ -321,9 +329,27 @@ def interpoler_couleurs(
         or any(poids_i < 0 for poids_i in poids)
         or somme_poids <= 0
     ):
-        return interpoler_couleurs(couleurs=couleurs, poids=None, retour=retour)
+        return interpoler_couleurs(
+            couleurs=couleurs, poids=None, retour=retour, espace=espace
+        )
 
     poids = [poids_i / somme_poids for poids_i in poids]
+
+    # ------------------------------------------------------------------
+    # Mélange en RVB : la moyenne est ensuite traitée comme une seule couleur
+    # ------------------------------------------------------------------
+
+    if espace == "rvb":
+        composantes = [couleur.getRgbF()[:3] for couleur in couleurs]
+        couleurs = [
+            QColor.fromRgbF(
+                *(
+                    min(1.0, sum(c * p for c, p in zip(canal, poids, strict=True)))
+                    for canal in zip(*composantes, strict=True)
+                )
+            )
+        ]
+        poids = [1.0]
 
     # ------------------------------------------------------------------
     # Conversion HSV

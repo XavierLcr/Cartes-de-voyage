@@ -1,103 +1,212 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_3_Dessins/_4_3_2_Mer                                         #
-# 4.3.2.2 – Script de création de l'icône d'un coquillage (v2)                 #
+# 4.3.2.2 – Script de création de coquillages                                  #
 ################################################################################
 
 
 # 0 -- Initialisation ----------------------------------------------------------
 
 
-from __future__ import annotations
-
 import math
 
 from PyQt6.QtCore import QPointF, Qt
-from PyQt6.QtGui import QBrush, QColor, QPainter, QPainterPath, QPen
+from PyQt6.QtGui import QColor, QPainter, QPainterPath, QRadialGradient
 
-# 1 -- Fonction de création de l'icône ------------------------------------------
+from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import (
+    crayon,
+    degrade_haut_bas,
+    melanger,
+    nageoire,
+    preparer,
+    translucide,
+)
+
+
+# 1 -- Coquille Saint-Jacques --------------------------------------------------
+
+
+def _dessiner_saint_jacques(painter: QPainter, couleur: QColor, contour: QColor):
+    """Éventail aux côtes arrondies, avec ses deux oreilles à la charnière."""
+
+    # Charnière en bas, éventail ouvert vers le haut
+    pied = QPointF(0.0, 0.40)
+    n_cotes, ouverture = 9, math.radians(66)
+    angles = [
+        -math.pi / 2 - ouverture + 2 * ouverture * i / n_cotes
+        for i in range(n_cotes + 1)
+    ]
+
+    def bord(angle: float, rayon: float = 1.0) -> QPointF:
+        # Les côtés sont un peu plus courts que le milieu
+        r = rayon * (0.80 - 0.10 * abs(math.cos(angle)))
+        return pied + QPointF(r * 0.72 * math.cos(angle), r * math.sin(angle))
+
+    # Oreilles
+    painter.setPen(crayon(contour, 0.026))
+    painter.setBrush(melanger(couleur, "#FFFFFF", 0.25))
+    painter.drawPath(
+        nageoire(
+            (-0.20, 0.27),
+            ((-0.21, 0.36), (-0.17, 0.43)),
+            ((0.0, 0.46), (0.17, 0.43)),
+            ((0.21, 0.36), (0.20, 0.27)),
+        )
+    )
+
+    forme = QPainterPath(pied)
+    forme.quadTo(QPointF(-0.17, 0.30), bord(angles[0]))
+    for a, b in zip(angles, angles[1:]):
+        forme.quadTo(bord((a + b) / 2, 1.13), bord(b))
+    forme.quadTo(QPointF(0.17, 0.30), pied)
+    forme.closeSubpath()
+
+    volume = QRadialGradient(pied, 0.84)
+    volume.setColorAt(0.0, melanger(couleur, "#7A2E2A", 0.30))
+    volume.setColorAt(0.40, couleur)
+    volume.setColorAt(0.80, melanger(couleur, "#FFFFFF", 0.55))
+    volume.setColorAt(1.0, melanger(couleur, "#FFFFFF", 0.25))
+    painter.setBrush(volume)
+    painter.drawPath(forme)
+
+    painter.save()
+    painter.setClipPath(forme, Qt.ClipOperation.IntersectClip)
+
+    # Stries de croissance
+    painter.setBrush(Qt.BrushStyle.NoBrush)
+    for rayon, alpha in ((0.42, 70), (0.60, 80), (0.77, 95)):
+        painter.setPen(
+            crayon(translucide(melanger(couleur, "#8E3B34", 0.6), alpha), 0.05)
+        )
+        strie = QPainterPath(bord(angles[0], rayon))
+        for a, b in zip(angles, angles[1:]):
+            strie.quadTo(bord((a + b) / 2, rayon * 1.13), bord(b, rayon))
+        painter.drawPath(strie)
+
+    # Côtes : un creux sombre, une arête claire
+    for a, b in zip(angles, angles[1:]):
+        milieu = (a + b) / 2
+        painter.setPen(crayon(QColor(255, 255, 255, 120), 0.022))
+        painter.drawLine(pied, bord(milieu, 1.0))
+    for angle in angles[1:-1]:
+        painter.setPen(crayon(translucide(contour, 150), 0.018))
+        painter.drawLine(pied, bord(angle, 1.0))
+    painter.restore()
+
+    painter.setBrush(Qt.BrushStyle.NoBrush)
+    painter.setPen(crayon(contour, 0.026))
+    painter.drawPath(forme)
+
+
+# 2 -- Coquillage en vis -------------------------------------------------------
+
+
+def _dessiner_vis(painter: QPainter, couleur: QColor, contour: QColor) -> None:
+    """Cône torsadé couché sur le sable, l'ouverture à gauche."""
+
+    # Tours de spire, du plus grand au plus petit
+    x, demi = -0.18, 0.235
+    tours = []
+    for _ in range(7):
+        largeur = demi * 0.70
+        tours.append((x, demi, largeur))
+        x += largeur * 0.98
+        demi *= 0.735
+
+    # Pointe d'abord : chaque tour recouvre le suivant
+    for i, (x, demi, largeur) in reversed(list(enumerate(tours))):
+        tour = QPainterPath(QPointF(x, -demi))
+        tour.cubicTo(
+            x + largeur * 1.05,
+            -demi * 0.98,
+            x + largeur * 1.55,
+            demi * 0.30,
+            x + largeur * 0.70,
+            demi * 0.86,
+        )
+        tour.quadTo(x - largeur * 0.10, demi * 1.10, x - largeur * 0.30, demi * 0.80)
+        tour.quadTo(x - largeur * 0.60, -demi * 0.40, x, -demi)
+        tour.closeSubpath()
+        painter.setPen(crayon(contour, 0.022))
+        painter.setBrush(
+            degrade_haut_bas(
+                -demi,
+                demi,
+                (0.0, melanger(couleur, "#FFFFFF", 0.62)),
+                (0.5, couleur),
+                (1.0, melanger(couleur, "#6A2B22", 0.38)),
+            )
+        )
+        painter.drawPath(tour)
+        if i < 5:
+            bande = QPainterPath(QPointF(x + largeur * 0.42, -demi * 0.72))
+            bande.quadTo(x + largeur * 0.85, 0, x + largeur * 0.36, demi * 0.76)
+            painter.setBrush(Qt.BrushStyle.NoBrush)
+            painter.setPen(
+                crayon(translucide(melanger(couleur, "#7A2E1E", 0.65), 150), 0.030)
+            )
+            painter.drawPath(bande)
+
+    # Ouverture nacrée
+    painter.setPen(crayon(contour, 0.022))
+    painter.setBrush(melanger(couleur, "#FFFFFF", 0.35))
+    painter.drawPath(
+        nageoire(
+            (-0.13, -0.215),
+            ((-0.42, -0.19), (-0.47, 0.060)),
+            ((-0.43, 0.245), (-0.20, 0.215)),
+            ((-0.06, 0.02), (-0.13, -0.215)),
+        )
+    )
+    painter.setPen(Qt.PenStyle.NoPen)
+    painter.setBrush(melanger(couleur, "#5A2030", 0.55))
+    painter.drawPath(
+        nageoire(
+            (-0.185, -0.130),
+            ((-0.36, -0.10), (-0.385, 0.060)),
+            ((-0.36, 0.165), (-0.225, 0.140)),
+            ((-0.13, 0.02), (-0.185, -0.130)),
+        )
+    )
+
+
+# 3 -- Fonction de création d'un coquillage ------------------------------------
 
 
 def _dessiner_coquillage(
     painter: QPainter,
     centre: QPointF,
     taille: float,
-    fond: QColor,
-    trait: QColor,
+    couleur: QColor | str = "#F2B49C",
     angle_deg: float = 0.0,
-    nb_cotes: int = 7,
-    bombement: float = 0.22,
+    forme: str = "saint-jacques",
 ) -> None:
-    """Petit coquillage stylisé, façon coquille Saint-Jacques : une
-    charnière plate en haut (avec deux petites oreillettes) d'où
-    rayonnent des côtes jusqu'aux creux d'un bord festonné en vrais
-    lobes arrondis (pas une simple ondulation).
-
-    nb_cotes   : nombre de côtes / lobes (7 est un bon compromis pour
-                 une icône lisible en petit format).
-    bombement  : à quel point chaque lobe gonfle vers l'extérieur,
-                 en fraction du rayon local (0.15 = discret,
-                 0.3 = très festonné).
     """
-    painter.save()
-    painter.translate(centre)
+    Dessine un coquillage posé sur le sable, de longueur ``taille``.
+
+    forme : 'saint-jacques' ou 'vis'.
+    """
+
+    couleur = QColor(couleur)
+    contour = melanger(couleur, "#4A1E1A", 0.60)
+
+    preparer(painter, centre, taille)
+
+    # Ombre sur le sable
+    painter.setPen(Qt.PenStyle.NoPen)
+    painter.setBrush(QColor(70, 40, 20, 60))
+    if forme == "vis":
+        painter.save()
+        painter.rotate(angle_deg)
+        painter.drawEllipse(QPointF(0.02, 0.17), 0.44, 0.13)
+        painter.restore()
+    else:
+        painter.drawEllipse(QPointF(0.03, 0.36), 0.42, 0.14)
+
     painter.rotate(angle_deg)
-
-    rayon_x = taille
-    # Dôme légèrement aplati, plus proche d'une vraie coquille.
-    rayon_y = taille * 0.92
-
-    pen = QPen(trait)
-    pen.setWidthF(max(0.6, taille * 0.07))
-    pen.setJoinStyle(Qt.PenJoinStyle.RoundJoin)
-    pen.setCapStyle(Qt.PenCapStyle.RoundCap)
-    painter.setPen(pen)
-    painter.setBrush(QBrush(fond))
-
-    # -- Points "vallée" : bases des côtes, répartis sur l'ellipse ---------
-    vallees = []
-    for i in range(nb_cotes + 1):
-        t = i / nb_cotes
-        ang = math.radians(180 - 180 * t)
-        vallees.append((math.cos(ang) * rayon_x, -math.sin(ang) * rayon_y, ang))
-
-    # -- Oreillettes de part et d'autre de la charnière ---------------------
-    largeur_oreille = taille * 0.20
-    hauteur_oreille = taille * 0.12
-
-    oreille_g = QPainterPath()
-    oreille_g.moveTo(-rayon_x * 0.85, 0)
-    oreille_g.lineTo(-rayon_x - largeur_oreille, hauteur_oreille * 0.3)
-    oreille_g.lineTo(-rayon_x, 0)
-    oreille_g.closeSubpath()
-
-    oreille_d = QPainterPath()
-    oreille_d.moveTo(rayon_x * 0.85, 0)
-    oreille_d.lineTo(rayon_x + largeur_oreille, hauteur_oreille * 0.3)
-    oreille_d.lineTo(rayon_x, 0)
-    oreille_d.closeSubpath()
-
-    painter.drawPath(oreille_g)
-    painter.drawPath(oreille_d)
-
-    # -- Corps principal : bord en lobes arrondis (courbes cubiques) -------
-    chemin = QPainterPath()
-    chemin.moveTo(vallees[0][0], vallees[0][1])
-    for i in range(nb_cotes):
-        x1, y1, a1 = vallees[i]
-        x2, y2, a2 = vallees[i + 1]
-        ang_milieu = (a1 + a2) / 2
-        # sommet du lobe, gonflé vers l'extérieur par rapport à l'ellipse de base
-        px = math.cos(ang_milieu) * rayon_x * (1 + bombement)
-        py = -math.sin(ang_milieu) * rayon_y * (1 + bombement)
-        controle_1 = QPointF(x1 + (px - x1) * 0.55, y1 + (py - y1) * 0.55)
-        controle_2 = QPointF(x2 + (px - x2) * 0.55, y2 + (py - y2) * 0.55)
-        chemin.cubicTo(controle_1, controle_2, QPointF(x2, y2))
-    chemin.closeSubpath()  # referme via la ligne de charnière
-    painter.drawPath(chemin)
-
-    # -- Côtes : de la charnière jusqu'au creux entre deux lobes ------------
-    for x, y, _ in vallees:
-        painter.drawLine(QPointF(0, 0), QPointF(x, y))
+    if forme == "vis":
+        _dessiner_vis(painter, couleur, contour)
+    else:
+        _dessiner_saint_jacques(painter, couleur, contour)
 
     painter.restore()

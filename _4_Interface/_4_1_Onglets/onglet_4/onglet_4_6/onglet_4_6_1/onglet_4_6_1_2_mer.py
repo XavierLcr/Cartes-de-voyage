@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_1_Onglets/onglet_4/onglet_4_6/onglet_4_6_1                   #
-# Onglet 4.6.1.2 – Mer animée (bulles + poissons)                              #
+# Onglet 4.6.1.2 – Mer animée : animaux, bulles, fond marin et bouées          #
 ################################################################################
 
 
@@ -12,20 +12,20 @@
 
 
 from __future__ import annotations
+
 import math
 import random
-from typing import List
+from collections.abc import Callable
 
-from PyQt6.QtCore import Qt, QRectF, QPointF, QTimer
-from PyQt6.QtGui import (
-    QPainter,
-    QPainterPath,
-    QPen,
-    QColor,
-    QRadialGradient,
-    QLinearGradient,
+from PyQt6.QtCore import QPointF, QRectF, Qt
+from PyQt6.QtGui import QColor, QLinearGradient, QPainter, QPainterPath, QPixmap
+
+from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import (
+    crayon,
+    melanger,
+    preparer,
+    translucide,
 )
-
 from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_03_poissons import _dessiner_poisson
 from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_04_raie import _dessiner_raie
 from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_05_tortue_de_mer import (
@@ -36,394 +36,586 @@ from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_06_poisson_globe import (
 )
 from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_07_requin import _dessiner_requin
 from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_08_bouee import _dessiner_bouee
-from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_10_poulpe import _dessiner_poulpe
+from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_10_poulpe import (
+    _dessiner_encre,
+    _dessiner_poulpe,
+)
+from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_13_fond_marin import (
+    _dessiner_algue,
+    _dessiner_corail,
+    _dessiner_rocher,
+)
+
 
 ## 0.2 -- Variables globales ---------------------------------------------------
 
 
-### Dictionnaire des fonctions des espèces -------------------------------------
+### Grands animaux : jamais deux fois le même ----------------------------------
 
 
-DESSIN_CREATURES = {
-    "poisson": _dessiner_poisson,
-    "raie": _dessiner_raie,
-    "tortue": _dessiner_tortue,
-    "poisson-globe": _dessiner_poisson_globe,
-    "requin": _dessiner_requin,
-    "poulpe": _dessiner_poulpe,
+# Taille en hauteur de mer, profondeur (0 = surface, 1 = fond), vitesse
+# relative et couleurs possibles
+GRANDS_ANIMAUX = {
+    "tortue": {
+        "dessin": _dessiner_tortue,
+        "taille": 0.56,
+        "profondeur": (0.24, 0.34),
+        "vitesse": 0.75,
+        "couleurs": ["#6E9455", "#5F9A78", "#8C9450"],
+    },
+    "raie": {
+        "dessin": _dessiner_raie,
+        "taille": 0.66,
+        "profondeur": (0.54, 0.64),
+        "vitesse": 0.90,
+        "couleurs": ["#3F6F9F", "#4C6488", "#467F92"],
+    },
+    "requin": {
+        "dessin": _dessiner_requin,
+        "taille": 0.86,
+        "profondeur": (0.36, 0.46),
+        "vitesse": 1.25,
+        "couleurs": ["#6C8AA6", "#7788A0", "#5E8299"],
+    },
+    "poulpe": {
+        "dessin": _dessiner_poulpe,
+        "taille": 0.52,
+        "profondeur": (0.64, 0.72),
+        "vitesse": 0.50,
+        "couleurs": ["#D06A78", "#B06AA8", "#D9824F", "#7E8FC8"],
+    },
+    "poisson-globe": {
+        "dessin": _dessiner_poisson_globe,
+        "taille": 0.36,
+        "profondeur": (0.24, 0.70),
+        "vitesse": 0.55,
+        "couleurs": ["#E3B14B", "#DDA25A", "#CDB45A"],
+    },
 }
 
 
-### Dictionnaire de la répartition des espèces ---------------------------------
+### Petits poissons ------------------------------------------------------------
 
 
-POIDS_TYPES = {
-    "raie": 14,
-    "tortue": 14,
-    "poisson-globe": 10,
-    "requin": 12,
-    "poulpe": 10,
-    "poisson": 50,
-}
-
-# 1 -- Fonction de dessin d'un poisson selon ses caractéristiques --------------
+POISSONS_TROPICAUX = ["clown", "chirurgien", "papillon", "gramma"]
 
 
-def _dessiner_creature(
-    painter,
-    centre,
-    taille,
-    sens,
-    couleur,
-    type_creature="poisson",
-    phase=0.0,
-    degrade=True,
-    **kwargs,
-):
-    """Dessine la créature correspondant au type demandé."""
-
-    fonction_temp = DESSIN_CREATURES.get(
-        type_creature,
-        _dessiner_poisson,
-    )
-
-    fonction_temp(
-        painter,
-        centre,
-        taille,
-        sens,
-        couleur,
-        phase=phase,
-        degrade=degrade,
-        **kwargs,
-    )
+### Animation ------------------------------------------------------------------
 
 
-# 2 -- Création de la liste de poissons ----------------------------------------
+# Nombre d'images par battement de nageoires
+N_IMAGES = 24
 
 
-## 2.1 -- Fonction de choix du poisson -----------------------------------------
+# 1 -- Génération --------------------------------------------------------------
 
 
-def _tirer_type_poisson() -> str:
-    """Tire aléatoirement un type de créature selon des poids relatifs."""
+def _generer_animaux(n: int) -> list[dict]:
+    """
+    Compose une mer de n animaux : environ un tiers de grands animaux, tous
+    différents, puis un petit banc de sardines et des poissons tropicaux.
+    """
 
-    tirage = random.uniform(0, sum(POIDS_TYPES.values()))
-    cumul = 0.0
-
-    for type_creature, poids in POIDS_TYPES.items():
-        cumul += poids
-
-        if tirage < cumul:
-            return type_creature
-
-    return "poisson"
-
-
-## 2.2 -- Fonction de génération des poissons ----------------------------------
-
-
-def _generer_poissons(n: int) -> List[dict]:
-    """Prégénère n poissons nageant dans la mer : trajectoire horizontale
-    en va-et-vient (gauche <-> droite), à une hauteur et une vitesse qui
-    varient d'un poisson à l'autre pour un banc naturel plutôt que des
-    clones synchronisés."""
     rng = random.Random()
-    PALETTES_PAR_TYPE = {
-        "poisson": ["#E8834A", "#D96C6C", "#E0B24C"],
-        "requin": ["#D1D5D5", "#BAD1E6", "#CAD8E3"],
-        "raie": ["#4C7FB0", "#A9C2C6", "#6C8CA0"],
-        "tortue": ["#7A9E6E", "#5FA88A", "#8C9E5C"],
-        "poisson-globe": ["#E8C468", "#D9B482", "#C9A876"],
-        "poulpe": ["#C98F9B", "#A985B5", "#D29A78", "#7FA6B8"],
-    }
-    poissons = []
-    for i in range(n):
-        sens = 1 if rng.random() < 0.5 else -1
-        type_creature_temp = _tirer_type_poisson()
-        poissons.append(
+    n_grands = min(len(GRANDS_ANIMAUX), max(1, round(n * 0.34)))
+    n_banc = min(4, max(0, (n - n_grands) // 2))
+    animaux = []
+
+    def ajouter(dessin, taille, profondeur, vitesse, plan, **options) -> None:
+        sens = options.pop("sens", rng.choice([-1, 1]))
+        animaux.append(
             {
-                "nx": rng.uniform(0.0, 1.0),  # position horizontale (0-1) dans la mer
-                "ny": rng.uniform(0.15, 0.85),  # hauteur (0 = surface, 1 = fond)
-                "sens": sens,  # 1 = va vers la droite, -1 = vers la gauche
-                "vitesse": rng.uniform(
-                    0.05, 0.11
-                ),  # fraction de largeur / seconde-anim
-                "echelle": rng.uniform(0.75, 1.25),
-                "amplitude_verticale": rng.uniform(0.015, 0.035),
+                "dessin": dessin,
+                "taille": taille,
+                "x": options.pop("x", rng.uniform(0.45, 1.10)),
+                "profondeur": profondeur,
+                "vitesse": vitesse,
+                "plan": plan,  # 0 = au loin, dans le bleu ; 1 = tout près
+                "sens": sens,  # direction voulue
+                "cap": float(sens),  # direction actuelle, pendant un demi-tour
                 "phase": rng.uniform(0.0, math.tau),
-                "couleur": QColor(
-                    random.choice(PALETTES_PAR_TYPE.get(type_creature_temp))
-                ),
-                "type_creature": type_creature_temp,
-                "intensite_encre": 1.0,
+                "rythme": rng.uniform(0.9, 1.15),
+                "encre": 0.0,
+                "x_min": 0.45,
+                "options": options,
+                "images": {},
+                "cle": None,
             }
         )
-    return poissons
+
+    # Les sardines nagent ensemble, au loin
+    sens, x, y = rng.choice([-1, 1]), rng.uniform(0.60, 0.95), rng.uniform(0.18, 0.60)
+    vitesse = rng.uniform(0.032, 0.042)
+    for i in range(n_banc):
+        ajouter(
+            _dessiner_poisson,
+            0.205 * rng.uniform(0.92, 1.08),
+            y + (0.0, 0.10, -0.08, 0.05)[i],
+            vitesse,
+            0.15,
+            espece="sardine",
+            sens=sens,
+            x=x + (0.0, -0.055, -0.075, -0.125)[i] * sens,
+        )
+
+    # Les tropicaux se partagent la hauteur, chacun sa profondeur
+    especes = rng.sample(POISSONS_TROPICAUX, len(POISSONS_TROPICAUX))
+    n_tropicaux = n - n_grands - n_banc
+    for i in range(n_tropicaux):
+        ajouter(
+            _dessiner_poisson,
+            rng.uniform(0.27, 0.36),
+            0.16 + 0.66 * (i + rng.uniform(0.2, 0.8)) / max(1, n_tropicaux),
+            rng.uniform(0.022, 0.044),
+            rng.uniform(0.45, 0.85),
+            espece=especes[i % len(especes)],
+            x=0.45 + 0.65 * (i + rng.uniform(0.0, 1.0)) / max(1, n_tropicaux),
+        )
+
+    for i, nom in enumerate(rng.sample(list(GRANDS_ANIMAUX), n_grands)):
+        fiche = GRANDS_ANIMAUX[nom]
+        ajouter(
+            fiche["dessin"],
+            fiche["taille"] * rng.uniform(0.94, 1.06),
+            rng.uniform(*fiche["profondeur"]),
+            0.032 * fiche["vitesse"] * rng.uniform(0.9, 1.1),
+            1.0,
+            couleur=QColor(rng.choice(fiche["couleurs"])),
+            x=0.50 + 0.62 * (i + rng.uniform(0.1, 0.9)) / n_grands,
+        )
+
+    return sorted(animaux, key=lambda animal: animal["plan"])
 
 
-## 2.3 -- Fonction de génération des bouées ------------------------------------
+def _generer_bouees(n: int) -> list[dict]:
+    """Place les bouées là où elles ne touchent pas le cercle de données."""
 
-
-def _generer_bouees(n: int) -> List[dict]:
-    """Prégénère n bouées flottant à la surface, réparties horizontalement,
-    chacune avec sa propre phase de tangage pour éviter un mouvement
-    synchronisé (comme pour les poissons, on désynchronise via `phase`)."""
     rng = random.Random()
+    zones = [(0.475, 0.535), (0.925, 0.945), (0.635, 0.655)]
+
     return [
         {
-            "nx": rng.uniform(0.4, 0.92),  # position horizontale (0-1), fixe
-            "echelle": rng.uniform(0.85, 1.15),
+            "x": rng.uniform(*zones[i % len(zones)]),
+            "echelle": rng.uniform(0.94, 1.06) * (1.0 if i == 0 else 0.78),
             "phase": rng.uniform(0.0, math.tau),
         }
-        for _ in range(n)
+        for i in range(n)
     ]
 
 
-# 3 -- Classe de la mer --------------------------------------------------------
+def _generer_fond_marin() -> list[dict]:
+    """Sème rochers, coraux et algues au fond de l'eau, vers la droite."""
+
+    rng = random.Random()
+    couleurs = {
+        "rocher": ["#7E8CA0", "#8A8698"],
+        "corail": ["#F0708A", "#F59A55", "#B57BD8"],
+        "algue": ["#3E9A6B", "#5BA54E", "#2F8C86"],
+    }
+    tailles = {"rocher": 0.24, "corail": 0.31, "algue": 0.50}
+    suite = ["algue", "corail", "rocher", "algue", "corail", "algue", "rocher"]
+
+    return [
+        {
+            "genre": genre,
+            "x": 0.655 + 0.325 * (i + rng.uniform(0.15, 0.85)) / len(suite),
+            "taille": tailles[genre] * rng.uniform(0.80, 1.12),
+            "couleur": rng.choice(couleurs[genre]),
+            "graine": rng.randint(0, 99999),
+        }
+        for i, genre in enumerate(suite)
+    ]
+
+
+# 2 -- Classe de la mer --------------------------------------------------------
 
 
 class MerAnimee:
     """
-    Mer animée (dégradé d'eau, bulles montantes, poissons qui nagent),
-    destinée à être dessinée en bande pleine largeur dans le bas d'une
-    carte hôte (widget compteur, widget verre d'eau, ou tout autre
-    widget partageant le même besoin).
+    Mer vue en coupe, comme à travers la vitre d'un aquarium.
 
-    Composition plutôt qu'héritage de QWidget : la mer ne possède pas
-    sa propre surface, elle est peinte directement sur le QPainter du
-    widget hôte, dans son `paintEvent`, à l'endroit de l'ordre de
-    dessin choisi par l'appelant (ex. avant la plage, pour que celle-ci
-    recouvre naturellement le bas de la mer).
+    Elle ne possède pas de surface : elle se dessine sur le QPainter du widget
+    qui l'utilise. Celui-ci appelle ``avancer`` à chaque pas d'animation.
 
-    Gère son propre timer d'animation : `demarrer()` / `arreter()`.
+    Un animal détaillé est long à dessiner. Chacun de ses battements est donc
+    découpé en images, dessinées une seule fois puis réutilisées.
     """
 
     def __init__(
         self,
-        n_bulles: int = 25,
+        n_bulles: int = 18,
         n_poissons: int = 6,
         n_bouees: int = 1,
         niveau_mer_ratio: float = 1 / 3,
-        intervalle_ms: int = 30,
-        parent=None,
     ) -> None:
-        self._niveau_mer_ratio = (
-            niveau_mer_ratio  # fraction basse de la carte occupée par la mer
-        )
-        self._phase_mer = 0.0
 
-        self._bulles_mer = self._generer_bulles_mer(n_bulles)
-        self._poissons = _generer_poissons(int(max(1, n_poissons)))
-        self._bouees = _generer_bouees(int(max(0, n_bouees)))
+        # Part de la carte occupée par la mer, en partant du bas
+        self.niveau_mer_ratio = niveau_mer_ratio
+        self._temps = 0.0
 
-        self._intervalle_ms = intervalle_ms
-        self._timer = QTimer(parent)
-        self._timer.timeout.connect(self._animer)
-        self._on_tick = (
-            None  # callback optionnel appelé après chaque pas (ex. self.update())
-        )
+        rng = random.Random()
+        self._animaux = _generer_animaux(max(1, int(n_poissons)))
+        self._bouees = _generer_bouees(max(0, int(n_bouees)))
+        self._fond_marin = _generer_fond_marin()
+        self._images_fond = {}
+        self._cle_fond = None
 
-    # ---------------------------------------------------------------
-    # Cycle de vie du timer
-    # ---------------------------------------------------------------
-    def demarrer(self, on_tick=None) -> None:
-        """Démarre l'animation. `on_tick`, si fourni, est appelé après
-        chaque pas de simulation (typiquement `widget.update()`)."""
-        if on_tick is not None:
-            self._on_tick = on_tick
-        if not self._timer.isActive():
-            self._timer.start(self._intervalle_ms)
-
-    def arreter(self) -> None:
-        self._timer.stop()
-
-    # ---------------------------------------------------------------
-    # Génération
-    # ---------------------------------------------------------------
-    def _generer_bulles_mer(self, n: int) -> List[dict]:
-        rng = random.Random(4)
-        return [
+        # Les bulles montent en chapelets depuis quelques points du fond
+        sources = [rng.uniform(0.50, 0.97) for _ in range(4)]
+        self._bulles = [
             {
-                "nx": rng.uniform(0.04, 0.96),
-                "ny": rng.uniform(0.05, 0.95),
-                "r_ratio": rng.uniform(0.010, 0.026),  # rayon / largeur de la mer
-                "vitesse": rng.uniform(0.0012, 0.003),
+                "x": rng.choice(sources) + rng.gauss(0.0, 0.008),
+                "y": rng.uniform(0.0, 1.0),
+                "rayon": rng.uniform(0.010, 0.030),
+                "vitesse": rng.uniform(0.10, 0.20),
                 "phase": rng.uniform(0.0, math.tau),
             }
-            for _ in range(n)
+            for _ in range(n_bulles)
+        ]
+        self._rayons = [
+            (0.42 + 0.60 * (i + rng.uniform(0.2, 0.8)) / 5, rng.uniform(0.0, math.tau))
+            for i in range(5)
         ]
 
-    # ---------------------------------------------------------------
-    # Simulation
-    # ---------------------------------------------------------------
-    def _animer(self) -> None:
-        self._phase_mer += 0.055
-        for bulle in self._bulles_mer:
-            bulle["ny"] -= bulle["vitesse"]
-            if bulle["ny"] < 0.05:
-                bulle["ny"] = 0.98
-                bulle["nx"] = random.uniform(0.04, 0.96)
+    # 2.1 -- Animation ---------------------------------------------------------
 
-        for poisson in self._poissons:
-            poisson["nx"] += poisson["vitesse"] * poisson["sens"] * 0.03
-            if poisson["nx"] > 1.05:
-                poisson["nx"] = 1.05
-                poisson["sens"] = -1
-            elif poisson["nx"] < -0.05:
-                poisson["nx"] = -0.05
-                poisson["sens"] = 1
+    def avancer(self, delta_s: float) -> None:
+        """Fait avancer la mer de delta_s secondes."""
 
-            if poisson["type_creature"] == "poulpe":
-                if poisson["intensite_encre"] > 0.0:
-                    poisson["intensite_encre"] = max(
-                        0.0, poisson["intensite_encre"] - 0.012
-                    )
-                elif random.random() < 0.002:
-                    poisson["intensite_encre"] = 1.0
+        self._temps += delta_s
 
-        if self._on_tick is not None:
-            self._on_tick()
+        for bulle in self._bulles:
+            bulle["y"] -= bulle["vitesse"] * delta_s
+            if bulle["y"] < 0:
+                bulle["y"] = 1.0
 
-    # ---------------------------------------------------------------
-    # Rendu
-    # ---------------------------------------------------------------
-    def dessiner(self, painter: QPainter, rect_carte: QRectF) -> None:
-        """Dessine la mer, ses bulles et ses poissons dans `rect_carte`
-        (bande pleine largeur occupant le tiers inférieur, par défaut)."""
-        gauche = rect_carte.left()
-        droite = rect_carte.right()
-        largeur = droite - gauche
-        bas = rect_carte.bottom()
-        niveau_mer = rect_carte.top() + rect_carte.height() * (
-            1 - self._niveau_mer_ratio
+        for animal in self._animaux:
+            # Demi-tour avant le sable à gauche, ou hors de la vue à droite
+            if animal["x"] < animal["x_min"]:
+                animal["sens"] = 1
+            elif animal["x"] > 1.14:
+                animal["sens"] = -1
+            animal["cap"] += (animal["sens"] - animal["cap"]) * min(1, 3.2 * delta_s)
+            animal["x"] += animal["vitesse"] * animal["cap"] * delta_s
+            animal["phase"] += 5.2 * animal["rythme"] * delta_s
+
+            if animal["dessin"] is _dessiner_poulpe:
+                if animal["encre"] > 0:
+                    animal["encre"] = max(0.0, animal["encre"] - 0.40 * delta_s)
+                elif random.random() < 0.05 * delta_s:
+                    animal["encre"] = 1.0
+
+    # 2.2 -- Géométrie ---------------------------------------------------------
+
+    def niveau(self, rect: QRectF) -> float:
+        """Ordonnée moyenne de la surface de l'eau."""
+
+        return rect.bottom() - rect.height() * self.niveau_mer_ratio
+
+    def _vague(self, rect: QRectF, x: float, arriere: bool = False) -> float:
+        """Ordonnée de la surface à l'abscisse x."""
+
+        t = (x - rect.left()) / max(1.0, rect.width())
+        hauteur = rect.height()
+        if arriere:
+            return (
+                self.niveau(rect)
+                - hauteur * 0.012
+                + math.sin(t * 9.0 - self._temps * 0.8 + 1.7) * hauteur * 0.011
+            )
+        return (
+            self.niveau(rect)
+            + math.sin(t * 12.5 + self._temps * 1.6) * hauteur * 0.012
+            + math.sin(t * 31.0 - self._temps * 1.1) * hauteur * 0.005
         )
 
-        def _y_surface_mer(t: float) -> float:
-            return (
-                niveau_mer
-                + math.sin(t * math.tau * 2 + self._phase_mer) * largeur * 0.008
-                + math.sin(t * math.tau * 5 - self._phase_mer * 0.7) * largeur * 0.004
+    def _chemin_surface(
+        self, rect: QRectF, arriere: bool = False, ferme: bool = True
+    ) -> QPainterPath:
+        """Contour de l'eau, ou seulement la ligne de surface."""
+
+        n = 48
+        chemin = QPainterPath()
+        for i in range(n + 1):
+            x = rect.left() + rect.width() * i / n
+            point = QPointF(x, self._vague(rect, x, arriere))
+            chemin.lineTo(point) if i else chemin.moveTo(point)
+        if ferme:
+            chemin.lineTo(rect.bottomRight())
+            chemin.lineTo(rect.bottomLeft())
+            chemin.closeSubpath()
+        return chemin
+
+    # 2.3 -- Images gardées en mémoire -----------------------------------------
+
+    def _image_animal(
+        self, animal: dict, taille: float, palette: dict, ratio: float
+    ) -> QPixmap:
+        """Image de l'animal à cet instant de son battement."""
+
+        # L'eau bleuit ce qui est loin, et tout ce qui nage la nuit
+        voile = 0.05 + 0.36 * (1 - animal["plan"]) + 0.34 * palette["nuit"]
+        voile = round(voile * 40) / 40
+        eau = melanger(palette["mer_haut"], palette["mer_bas"], animal["profondeur"])
+        cle = (round(taille, 1), ratio, voile, eau.rgba() & 0xFFF8F8F8)
+        if animal["cle"] != cle:
+            animal["cle"], animal["images"] = cle, {}
+
+        i = int(animal["phase"] / math.tau * N_IMAGES) % N_IMAGES
+        if i in animal["images"]:
+            return animal["images"][i]
+
+        cote = taille * 1.6
+        image = QPixmap(math.ceil(cote * ratio), math.ceil(cote * ratio))
+        image.setDevicePixelRatio(ratio)
+        image.fill(Qt.GlobalColor.transparent)
+
+        painter = QPainter(image)
+        animal["dessin"](
+            painter,
+            QPointF(cote / 2, cote / 2),
+            taille,
+            1,
+            phase=i * math.tau / N_IMAGES,
+            **animal["options"],
+        )
+        painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_SourceAtop)
+        painter.fillRect(
+            QRectF(0, 0, cote, cote), translucide(eau, round(255 * min(0.8, voile)))
+        )
+        painter.end()
+
+        animal["images"][i] = image
+        return image
+
+    def _image_fond(
+        self, rect: QRectF, palette: dict, profil: Callable, ratio: float
+    ) -> tuple[QPixmap, QPointF]:
+        """Bande du fond marin, avec les algues à cet instant de leur balancement."""
+
+        n = 40
+        eau = palette["mer_bas"]
+        cle = (rect.width(), rect.height(), ratio, eau.rgba() & 0xFFF8F8F8)
+        if self._cle_fond != cle:
+            self._cle_fond, self._images_fond = cle, {}
+
+        hauteur_mer = rect.height() * self.niveau_mer_ratio
+        coin = QPointF(rect.left() + rect.width() * 0.60, rect.bottom() - hauteur_mer)
+        i = int(self._temps / 5.0 * n) % n
+
+        if i not in self._images_fond:
+            image = QPixmap(
+                math.ceil(rect.width() * 0.40 * ratio), math.ceil(hauteur_mer * ratio)
             )
+            image.setDevicePixelRatio(ratio)
+            image.fill(Qt.GlobalColor.transparent)
+            painter = QPainter(image)
+            painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+            painter.translate(-coin)
 
-        # --- forme de la mer (surface ondulée -> fond plat) ---
-        mer = QPainterPath()
-        mer.moveTo(gauche, niveau_mer)
-        n_pts = 60
-        for i in range(n_pts + 1):
-            t = i / n_pts
-            x = gauche + largeur * t
-            y = _y_surface_mer(t=t)
-            mer.lineTo(x, y)
-        mer.lineTo(droite, bas)
-        mer.lineTo(gauche, bas)
-        mer.closeSubpath()
+            for element in self._fond_marin:
+                x = rect.left() + rect.width() * element["x"]
+                pied = QPointF(x, profil(rect, x) + 1.5)
+                taille = hauteur_mer * element["taille"]
+                if element["genre"] == "algue":
+                    _dessiner_algue(
+                        painter,
+                        pied,
+                        taille,
+                        element["couleur"],
+                        phase=i * math.tau / n + element["x"] * 9,
+                        graine=element["graine"],
+                    )
+                elif element["genre"] == "corail":
+                    _dessiner_corail(
+                        painter, pied, taille, element["couleur"], element["graine"]
+                    )
+                else:
+                    _dessiner_rocher(painter, pied, taille, element["couleur"])
 
-        # --- dégradé de l'eau ---
-        gradient = QLinearGradient(0, niveau_mer, 0, bas)
-        gradient.setColorAt(0.0, QColor(120, 205, 225, 130))
-        gradient.setColorAt(0.25, QColor(90, 185, 215, 150))
-        gradient.setColorAt(0.70, QColor(55, 145, 190, 175))
-        gradient.setColorAt(1.0, QColor(30, 105, 155, 200))
+            painter.resetTransform()
+            painter.setCompositionMode(
+                QPainter.CompositionMode.CompositionMode_SourceAtop
+            )
+            voile = 0.30 + 0.25 * palette["nuit"]
+            painter.fillRect(
+                QRectF(0, 0, rect.width(), rect.height()),
+                translucide(eau, round(255 * voile)),
+            )
+            painter.end()
+            self._images_fond[i] = image
+
+        return self._images_fond[i], coin
+
+    # 2.4 -- Rendu -------------------------------------------------------------
+
+    def dessiner(
+        self, painter: QPainter, rect: QRectF, palette: dict, profil: Callable
+    ) -> None:
+        """
+        Dessine toute la mer.
+
+        profil : fonction (rect, x) donnant l'ordonnée du sable, sous l'eau
+        comme au sec. Les animaux font demi-tour avant de le toucher.
+        """
+
+        niveau = self.niveau(rect)
+        hauteur_mer = rect.bottom() - niveau
+        ratio = painter.device().devicePixelRatioF()
+        clarte = 1.0 - palette["nuit"]
+        haut, bas, ecume = palette["mer_haut"], palette["mer_bas"], palette["ecume"]
 
         painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(gradient)
+
+        # Vagues du fond, puis l'eau
+        painter.setBrush(translucide(melanger(haut, palette["ciel_bas"], 0.45), 235))
+        painter.drawPath(self._chemin_surface(rect, arriere=True))
+
+        eau = QLinearGradient(0, niveau - hauteur_mer * 0.05, 0, rect.bottom())
+        eau.setColorAt(0.0, melanger(haut, ecume, 0.35))
+        eau.setColorAt(0.14, haut)
+        eau.setColorAt(0.55, melanger(haut, bas, 0.55))
+        eau.setColorAt(1.0, bas)
+        painter.setBrush(eau)
+        mer = self._chemin_surface(rect)
         painter.drawPath(mer)
 
-        # --- lumière sous la surface ---
         painter.save()
-        painter.setClipPath(mer)
-        lumiere = QRadialGradient(
-            QPointF(gauche + largeur * 0.32, niveau_mer + largeur * 0.10),
-            largeur * 0.7,
-        )
-        lumiere.setColorAt(0, QColor(220, 250, 255, 90))
-        lumiere.setColorAt(1, QColor(220, 250, 255, 0))
-        painter.setBrush(lumiere)
-        painter.drawEllipse(
-            QRectF(gauche - largeur * 0.3, niveau_mer, largeur * 1.6, largeur * 0.9)
-        )
+        painter.setClipPath(mer, Qt.ClipOperation.IntersectClip)
+
+        # Rayons de lumière, qui se balancent avec les vagues
+        for x, phase in self._rayons:
+            force = (0.55 + 0.45 * math.sin(self._temps * 0.7 + phase)) * (
+                0.15 + 0.85 * clarte
+            )
+            pied = rect.left() + rect.width() * x
+            ecart = hauteur_mer * (0.42 + 0.06 * math.sin(self._temps * 0.5 + phase))
+            large = hauteur_mer * 0.13
+            faisceau = QPainterPath(QPointF(pied, niveau - 6))
+            faisceau.lineTo(pied + large, niveau - 6)
+            faisceau.lineTo(pied + large * 1.9 - ecart, rect.bottom())
+            faisceau.lineTo(pied - large * 0.6 - ecart, rect.bottom())
+            faisceau.closeSubpath()
+            lumiere = QLinearGradient(0, niveau, 0, rect.bottom())
+            lumiere.setColorAt(0.0, QColor(255, 255, 240, round(88 * force)))
+            lumiere.setColorAt(0.9, QColor(255, 255, 240, 0))
+            painter.setBrush(lumiere)
+            painter.drawPath(faisceau)
+
+        # Fond marin
+        image, coin = self._image_fond(rect, palette, profil, ratio)
+        painter.drawPixmap(coin, image)
         painter.restore()
 
-        # --- bulles ---
+        self._dessiner_bouees(painter, rect, palette, profil, hauteur_mer)
+
         painter.save()
-        painter.setClipPath(mer)
-        hauteur_mer = bas - niveau_mer
-        for bulle in self._bulles_mer:
-            x = gauche + bulle["nx"] * largeur
-            x += math.sin(self._phase_mer * 1.5 + bulle["phase"]) * largeur * 0.01
-            y = niveau_mer + bulle["ny"] * hauteur_mer
-            r = bulle["r_ratio"] * largeur
+        painter.setClipPath(mer, Qt.ClipOperation.IntersectClip)
 
-            gradient_bulle = QRadialGradient(QPointF(x - r * 0.3, y - r * 0.3), r)
-            gradient_bulle.setColorAt(0, QColor(255, 255, 255, 150))
-            gradient_bulle.setColorAt(1, QColor(210, 245, 255, 25))
-            painter.setBrush(gradient_bulle)
-            painter.setPen(QPen(QColor(255, 255, 255, 90), 0.7))
-            painter.drawEllipse(QRectF(x - r, y - r, 2 * r, 2 * r))
+        # Bulles
+        for bulle in self._bulles:
+            x = rect.left() + rect.width() * bulle["x"]
+            fond = min(rect.bottom(), profil(rect, x))
+            y = niveau + (fond - niveau) * bulle["y"]
+            x += math.sin(self._temps * 2.2 + bulle["phase"]) * hauteur_mer * 0.018
+            # Elles grossissent en remontant
+            r = hauteur_mer * bulle["rayon"] * (1.25 - 0.55 * bulle["y"])
+            painter.setPen(crayon(translucide(ecume, 165), 0.7))
+            painter.setBrush(translucide(ecume, 40))
+            painter.drawEllipse(QPointF(x, y), r, r)
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.setBrush(translucide(ecume, 220))
+            painter.drawEllipse(QPointF(x - r * 0.35, y - r * 0.35), r * 0.24, r * 0.24)
 
+        self._dessiner_animaux(painter, rect, palette, profil, hauteur_mer, ratio)
         painter.restore()
 
-        # --- poissons qui nagent ---
-        painter.save()
-        painter.setClipPath(mer)
-        hauteur_mer = bas - niveau_mer
-        for poisson in self._poissons:
-            x = gauche + poisson["nx"] * largeur
-            y = (
-                niveau_mer
-                + poisson["ny"] * hauteur_mer
-                + math.sin(self._phase_mer * 2.0 + poisson["phase"])
-                * hauteur_mer
-                * poisson["amplitude_verticale"]
-            )
-            taille = (
-                largeur
-                * 0.10
-                * poisson["echelle"]
-                * (1.3 if poisson["type_creature"] == "requin" else 1.0)
-            )
-            _dessiner_creature(
+        # Ligne d'écume à la surface
+        ligne = self._chemin_surface(rect, ferme=False)
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        painter.setPen(crayon(translucide(ecume, 70), hauteur_mer * 0.060))
+        painter.drawPath(ligne.translated(0, hauteur_mer * 0.030))
+        painter.setPen(crayon(translucide(ecume, 225), 1.5))
+        painter.drawPath(ligne)
+
+    def _dessiner_bouees(
+        self,
+        painter: QPainter,
+        rect: QRectF,
+        palette: dict,
+        profil: Callable,
+        hauteur_mer: float,
+    ) -> None:
+        """Dessine les bouées, inclinées par la vague, le bas dans l'eau."""
+
+        for bouee in self._bouees:
+            x = rect.left() + rect.width() * bouee["x"]
+            y = self._vague(rect, x)
+            taille = hauteur_mer * 0.46 * bouee["echelle"]
+            pente = (self._vague(rect, x + 8) - self._vague(rect, x - 8)) / 16
+
+            _dessiner_bouee(
                 painter,
                 QPointF(x, y),
                 taille,
-                poisson["sens"],
-                poisson["couleur"],
-                type_creature=poisson["type_creature"],
-                phase=self._phase_mer * poisson.get("vitesse_nage", 3.0)
-                + poisson["phase"],
-                intensite_encre=poisson["intensite_encre"],
+                y_fond=profil(rect, x + taille * 0.16),
+                phase=self._temps * 1.1 + bouee["phase"],
+                inclinaison=math.degrees(math.atan(pente)) * 1.6,
             )
-        painter.restore()
+            # La partie immergée se voit à travers l'eau
+            immerge = QRectF(x - taille * 0.30, y + 0.5, taille * 0.60, taille * 0.26)
+            painter.fillRect(immerge, translucide(palette["mer_haut"], 120))
 
-        # --- bouées flottantes (hors clip : le dôme dépasse au-dessus de l'eau) ---
-        hauteur_mer = bas - niveau_mer
-        for bouee in self._bouees:
-            x = gauche + bouee["nx"] * largeur
-            t = bouee["nx"]
-            y_surface = _y_surface_mer(t=t)
-            profondeur_corde = bas
-            taille = largeur * 0.11 * bouee["echelle"]
-            _dessiner_bouee(
-                painter,
-                QPointF(x, y_surface),
-                taille,
-                profondeur_corde,
-                phase=self._phase_mer * 0.4 + bouee["phase"],
-                degrade=True,
-            )
+    def _dessiner_animaux(
+        self,
+        painter: QPainter,
+        rect: QRectF,
+        palette: dict,
+        profil: Callable,
+        hauteur_mer: float,
+        ratio: float,
+    ) -> None:
+        """Dessine les animaux, du plus lointain au plus proche."""
 
-        # --- ligne de surface ---
-        surface = QPainterPath()
-        for i in range(n_pts + 1):
-            t = i / n_pts
-            x = gauche + largeur * t
-            y = _y_surface_mer(t=t)
-            if i == 0:
-                surface.moveTo(x, y)
-            else:
-                surface.lineTo(x, y)
+        niveau = rect.bottom() - hauteur_mer
 
-        painter.setBrush(Qt.BrushStyle.NoBrush)
-        painter.setPen(QPen(QColor(225, 250, 255, 185), 1.4))
-        painter.drawPath(surface)
+        for animal in self._animaux:
+            taille = hauteur_mer * animal["taille"]
+            y = niveau + hauteur_mer * animal["profondeur"]
+
+            # Point où, à cette profondeur, l'animal toucherait le sable
+            if animal["cle"] is None or animal.get("rect") != rect:
+                animal["rect"] = QRectF(rect)
+                t = 0.30
+                while (
+                    t < 0.95
+                    and profil(rect, rect.left() + rect.width() * t) < y + taille * 0.24
+                ):
+                    t += 0.01
+                animal["x_min"] = t + 0.55 * taille / rect.width()
+                animal["x"] = max(animal["x"], animal["x_min"])
+
+            x = rect.left() + rect.width() * animal["x"]
+            if x - taille > rect.right():
+                continue
+
+            houle = math.sin(self._temps * 0.9 + animal["x_min"] * 40)
+            y += houle * hauteur_mer * 0.022
+            centre = QPointF(x, y)
+
+            if animal["encre"] > 0:
+                preparer(painter, centre, taille, animal["cap"])
+                _dessiner_encre(painter, animal["encre"])
+                painter.restore()
+
+            image = self._image_animal(animal, taille, palette, ratio)
+            cap = animal["cap"]
+            if abs(cap) < 0.12:
+                cap = math.copysign(0.12, cap)
+            painter.save()
+            painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
+            painter.translate(centre)
+            painter.scale(cap, 1)
+            painter.rotate(2.5 * math.cos(self._temps * 0.9 + animal["x_min"] * 40))
+            painter.drawPixmap(QPointF(-taille * 0.8, -taille * 0.8), image)
+            painter.restore()

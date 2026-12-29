@@ -10,120 +10,131 @@
 
 import math
 
-from PyQt6.QtCore import QPointF, Qt
-from PyQt6.QtGui import QBrush, QColor, QPainter, QPainterPath, QPen, QRadialGradient
+from PyQt6.QtCore import QPointF, QRectF, Qt
+from PyQt6.QtGui import QColor, QLinearGradient, QPainter, QPainterPath
 
-# 1 -- Fonction de création de la bouée ----------------------------------------
+from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import (
+    courbe,
+    crayon,
+    melanger,
+    preparer,
+    translucide,
+)
+
+
+# 1 -- Cordage -----------------------------------------------------------------
+
+
+def _dessiner_corde(
+    painter: QPainter,
+    haut: QPointF,
+    bas: QPointF,
+    epaisseur: float,
+    phase: float,
+) -> None:
+    """Dessine un cordage lâche qui ondule dans le courant."""
+
+    longueur = bas.y() - haut.y()
+    points = []
+
+    for i in range(9):
+        t = i / 8
+        ecart = math.sin(phase + 2.6 * t) * longueur * 0.045 * math.sin(math.pi * t)
+        points.append(
+            (haut.x() + (bas.x() - haut.x()) * t + ecart, haut.y() + longueur * t)
+        )
+
+    chemin = courbe(points)
+    painter.setBrush(Qt.BrushStyle.NoBrush)
+    painter.setPen(crayon("#6B5538", epaisseur))
+    painter.drawPath(chemin)
+    painter.setPen(crayon(QColor(236, 214, 170, 170), epaisseur * 0.42))
+    painter.drawPath(chemin)
+
+
+# 2 -- Fonction de création de la bouée ----------------------------------------
 
 
 def _dessiner_bouee(
     painter: QPainter,
     centre_surface: QPointF,
     taille: float,
-    profondeur_corde: float,
-    couleur: QColor = None,
+    y_fond: float,
+    couleur: QColor | str | None = None,
     phase: float = 0.0,
-    degrade: bool = True,
+    inclinaison: float = 0.0,
 ) -> None:
+    """
+    Dessine une bouée qui flotte, retenue par une corde.
+
+    centre_surface : point de la surface de l'eau où elle flotte.
+    taille : hauteur totale de la bouée, fanion compris.
+    y_fond : ordonnée du fond, où la corde est attachée.
+    inclinaison : pente de la vague, en degrés.
+    """
+
+    couleur = QColor(couleur) if couleur else QColor("#E8502E")
+    contour = melanger(couleur, "#3A0F14", 0.55)
+    roulis = inclinaison + 5.0 * math.sin(phase * 1.3)
+
+    _dessiner_corde(
+        painter,
+        centre_surface + QPointF(0, taille * 0.16),
+        QPointF(centre_surface.x() + taille * 0.16, y_fond),
+        taille * 0.034,
+        phase,
+    )
+
+    preparer(painter, centre_surface, taille)
+    painter.rotate(roulis)
+    painter.translate(0, 0.02 * math.sin(phase))
+
+    # Mât et fanion au vent
+    painter.setPen(crayon("#4B5563", 0.030))
+    painter.drawLine(QPointF(0, -0.28), QPointF(0, -0.76))
+    onde = 0.022 * math.sin(phase * 3.0)
+    fanion = QPainterPath(QPointF(0.012, -0.75))
+    fanion.quadTo(0.13, -0.735 + onde, 0.27, -0.655 + onde)
+    fanion.quadTo(0.13, -0.600 - onde, 0.012, -0.545)
+    fanion.closeSubpath()
+    painter.setPen(crayon("#A87410", 0.018))
+    painter.setBrush(QColor("#FBC93A"))
+    painter.drawPath(fanion)
+
+    # Flotteur : une boule rouge à large bande blanche
+    flotteur = QPainterPath()
+    flotteur.addRoundedRect(QRectF(-0.205, -0.310, 0.41, 0.48), 0.185, 0.185)
+    volume = QLinearGradient(-0.21, 0, 0.21, 0)
+    volume.setColorAt(0.0, melanger(couleur, "#FFFFFF", 0.18))
+    volume.setColorAt(0.28, melanger(couleur, "#FFFFFF", 0.34))
+    volume.setColorAt(0.60, couleur)
+    volume.setColorAt(1.0, melanger(couleur, "#3A0F14", 0.42))
+    painter.fillPath(flotteur, volume)
+
     painter.save()
-    painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+    painter.setClipPath(flotteur, Qt.ClipOperation.IntersectClip)
+    bande = QPainterPath(QPointF(-0.23, -0.150))
+    bande.quadTo(0, -0.090, 0.23, -0.150)
+    bande.lineTo(0.23, 0.000)
+    bande.quadTo(0, 0.060, -0.23, 0.000)
+    bande.closeSubpath()
+    blanc = QLinearGradient(-0.21, 0, 0.21, 0)
+    blanc.setColorAt(0.0, QColor("#F4F6F8"))
+    blanc.setColorAt(0.35, QColor("#FFFFFF"))
+    blanc.setColorAt(1.0, QColor("#AEB9C6"))
+    painter.fillPath(bande, blanc)
+    painter.restore()
 
-    if couleur is None:
-        couleur = QColor("#E85A2A")
-
-    tangage_vertical = math.sin(phase) * taille * 0.06
-    balancement_corde = math.sin(phase * 0.7 + 0.5) * taille * 0.08
-
-    centre_flottant = QPointF(centre_surface.x(), centre_surface.y() + tangage_vertical)
-
-    trait_corde = QColor("#4a4a4a")
-    corde_pen = QPen(trait_corde)
-    corde_pen.setWidthF(max(0.8, taille * 0.025))
-    painter.setPen(corde_pen)
+    painter.setPen(crayon(contour, 0.024))
     painter.setBrush(Qt.BrushStyle.NoBrush)
+    painter.drawPath(flotteur)
 
-    point_ancrage = QPointF(
-        centre_surface.x() + balancement_corde,
-        centre_surface.y() + profondeur_corde,
-    )
-    corde = QPainterPath()
-    corde.moveTo(centre_flottant.x(), centre_flottant.y() + taille * 0.15)
-    corde.quadTo(
-        (centre_flottant.x() + point_ancrage.x()) / 2 + balancement_corde * 0.5,
-        (centre_flottant.y() + point_ancrage.y()) / 2,
-        point_ancrage.x(),
-        point_ancrage.y(),
-    )
-    painter.drawPath(corde)
-
-    painter.setBrush(QBrush(trait_corde))
-    painter.setPen(Qt.PenStyle.NoPen)
-    ancre = QPainterPath()
-    r_ancre = taille * 0.06
-    ancre.addEllipse(point_ancrage, r_ancre, r_ancre * 0.7)
-    painter.drawPath(ancre)
-
-    painter.translate(centre_flottant)
-
-    trait = QColor(couleur).darker(140)
-    trait.setAlpha(220)
-    pen = QPen(trait)
-    pen.setWidthF(max(0.8, taille * 0.03))
-    painter.setPen(pen)
-
-    largeur = taille * 0.34
-    hauteur = taille * 0.42
-
-    if degrade:
-        corps_brush = QRadialGradient(
-            QPointF(-largeur * 0.2, -hauteur * 0.25), largeur * 1.1
-        )
-        corps_brush.setColorAt(0.0, QColor(couleur).lighter(135))
-        corps_brush.setColorAt(1.0, QColor(couleur).darker(115))
-        pinceau_corps = QBrush(corps_brush)
-    else:
-        pinceau_corps = QBrush(couleur)
-    painter.setBrush(pinceau_corps)
-
-    corps = QPainterPath()
-    corps.moveTo(-largeur / 2, -hauteur * 0.10)
-    corps.quadTo(-largeur * 0.55, -hauteur * 0.55, 0, -hauteur * 0.62)
-    corps.quadTo(largeur * 0.55, -hauteur * 0.55, largeur / 2, -hauteur * 0.10)
-    corps.quadTo(largeur * 0.50, hauteur * 0.25, largeur * 0.30, hauteur * 0.42)
-    corps.lineTo(-largeur * 0.30, hauteur * 0.42)
-    corps.quadTo(-largeur * 0.50, hauteur * 0.25, -largeur / 2, -hauteur * 0.10)
-    corps.closeSubpath()
-    painter.drawPath(corps)
-
-    painter.setBrush(QBrush(QColor("#F5F0E8")))
-    painter.setPen(Qt.PenStyle.NoPen)
-    for y_bande, h_bande in (
-        (-hauteur * 0.32, hauteur * 0.12),
-        (hauteur * 0.02, hauteur * 0.12),
-    ):
-        bande = QPainterPath()
-        bande.addRoundedRect(
-            -largeur * 0.50,
-            y_bande,
-            largeur * 1.0,
-            h_bande,
-            h_bande * 0.15,
-            h_bande * 0.15,
-        )
-        painter.drawPath(bande)
-
-    painter.setPen(pen)
-    painter.setBrush(Qt.BrushStyle.NoBrush)
-    anneau = QPainterPath()
-    anneau.addEllipse(QPointF(0, -hauteur * 0.66), taille * 0.045, taille * 0.06)
-    painter.drawPath(anneau)
-
-    ombre_flottaison = QColor("#1c1f2b")
-    ombre_flottaison.setAlpha(40)
-    painter.setPen(Qt.PenStyle.NoPen)
-    painter.setBrush(QBrush(ombre_flottaison))
-    ligne_eau = QPainterPath()
-    ligne_eau.addRect(-largeur / 2, hauteur * 0.12, largeur, taille * 0.03)
-    painter.drawPath(ligne_eau)
+    # Reflet et anneau du dessous
+    painter.setPen(crayon(QColor(255, 255, 255, 170), 0.032))
+    reflet = QPainterPath(QPointF(-0.130, -0.175))
+    reflet.quadTo(-0.120, -0.245, -0.055, -0.268)
+    painter.drawPath(reflet)
+    painter.setPen(crayon(translucide("#4B5563", 255), 0.026))
+    painter.drawEllipse(QPointF(0, 0.195), 0.032, 0.034)
 
     painter.restore()

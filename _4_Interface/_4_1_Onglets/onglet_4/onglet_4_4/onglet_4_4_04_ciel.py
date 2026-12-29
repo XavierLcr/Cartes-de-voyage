@@ -88,20 +88,22 @@ class Ciel:
         painter.restore()
 
     def _dessiner_soleil(self, painter: QPainter, rect: QRectF, theme) -> None:
-        """Soleil haut dans la journée, bas à l'aube, couché au crépuscule."""
+        """Soleil qui monte de l'aube au plein jour, et redescend le soir."""
 
         jour, aube = theme.couleur("jour"), theme.couleur("aube")
         crepuscule = theme.couleur("crepuscule")
         couleur = theme.couleur("astre")
         rayon = min(rect.width(), rect.height()) * 0.043
 
-        for presence, (x, y), halo in (
-            (jour, self.ASTRE_HAUT, 6.0),
-            (aube, self.ASTRE_BAS, 9.0),
-        ):
-            if presence <= 0:
-                continue
+        # Il apparaît avec l'aube, et s'efface en se couchant
+        presence = min(1.0, aube + 2.5 * jour)
 
+        if presence > 0:
+            x, y = (
+                bas + (haut - bas) * jour
+                for bas, haut in zip(self.ASTRE_BAS, self.ASTRE_HAUT, strict=True)
+            )
+            halo = 9.0 - 3.0 * jour
             centre = QPointF(
                 rect.left() + rect.width() * x, rect.top() + rect.height() * y
             )

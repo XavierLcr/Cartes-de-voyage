@@ -9,7 +9,8 @@
 
 
 import time, math
-from datetime import date, datetime
+from datetime import date, datetime, timezone
+
 
 # 1 -- Fonction de formatage de l'heure et de la date actuelles ----------------
 
@@ -128,61 +129,47 @@ def est_jour_militaire(date_jour: date | None = None) -> bool:
     return (date_jour.month, date_jour.day) in jours_militaires
 
 
-# 4 -- Phase de la journée -----------------------------------------------------
+# 4 -- Position du soleil ------------------------------------------------------
 
 
-def phase_journee(instant: datetime | None = None) -> float:
+# Lieu dont on suit le soleil, et son décalage avec UTC en heure d'hiver
+LATITUDE_REFERENCE = 50.63
+LONGITUDE_REFERENCE = 5.57
+FUSEAU_REFERENCE = 1
+
+
+def position_soleil(
+    instant: datetime | None = None,
+    latitude: float | None = None,
+    longitude: float | None = None,
+) -> tuple[float, float]:
     """
-    Position dans le cycle jour/nuit, en continu :
-    0.0 / 1.0 = minuit
-    0.25      = lever du soleil (~6h)
-    0.5       = midi
-    0.75      = coucher du soleil (~18h)
-    Ajuste les bornes ci-dessous si tu veux un cycle plus réaliste
-    selon la saison plutôt que fixe.
+    Retourne la hauteur du soleil et son angle horaire, en degrés.
+
+    La hauteur est négative quand le soleil est couché. L'angle horaire vaut 0
+    à midi solaire : il est négatif le matin et positif l'après-midi.
+
+    Sans longitude, le lieu de référence est décalé selon le fuseau horaire de
+    l'ordinateur : en voyage, il fait donc jour à midi où que l'on soit.
     """
+
     if instant is None:
         instant = datetime.now()
-    secondes = instant.hour * 3600 + instant.minute * 60 + instant.second
-    return secondes / 86400.0
+    if latitude is None:
+        latitude = LATITUDE_REFERENCE
+    if longitude is None:
+        fuseau = -time.timezone / 3600
+        longitude = LONGITUDE_REFERENCE + 15 * (fuseau - FUSEAU_REFERENCE)
 
+    # Le passage par UTC gère l'heure d'été et l'heure d'hiver
+    instant = instant.astimezone(timezone.utc)
+    minutes = instant.hour * 60 + instant.minute + instant.second / 60
 
-# 5 -- Répartition de l'éclairage de la phase ----------------------------------
+    # Position dans l'année, en radians
+    jours = instant.timetuple().tm_yday - 1 + (minutes / 60 - 12) / 24
+    gamma = 2 * math.pi / 365 * jours
 
-
-## 5.1 -- Calcul des phases selon la date et les coordonnées -------------------
-
-
-def _moments_journee(
-    date_jour: date,
-    latitude: float,
-    longitude: float,
-) -> dict:
-    """
-    Calcule les quatre moments de la journée solaire pour une date et
-    une position données.
-
-    Retourne les phases (0-1) correspondant à :
-        - nuit_fin     : début du crépuscule civil (-6°)
-        - jour_debut   : lever du Soleil (-0.833°)
-        - jour_fin     : coucher du Soleil (-0.833°)
-        - nuit_debut   : fin du crépuscule civil (-6°)
-
-    La phase 0 correspond à minuit local et la phase 1 à minuit suivant.
-    """
-
-    # -------------------------------------------------------------------------
-    # Jour de l'année
-    # -------------------------------------------------------------------------
-
-    jour_annee = date_jour.timetuple().tm_yday
-
-    gamma = 2 * math.pi / 365 * (jour_annee - 1)
-
-    # -------------------------------------------------------------------------
-    # Équation du temps
-    # -------------------------------------------------------------------------
-
+    # Écart entre l'heure solaire et l'heure des montres, en minutes
     equation_temps = 229.18 * (
         0.000075
         + 0.001868 * math.cos(gamma)
@@ -191,10 +178,7 @@ def _moments_journee(
         - 0.040849 * math.sin(2 * gamma)
     )
 
-    # -------------------------------------------------------------------------
-    # Déclinaison solaire
-    # -------------------------------------------------------------------------
-
+    # Déclinaison : c'est elle qui fait les saisons
     declinaison = (
         0.006918
         - 0.399912 * math.cos(gamma)
@@ -205,134 +189,65 @@ def _moments_journee(
         + 0.001480 * math.sin(3 * gamma)
     )
 
-    latitude_rad = math.radians(latitude)
+    minutes_solaires = minutes + equation_temps + 4 * longitude
+    angle_horaire = (minutes_solaires / 4) % 360 - 180
 
-    # -------------------------------------------------------------------------
-    # Décalage horaire local
-    # -------------------------------------------------------------------------
+    latitude = math.radians(latitude)
+    sinus_hauteur = math.sin(latitude) * math.sin(declinaison) + math.cos(
+        latitude
+    ) * math.cos(declinaison) * math.cos(math.radians(angle_horaire))
 
-    # On prend le décalage du fuseau de l'ordinateur pour cette date.
-    # Cela gère automatiquement l'heure d'été / heure d'hiver.
-    datetime_local = datetime(
-        date_jour.year,
-        date_jour.month,
-        date_jour.day,
-        12,
-    ).astimezone()
-
-    decalage_utc = datetime_local.utcoffset().total_seconds() / 3600
-
-    # -------------------------------------------------------------------------
-    # Angle horaire pour une hauteur solaire donnée
-    # -------------------------------------------------------------------------
-
-    def angle_horaire(hauteur: float) -> float | None:
-        """
-        Retourne l'angle horaire en degrés pour une hauteur solaire donnée.
-        """
-
-        hauteur_rad = math.radians(hauteur)
-
-        cos_angle = (
-            math.sin(hauteur_rad) - math.sin(latitude_rad) * math.sin(declinaison)
-        ) / (math.cos(latitude_rad) * math.cos(declinaison))
-
-        if not -1 <= cos_angle <= 1:
-            return None
-
-        return math.degrees(math.acos(cos_angle))
-
-    # -------------------------------------------------------------------------
-    # Conversion d'un événement solaire en heure locale
-    # -------------------------------------------------------------------------
-
-    def heures_evenement(
-        hauteur: float,
-    ) -> tuple[float | None, float | None]:
-        """
-        Retourne (heure_lever, heure_coucher) en heures locales.
-        """
-
-        angle = angle_horaire(hauteur)
-
-        if angle is None:
-            return None, None
-
-        # Heure du midi solaire local.
-        midi_solaire = 720 - 4 * longitude - equation_temps + 60 * decalage_utc
-
-        minutes_lever = midi_solaire - 4 * angle
-        minutes_coucher = midi_solaire + 4 * angle
-
-        return (
-            (minutes_lever / 60) % 24,
-            (minutes_coucher / 60) % 24,
-        )
-
-    # -------------------------------------------------------------------------
-    # Lever / coucher
-    # -------------------------------------------------------------------------
-
-    heure_aube, heure_crepuscule = heures_evenement(-6.0)
-
-    heure_lever, heure_coucher = heures_evenement(-0.833)
-
-    # -------------------------------------------------------------------------
-    # Heure → phase
-    # -------------------------------------------------------------------------
-
-    def phase(heure: float | None) -> float | None:
-        # Convertit une heure locale en phase comprise entre 0 et 1.
-        if heure is None:
-            return None
-
-        return heure / 24
-
-    return {
-        "nuit_fin": phase(heure_aube),
-        "jour_debut": phase(heure_lever),
-        "jour_fin": phase(heure_coucher),
-        "nuit_debut": phase(heure_crepuscule),
-    }
+    return math.degrees(math.asin(max(-1, min(1, sinus_hauteur)))), angle_horaire
 
 
-## 5.2 -- Répartition de la phase ----------------------------------------------
+# 5 -- Moments de la journée ---------------------------------------------------
 
 
-def _poids_moments(
-    phase: float, latitude: float = 50.63, longitude: float = 5.57
+## 5.1 -- Transition douce entre deux bornes -----------------------------------
+
+
+def _lisser(debut: float, fin: float, x: float) -> float:
+    """Passe en douceur de 0 à 1 quand x va de debut à fin."""
+
+    t = max(0.0, min(1.0, (x - debut) / (fin - debut)))
+    return t * t * (3 - 2 * t)
+
+
+## 5.2 -- Répartition entre nuit, aube, jour et crépuscule ---------------------
+
+
+def poids_moments(
+    instant: datetime | None = None,
+    latitude: float | None = None,
+    longitude: float | None = None,
 ) -> dict:
     """
-    Renvoie les poids (0-1, somme = 1) de chaque moment pour la phase
-    donnée, avec transitions douces (aube / crépuscule) plutôt que des
-    bascules brutales. Clés : 'nuit', 'aube', 'jour', 'crepuscule'.
+    Retourne la part de chaque moment de la journée (0-1, somme = 1).
+
+    Clés : 'nuit', 'aube', 'jour' et 'crepuscule'. Les parts suivent la hauteur
+    du soleil, et changent donc sans à-coup au fil des minutes :
+        - sous -8°    : nuit complète ;
+        - vers -1°    : soleil à l'horizon, aube ou crépuscule ;
+        - au-delà de 6° : plein jour.
+
+    Près des pôles, le soleil peut rester bas ou couché toute la journée :
+    l'aube se fond alors dans le crépuscule autour de midi et de minuit.
     """
 
-    moments = _moments_journee(
-        date_jour=datetime.now().date(),
-        latitude=latitude,
-        longitude=longitude,
+    hauteur, angle_horaire = position_soleil(
+        instant=instant, latitude=latitude, longitude=longitude
     )
 
-    _NUIT_FIN = moments["nuit_fin"]
-    _JOUR_DEBUT = moments["jour_debut"]
-    _JOUR_FIN = moments["jour_fin"]
-    _NUIT_DEBUT = moments["nuit_debut"]
+    clarte = _lisser(-8, -1, hauteur)
+    jour = _lisser(-1, 6, hauteur)
+    horizon = clarte - jour
 
-    def lisser(a, b, x):
-        if b <= a:
-            return 1.0
-        t = max(0.0, min(1.0, (x - a) / (b - a)))
-        return t * t * (3 - 2 * t)  # smoothstep
+    # Part du matin : 1 avant midi, 0 après, mélange pendant deux heures
+    matin = _lisser(-0.26, 0.26, -math.sin(math.radians(angle_horaire)))
 
-    if phase <= _NUIT_FIN:
-        return {"nuit": 1.0, "aube": 0.0, "jour": 0.0, "crepuscule": 0.0}
-    if phase <= _JOUR_DEBUT:
-        t = lisser(_NUIT_FIN, _JOUR_DEBUT, phase)
-        return {"nuit": 1 - t, "aube": t, "jour": 0.0, "crepuscule": 0.0}
-    if phase <= _JOUR_FIN:
-        return {"nuit": 0.0, "aube": 0.0, "jour": 1.0, "crepuscule": 0.0}
-    if phase <= _NUIT_DEBUT:
-        t = lisser(_JOUR_FIN, _NUIT_DEBUT, phase)
-        return {"nuit": 0.0, "aube": 0.0, "jour": 1 - t, "crepuscule": t}
-    return {"nuit": 1.0, "aube": 0.0, "jour": 0.0, "crepuscule": 0.0}
+    return {
+        "nuit": 1 - clarte,
+        "aube": horizon * matin,
+        "jour": jour,
+        "crepuscule": horizon * (1 - matin),
+    }

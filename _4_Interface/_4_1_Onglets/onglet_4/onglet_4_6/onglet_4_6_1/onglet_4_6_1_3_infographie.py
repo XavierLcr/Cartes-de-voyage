@@ -7,6 +7,7 @@
 
 # 0 -- Initialisation ----------------------------------------------------------
 
+
 from __future__ import annotations
 import math
 from typing import Tuple
@@ -24,13 +25,14 @@ from PyQt6.QtGui import (
     QConicalGradient,
 )
 
-from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import _QColor_avec_alpha
-from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_1.onglet_4_6_1_1_theme import (
+from _0_Utilitaires._0_2_fonctions_graphiques import (
     interpoler_couleurs,
+    renvoyer_couleur_texte,
 )
-from _0_Utilitaires._0_2_fonctions_graphiques import renvoyer_couleur_texte
+from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import _QColor_avec_alpha
 
-# 1 -- Classe du cercle de données ----------------------------------------------
+
+# 1 -- Classe du cercle de données ---------------------------------------------
 
 
 class CercleDonnees:
@@ -83,16 +85,19 @@ class CercleDonnees:
         QPropertyAnimation côté widget parent)."""
         if glow_opacity <= 0:
             return
-        expand = side_cercle * 0.06 * self._glow_opacity
-        painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(
-            QBrush(
-                _QColor_avec_alpha(
-                    self._PALETTE["cercle_tour"], alpha=0.25 * self._glow_opacity
-                )
-            )
+        rayon = side_cercle * (0.52 + 0.14 * glow_opacity)
+        halo = QRadialGradient(cercle_rect.center(), rayon)
+        couleur = palette["cercle_tour"]
+        halo.setColorAt(
+            0.0, _QColor_avec_alpha(couleur, alpha=round(230 * glow_opacity))
         )
-        painter.drawEllipse(cercle_rect.adjusted(-expand, -expand, expand, expand))
+        halo.setColorAt(
+            0.70, _QColor_avec_alpha(couleur, alpha=round(190 * glow_opacity))
+        )
+        halo.setColorAt(1.0, _QColor_avec_alpha(couleur, alpha=0))
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(halo)
+        painter.drawEllipse(cercle_rect.center(), rayon, rayon)
 
     # ---------------------------------------------------------------
     # Géométrie de l'arc
@@ -192,7 +197,10 @@ class CercleDonnees:
 
         # --- arc de progression : dégradé sable qui s'intensifie ---
         if percent > 0:
-            gradient = QConicalGradient(rect_arc.center(), self._angle_depart)
+            # Le dégradé démarre un peu avant l'arc, pour que son bout arrondi
+            # ait la même couleur que la suite
+            bout = math.degrees(arc_width * 0.55 / (rect_arc.width() / 2))
+            gradient = QConicalGradient(rect_arc.center(), self._angle_depart + bout)
             c_debut, c_milieu, c_fin = self._couleurs_intensifiees(palette, percent)
             gradient.setColorAt(0.0, c_debut)
             gradient.setColorAt(0.55, c_milieu)
@@ -268,5 +276,13 @@ class CercleDonnees:
         painter.setBrush(QBrush(couleur_bulle))
         painter.drawPath(chemin_bulle)
 
-        painter.setPen(palette["progression_debut"])
+        # Teinte de la progression, rapprochée du texte pour rester lisible
+        painter.setPen(
+            interpoler_couleurs(
+                couleurs=[palette["progression_debut"], couleur_texte_dyn],
+                poids=[0.35, 0.65],
+                retour="qcolor",
+                espace="rvb",
+            )
+        )
         painter.drawText(rect_bulle, Qt.AlignmentFlag.AlignCenter, pct_texte)

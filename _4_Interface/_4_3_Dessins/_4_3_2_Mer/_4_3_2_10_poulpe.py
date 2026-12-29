@@ -11,76 +11,107 @@
 import math
 
 from PyQt6.QtCore import QPointF, Qt
-from PyQt6.QtGui import (
-    QBrush,
-    QColor,
-    QPainter,
-    QPainterPath,
-    QPen,
-    QRadialGradient,
+from PyQt6.QtGui import QColor, QPainter, QPainterPath, QRadialGradient
+
+from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import (
+    courbe,
+    crayon,
+    dessiner_oeil,
+    melanger,
+    preparer,
+    ruban,
+    translucide,
 )
 
-# 1 -- Utilitaires -------------------------------------------------------------
+# Écartement des bras, de part et d'autre du corps : d'abord ceux du fond
+BRAS_FOND = (-0.80, -0.30, 0.30, 0.80)
+BRAS_DEVANT = (-1.0, -0.52, 0.52, 1.0, -0.12, 0.14)
 
 
-def _ligne_centrale_tentacule(
-    x0, y0, angle_ancrage, longueur, taille, phase, coup_de_nage, n_points=7
-):
-    """Calcule la ligne centrale d'un tentacule. La courbure voyage de la
-    base vers la pointe, et son SENS est mirroré selon que le bras est
-    au-dessus ou en-dessous de l'axe central (symétrie haut/bas), pour
-    éviter que tous les bras ondulent comme une seule vague qui tourne
-    dans le même sens."""
-    signe = 1.0 if angle_ancrage >= 0 else -1.0
-    points = []
-    avance_totale = longueur
-    for i in range(n_points):
-        s = i / (n_points - 1)
-        enveloppe = s**1.1  # bombage plus marqué, pas seulement concentré en pointe
-        onde = math.sin(phase * 1.5 - s * 4.2)
-        lateral = onde * enveloppe * taille * (0.22 + 0.15 * abs(coup_de_nage)) * signe
-        avance = s * avance_totale
-        px = x0 - avance * math.cos(angle_ancrage * 0.4)
-        py = y0 + avance * math.sin(angle_ancrage) + lateral
-        points.append(QPointF(px, py))
+# 1 -- Bras --------------------------------------------------------------------
+
+
+def _points_bras(cote: float, phase: float, longueur: float) -> list:
+    """Ligne centrale d'un bras, enroulé au bout. cote : -1 à gauche, 1 à droite."""
+
+    ouverture = 0.88 + 0.16 * math.sin(phase)
+    x, y = cote * 0.115, 0.010
+    angle = math.radians(90 - 46 * cote * ouverture)
+    points = [(x, y)]
+
+    n = 13
+    for i in range(n):
+        t = (i + 1) / n
+        # Le bras retombe, ondule, puis s'enroule vers l'extérieur
+        angle += math.radians(5.5 * cote * (1 - t))
+        angle += math.radians(9.0) * math.cos(phase + 5.0 * t + 2.1 * cote) * t
+        angle -= math.radians(30 * (1 if cote > 0 else -1)) * max(0.0, t - 0.55) * 2.0
+        x += math.cos(angle) * longueur / n
+        y += math.sin(angle) * longueur / n
+        points.append((x, y))
+
     return points
 
 
-def _construire_ruban(points, largeurs):
-    hauts, bas = [], []
-    n = len(points)
-    for i in range(n):
-        if i == 0:
-            tangente = points[1] - points[0]
-        elif i == n - 1:
-            tangente = points[i] - points[i - 1]
-        else:
-            tangente = points[i + 1] - points[i - 1]
-        longueur_t = math.hypot(tangente.x(), tangente.y()) or 1e-6
-        nx, ny = -tangente.y() / longueur_t, tangente.x() / longueur_t
-        w = largeurs[i]
-        hauts.append(QPointF(points[i].x() + nx * w, points[i].y() + ny * w))
-        bas.append(QPointF(points[i].x() - nx * w, points[i].y() - ny * w))
+def _dessiner_bras(
+    painter: QPainter,
+    cote: float,
+    phase: float,
+    teinte: QColor,
+    contour: QColor,
+    longueur: float,
+    ventouses: bool,
+) -> None:
+    """Dessine un bras effilé, avec ou sans ses ventouses."""
 
-    def _tracer_spline(chemin, pts):
-        for i in range(1, len(pts) - 1):
-            milieu = QPointF(
-                (pts[i].x() + pts[i + 1].x()) / 2, (pts[i].y() + pts[i + 1].y()) / 2
+    points = _points_bras(cote, phase, longueur)
+    n = len(points) - 1
+    largeurs = [0.078 * (1 - i / n) ** 0.85 + 0.011 for i in range(n + 1)]
+
+    painter.setPen(crayon(contour, 0.015))
+    painter.setBrush(teinte)
+    painter.drawPath(ruban(points, largeurs))
+
+    if ventouses:
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(QColor(255, 240, 232, 200))
+        for i in range(2, n - 1):
+            (x0, y0), (x1, y1) = points[i], points[i + 1]
+            norme = math.hypot(x1 - x0, y1 - y0) or 1.0
+            cran = largeurs[i] * 0.24 * (1 if cote > 0 else -1)
+            centre = QPointF(
+                x0 - (y1 - y0) / norme * cran, y0 + (x1 - x0) / norme * cran
             )
-            chemin.quadTo(pts[i], milieu)
-        chemin.lineTo(pts[-1])
-
-    chemin = QPainterPath()
-    chemin.moveTo(hauts[0])
-    _tracer_spline(chemin, hauts)
-    bas_inverse = list(reversed(bas))
-    chemin.lineTo(bas_inverse[0])
-    _tracer_spline(chemin, bas_inverse)
-    chemin.closeSubpath()
-    return chemin
+            painter.drawEllipse(centre, largeurs[i] * 0.17, largeurs[i] * 0.17)
 
 
-# 2 -- Fonction de création du poulpe ------------------------------------------
+# 2 -- Nuage d'encre -----------------------------------------------------------
+
+
+def _dessiner_encre(painter: QPainter, intensite: float) -> None:
+    """Dessine le nuage d'encre laissé derrière le poulpe, qui se disperse."""
+
+    etendue = 1.0 - intensite
+    painter.setPen(Qt.PenStyle.NoPen)
+
+    for x, y, r in (
+        (-0.20, 0.24, 0.10),
+        (-0.29, 0.17, 0.12),
+        (-0.33, 0.29, 0.12),
+        (-0.43, 0.20, 0.14),
+        (-0.52, 0.29, 0.11),
+    ):
+        x *= 1 + 0.45 * etendue
+        rayon = r * (0.75 + 0.95 * etendue)
+        fondu = QRadialGradient(QPointF(x, y), rayon)
+        fondu.setColorAt(0.0, QColor(32, 26, 56, round(190 * intensite)))
+        fondu.setColorAt(0.55, QColor(32, 26, 56, round(110 * intensite)))
+        fondu.setColorAt(1.0, QColor(32, 26, 56, 0))
+        painter.setBrush(fondu)
+        painter.drawEllipse(QPointF(x, y), rayon, rayon)
+
+
+# 3 -- Fonction de création du poulpe ------------------------------------------
 
 
 def _dessiner_poulpe(
@@ -88,139 +119,92 @@ def _dessiner_poulpe(
     centre: QPointF,
     taille: float,
     sens: float,
-    couleur: QColor,
+    couleur: QColor | None = None,
     phase: float = 0.0,
-    degrade: bool = True,
     intensite_encre: float = 0.0,
+    **kwargs,
 ) -> None:
-    painter.save()
-    painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
-    painter.translate(centre)
-    if sens < 0:
-        painter.scale(-1, 1)
+    """
+    Dessine un poulpe penché dans le sens de sa nage.
 
-    coup_de_nage = math.sin(phase)
+    intensite_encre : 1 quand il vient de cracher son encre, 0 quand elle
+    s'est dispersée.
+    """
 
-    trait = QColor(couleur).darker(145)
-    trait.setAlpha(210)
-    pen = QPen(trait)
-    pen.setWidthF(max(0.7, taille * 0.014))
+    teinte = QColor(couleur) if couleur else QColor("#D06A78")
+    contour = melanger(teinte, "#2A1030", 0.58)
 
-    if intensite_encre > 0.01:
-        encre_couleur = QColor("#1A1A22")
-        xa = -taille * 0.75
-        for i in range(5):
-            t = i / 4
-            rayon_bulle = taille * (0.07 + t * 0.16) * (0.5 + intensite_encre * 0.5)
-            dx = xa - t * taille * 0.45 * intensite_encre * 2.0
-            dy = math.sin(phase * 2.0 + i * 1.7) * taille * 0.09 * (0.4 + t)
-            alpha = int(140 * intensite_encre * (1.0 - t * 0.6))
-            encre_couleur.setAlpha(max(0, alpha))
-            painter.setPen(Qt.PenStyle.NoPen)
-            painter.setBrush(QBrush(encre_couleur))
-            painter.drawEllipse(QPointF(dx, dy), rayon_bulle, rayon_bulle * 0.9)
+    preparer(painter, centre, taille, sens)
 
-    rayon_base = taille * 0.15
-    rx_tete = rayon_base * (1.0 - coup_de_nage * 0.30)
-    ry_tete = rayon_base * (1.0 + coup_de_nage * 0.32)
-    tete_x = taille * 0.30
+    if intensite_encre > 0:
+        _dessiner_encre(painter, intensite_encre)
 
-    facteur_angle = 0.45 + (1.0 - coup_de_nage) * 0.5
-    facteur_longueur = 0.75 + (1.0 - coup_de_nage) * 0.30
+    painter.translate(0.06, -0.02)
+    painter.rotate(20)
 
-    couleur_bras = QColor(couleur).darker(108)
-    couleur_bras.setAlpha(245)
-    painter.setBrush(QBrush(couleur_bras))
+    # Le corps se tend quand les bras se referment
+    painter.scale(1.0 - 0.025 * math.sin(phase), 1.0 + 0.035 * math.sin(phase))
 
-    angles_ancrage = [-0.75, -0.55, -0.32, -0.10, 0.10, 0.32, 0.55, 0.75]
-    longueurs_rel = [r * 0.70 for r in (0.72, 0.92, 1.12, 1.28, 1.28, 1.12, 0.92, 0.72)]
-
-    for angle_ancrage, longueur_rel in zip(angles_ancrage, longueurs_rel):
-        angle_effectif = angle_ancrage * facteur_angle
-        x0 = tete_x - math.cos(angle_effectif) * rx_tete * 0.3
-        y0 = math.sin(angle_effectif) * ry_tete * 0.9
-
-        longueur_reelle = taille * longueur_rel * facteur_longueur
-        points = _ligne_centrale_tentacule(
-            x0, y0, angle_effectif, longueur_reelle, taille, phase, coup_de_nage
+    for cote in BRAS_FOND:
+        _dessiner_bras(
+            painter,
+            cote,
+            phase + 1.4,
+            melanger(teinte, contour, 0.34),
+            contour,
+            longueur=0.40,
+            ventouses=False,
         )
-        n_points = len(points)
-        largeurs = [
-            taille * (0.028 - 0.024 * (j / (n_points - 1)) ** 0.8)
-            for j in range(n_points)
-        ]
-
-        painter.setPen(pen)
-        painter.drawPath(_construire_ruban(points, largeurs))
-
-        painter.setPen(Qt.PenStyle.NoPen)
-        ventouse = QColor(couleur).lighter(155)
-        ventouse.setAlpha(110)
-        painter.setBrush(QBrush(ventouse))
-        for j in range(2, n_points - 1):
-            painter.drawEllipse(points[j], taille * 0.007, taille * 0.007)
-        painter.setBrush(QBrush(couleur_bras))
-
-    if degrade:
-        gradient = QRadialGradient(
-            QPointF(tete_x + rx_tete * 0.2, -ry_tete * 0.35),
-            max(rx_tete, ry_tete) * 1.4,
+    for cote in BRAS_DEVANT:
+        _dessiner_bras(
+            painter, cote, phase, teinte, contour, longueur=0.46, ventouses=True
         )
-        gradient.setColorAt(0.0, QColor(couleur).lighter(145))
-        gradient.setColorAt(0.6, QColor(couleur))
-        gradient.setColorAt(1.0, QColor(couleur).darker(120))
-        pinceau_tete = QBrush(gradient)
-    else:
-        pinceau_tete = QBrush(couleur)
 
-    painter.setPen(pen)
-    painter.setBrush(pinceau_tete)
-    tete = QPainterPath()
-    tete.addEllipse(QPointF(tete_x, 0), rx_tete, ry_tete)
+    # Tête en forme de poire
+    tete = courbe(
+        [
+            (-0.120, 0.050),
+            (-0.150, -0.060),
+            (-0.185, -0.200),
+            (-0.125, -0.345),
+            (0.000, -0.395),
+            (0.125, -0.345),
+            (0.185, -0.200),
+            (0.150, -0.060),
+            (0.120, 0.050),
+            (0.000, 0.085),
+        ],
+        fermee=True,
+    )
+    volume = QRadialGradient(QPointF(-0.05, -0.28), 0.42)
+    volume.setColorAt(0.0, melanger(teinte, "#FFFFFF", 0.48))
+    volume.setColorAt(0.45, teinte)
+    volume.setColorAt(1.0, melanger(teinte, contour, 0.35))
+    painter.setPen(crayon(contour, 0.017))
+    painter.setBrush(volume)
     painter.drawPath(tete)
 
+    # Taches claires du manteau
     painter.setPen(Qt.PenStyle.NoPen)
-    reflet = QColor(couleur).lighter(170)
-    reflet.setAlpha(60)
-    painter.setBrush(QBrush(reflet))
-    painter.drawEllipse(
-        QPointF(tete_x + rx_tete * 0.1, -ry_tete * 0.35), rx_tete * 0.35, ry_tete * 0.2
-    )
+    painter.setBrush(translucide(melanger(teinte, "#FFFFFF", 0.55), 150))
+    for x, y, r in (
+        (0.085, -0.285, 0.026),
+        (0.035, -0.335, 0.017),
+        (0.120, -0.215, 0.018),
+        (-0.110, -0.170, 0.016),
+    ):
+        painter.drawEllipse(QPointF(x, y), r, r * 0.85)
 
-    painter.setBrush(QBrush(QColor(couleur).darker(130)))
-    painter.drawEllipse(
-        QPointF(tete_x - rx_tete * 0.6, ry_tete * 0.35), taille * 0.018, taille * 0.014
-    )
-    longueur_jet = taille * (0.08 + max(0.0, -coup_de_nage) * 0.22)
-    painter.setPen(QPen(QColor(200, 235, 245, 150), max(0.5, taille * 0.011)))
-    jet = QPainterPath()
-    jet.moveTo(tete_x - rx_tete * 0.65, ry_tete * 0.35)
-    jet.lineTo(
-        tete_x - rx_tete * 0.65 - longueur_jet,
-        ry_tete * 0.35 + math.sin(phase * 3) * taille * 0.012,
-    )
-    painter.drawPath(jet)
-
-    oeil_r = taille * 0.042
-    yeux = (
-        QPointF(tete_x + rx_tete * 0.45, -ry_tete * 0.30),
-        QPointF(tete_x + rx_tete * 0.50, ry_tete * 0.15),
-    )
-    for oeil_centre in yeux:
-        painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(QBrush(QColor("#FFFFFF")))
-        painter.drawEllipse(oeil_centre, oeil_r, oeil_r)
-        painter.setBrush(QBrush(QColor("#1C1F2B")))
-        painter.drawEllipse(
-            QPointF(oeil_centre.x() + oeil_r * 0.2, oeil_centre.y()),
-            oeil_r * 0.5,
-            oeil_r * 0.5,
-        )
-        painter.setBrush(QBrush(QColor(255, 255, 255, 220)))
-        painter.drawEllipse(
-            QPointF(oeil_centre.x() + oeil_r * 0.3, oeil_centre.y() - oeil_r * 0.22),
-            oeil_r * 0.17,
-            oeil_r * 0.17,
-        )
+    # Yeux, joues et sourire
+    painter.setBrush(QColor(255, 130, 130, 90))
+    painter.drawEllipse(QPointF(-0.105, -0.015), 0.026, 0.018)
+    painter.drawEllipse(QPointF(0.115, -0.015), 0.026, 0.018)
+    dessiner_oeil(painter, -0.062, -0.075, 0.048)
+    dessiner_oeil(painter, 0.072, -0.075, 0.048)
+    painter.setPen(crayon(contour, 0.015))
+    painter.setBrush(Qt.BrushStyle.NoBrush)
+    sourire = QPainterPath(QPointF(-0.030, -0.005))
+    sourire.quadTo(0.008, 0.028, 0.045, -0.005)
+    painter.drawPath(sourire)
 
     painter.restore()

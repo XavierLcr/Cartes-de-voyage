@@ -14,11 +14,20 @@ sys.path.append(os.getcwd())
 
 from PIL import Image
 from constantes import direction_donnees_application
-from clefs_et_mots_de_passe import png_pour_icone
 
 
 # 1 -- Import des données ------------------------------------------------------
 
+
+# Carte utilisée comme icône de l'application
+png_pour_icone = os.path.join(
+    os.path.expanduser("~"),
+    "Documents",
+    "Voyages",
+    "Xavier – Cartes de voyage",
+    "France, Monaco et Îles Anglo-Normandes",
+    "Xavier – France, Monaco et Îles Anglo-Normandes (3).png",
+)
 
 image = Image.open(png_pour_icone)
 

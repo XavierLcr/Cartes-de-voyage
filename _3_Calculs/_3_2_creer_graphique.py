@@ -735,13 +735,15 @@ def creer_image_carte(
         if blabla:
             print("Envoi par e-mail.")
 
-        envoyer_email_avec_piece_jointe_smtp(
+        resultat = envoyer_email_avec_piece_jointe_smtp(
             email_destinataire=adresse_email,
             sujet=os.path.splitext(nom)[0],
             contenu="",
             chemin_fichier=chemin_impression,
             nom_fichier_destinataire=os.path.basename(nom_fig),
         )
+        if resultat is not True:
+            print(f"Envoi par e-mail impossible : {type(resultat).__name__}")
 
     if blabla == True:
         print("Terminé.")

@@ -13,7 +13,12 @@ import smtplib
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from email.mime.image import MIMEImage
-from clefs_et_mots_de_passe import mdp_google
+
+from _0_Utilitaires._0_17_compte_email import (
+    lire_compte_email,
+    oublier_compte_email,
+    ouvrir_connexion_smtp,
+)
 
 
 # 1 -- Fonction d'envoi d'un e-mail --------------------------------------------
@@ -26,7 +31,7 @@ def envoyer_email_avec_piece_jointe_smtp(
     chemin_fichier: str | None = None,
     nom_fichier_destinataire: str | None = None,
 ):
-    """Envoie un e-mail avec une pièce jointe via le serveur SMTP Gmail.
+    """Envoie un e-mail avec une pièce jointe depuis le compte Gmail enregistré.
 
     La pièce jointe est ajoutée lorsque ``chemin_fichier`` et
     ``nom_fichier_destinataire`` sont tous deux fournis. Le corps du message
@@ -44,18 +49,18 @@ def envoyer_email_avec_piece_jointe_smtp(
         bool | Exception: ``True`` si l'envoi aboutit, sinon l'exception capturée.
     """
 
-    # Paramètres du compte SMTP Gmail utilisé pour l’envoi.
-    smtp_server = "smtp.gmail.com"
-    smtp_port = 587
-    smtp_user = "mes.voyages.app@gmail.com"
-    smtp_password = mdp_google
+    # Compte de l'utilisateur, conservé par Windows
+    compte = lire_compte_email()
+    if compte is None:
+        return LookupError("Aucun compte d'envoi enregistré")
+    adresse_envoi, mot_de_passe = compte
 
     # if nom_fichier_destinataire is None:
     #     nom_fichier_destinataire = os.path.basename(chemin_fichier)
 
     # Crée le message multipart et ajoute le corps en texte brut.
     message = MIMEMultipart()
-    message["From"] = smtp_user
+    message["From"] = adresse_envoi
     message["To"] = email_destinataire
     message["Subject"] = sujet
     message.attach(MIMEText(contenu, "plain"))
@@ -75,11 +80,15 @@ def envoyer_email_avec_piece_jointe_smtp(
 
     # Envoie l'e-mail
     try:
-        with smtplib.SMTP(smtp_server, smtp_port) as server:
-            server.starttls()
-            server.login(smtp_user, smtp_password)
-            server.sendmail(smtp_user, email_destinataire, message.as_string())
+        with ouvrir_connexion_smtp(adresse_envoi, mot_de_passe) as serveur:
+            serveur.sendmail(adresse_envoi, email_destinataire, message.as_string())
         return True
+    except smtplib.SMTPAuthenticationError as e:
+        # Mot de passe révoqué : il sera redemandé à la prochaine publication.
+        # Les autres codes sont des refus temporaires de Gmail.
+        if e.smtp_code == 535:
+            oublier_compte_email()
+        return e
     except Exception as e:
         # Renvoie l'exception au lieu de la propager à l'appelant.
         return e

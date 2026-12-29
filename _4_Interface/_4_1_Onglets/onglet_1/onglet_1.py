@@ -41,6 +41,7 @@ from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import (
 from _0_Utilitaires._0_11_classes_pop_up import PopupInfo
 from _0_Utilitaires._0_12_toggle_checkbox import ToggleSwitch
 from _0_Utilitaires._0_16_selecteur_valeurs import SelecteurValeurs
+from _0_Utilitaires._0_17_compte_email import lire_compte_email
 from _4_Interface._4_1_Onglets.onglet_1.onglet_1_04_publication_cartes import (
     CreerCartes,
     executer_creation_cartes,
@@ -51,6 +52,9 @@ from _4_Interface._4_1_Onglets.onglet_1.onglet_1_01_combobox_coloree import (
 )
 from _4_Interface._4_1_Onglets.onglet_1.onglet_1_08_animation_immersive import (
     AnimationTrainPublication,
+)
+from _4_Interface._4_1_Onglets.onglet_1.onglet_1_09_compte_email import (
+    FenetreCompteEmail,
 )
 from _4_Interface._4_1_Onglets.onglet_1.onglet_1_07_progression_locale import (
     ProgressionCreationLocale,
@@ -356,6 +360,8 @@ class OngletParametres(QWidget):
             ),
             taille_icone=40,
         )
+        # `clicked` ne réagit qu'à l'utilisateur, pas au chargement d'un profil
+        self.email_checkbox.clicked.connect(self._cocher_envoi_email)
 
         layout_param_l1 = QHBoxLayout()
         layout_param_l1.addWidget(self.label_format, stretch=2)
@@ -679,6 +685,21 @@ class OngletParametres(QWidget):
         # Renvoi
         return probleme
 
+    def verifier_compte_email(self) -> bool:
+        """Demande le compte d'envoi s'il manque. Renvoie vrai s'il est connu."""
+
+        return lire_compte_email() is not None or bool(
+            FenetreCompteEmail(
+                fct_traduire=self.fonction_traduction, parent=self
+            ).exec()
+        )
+
+    def _cocher_envoi_email(self, coche: bool) -> None:
+        """L'envoi ne reste coché qu'avec un compte."""
+
+        if coche and not self.verifier_compte_email():
+            self.email_checkbox.setChecked(False)
+
     # 5 -- Processus de création -------------------------------------------------
 
     def lancer_creation_cartes_processus(self, settings) -> None:
@@ -809,6 +830,11 @@ class OngletParametres(QWidget):
         # Aucune carte ne correspond aux choix : inutile de lancer un processus.
         if nb_cartes == 0:
             return
+
+        # Le compte d'envoi peut manquer sur cet ordinateur ou avoir été révoqué.
+        # Sans lui, les cartes sont créées mais pas envoyées.
+        if settings.get("envoi_email") and settings.get("adresse_email"):
+            settings["envoi_email"] = self.verifier_compte_email()
 
         self.lancer_creation_cartes_processus(settings=settings)
         self._afficher_progression(n=nb_cartes)

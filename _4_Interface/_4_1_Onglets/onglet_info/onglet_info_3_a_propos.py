@@ -10,6 +10,7 @@
 
 import os
 
+from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import (
     QApplication,
     QDialog,
@@ -25,6 +26,7 @@ from PyQt6.QtWidgets import (
 )
 
 from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import ajuster_fenetre_a_ecran
+from _0_Utilitaires._0_17_compte_email import lire_compte_email, oublier_compte_email
 from _4_Interface._4_1_Onglets.onglet_info.onglet_info_2_cartes import creer_texte
 
 
@@ -138,13 +140,22 @@ class FenetreAPropos(QDialog):
         layout = QVBoxLayout(contenu)
         layout.setContentsMargins(2, 2, 8, 2)
         layout.setSpacing(8)
-        layout.addWidget(
-            self._creer_section(
-                "info_confidentialite_titre",
-                phrase("info_confidentialite_texte"),
-                phrase("info_confidentialite_email"),
-            )
+        carte = self._creer_section(
+            "info_confidentialite_titre",
+            phrase("info_confidentialite_texte"),
+            phrase("info_confidentialite_email"),
         )
+        if lire_compte_email() is not None:
+            self.bouton_oublier = QPushButton(
+                self.fonction_traduire("compte_email_oublier")
+            )
+            self.bouton_oublier.setObjectName("petitBouton")
+            self.bouton_oublier.setAutoDefault(False)
+            self.bouton_oublier.clicked.connect(self.oublier_compte)
+            carte.layout().addWidget(
+                self.bouton_oublier, alignment=Qt.AlignmentFlag.AlignLeft
+            )
+        layout.addWidget(carte)
         layout.addWidget(
             self._creer_section("info_droits_titre", phrase("info_droits_texte"))
         )
@@ -178,6 +189,12 @@ class FenetreAPropos(QDialog):
         return html.replace(bleu_qt, couleur).replace(
             "<a ", f'<a style="color: {couleur};" '
         )
+
+    def oublier_compte(self):
+        """Supprime le compte d'envoi gardé par Windows."""
+
+        oublier_compte_email()
+        self.bouton_oublier.hide()
 
     # 2.2 -- Licence -----------------------------------------------------------
 

@@ -9,7 +9,7 @@
 
 
 from cx_Freeze import setup, Executable
-import os, sys, traceback
+import io, os, sys, traceback, zipfile
 
 sys.path.append(os.getcwd())
 
@@ -21,7 +21,68 @@ from constantes import (
     version_logiciel,
 )
 
-# 1 -- Création du .exe --------------------------------------------------------
+direction_compilation = r"C:\Users\xaruo\Documents\Voyages\Application"
+
+# Fichier de secrets, réservé aux scripts de préparation
+module_secrets = "clefs_et_mots_de_passe"
+
+# Les tables géographiques, plus lourdes, ne sont pas contrôlées
+taille_max_controle = 50 * 10**6
+
+
+# 1 -- Contrôle des secrets ----------------------------------------------------
+
+
+def lire_fichier(nom: str, fichier):
+    """Donne le nom et le contenu d'un fichier, ou de ceux d'une archive."""
+
+    if zipfile.is_zipfile(fichier):
+        with zipfile.ZipFile(fichier) as archive:
+            for element in archive.infolist():
+                if element.file_size < taille_max_controle:
+                    yield from lire_fichier(
+                        nom=f"{nom} > {element.filename}",
+                        fichier=io.BytesIO(archive.read(element)),
+                    )
+
+    elif fichier.seek(0, os.SEEK_END) < taille_max_controle:
+        fichier.seek(0)
+        yield nom, fichier.read()
+
+
+def lire_contenus(direction: str):
+    """Parcourt tous les fichiers d'un dossier."""
+
+    for dossier, _, fichiers in os.walk(direction):
+        for nom in fichiers:
+            chemin = os.path.join(dossier, nom)
+            with open(chemin, "rb") as fichier:
+                yield from lire_fichier(nom=chemin, fichier=fichier)
+
+
+def verifier_absence_secrets(direction: str) -> None:
+    """Interrompt la compilation si un secret se trouve dans l'application."""
+
+    secrets = [
+        valeur.encode("utf-8")
+        for nom, valeur in vars(__import__(module_secrets)).items()
+        if nom.startswith(("clef_", "mdp_")) and isinstance(valeur, str) and valeur
+    ]
+
+    fuites = [
+        nom
+        for nom, contenu in lire_contenus(direction)
+        if module_secrets in nom or any(secret in contenu for secret in secrets)
+    ]
+
+    if fuites:
+        raise RuntimeError(
+            "NE PAS DIFFUSER : secrets présents dans\n" + "\n".join(fuites)
+        )
+    print("Aucun secret dans l'application.")
+
+
+# 2 -- Création du .exe --------------------------------------------------------
 
 
 try:
@@ -32,7 +93,9 @@ try:
         description="Créez facilement vos cartes de voyages personnalisées et suivez vos aventures autour du monde !",
         options={
             "build_exe": {
-                "build_exe": r"C:\Users\xaruo\Documents\Voyages\Application",
+                "build_exe": direction_compilation,
+                # Jamais de secrets dans l'application diffusée
+                "excludes": [module_secrets],
                 "packages": [
                     "os",
                     "sys",
@@ -106,6 +169,8 @@ try:
             )
         ],
     )
+
+    verifier_absence_secrets(direction_compilation)
 
 except Exception as e:
     print(e)

@@ -66,6 +66,17 @@ publier_cartes_faible_granularite_uniquement : Également publier les cartes pou
 description_publier_cartes_faible_granularite_uniquement : Permet de choisir si l'on souhaite publier l'entièreté des cartes ou seulement celles qui possèdent la granularité souhaitée. Veut-on par exemple publier une carte qui n'existe qu'au niveau régional si l'on souhaite des cartes au niveau départemental ?
 email_checkbox : Envoi par e-mail
 email_checkbox_tooltip : Envoi complémentaire des cartes à l'adresse e-mail renseignée
+compte_email_titre : Compte d'envoi
+compte_email_texte : Vos cartes seront envoyées depuis votre propre compte Gmail. Il ne vous sera demandé qu'une fois, puis Windows le gardera chiffré sur cet ordinateur
+compte_email_mot_de_passe_texte : Google demande un mot de passe d'application, différent de votre mot de passe habituel. Il faut avoir activé la validation en deux étapes
+compte_email_adresse : Adresse Gmail
+compte_email_mot_de_passe : Mot de passe d'application
+compte_email_creer : Créer ce mot de passe
+compte_email_annuler : Annuler
+compte_email_verification : Vérification du compte
+compte_email_refuse : Google a refusé ce compte. Vérifiez l'adresse et le mot de passe d'application
+compte_email_injoignable : Le compte n'a pas pu être vérifié. Vérifiez votre connexion Internet, puis réessayez
+compte_email_oublier : Oublier mon compte d'envoi
 preparation_donnees_geo : Préparation des données
 ecrire_nom_checkbox : Labelliser les territoires
 ecrire_nom_checkbox_tooltip : Permet d'ajouter le nom des territoires sur la carte
@@ -206,7 +217,7 @@ info_donnees_ouvrir : En savoir plus
 info_a_propos_titre : Vos données et vos droits
 info_confidentialite_titre : Confidentialité
 info_confidentialite_texte : Vos profils, vos voyages et vos cartes restent sur votre ordinateur. Le portrait par intelligence artificielle y est également créé, à l'aide d'Ollama
-info_confidentialite_email : Si vous activez l'envoi par e-mail, vos cartes sont envoyées depuis le compte Gmail de l'application
+info_confidentialite_email : Si vous activez l'envoi par e-mail, vos cartes partent de votre propre compte Gmail. Windows en garde le mot de passe, jamais les fichiers de l'application
 info_droits_titre : Utilisation des cartes
 info_droits_texte : Vos cartes sont réservées à un usage personnel, éducatif ou universitaire. Tout usage commercial nécessite une autorisation préalable
 info_sources_titre : Sources des données

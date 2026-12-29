@@ -1,0 +1,18 @@
+# Modèles essayés dans l'ordre pour les traductions
+- modèle: gemini-3.6-flash
+  limite_appels_minute: 4
+  limite_appels_jour: 20
+- modèle: gemini-3.5-flash
+  limite_appels_minute: 4
+  limite_appels_jour: 20
+
+# Modèles mis de côté
+# - modèle: gemma-4-31b-it
+#   limite_appels_minute: 29
+#   limite_appels_jour: 100
+# - modèle: gemma-4-26b-a4b-it
+#   limite_appels_minute: 29
+#   limite_appels_jour: 14000
+# - modèle: gemini-2.5-flash-lite
+#   limite_appels_minute: 9.9
+#   limite_appels_jour: 20

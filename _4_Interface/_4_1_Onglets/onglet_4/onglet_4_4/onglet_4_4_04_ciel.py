@@ -15,6 +15,7 @@ import time
 from PyQt6.QtCore import QPointF, QRectF, Qt
 from PyQt6.QtGui import QBrush, QImage, QPainter
 
+from _0_Utilitaires._0_2_fonctions_graphiques import dessiner_image_mobile
 from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import _QColor_avec_alpha
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_4.onglet_4_4_10_outils import (
     degrade_vertical,
@@ -267,8 +268,8 @@ class Ciel:
             # Un nuage entre et sort toujours en dehors de la scène
             parcours = (nuage["x"] + maintenant * nuage["vitesse"]) % 1.0
             x = rect.left() - largeur + parcours * (rect.width() + largeur)
-            painter.drawImage(
-                QPointF(x, rect.top() + rect.height() * nuage["y"]), image
+            dessiner_image_mobile(
+                painter, QPointF(x, rect.top() + rect.height() * nuage["y"]), image
             )
 
         painter.restore()

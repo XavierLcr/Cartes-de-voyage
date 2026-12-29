@@ -23,6 +23,7 @@ from PyQt6.QtGui import (
     QRadialGradient,
 )
 
+from _0_Utilitaires._0_2_fonctions_graphiques import dessiner_image_mobile
 from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import translucide
 from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_11_mouette import _dessiner_mouette
 from _4_Interface._4_3_Dessins._4_3_3_Ciel_vegetation._4_3_3_1_etoile import Etoiles
@@ -196,7 +197,8 @@ class CielMarin:
         for i, nuage in enumerate(self._nuages):
             largeur = cote * 0.46 * nuage["echelle"]
             image = self._image_nuage(i, largeur, palette["nuage"], ratio)
-            painter.drawPixmap(
+            dessiner_image_mobile(
+                painter,
                 QPointF(
                     rect.left() + nuage["x"] * rect.width() - largeur / 2,
                     rect.top() + nuage["y"] * rect.height() - largeur * 0.20,

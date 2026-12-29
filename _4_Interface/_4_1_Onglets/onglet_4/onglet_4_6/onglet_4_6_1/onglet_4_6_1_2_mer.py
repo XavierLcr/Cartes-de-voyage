@@ -440,7 +440,7 @@ class MerAnimee:
     ) -> tuple[QPixmap, QPointF]:
         """Bande du fond marin, avec les algues à cet instant de leur balancement."""
 
-        n = 40
+        n = 100  # pour un balancement de 5 s, soit 20 images par seconde
         eau = palette["mer_bas"]
         cle = (rect.width(), rect.height(), ratio, eau.rgba() & 0xFFF8F8F8)
         if self._cle_fond != cle:

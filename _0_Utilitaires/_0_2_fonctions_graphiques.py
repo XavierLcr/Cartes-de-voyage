@@ -7,8 +7,8 @@
 
 import os, random, math, colorsys
 from PIL import Image
-from PyQt6.QtCore import Qt
-from PyQt6.QtGui import QColor, QPixmap, QIcon
+from PyQt6.QtCore import QPointF, Qt
+from PyQt6.QtGui import QColor, QIcon, QImage, QPainter, QPixmap
 
 
 # 1 -- Générer une couleur aléatoire selon des contraintes HSV -----------------
@@ -415,3 +415,30 @@ def interpoler_couleurs(
         return resultat.name()
 
     return "#FFFFFF"
+
+
+# 8 -- Dessiner une image qui se déplace lentement -----------------------------
+
+
+def dessiner_image_mobile(
+    painter: QPainter, position: QPointF, image: QPixmap | QImage
+) -> None:
+    """
+    Dessine une image à une position qui peut tomber entre deux pixels.
+
+    Sans agrandissement, Qt pose toujours une image sur un pixel entier, même
+    avec ``SmoothPixmapTransform`` : une image lente avance alors par à-coups.
+    Une échelle à peine différente de 1 l'oblige à calculer les positions
+    intermédiaires. Le bord de l'image doit être transparent.
+    """
+
+    painter.save()
+    painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
+    painter.translate(position)
+    painter.scale(1.0005, 1.0005)
+    origine = QPointF(0.0, 0.0)
+    if isinstance(image, QImage):
+        painter.drawImage(origine, image)
+    else:
+        painter.drawPixmap(origine, image)
+    painter.restore()

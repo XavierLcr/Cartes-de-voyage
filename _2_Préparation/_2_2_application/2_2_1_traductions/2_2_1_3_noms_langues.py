@@ -12,13 +12,12 @@ import os, sys
 
 sys.path.append(os.getcwd())
 
-from constantes import direction_donnees_traductions
+from constantes import direction_donnees_traductions, liste_langues
 from _0_Utilitaires._0_1_fonctions_utiles_gen import (
     ouvrir_fichier,
     exporter_fichier,
 )
 from _0_Utilitaires._0_13_LLM import LLMClient
-from clefs_et_mots_de_passe import liste_langues
 
 # 1 -- Fonctions ---------------------------------------------------------------
 

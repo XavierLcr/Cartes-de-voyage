@@ -20,16 +20,14 @@ from constantes import (
     liste_regions_monde,
     hierarchie_par_pays,
     liste_pays_groupes,
+    modeles_conseilles_ollama,
+    liste_langues,
+    modeles_google,
 )
 from _0_Utilitaires._0_1_fonctions_utiles_gen import ouvrir_fichier, exporter_fichier
 from _0_Utilitaires._0_15_dates import formater_temps_actuel, sleep_n_fois
 
-from clefs_et_mots_de_passe import (
-    clef_api_gemini,
-    liste_langues,
-    modeles_google,
-    modeles_conseilles_ollama,
-)
+from clefs_et_mots_de_passe import clef_api_gemini
 
 # 1 -- Fonctions ---------------------------------------------------------------
 

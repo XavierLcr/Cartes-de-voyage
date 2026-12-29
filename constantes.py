@@ -52,6 +52,9 @@ else:
 
 version_logiciel = "2.4"
 
+# Adresse affichée dans l'application pour contacter l'auteur
+adresse_contact = "mes.voyages.app@gmail.com"
+
 
 # 3 -- Import des données ------------------------------------------------------
 

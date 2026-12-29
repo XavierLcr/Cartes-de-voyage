@@ -21,7 +21,8 @@ __pycache__/
 *.gpkg
 
 # Fichiers de sauvegarde individuel
-sauvegarde_utilisateurs.yaml
+sauvegarde_utilisateurs*.yaml*
+Sauvegardes/
 clefs_et_mots_de_passe.py
 
 # Fichiers d’IDE

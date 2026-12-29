@@ -8,30 +8,13 @@
 # 0 -- Initialisation ----------------------------------------------------------
 
 
+import math
 import random
 from datetime import datetime
 
-from PyQt6.QtCore import (
-    Qt,
-    QRectF,
-    QTimer,
-)
-
-from PyQt6.QtGui import (
-    QBrush,
-    QColor,
-    QFont,
-    QFontMetrics,
-    QImage,
-    QLinearGradient,
-    QPainter,
-)
-
-from PyQt6.QtWidgets import (
-    QSizePolicy,
-    QVBoxLayout,
-    QWidget,
-)
+from PyQt6.QtCore import QPointF, QRectF, Qt, QTimer
+from PyQt6.QtGui import QColor, QFont, QFontMetricsF, QImage, QPainter, QPen
+from PyQt6.QtWidgets import QSizePolicy, QVBoxLayout, QWidget
 
 from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import _QColor_avec_alpha
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_4.onglet_4_4_01_drapeau import Drapeau
@@ -54,16 +37,25 @@ from _4_Interface._4_1_Onglets.onglet_4.onglet_4_4.onglet_4_4_07_temple import (
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_4.onglet_4_4_08_bloc_marbre import (
     BlocMarbre,
 )
-from _4_Interface._4_3_Dessins._4_3_3_Ciel_vegetation._4_3_3_3_cypres import (
-    Cypres,
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_4.onglet_4_4_10_outils import (
+    POLICES,
+    degrade_horizontal,
+    degrade_vertical,
+    dessiner_laurier,
+    melanger,
+    polygone,
 )
 from _4_Interface._4_3_Dessins._4_3_3_Ciel_vegetation._4_3_3_1_etoile import Etoiles
 from _4_Interface._4_3_Dessins._4_3_3_Ciel_vegetation._4_3_3_2_etoile_filante import (
     EtoileFilante,
 )
+from _4_Interface._4_3_Dessins._4_3_3_Ciel_vegetation._4_3_3_3_cypres import (
+    Cypres,
+)
 from _4_Interface._4_3_Dessins._4_3_3_Ciel_vegetation._4_3_3_4_olivier._4_3_3_4_3_olivier import (
     Olivier,
 )
+
 
 # 2 -- Widget graphique --------------------------------------------------------
 
@@ -73,13 +65,20 @@ class LeveeDrapeaux(QWidget):
     Représentation du classement sous forme de drapeaux hissés à une hauteur
     proportionnelle au nombre de voyages.
 
-    L'ensemble de la scène est dessiné dans le paintEvent du widget. Les
-    drapeaux sont de simples objets graphiques et ne sont pas des QWidget.
+    L'ensemble de la scène est dessiné dans le paintEvent du widget, à la
+    résolution réelle de l'écran. Tout ce qui est immobile est conservé dans
+    trois images (ciel, décor, premier plan) ; seuls les étoiles, les nuages,
+    les flammes et les drapeaux sont redessinés en continu.
     """
 
-    INTERVALLE_ANIMATION_MS = 25
+    INTERVALLE_ANIMATION_MS = 30
     RAYON_COINS = 20
     LARGEUR_FONDU = 10
+    MARGE = 18
+
+    # Pied du temple et des oliviers, dans la hauteur du sol (0 = horizon)
+    PIED_TEMPLE = 0.31
+    PIED_OLIVIERS = 0.45
 
     def __init__(
         self,
@@ -95,9 +94,11 @@ class LeveeDrapeaux(QWidget):
         # Données générales
         self.fct_traduction = fct_traduction
         self.dossier_drapeaux = dossier_drapeaux
+        self.proportion_sol = proportion_sol
+
+        # Éléments de la scène
         self.theme = ThemeLeveeDrapeaux()
         self.ciel = Ciel()
-        self.sol = Sol(proportion_hauteur=proportion_sol)
         self.montagnes = Montagnes(
             proportion_hauteur=0.32, n_couches=3, graine=random.random()
         )
@@ -105,19 +106,28 @@ class LeveeDrapeaux(QWidget):
             proportion_largeur=0.74,
             proportion_hauteur=0.55,
             proportion_sol=proportion_sol,
+            pied=self.PIED_TEMPLE,
             n_colonnes=4,
-            parent_widget=self,
         )
-        self.blocs_marbre = []
+        self.sol = Sol(
+            proportion_hauteur=proportion_sol,
+            # La voie dallée prolonge la travée centrale du temple
+            largeur_voie=self.temple.largeur_travee,
+            pied_temple=self.PIED_TEMPLE,
+        )
         self.cypres = Cypres(
-            n=7,
-            proportion_centrale_interdite=2 / 5,
-            proportion_sol=proportion_sol * 0.9,
-            hauteur_min=0.25,
-            hauteur_max=0.45,
-            graine=None,
+            n_par_cote=3,
+            x_debut=0.022,
+            x_fin=0.128,
+            proportion_sol=proportion_sol * 0.955,
+            hauteur_min=0.30,
+            hauteur_max=0.42,
         )
-        self._etoiles = Etoiles(n=20, taille_min=0.01)
+        self.oliviers = [
+            Olivier(mois=datetime.today().month, graine=random.random(), n_feuilles=500)
+            for _ in range(2)
+        ]
+        self._etoiles = Etoiles(n=34, taille_min=0.008, taille_max=0.026)
         self._etoile_filante = EtoileFilante(
             intervalle_min=15,
             intervalle_max=60,
@@ -125,11 +135,19 @@ class LeveeDrapeaux(QWidget):
             duree_max=1.4,
             graine=None,
         )
-        self.olivier = Olivier(
-            mois=datetime.today().month,
-            graine=random.random(),
-            n_feuilles=500,
-        )
+
+        # Pas d'étoile derrière le titre
+        for etoile in self._etoiles.etoiles:
+            if 0.18 < etoile["x_ratio"] < 0.82 and etoile["y_ratio"] < 0.17:
+                etoile["y_ratio"] += 0.15
+
+            # Ni devant la lune
+            x_lune, y_lune = Ciel.ASTRE_HAUT
+            if (
+                abs(etoile["x_ratio"] - x_lune) < 0.055
+                and abs(etoile["y_ratio"] - y_lune) < 0.095
+            ):
+                etoile["x_ratio"] -= 0.11
 
         self.palette_repli = palette_repli or [
             "#7DC8E8",
@@ -145,13 +163,25 @@ class LeveeDrapeaux(QWidget):
         self.valeurs = []
         self.traductions = []
         self.drapeaux = []
+        self.blocs_marbre = []
 
-        # Animation globale
+        # Images conservées d'un dessin à l'autre
+        self._images = {}
+        self._clef_images = None
+        self._version_donnees = 0
+
+        # Animation globale, active seulement quand l'onglet est visible
         self._temps_animation_ms = 0.0
 
         self._timer_animation = QTimer(self)
         self._timer_animation.setInterval(self.INTERVALLE_ANIMATION_MS)
         self._timer_animation.timeout.connect(self._animer)
+
+        # Pendant un redimensionnement, le décor n'est refait qu'à la fin
+        self._timer_taille = QTimer(self)
+        self._timer_taille.setSingleShot(True)
+        self._timer_taille.setInterval(150)
+        self._timer_taille.timeout.connect(self.update)
 
         # Dimensionnement
         self.setMinimumHeight(300)
@@ -178,66 +208,65 @@ class LeveeDrapeaux(QWidget):
         self.drapeaux.clear()
         self.blocs_marbre.clear()
 
-        if len(self.valeurs) == 0:
-            self._timer_animation.stop()
-            self.update()
-            return
+        valeur_max = max(self.valeurs, default=0)
 
-        valeur_max = max(self.valeurs)
-
-        for i, (label, valeur) in enumerate(
-            zip(
-                self.labels,
-                self.valeurs,
-            )
-        ):
-
-            ratio = valeur / valeur_max if valeur_max > 0 else 0.0
+        for i, (label, valeur) in enumerate(zip(self.labels, self.valeurs)):
 
             drapeau = Drapeau(
                 chemin_image=resoudre_chemin_drapeau(self.dossier_drapeaux, str(label)),
                 couleur_repli=self.palette_repli[i % len(self.palette_repli)],
-                ratio=ratio,
+                ratio=valeur / valeur_max if valeur_max > 0 else 0.0,
             )
-
             drapeau.demarrer_animation(duree_ms=900, delai_ms=i * 200)
-
             self.drapeaux.append(drapeau)
 
-            texte_temp = (
-                f"{int(valeur)} "
-                f"{self.fct_traduction('voyage') if valeur <= 1 else self.fct_traduction('voyages')}"
-            )
+            unite = self.fct_traduction("voyage" if valeur <= 1 else "voyages")
 
-            bloc_temp = BlocMarbre(
-                texte=str(self.traductions[i]),
-                sous_texte=texte_temp,
-                couleur_marbre="#D8D3C8",
-                couleur_texte="#57524D",
-                graine=100 + i,
+            self.blocs_marbre.append(
+                BlocMarbre(
+                    texte=str(self.traductions[i]),
+                    sous_texte=f"{int(valeur)} {unite}",
+                    # Lauriers pour le pays le plus visité, ou les ex aequo
+                    laurier=valeur == valeur_max,
+                    graine=100 + i,
+                )
             )
-            self.blocs_marbre.append(bloc_temp)
 
         self._temps_animation_ms = 0.0
+        self._version_donnees += 1
 
-        if not self._timer_animation.isActive():
-            self._timer_animation.start()
+        # Couleurs du moment : l'application peut rester ouverte longtemps
+        self.theme.actualiser()
 
         self.update()
 
     # 2.2 -- Animation ---------------------------------------------------------
 
+    def showEvent(self, event) -> None:
+        super().showEvent(event)
+        self.theme.actualiser()
+        self._timer_animation.start()
+
+    def hideEvent(self, event) -> None:
+        self._timer_animation.stop()
+        super().hideEvent(event)
+
+    def resizeEvent(self, event) -> None:
+        super().resizeEvent(event)
+        if self._images:
+            self._timer_taille.start()
+
     def _animer(self) -> None:
         """Fait avancer simultanément toutes les animations."""
 
-        delta_ms = self.INTERVALLE_ANIMATION_MS
-        delta_s = delta_ms / 1000
+        delta_s = self.INTERVALLE_ANIMATION_MS / 1000
 
-        self._temps_animation_ms += delta_ms
+        self._temps_animation_ms += self.INTERVALLE_ANIMATION_MS
 
         for drapeau in self.drapeaux:
-
             drapeau.animer(temps_ecoule_ms=self._temps_animation_ms, delta_s=delta_s)
+
+        self.temple.animer(delta_s)
 
         self.update()
 
@@ -246,461 +275,395 @@ class LeveeDrapeaux(QWidget):
     def _rect_scene(self) -> QRectF:
         """Rectangle utile du graphique."""
 
-        marge = 18
-
         return QRectF(
-            marge,
-            marge,
-            max(0, self.width() - 2 * marge),
-            max(0, self.height() - 2 * marge),
+            self.MARGE,
+            self.MARGE,
+            max(0, self.width() - 2 * self.MARGE),
+            max(0, self.height() - 2 * self.MARGE),
         )
 
-    def _geometrie_scene(
-        self,
-        rect_scene: QRectF,
-    ) -> dict:
-        """Calcule les différentes zones de la scène."""
+    def _emplacements(self, rect_scene: QRectF) -> list[tuple[QRectF, QRectF]]:
+        """
+        Répartit les blocs et les drapeaux, un par case de même largeur.
 
-        hauteur_titre = 48
-        hauteur_libelles = 80
-        marge_titre_graphique = 10
+        Renvoie, pour chaque pays, la face avant du bloc et le rectangle du
+        drapeau. Le mât et le pavillon sont centrés ensemble sur le bloc.
+        """
 
-        rect_titre = QRectF(
-            rect_scene.left(),
-            rect_scene.top() + marge_titre_graphique,
-            rect_scene.width(),
-            hauteur_titre,
-        )
-
-        rect_drapeaux = QRectF(
-            rect_scene.left(),
-            rect_titre.bottom() + marge_titre_graphique,
-            rect_scene.width(),
-            max(
-                0,
-                rect_scene.height()
-                - hauteur_titre
-                - hauteur_libelles
-                - marge_titre_graphique,
-            ),
-        )
-
-        rect_libelles = QRectF(
-            rect_scene.left(),
-            rect_drapeaux.bottom(),
-            rect_scene.width(),
-            hauteur_libelles,
-        )
-
-        return {
-            "titre": rect_titre,
-            "drapeaux": rect_drapeaux,
-            "libelles": rect_libelles,
-        }
-
-    def _rectangles_drapeaux(
-        self,
-        rect_zone: QRectF,
-    ) -> list[QRectF]:
-        """Répartit horizontalement les drapeaux dans la zone disponible."""
-
-        n = len(self.drapeaux)
+        n = len(self.blocs_marbre)
 
         if n == 0:
             return []
 
-        # Chaque drapeau reçoit un emplacement horizontal identique.
-        largeur_case = rect_zone.width() / n
+        marge = self.LARGEUR_FONDU + 4
+        case = (rect_scene.width() - 2 * marge) / n
 
-        # On conserve des drapeaux raisonnablement fins même sur grand écran.
-        # largeur_drapeau = min(
-        #     115.0,
-        #     largeur_case * 0.82,
-        # )
-        largeur_drapeau = min(largeur_case * 0.82, rect_zone.height() / 2)
+        hauteur = max(58.0, min(112.0, rect_scene.height() * 0.170))
+        largeur = min(case * 0.88, hauteur * 2.4)
+        y_bas = rect_scene.bottom() - rect_scene.height() * 0.040
+        y_mat = rect_scene.top() + rect_scene.height() * 0.375
 
-        # hauteur_drapeau = min(
-        #     rect_zone.height(),
-        #     230.0,
-        # )
-        hauteur_drapeau = rect_zone.height() * 0.75 - rect_zone.height() ** 1 / 2 * 0.2
+        fuite = self.sol.point_fuite(rect_scene)
+        emplacements = []
 
-        y = rect_zone.bottom() - hauteur_drapeau
+        for i, bloc in enumerate(self.blocs_marbre):
+            rect_bloc = QRectF(
+                rect_scene.left() + marge + case * (i + 0.5) - largeur / 2,
+                y_bas - hauteur,
+                largeur,
+                hauteur,
+            )
 
-        rectangles = []
+            # Milieu du dessus du bloc, décalé par la perspective
+            pied = bloc.point_dessus(rect_bloc, fuite, rect_bloc.center().x())
+            largeur_drapeau = min(largeur * 0.84, (pied.y() - y_mat) * 0.62)
 
-        for i in range(n):
-
-            centre_x = rect_zone.left() + largeur_case * (i + 0.5)
-
-            rectangles.append(
-                QRectF(
-                    centre_x - largeur_drapeau / 2,
-                    y,
-                    largeur_drapeau,
-                    hauteur_drapeau,
+            emplacements.append(
+                (
+                    rect_bloc,
+                    QRectF(
+                        pied.x() - largeur_drapeau / 2,
+                        y_mat,
+                        largeur_drapeau,
+                        pied.y() - y_mat,
+                    ),
                 )
             )
 
-        return rectangles
+        return emplacements
 
-    # 2.4 -- Dessin du titre ---------------------------------------------------
+    # 2.4 -- Titre -------------------------------------------------------------
 
-    def _dessiner_titre(
-        self,
-        painter: QPainter,
-        rect: QRectF,
-    ) -> None:
+    def _dessiner_titre(self, painter: QPainter, rect_scene: QRectF) -> None:
+        """Dessine le titre, souligné de deux rameaux de laurier."""
 
         titre = self.fct_traduction("titre_graphique_n_voyages")
-        couleur_titre = self.theme.couleur("titre_couleur")
 
         if not titre:
             return
 
         texte = titre.upper()
+        couleur = self.theme.couleur("titre_couleur")
 
-        police = QFont(painter.font())
+        police = QFont()
+        police.setFamilies(POLICES)
+        police.setWeight(QFont.Weight.Bold)
+        police.setLetterSpacing(QFont.SpacingType.PercentageSpacing, 108)
 
-        police.setPointSize(12)
-        police.setWeight(QFont.Weight.DemiBold)
-        police.setLetterSpacing(
-            QFont.SpacingType.PercentageSpacing,
-            115,
+        # Réduction de la police si le titre dépasse de la scène
+        for taille in range(
+            max(16, min(23, round(rect_scene.height() * 0.040))), 8, -1
+        ):
+            police.setPixelSize(taille)
+            mesures = QFontMetricsF(police)
+            if mesures.horizontalAdvance(texte) <= rect_scene.width() * 0.92:
+                break
+
+        rect_texte = QRectF(
+            rect_scene.left(),
+            rect_scene.top() + rect_scene.height() * 0.030,
+            rect_scene.width(),
+            mesures.height(),
         )
 
         painter.setFont(police)
-        painter.setPen(couleur_titre)
+        painter.setPen(couleur)
+        painter.drawText(rect_texte, Qt.AlignmentFlag.AlignCenter, texte)
 
-        metrics = QFontMetrics(police)
+        # Ornement doré
+        dore = self.theme.couleur("dore")
+        centre = QPointF(rect_scene.center().x(), rect_texte.bottom() + taille * 0.55)
+        longueur = taille * 2.6
 
-        hauteur_texte = metrics.height()
-
-        rect_texte = QRectF(
-            rect.left(),
-            rect.top(),
-            rect.width(),
-            hauteur_texte + 4,
-        )
-
-        painter.drawText(
-            rect_texte,
-            Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignVCenter,
-            texte,
-        )
-
-        # Petit trait décoratif sous le titre
-        largeur_ligne = 46
-        hauteur_ligne = 3
-
-        x = rect.center().x() - largeur_ligne / 2
-        y = rect_texte.bottom() + 5
-
-        painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(_QColor_avec_alpha(couleur=couleur_titre, alpha=120))
-
-        painter.drawRoundedRect(
-            QRectF(
-                x,
-                y,
-                largeur_ligne,
-                hauteur_ligne,
-            ),
-            1.5,
-            1.5,
-        )
-
-    # 2.5 -- Dessin des libellés ----------------------------------------------
-
-    def _dessiner_libelles(
-        self,
-        painter: QPainter,
-        rect_zone: QRectF,
-    ) -> None:
-        """Dessine les blocs de marbre associés aux différents pays."""
-
-        n = len(self.blocs_marbre)
-
-        if n == 0:
-            return
-
-        largeur_case = rect_zone.width() / n
-
-        marge_horizontale = largeur_case * 0.08
-        marge_verticale = rect_zone.height() * 0.05
-
-        decalage_vertical = 12
-
-        # Point de fuite commun à toute la scène
-        point_fuite_x = rect_zone.center().x()
-
-        for i, bloc in enumerate(self.blocs_marbre):
-
-            rect_bloc = QRectF(
-                rect_zone.left() + i * largeur_case + marge_horizontale,
-                rect_zone.top() + marge_verticale - decalage_vertical,
-                largeur_case - 2 * marge_horizontale,
-                rect_zone.height() - 2 * marge_verticale,
+        for cote in (-1, 1):
+            dessiner_laurier(
+                painter,
+                centre + QPointF(cote * taille * 0.45, 0),
+                centre + QPointF(cote * longueur * 0.55, taille * 0.30),
+                centre + QPointF(cote * longueur, -taille * 0.10),
+                taille * 0.50,
+                dore,
+                n_paires=6,
             )
 
+        r = taille * 0.22
+        painter.setPen(QPen(melanger(dore, "#4E3410", 0.5), 0.7))
+        painter.setBrush(melanger(dore, "#FFF3C4", 0.4))
+        painter.drawPolygon(
+            polygone(
+                (centre.x() - r, centre.y()),
+                (centre.x(), centre.y() - r),
+                (centre.x() + r, centre.y()),
+                (centre.x(), centre.y() + r),
+            )
+        )
+
+    # 2.5 -- Images conservées -------------------------------------------------
+
+    def _creer_image(self, ratio: float, dessin=None) -> QImage:
+        """Crée une image transparente de la taille du widget et y dessine."""
+
+        image = QImage(
+            math.ceil(self.width() * ratio),
+            math.ceil(self.height() * ratio),
+            QImage.Format.Format_ARGB32_Premultiplied,
+        )
+        image.fill(Qt.GlobalColor.transparent)
+
+        if dessin is not None:
+            image.setDevicePixelRatio(ratio)
+            painter = QPainter(image)
+            painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+            painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
+            dessin(painter)
+            painter.end()
+            # Les images sont ensuite superposées pixel à pixel
+            image.setDevicePixelRatio(1.0)
+
+        return image
+
+    def _voiler(self, image: QImage) -> None:
+        """Accorde la végétation, aux couleurs fixes, à la lumière du moment."""
+
+        voile = _QColor_avec_alpha(
+            self.theme.couleur("voile"), round(255 * self.theme.couleur("force_voile"))
+        )
+        painter = QPainter(image)
+        painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_SourceAtop)
+        painter.fillRect(image.rect(), voile)
+        painter.end()
+
+    def _rects_oliviers(self, rect_scene: QRectF) -> list[QRectF]:
+        """Place les deux oliviers de part et d'autre de l'escalier du temple."""
+
+        # Entre le bord de la scène et le temple
+        libre = rect_scene.width() * (1 - self.temple.proportion_largeur) / 2
+        largeur = min(libre * 0.98, rect_scene.height() * 0.235)
+        hauteur = largeur / Olivier.PROPORTION
+        sol = self.sol.rect_sol(rect_scene)
+        y_pied = sol.top() + sol.height() * self.PIED_OLIVIERS
+        ecart = rect_scene.width() / 2 - libre * 0.56
+
+        return [
+            QRectF(
+                rect_scene.center().x() + cote * ecart - largeur / 2,
+                y_pied - hauteur,
+                largeur,
+                hauteur,
+            )
+            for cote in (-1, 1)
+        ]
+
+    def _creer_decor(self, rect_scene: QRectF, ratio: float) -> QImage:
+        """Dessine tout ce qui se trouve entre le ciel et les blocs."""
+
+        fuite = self.sol.point_fuite(rect_scene)
+        rects_oliviers = self._rects_oliviers(rect_scene)
+
+        def dessiner_cypres(painter: QPainter) -> None:
+            painter.setClipRect(rect_scene)
+            self.cypres.dessiner(painter=painter, rect_scene=rect_scene)
+
+        def dessiner_oliviers(painter: QPainter) -> None:
+            painter.setClipRect(rect_scene)
+            for olivier, rect in zip(self.oliviers, rects_oliviers):
+                olivier.dessiner(painter=painter, rect=rect)
+
+        cypres = self._creer_image(ratio, dessiner_cypres)
+        oliviers = self._creer_image(ratio, dessiner_oliviers)
+
+        for vegetation in (cypres, oliviers):
+            self._voiler(vegetation)
+            vegetation.setDevicePixelRatio(ratio)
+
+        def dessiner(painter: QPainter) -> None:
+            self.montagnes.dessiner(
+                painter=painter,
+                rect_scene=rect_scene,
+                theme=self.theme,
+                proportion_sol=self.proportion_sol,
+            )
+            self.sol.dessiner(painter=painter, rect_scene=rect_scene, theme=self.theme)
+            painter.drawImage(QPointF(0, 0), cypres)
+            self.temple.dessiner(
+                painter=painter, rect_scene=rect_scene, theme=self.theme, fuite=fuite
+            )
+            for rect in rects_oliviers:
+                self.sol.dessiner_margelle(
+                    painter=painter,
+                    centre=QPointF(
+                        rect.center().x(), rect.bottom() - rect.height() * 0.012
+                    ),
+                    rayon=rect.width() * 0.44,
+                    theme=self.theme,
+                )
+            painter.drawImage(QPointF(0, 0), oliviers)
+
+        return self._creer_image(ratio, dessiner)
+
+    def _dessiner_premier_plan(self, painter: QPainter, rect_scene: QRectF) -> None:
+        """Dessine le titre, les blocs de marbre et les mâts."""
+
+        self._dessiner_titre(painter=painter, rect_scene=rect_scene)
+
+        fuite = self.sol.point_fuite(rect_scene)
+        emplacements = self._emplacements(rect_scene)
+
+        # Même taille de gravure partout, sans laisser un nom très long réduire
+        # tous les autres
+        tailles = [
+            bloc.taille_nom(rect_bloc)
+            for bloc, (rect_bloc, _) in zip(self.blocs_marbre, emplacements)
+        ]
+        taille_nom = max(min(tailles), 0.70 * max(tailles)) if tailles else None
+
+        for bloc, (rect_bloc, _) in zip(self.blocs_marbre, emplacements):
             bloc.dessiner(
                 painter=painter,
                 rect=rect_bloc,
-                point_fuite_x=point_fuite_x,
+                theme=self.theme,
+                fuite=fuite,
+                taille_nom=taille_nom,
             )
 
-    # 2.7 -- Dessin ------------------------------------------------------------
+        for drapeau, (_, rect_drapeau) in zip(self.drapeaux, emplacements):
+            drapeau.dessiner_mat(painter=painter, rect=rect_drapeau)
+
+    def _dessiner_masque(self, painter: QPainter, rect: QRectF) -> None:
+        """Dessine le masque des bords : coins arrondis et fondu progressif."""
+
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(QColor(255, 255, 255))
+        painter.drawRoundedRect(rect, self.RAYON_COINS, self.RAYON_COINS)
+
+        fondu = min(self.LARGEUR_FONDU, rect.width() / 2, rect.height() / 2)
+
+        if fondu <= 0:
+            return
+
+        # Chaque dégradé multiplie l'opacité du masque
+        painter.setCompositionMode(
+            QPainter.CompositionMode.CompositionMode_DestinationIn
+        )
+
+        for createur, part in (
+            (degrade_horizontal, fondu / rect.width()),
+            (degrade_vertical, fondu / rect.height()),
+        ):
+            etapes = ((0.0, 0), (0.25, 25), (0.60, 140), (1.0, 255))
+            painter.fillRect(
+                rect,
+                createur(
+                    rect,
+                    *((part * t, QColor(255, 255, 255, a)) for t, a in etapes),
+                    *((1 - part * t, QColor(255, 255, 255, a)) for t, a in etapes),
+                ),
+            )
+
+    def _actualiser_images(self, rect_scene: QRectF, ratio: float) -> None:
+        """Refait les images conservées qui ne sont plus à jour."""
+
+        clef_scene = (self.width(), self.height(), ratio, self.theme.signature())
+        clef = (clef_scene, self._version_donnees)
+
+        if clef == self._clef_images:
+            return
+
+        # Le décor ne dépend pas des pays affichés
+        if self._clef_images is None or self._clef_images[0] != clef_scene:
+            self._images = {
+                "ciel": self._creer_image(
+                    ratio, lambda p: self.ciel.dessiner(p, rect_scene, self.theme)
+                ),
+                "decor": self._creer_decor(rect_scene, ratio),
+                "masque": self._creer_image(
+                    ratio, lambda p: self._dessiner_masque(p, rect_scene)
+                ),
+                "scene": self._creer_image(ratio),
+            }
+
+        self._images["premier_plan"] = self._creer_image(
+            ratio, lambda p: self._dessiner_premier_plan(p, rect_scene)
+        )
+        self._clef_images = clef
+
+    # 2.6 -- Dessin ------------------------------------------------------------
 
     def paintEvent(self, event) -> None:
 
         rect_scene = self._rect_scene()
-        geometrie = self._geometrie_scene(rect_scene)
 
-        # Toute la scène est d'abord dessinée dans une image transparente
-        image = QImage(
-            self.size(),
-            QImage.Format.Format_ARGB32_Premultiplied,
-        )
+        if rect_scene.isEmpty():
+            return
 
-        image.fill(Qt.GlobalColor.transparent)
+        # Fenêtre en cours de redimensionnement : l'image précédente est étirée
+        if self._images and self._timer_taille.isActive():
+            painter = QPainter(self)
+            painter.drawImage(QRectF(self.rect()), self._images["scene"])
+            painter.end()
+            return
 
-        painter = QPainter(image)
+        ratio = self.devicePixelRatioF()
+        self._actualiser_images(rect_scene, ratio)
+
+        # La scène est assemblée en pixels de l'écran ; les éléments animés sont
+        # dessinés entre les images, dans les unités du widget
+        scene = self._images["scene"]
+        scene.setDevicePixelRatio(1.0)
+
+        painter = QPainter(scene)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
 
-        # Ciel
-        self.ciel.dessiner(
-            painter=painter,
-            rect=rect_scene,
-            theme=self.theme,
-        )
+        painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_Source)
+        painter.drawImage(0, 0, self._images["ciel"])
+        painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_SourceOver)
 
-        # Étoiles (la nuit seulement)
+        # Étoiles (la nuit seulement), étoile filante et nuages
+        painter.save()
+        painter.scale(ratio, ratio)
         self._etoiles.dessiner_etoiles(
             painter=painter,
             rect=rect_scene,
             side=min(self.width(), self.height()),
             opacite=self.theme.couleur("nuit"),
         )
-
-        # Étoile filante
         self._etoile_filante.dessiner(
             painter=painter,
             rect_scene=rect_scene,
             nuit=self.theme.couleur("nuit"),
         )
+        self.ciel.dessiner_nuages(painter, rect_scene, self.theme, ratio)
+        painter.restore()
 
-        # Montagnes
-        self.montagnes.dessiner(
-            painter=painter,
-            rect_scene=rect_scene,
-            theme=self.theme,
-            proportion_sol=0.40,
-        )
+        # Montagnes, sol, végétation et temple, puis ses flammes
+        painter.drawImage(0, 0, self._images["decor"])
+        painter.save()
+        painter.scale(ratio, ratio)
+        self.temple.dessiner_flammes(painter, rect_scene, self.theme)
+        painter.restore()
 
-        # Sol
-        self.sol.dessiner(
-            painter=painter,
-            rect_scene=rect_scene,
-            theme=self.theme,
-        )
-
-        # Cyprès
-        self.cypres.dessiner(
-            painter=painter,
-            rect_scene=rect_scene,
-        )
-
-        self.olivier.dessiner(
-            painter=painter,
-            rect=QRectF(
-                self.height() * 0.08,
-                self.height() * 1 / 2,
-                self.height() * 0.20,
-                self.height() * 0.25,
-            ),
-        )
-
-        # Temple
-        self.temple.dessiner(
-            painter=painter,
-            rect_scene=rect_scene,
-            theme=self.theme,
-        )
-
-        # Filtre blanc afin de mettre en valeur les drapeaux
-        painter.fillRect(
-            rect_scene,
-            QColor(255, 255, 255, 80),
-        )
-
-        # Titre
-        self._dessiner_titre(
-            painter=painter,
-            rect=geometrie["titre"],
-        )
-
-        # Blocs de marbre
-        self._dessiner_libelles(
-            painter=painter,
-            rect_zone=geometrie["libelles"],
-        )
-
-        # Drapeaux
-        rectangles = self._rectangles_drapeaux(geometrie["drapeaux"])
-
-        for drapeau, rect_drapeau in zip(
-            self.drapeaux,
-            rectangles,
+        # Titre, blocs et mâts, puis pavillons
+        painter.drawImage(0, 0, self._images["premier_plan"])
+        painter.save()
+        painter.scale(ratio, ratio)
+        for drapeau, (_, rect_drapeau) in zip(
+            self.drapeaux, self._emplacements(rect_scene)
         ):
+            drapeau.dessiner_pavillon(painter, rect_drapeau, ratio)
+        painter.restore()
 
-            drapeau.dessiner(
-                painter=painter,
-                rect=rect_drapeau,
-            )
-
-        painter.end()
-
-        # Coins arrondis + disparition progressive sur les 50 px extérieurs
-        self._appliquer_masque_bords(
-            image=image,
-            rect=rect_scene,
+        # Coins arrondis et bords fondus
+        painter.setCompositionMode(
+            QPainter.CompositionMode.CompositionMode_DestinationIn
         )
+        painter.drawImage(0, 0, self._images["masque"])
+        painter.end()
 
         # Dessin final sur le widget
+        scene.setDevicePixelRatio(ratio)
         painter = QPainter(self)
-
-        painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
-
-        painter.drawImage(
-            0,
-            0,
-            image,
-        )
-
-        painter.end()
-
-    # Gestion du bord
-    def _appliquer_masque_bords(
-        self,
-        image: QImage,
-        rect: QRectF,
-    ) -> None:
-        """
-        Rend l'image progressivement transparente près de ses bords
-        et arrondit ses quatre coins.
-        """
-
-        largeur_fondu = min(
-            self.LARGEUR_FONDU,
-            rect.width() / 2,
-            rect.height() / 2,
-        )
-
-        if largeur_fondu <= 0:
-            return
-
-        # Masque alpha
-        masque = QImage(
-            image.size(),
-            QImage.Format.Format_ARGB32_Premultiplied,
-        )
-        masque.fill(Qt.GlobalColor.transparent)
-
-        painter = QPainter(masque)
-        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        painter.setPen(Qt.PenStyle.NoPen)
-
-        # Forme générale avec coins arrondis
-        painter.setBrush(QColor(255, 255, 255))
-        painter.drawRoundedRect(
-            rect,
-            self.RAYON_COINS,
-            self.RAYON_COINS,
-        )
-
-        # Les gradients suivants multiplient progressivement l'alpha du masque
-        painter.setCompositionMode(
-            QPainter.CompositionMode.CompositionMode_DestinationIn
-        )
-
-        def appliquer_gradient(gradient: QLinearGradient) -> None:
-
-            gradient.setColorAt(
-                0.0,
-                QColor(255, 255, 255, 0),
-            )
-            gradient.setColorAt(
-                0.25,
-                QColor(255, 255, 255, 25),
-            )
-            gradient.setColorAt(
-                0.60,
-                QColor(255, 255, 255, 140),
-            )
-            gradient.setColorAt(
-                1.0,
-                QColor(255, 255, 255, 255),
-            )
-
-            painter.setBrush(QBrush(gradient))
-            painter.drawRect(rect)
-
-        # Gauche
-        appliquer_gradient(
-            QLinearGradient(
-                rect.left(),
-                rect.center().y(),
-                rect.left() + largeur_fondu,
-                rect.center().y(),
-            )
-        )
-
-        # Droite
-        appliquer_gradient(
-            QLinearGradient(
-                rect.right(),
-                rect.center().y(),
-                rect.right() - largeur_fondu,
-                rect.center().y(),
-            )
-        )
-
-        # Haut
-        appliquer_gradient(
-            QLinearGradient(
-                rect.center().x(),
-                rect.top(),
-                rect.center().x(),
-                rect.top() + largeur_fondu,
-            )
-        )
-
-        # Bas
-        appliquer_gradient(
-            QLinearGradient(
-                rect.center().x(),
-                rect.bottom(),
-                rect.center().x(),
-                rect.bottom() - largeur_fondu,
-            )
-        )
-
-        painter.end()
-
-        # Application du masque sur l'image terminée
-        painter = QPainter(image)
-
-        painter.setCompositionMode(
-            QPainter.CompositionMode.CompositionMode_DestinationIn
-        )
-
-        painter.drawImage(
-            0,
-            0,
-            masque,
-        )
-
+        painter.drawImage(QPointF(0, 0), scene)
         painter.end()
 
 

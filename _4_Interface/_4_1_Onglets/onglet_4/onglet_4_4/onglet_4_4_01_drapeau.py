@@ -9,40 +9,43 @@
 
 
 from __future__ import annotations
+
 import math
 
-from PyQt6.QtCore import Qt, QRectF
-from PyQt6.QtGui import (
-    QColor,
-    QLinearGradient,
-    QPainter,
-    QPainterPath,
-    QPixmap,
+import numpy as np
+from PyQt6.QtCore import QPointF, QRectF, Qt
+from PyQt6.QtGui import QColor, QImage, QPainter, QPen
+
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_4.onglet_4_4_10_outils import (
+    degrade_horizontal,
+    degrade_vertical,
+    polygone,
 )
+
 
 # 1 -- Classe de création d'un drapeau -----------------------------------------
 
 
 class Drapeau:
     """
-    Représente un drapeau complet :
-        - mât ;
-        - pommeau ;
-        - socle ;
-        - pavillon ;
-        - animation de hissage ;
-        - ondulation du tissu.
+    Représente un drapeau complet : mât de bronze, drisse et pavillon animé.
 
-    La classe ne possède pas sa propre surface graphique. Elle est dessinée
-    directement dans le QPainter du widget hôte via `dessiner()`.
+    La classe ne possède pas sa propre surface graphique. Le mât, fixe, et le
+    pavillon, animé, se dessinent séparément dans le QPainter du widget hôte :
+    le premier peut ainsi être conservé avec le reste du décor.
     """
 
     # Réglages de l'ondulation
-    N_BANDES = 100
-    AMPLITUDE_RATIO = 0.07
-    N_ONDES = 1.6
-    VITESSE_ONDULATION = 2.0
-    VITESSE_PHASE = 2.65
+    AMPLITUDE = 0.060  # en part de la hauteur du pavillon
+    N_ONDES = 1.45
+    VITESSE = 5.0  # en radians par seconde
+
+    # Hauteur maximale du pavillon, en part de la largeur disponible
+    HAUTEUR_MAX = 0.64
+
+    # Les fichiers font 2 560 pixels de large, soit 17 Mo une fois ouverts :
+    # l'image est réduite dès le chargement
+    LARGEUR_IMAGE_MAX = 800
 
     def __init__(
         self,
@@ -51,35 +54,37 @@ class Drapeau:
         ratio: float,
     ) -> None:
 
-        # Données
+        # Hauteur du hissage : 1 en haut du mât
         self.ratio = max(0.0, min(1.0, ratio))
-        self.couleur_repli = QColor(couleur_repli)
 
-        # Image
-        self.pixmap = None
-        self._pixmap_haute_res = None
+        # Image du pavillon, ou simple étoffe de couleur
+        self.image = QImage(chemin_image) if chemin_image else QImage()
 
-        if chemin_image:
-            pixmap = QPixmap(chemin_image)
+        if self.image.isNull():
+            self.image = QImage(30, 20, QImage.Format.Format_ARGB32_Premultiplied)
+            self.image.fill(QColor(couleur_repli))
 
-            if not pixmap.isNull():
-                self.pixmap = pixmap
+        self._proportion = self.image.width() / self.image.height()
 
-        # Etat de l'animation
+        if self.image.width() > self.LARGEUR_IMAGE_MAX:
+            self.image = self.image.scaledToWidth(
+                self.LARGEUR_IMAGE_MAX, Qt.TransformationMode.SmoothTransformation
+            )
+
+        # Pixels du pavillon à la taille affichée
+        self._taille_tissu = None
+        self._tissu = None
+        self._tampon = None
+
+        # État de l'animation
         self._progression_hissage = 0.0
         self._phase = 0.0
-
-        # Paramètres de l'animation
         self._delai_ms = 0
         self._duree_ms = 900
 
     # 1.1 -- Gestion de l'animation --------------------------------------------
 
-    def demarrer_animation(
-        self,
-        delai_ms: int = 0,
-        duree_ms: int = 900,
-    ) -> None:
+    def demarrer_animation(self, delai_ms: int = 0, duree_ms: int = 900) -> None:
         """Réinitialise les paramètres de l'animation de hissage."""
 
         self._progression_hissage = 0.0
@@ -88,11 +93,7 @@ class Drapeau:
         self._delai_ms = max(0, int(delai_ms))
         self._duree_ms = max(1, int(duree_ms))
 
-    def animer(
-        self,
-        temps_ecoule_ms: float,
-        delta_s: float,
-    ) -> None:
+    def animer(self, temps_ecoule_ms: float, delta_s: float) -> None:
         """
         Met à jour l'état du drapeau.
 
@@ -103,337 +104,277 @@ class Drapeau:
         if temps_ecoule_ms < self._delai_ms:
             return
 
-        # Animation du hissage
-        temps_hissage = temps_ecoule_ms - self._delai_ms
-        progression = min(1.0, temps_hissage / self._duree_ms)
-
-        # Equivalent approximatif d'un OutCubic
+        # Hissage, de plus en plus lent en approchant du but
+        progression = min(1.0, (temps_ecoule_ms - self._delai_ms) / self._duree_ms)
         self._progression_hissage = 1.0 - (1.0 - progression) ** 3
 
         # Ondulation du tissu
-        self._phase += self.VITESSE_PHASE * delta_s
+        self._phase += self.VITESSE * delta_s
 
-    # 1.2 -- Géométrie ---------------------------------------------------------
+    # 1.2 -- Mât ---------------------------------------------------------------
 
-    def _geometrie(self, rect: QRectF) -> dict:
-        """Calcule les différents éléments géométriques du drapeau."""
+    @staticmethod
+    def _largeur_mat(rect: QRectF) -> float:
+        """Épaisseur du mât à sa base."""
 
-        largeur = rect.width()
-        hauteur = rect.height()
+        return max(3.2, min(rect.width() * 0.046, rect.height() * 0.030))
 
-        pole_x = rect.left() + largeur * 0.17
-        pole_top = rect.top() + hauteur * 0.04
-        pole_bottom = rect.bottom() - hauteur * 0.02
+    def dessiner_mat(self, painter: QPainter, rect: QRectF) -> None:
+        """
+        Dessine le mât, sa douille, son pommeau et sa drisse.
 
-        marge_droite = largeur * 0.12
-        flag_w = largeur - (pole_x - rect.left()) - marge_droite
-        flag_h = flag_w * 0.62
+        rect : le mât occupe le bord gauche, du pied au sommet du pommeau, et
+        le pavillon se déploie jusqu'au bord droit.
+        """
 
-        plage_max = max(
-            (pole_bottom - pole_top) - flag_h,
-            1.0,
-        )
+        x, y_bas = rect.left(), rect.bottom()
+        largeur = self._largeur_mat(rect)
+        rayon = largeur * 0.95
+        y_haut = rect.top() + rayon * 3.0
 
-        hauteur_actuelle = self._progression_hissage * self.ratio * plage_max
+        painter.save()
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
 
-        flag_bottom_y = pole_bottom - hauteur_actuelle
-        flag_top_y = flag_bottom_y - flag_h
-
-        return {
-            "pole_x": pole_x,
-            "pole_top": pole_top,
-            "pole_bottom": pole_bottom,
-            "flag_w": flag_w,
-            "flag_h": flag_h,
-            "flag_top_y": flag_top_y,
-            "flag_bottom_y": flag_bottom_y,
-            "hauteur_actuelle": hauteur_actuelle,
-        }
-
-    # 1.3 -- Dessin du pavillon ------------------------------------------------
-
-    def _dessiner_drapeau_ondule(
-        self,
-        painter: QPainter,
-        rect_drapeau: QRectF,
-    ) -> None:
-        """Dessine le pavillon sous forme de bandes verticales ondulées."""
-
-        x0 = rect_drapeau.left()
-        y0 = rect_drapeau.top()
-        w = rect_drapeau.width()
-        h = rect_drapeau.height()
-
-        n_bandes = self.N_BANDES
-        largeur_bande = w / n_bandes
-        amplitude_max = h * self.AMPLITUDE_RATIO
-
-        # Pavillon à partir d'une image
-        if self.pixmap is not None:
-
-            largeur_cible = max(int(w * 2), 1)
-            hauteur_cible = max(int(h * 2), 1)
-
-            if (
-                self._pixmap_haute_res is None
-                or self._pixmap_haute_res.width() != largeur_cible
-                or self._pixmap_haute_res.height() != hauteur_cible
-            ):
-                self._pixmap_haute_res = self.pixmap.scaled(
-                    largeur_cible,
-                    hauteur_cible,
-                    Qt.AspectRatioMode.IgnoreAspectRatio,
-                    Qt.TransformationMode.SmoothTransformation,
-                )
-
-            pixmap = self._pixmap_haute_res
-            source_w = pixmap.width() / n_bandes
-
-            for i in range(n_bandes):
-
-                t = i / (n_bandes - 1)
-
-                amplitude = amplitude_max * t
-
-                decalage = amplitude * math.sin(
-                    t * 2 * math.pi * self.N_ONDES
-                    - self._phase * self.VITESSE_ONDULATION
-                )
-
-                destination = QRectF(
-                    x0 + i * largeur_bande,
-                    y0 + decalage,
-                    largeur_bande + 0.6,
-                    h,
-                )
-
-                source = QRectF(
-                    i * source_w,
-                    0,
-                    source_w,
-                    pixmap.height(),
-                )
-
-                painter.drawPixmap(
-                    destination,
-                    pixmap,
-                    source,
-                )
-
-        # Pavillon de couleur si aucune image n'est disponible
-        else:
-
-            painter.setPen(Qt.PenStyle.NoPen)
-            painter.setBrush(self.couleur_repli)
-
-            chemin = QPainterPath()
-
-            points_haut = []
-            points_bas = []
-
-            n_points = 24
-
-            for i in range(n_points + 1):
-
-                t = i / n_points
-
-                amplitude = amplitude_max * t
-
-                decalage = amplitude * math.sin(
-                    t * 2 * math.pi * self.N_ONDES
-                    - self._phase * self.VITESSE_ONDULATION
-                )
-
-                x = x0 + t * w
-
-                points_haut.append((x, y0 + decalage))
-
-                points_bas.append((x, y0 + h + decalage))
-
-            chemin.moveTo(*points_haut[0])
-
-            for point in points_haut[1:]:
-                chemin.lineTo(*point)
-
-            for point in reversed(points_bas):
-                chemin.lineTo(*point)
-
-            chemin.closeSubpath()
-
-            painter.drawPath(chemin)
-
-    # 1.4 -- Dessin complet ----------------------------------------------------
-
-    def dessiner(
-        self,
-        painter: QPainter,
-        rect: QRectF,
-    ) -> None:
-        """Dessine le mât et son pavillon dans le rectangle fourni."""
-
-        geo = self._geometrie(rect)
-
-        pole_x = geo["pole_x"]
-        pole_top = geo["pole_top"]
-        pole_bottom = geo["pole_bottom"]
-
-        flag_w = geo["flag_w"]
-        flag_h = geo["flag_h"]
-
-        flag_top_y = geo["flag_top_y"]
-        flag_bottom_y = geo["flag_bottom_y"]
-
-        hauteur_actuelle = geo["hauteur_actuelle"]
-
-        # Mât ------------------------------------------------------------------
-
-        largeur_mat = max(3.0, rect.width() * 0.045)
-
-        gradient_mat = QLinearGradient(
-            pole_x - largeur_mat / 2,
-            0,
-            pole_x + largeur_mat / 2,
-            0,
-        )
-
-        gradient_mat.setColorAt(
-            0.0,
-            QColor("#D5D5D5"),
-        )
-
-        gradient_mat.setColorAt(
-            0.5,
-            QColor("#EEEEEE"),
-        )
-
-        gradient_mat.setColorAt(
-            1.0,
-            QColor("#8E8E8E"),
-        )
-
+        # Ombre du pied sur le marbre
         painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(gradient_mat)
-
-        painter.drawRoundedRect(
-            QRectF(
-                pole_x - largeur_mat / 2,
-                pole_top,
-                largeur_mat,
-                pole_bottom - pole_top,
-            ),
-            largeur_mat / 2,
-            largeur_mat / 2,
+        painter.setBrush(QColor(30, 25, 30, 70))
+        painter.drawEllipse(
+            QPointF(x + largeur * 0.8, y_bas), largeur * 2.6, largeur * 0.75
         )
 
-        # Pommeau --------------------------------------------------------------
+        def bronze(demi_largeur: float):
+            return degrade_horizontal(
+                QRectF(x - demi_largeur, 0, 2 * demi_largeur, 1),
+                (0.0, "#5E3F1C"),
+                (0.28, "#C99A54"),
+                (0.42, "#F7DFA8"),
+                (0.62, "#A9783A"),
+                (1.0, "#4A2F15"),
+            )
 
-        rayon_pommeau = max(4.0, rect.width() * 0.04)
+        contour = QPen(QColor(52, 32, 14, 190), 0.6)
 
-        painter.setBrush(QColor("#D8B24A"))
-
-        painter.drawEllipse(
-            QRectF(
-                pole_x - rayon_pommeau,
-                pole_top - rayon_pommeau * 1.6,
-                rayon_pommeau * 2,
-                rayon_pommeau * 2,
+        # Mât légèrement effilé
+        painter.setPen(contour)
+        painter.setBrush(bronze(largeur / 2))
+        painter.drawPolygon(
+            polygone(
+                (x - largeur * 0.36, y_haut),
+                (x + largeur * 0.36, y_haut),
+                (x + largeur * 0.50, y_bas),
+                (x - largeur * 0.50, y_bas),
             )
         )
 
-        # Socle ----------------------------------------------------------------
+        # Douille à trois anneaux
+        for demi, y, hauteur in (
+            (1.75, 0.55, 0.95),
+            (1.25, -0.35, 0.90),
+            (0.90, -2.10, 1.80),
+        ):
+            painter.setBrush(bronze(largeur * demi))
+            painter.drawRoundedRect(
+                QRectF(
+                    x - largeur * demi,
+                    y_bas + largeur * (y - 0.45),
+                    2 * largeur * demi,
+                    largeur * hauteur,
+                ),
+                largeur * 0.28,
+                largeur * 0.28,
+            )
 
-        largeur_socle = max(
-            20.0,
-            rect.width() * 0.22,
+        # Drisse, tendue entre la poulie et le taquet
+        x_drisse = x + largeur * 0.95
+        painter.setPen(QPen(QColor(92, 74, 54, 170), 0.8))
+        painter.drawLine(
+            QPointF(x + largeur * 0.4, y_haut + largeur * 0.5),
+            QPointF(x_drisse, y_haut + largeur * 1.6),
+        )
+        painter.drawLine(
+            QPointF(x_drisse, y_haut + largeur * 1.6),
+            QPointF(x_drisse, y_bas - largeur * 5.0),
+        )
+        painter.drawLine(
+            QPointF(x_drisse, y_bas - largeur * 5.0),
+            QPointF(x + largeur * 0.4, y_bas - largeur * 4.0),
         )
 
-        hauteur_socle = max(
-            5.0,
-            rect.height() * 0.025,
-        )
-
-        gradient_socle = QLinearGradient(
-            0,
-            pole_bottom,
-            0,
-            pole_bottom + hauteur_socle,
-        )
-
-        gradient_socle.setColorAt(
-            0.0,
-            QColor("#CBCBCB"),
-        )
-
-        gradient_socle.setColorAt(
-            1.0,
-            QColor("#929292"),
-        )
-
-        painter.setBrush(gradient_socle)
-
+        # Pommeau doré, sur sa collerette
+        painter.setPen(contour)
+        painter.setBrush(bronze(largeur * 0.8))
         painter.drawRoundedRect(
-            QRectF(
-                pole_x - largeur_socle / 2,
-                pole_bottom - hauteur_socle / 2,
-                largeur_socle,
-                hauteur_socle,
-            ),
-            hauteur_socle * 0.4,
-            hauteur_socle * 0.4,
+            QRectF(x - largeur * 0.8, y_haut - rayon * 0.3, largeur * 1.6, rayon * 0.6),
+            rayon * 0.2,
+            rayon * 0.2,
         )
-
-        # Pavillon -------------------------------------------------------------
-
-        if hauteur_actuelle <= 1:
-            return
-
-        rect_drapeau = QRectF(
-            pole_x,
-            flag_top_y,
-            flag_w,
-            flag_h,
+        boule = QRectF(x - rayon * 1.25, y_haut - rayon * 2.7, rayon * 2.5, rayon * 2.5)
+        painter.setBrush(
+            degrade_vertical(
+                boule, (0.0, "#FCE9A9"), (0.42, "#DDAE48"), (1.0, "#8A5E1C")
+            )
         )
-
-        # Petites attaches au mât
-        painter.setPen(QColor("#8E8E8E"))
-
-        painter.drawLine(
-            int(pole_x - 1),
-            int(flag_top_y + 3),
-            int(pole_x + 3),
-            int(flag_top_y + 3),
-        )
-
-        painter.drawLine(
-            int(pole_x - 1),
-            int(flag_bottom_y - 3),
-            int(pole_x + 3),
-            int(flag_bottom_y - 3),
-        )
-
-        # Zone de clip élargie pour l'ondulation
-        amplitude_max = flag_h * self.AMPLITUDE_RATIO
-
-        zone_clip = QRectF(
-            rect_drapeau.left() - 1,
-            rect_drapeau.top() - amplitude_max - 1,
-            rect_drapeau.width() + 2,
-            rect_drapeau.height() + 2 * amplitude_max + 2,
-        )
-
-        chemin_clip = QPainterPath()
-        chemin_clip.addRoundedRect(
-            zone_clip,
-            2,
-            2,
-        )
-
-        painter.save()
-        painter.setClipPath(chemin_clip)
-
-        self._dessiner_drapeau_ondule(
-            painter=painter,
-            rect_drapeau=rect_drapeau,
+        painter.drawEllipse(boule)
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(QColor(255, 252, 230, 210))
+        painter.drawEllipse(
+            boule.center() - QPointF(rayon * 0.42, rayon * 0.45),
+            rayon * 0.34,
+            rayon * 0.26,
         )
 
         painter.restore()
+
+    # 1.3 -- Pavillon ----------------------------------------------------------
+
+    def _preparer_tissu(self, largeur: int, hauteur: int, marge: int) -> None:
+        """
+        Met le pavillon à la taille affichée, sous forme de tableau de pixels.
+
+        Les lignes vides ajoutées en haut et en bas laissent la place à
+        l'ondulation et adoucissent les bords.
+        """
+
+        image = self.image.scaled(
+            largeur,
+            hauteur,
+            Qt.AspectRatioMode.IgnoreAspectRatio,
+            Qt.TransformationMode.SmoothTransformation,
+        ).convertToFormat(QImage.Format.Format_ARGB32_Premultiplied)
+
+        # À quatre octets par pixel, les lignes d'une QImage se suivent sans vide
+        pixels = np.frombuffer(
+            image.constBits().asstring(image.sizeInBytes()), dtype=np.uint8
+        ).reshape(hauteur, largeur, 4)
+
+        # Le double de la marge : l'onde peut puiser une amplitude plus loin
+        tissu = np.zeros((hauteur + 4 * marge, largeur, 4), dtype=np.uint8)
+        tissu[2 * marge : 2 * marge + hauteur] = pixels
+
+        # Ourlet : un liseré sombre détache les drapeaux clairs du décor
+        for bord in (
+            tissu[2 * marge],
+            tissu[2 * marge + hauteur - 1],
+            tissu[2 * marge : 2 * marge + hauteur, -1],
+        ):
+            bord[:, :3] = bord[:, :3] * 0.72
+
+        t = np.arange(largeur, dtype=np.float32) / largeur
+
+        self._taille_tissu = (largeur, hauteur)
+        self._tissu = tissu.reshape(-1, 4).view(np.uint32).ravel()
+        self._t = t
+        self._amplitude = self.AMPLITUDE * hauteur * t**0.75
+
+        # Pour chaque pixel affiché, rang du pixel d'étoffe quand rien ne bouge
+        self._rangs = np.arange(
+            marge * largeur, (hauteur + 3 * marge) * largeur, dtype=np.intp
+        ).reshape(-1, largeur)
+
+        # Plis en biais, comme sur une étoffe tenue par un seul côté
+        biais = 0.75 * np.arange(hauteur + 2 * marge, dtype=np.float32) / hauteur
+        self._cos_biais, self._sin_biais = np.cos(biais), np.sin(biais)
+
+    def _onduler(self) -> QImage:
+        """
+        Déforme le pavillon selon l'onde du moment et ombre ses plis.
+
+        Le calcul est fait en nombres entiers (256 vaut 1), bien plus rapides :
+        il est répété pour chaque drapeau à chaque image.
+        """
+
+        largeur = self._taille_tissu[0]
+        angle = 2 * math.pi * self.N_ONDES * self._t - self._phase
+        decalage = self._amplitude * np.sin(angle)
+
+        # Chaque colonne glisse d'un nombre décimal de pixels : mélange des deux
+        # pixels voisins
+        entier = np.floor(decalage).astype(np.intp)
+        reste = ((decalage - entier) * 256).astype(np.uint16)[None, :, None]
+        rangs = self._rangs - entier * largeur
+
+        def puiser(rangs: np.ndarray) -> np.ndarray:
+            pixels = self._tissu.take(rangs)
+            return pixels.view(np.uint8).reshape(*rangs.shape, 4).astype(np.uint16)
+
+        pixels = puiser(rangs) * (256 - reste)
+        pixels += puiser(rangs - largeur) * reste
+        pixels >>= 8
+
+        # Lumière venant de la gauche : un versant du pli clair, l'autre sombre
+        force = 0.35 + 0.65 * self._t
+        relief = np.outer(self._cos_biais, np.cos(angle) * force)
+        relief -= np.outer(self._sin_biais, np.sin(angle) * force)
+        eclat = (np.maximum(-relief, 0) * 44).astype(np.uint16)
+        ombre = (np.maximum(relief, 0) * 51).astype(np.uint16)
+
+        opacite = pixels[..., 3].copy()
+        pixels *= (256 - eclat - ombre)[..., None]
+        pixels += (opacite * eclat)[..., None]
+        pixels >>= 8
+        pixels[..., 3] = opacite
+
+        # Le tableau doit rester en vie tant que l'image l'utilise
+        self._tampon = pixels.astype(np.uint8)
+
+        return QImage(
+            self._tampon.data,
+            largeur,
+            self._tampon.shape[0],
+            largeur * 4,
+            QImage.Format.Format_ARGB32_Premultiplied,
+        )
+
+    def dessiner_pavillon(
+        self, painter: QPainter, rect: QRectF, ratio: float = 1.0
+    ) -> None:
+        """
+        Dessine le pavillon à sa hauteur du moment.
+
+        rect : même rectangle que pour le mât.
+        ratio : nombre de pixels de l'écran par unité de dessin.
+        """
+
+        if self._progression_hissage <= 0.01:
+            return
+
+        largeur_mat = self._largeur_mat(rect)
+        x = rect.left() + largeur_mat * 0.5
+        largeur_libre = rect.right() - x
+        hauteur_max = largeur_libre * self.HAUTEUR_MAX
+
+        # Le format officiel de chaque drapeau est respecté
+        largeur = min(largeur_libre, hauteur_max * self._proportion)
+        hauteur = largeur / self._proportion
+
+        # Les sommets sont alignés entre drapeaux de même valeur
+        y_max = rect.top() + largeur_mat * 4.2
+        y_min = rect.bottom() - largeur_mat * 3.2 - hauteur_max
+        y = y_min + (y_max - y_min) * self.ratio * self._progression_hissage
+
+        # -- Mise à la taille, seulement si elle a changé -----------------------
+
+        l_px, h_px = max(2, round(largeur * ratio)), max(2, round(hauteur * ratio))
+        marge = math.ceil(self.AMPLITUDE * h_px) + 2
+
+        if self._taille_tissu != (l_px, h_px):
+            self._preparer_tissu(l_px, h_px, marge)
+
+        image = self._onduler()
+        image.setDevicePixelRatio(ratio)
+
+        # Position arrondie au pixel de l'écran, pour une image nette
+        x = round(x * ratio) / ratio
+        y = round(y * ratio) / ratio
+
+        painter.drawImage(QPointF(x, y - marge / ratio), image)
+
+        # Anneaux de bronze qui tiennent le pavillon à la drisse
+        painter.setPen(QPen(QColor("#4A2F15"), 0.6))
+        painter.setBrush(QColor("#E3BC6C"))
+        for y_anneau in (y + hauteur * 0.07, y + hauteur * 0.93):
+            painter.drawEllipse(
+                QPointF(x + largeur_mat * 0.15, y_anneau),
+                largeur_mat * 0.42,
+                largeur_mat * 0.34,
+            )

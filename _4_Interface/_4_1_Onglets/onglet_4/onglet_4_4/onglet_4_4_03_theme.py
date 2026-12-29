@@ -13,6 +13,7 @@ from PyQt6.QtGui import QColor
 from _0_Utilitaires._0_2_fonctions_graphiques import interpoler_couleurs
 from _0_Utilitaires._0_15_dates import phase_journee, _poids_moments
 
+
 # 1 -- Classe du thème ---------------------------------------------------------
 
 
@@ -40,6 +41,14 @@ class ThemeLeveeDrapeaux:
                 "pierre_claire": "#85878B",
                 "pierre_foncee": "#55585E",
                 "titre_couleur": "#E4E8EF",
+                "astre": "#F6F2DF",
+                "nuage": "#4A5B84",
+                "nuage_ombre": "#26325A",
+                "herbe": "#35483F",
+                "bleu": "#34466C",
+                "rouge": "#6B3D3B",
+                "dore": "#C79E4E",
+                "voile": "#0B1330",
             },
             "aube": {
                 "ciel_haut": "#718AB5",
@@ -50,6 +59,14 @@ class ThemeLeveeDrapeaux:
                 "pierre_claire": "#C1B4A8",
                 "pierre_foncee": "#8C8179",
                 "titre_couleur": "#4F4650",
+                "astre": "#FFE9BF",
+                "nuage": "#FBE3D2",
+                "nuage_ombre": "#C99FA6",
+                "herbe": "#8C8F6A",
+                "bleu": "#5C7292",
+                "rouge": "#A8604E",
+                "dore": "#D3A34C",
+                "voile": "#B5776F",
             },
             "jour": {
                 "ciel_haut": "#78BCE5",
@@ -60,6 +77,14 @@ class ThemeLeveeDrapeaux:
                 "pierre_claire": "#D6D2C9",
                 "pierre_foncee": "#A29D94",
                 "titre_couleur": "#405563",
+                "astre": "#FFF6D2",
+                "nuage": "#FFFFFF",
+                "nuage_ombre": "#C6DAE6",
+                "herbe": "#93A468",
+                "bleu": "#4E7499",
+                "rouge": "#B0614A",
+                "dore": "#D6A840",
+                "voile": "#FFFFFF",
             },
             "crepuscule": {
                 "ciel_haut": "#515B88",
@@ -70,7 +95,23 @@ class ThemeLeveeDrapeaux:
                 "pierre_claire": "#B69E94",
                 "pierre_foncee": "#7F6D69",
                 "titre_couleur": "#F0E1D8",
+                "astre": "#FFD7A0",
+                "nuage": "#F3B49B",
+                "nuage_ombre": "#8E6482",
+                "herbe": "#6F6B58",
+                "bleu": "#4B557F",
+                "rouge": "#94493F",
+                "dore": "#CC9444",
+                "voile": "#43294F",
             },
+        }
+
+        # Force du voile posé sur la végétation, dont les couleurs sont fixes
+        self._FORCE_VOILE = {
+            "nuit": 0.50,
+            "aube": 0.16,
+            "jour": 0.0,
+            "crepuscule": 0.32,
         }
 
         self._TEINTES = {}
@@ -96,7 +137,19 @@ class ThemeLeveeDrapeaux:
 
         self._TEINTES |= poids
 
+        self._TEINTES["force_voile"] = sum(
+            self._FORCE_VOILE[moment] * part for moment, part in poids.items()
+        )
+
     def couleur(self, cle: str) -> QColor:
         """Renvoie une couleur du thème."""
 
         return self._TEINTES[cle]
+
+    def signature(self) -> tuple:
+        """Résume les couleurs actuelles, pour savoir si le décor a changé."""
+
+        return tuple(
+            teinte.rgba() if isinstance(teinte, QColor) else round(teinte, 2)
+            for teinte in self._TEINTES.values()
+        )

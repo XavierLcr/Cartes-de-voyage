@@ -13,7 +13,6 @@ import random
 
 from PyQt6.QtCore import QPointF, QRectF, Qt
 from PyQt6.QtGui import (
-    QBrush,
     QColor,
     QLinearGradient,
     QPainter,
@@ -22,7 +21,11 @@ from PyQt6.QtGui import (
     QRadialGradient,
 )
 
+
 # 1 -- Fonctions de dessin d'un cyprès -----------------------------------------
+
+
+## 1.1 -- Couleurs et silhouette -----------------------------------------------
 
 
 def _melanger(
@@ -30,6 +33,7 @@ def _melanger(
     couleur_2: QColor,
     poids: float,
 ) -> QColor:
+    """Mélange deux couleurs : 0 renvoie la première, 1 la seconde."""
 
     poids = max(0.0, min(1.0, poids))
 
@@ -37,281 +41,58 @@ def _melanger(
         round(couleur_1.red() * (1 - poids) + couleur_2.red() * poids),
         round(couleur_1.green() * (1 - poids) + couleur_2.green() * poids),
         round(couleur_1.blue() * (1 - poids) + couleur_2.blue() * poids),
-        round(couleur_1.alpha() * (1 - poids) + couleur_2.alpha() * poids),
     )
 
 
-def _dessiner_tronc(
-    painter: QPainter,
-    rect: QRectF,
-    couleur_tronc: QColor,
-) -> None:
+def _profil(t: float) -> float:
     """
-    Dessine un tronc fin et légèrement irrégulier.
+    Demi-largeur du feuillage, entre 0 et 1, à la hauteur t.
 
-    Le pied est très légèrement évasé et le haut du tronc
-    disparaît progressivement dans le feuillage.
+    t = 0 au sommet et 1 à la base : pointe fine, ventre aux deux tiers, puis
+    resserrement au-dessus du tronc.
     """
 
-    centre_x = rect.center().x()
-
-    largeur_base = rect.width() * 0.085
-    largeur_haut = rect.width() * 0.040
-
-    hauteur = rect.height() * 0.32
-
-    y_bas = rect.bottom() - rect.height() * 0.015
-    y_haut = y_bas - hauteur
-
-    # -- Forme générale du tronc ------------------------------------------------
-
-    path = QPainterPath()
-
-    path.moveTo(
-        centre_x - largeur_base * 0.65,
-        y_bas,
-    )
-
-    path.cubicTo(
-        centre_x - largeur_base * 0.60,
-        y_bas - hauteur * 0.08,
-        centre_x - largeur_haut * 0.60,
-        y_haut + hauteur * 0.28,
-        centre_x - largeur_haut / 2,
-        y_haut,
-    )
-
-    path.lineTo(
-        centre_x + largeur_haut / 2,
-        y_haut,
-    )
-
-    path.cubicTo(
-        centre_x + largeur_haut * 0.55,
-        y_haut + hauteur * 0.28,
-        centre_x + largeur_base * 0.55,
-        y_bas - hauteur * 0.08,
-        centre_x + largeur_base * 0.65,
-        y_bas,
-    )
-
-    path.quadTo(
-        centre_x,
-        y_bas + rect.height() * 0.008,
-        centre_x - largeur_base * 0.65,
-        y_bas,
-    )
-
-    path.closeSubpath()
-
-    # -- Dégradé du bois --------------------------------------------------------
-
-    sombre = _melanger(
-        couleur_tronc,
-        QColor("#2C211A"),
-        0.38,
-    )
-
-    clair = _melanger(
-        couleur_tronc,
-        QColor("#D1A875"),
-        0.18,
-    )
-
-    gradient = QLinearGradient(
-        centre_x - largeur_base,
-        0,
-        centre_x + largeur_base,
-        0,
-    )
-
-    gradient.setColorAt(0.0, sombre)
-    gradient.setColorAt(0.30, couleur_tronc)
-    gradient.setColorAt(0.58, clair)
-    gradient.setColorAt(1.0, sombre)
-
-    painter.setPen(Qt.PenStyle.NoPen)
-    painter.setBrush(QBrush(gradient))
-
-    painter.drawPath(path)
-
-    # -- Lignes d'écorce --------------------------------------------------------
-
-    couleur_ecorce = QColor(sombre)
-    couleur_ecorce.setAlpha(65)
-
-    pen = QPen(couleur_ecorce)
-    pen.setWidthF(max(0.5, rect.width() * 0.006))
-    pen.setCapStyle(Qt.PenCapStyle.RoundCap)
-
-    painter.setPen(pen)
-
-    painter.drawLine(
-        QPointF(
-            centre_x - largeur_base * 0.18,
-            y_bas - hauteur * 0.05,
-        ),
-        QPointF(
-            centre_x - largeur_haut * 0.10,
-            y_haut + hauteur * 0.38,
-        ),
-    )
-
-    painter.drawLine(
-        QPointF(
-            centre_x + largeur_base * 0.22,
-            y_bas - hauteur * 0.14,
-        ),
-        QPointF(
-            centre_x + largeur_haut * 0.12,
-            y_haut + hauteur * 0.50,
-        ),
-    )
+    return math.sin(math.pi * (0.004 + 0.80 * t**0.88)) ** 0.95
 
 
-def _creer_silhouette(
-    rect: QRectF,
-    rng: random.Random,
-) -> QPainterPath:
-
-    centre_x = rect.center().x()
-
-    haut = rect.top() + rect.height() * 0.025
-    bas = rect.bottom() - rect.height() * 0.10
-
-    hauteur = bas - haut
-    largeur_max = rect.width() * 0.72
-
-    n_points = 15
-
-    gauche = []
-    droite = []
-
-    for i in range(n_points + 1):
-
-        t = i / n_points
-        y = haut + hauteur * t
-
-        # Profil général :
-        # très fin au sommet, s'élargit progressivement puis
-        # se resserre très légèrement vers la base.
-        profil = math.sin(t * math.pi * 0.72)
-        profil *= 0.72 + 0.28 * t
-
-        largeur = largeur_max * profil / 2
-
-        # Petites irrégularités naturelles
-        irregularite = rng.uniform(-0.08, 0.08)
-        largeur *= 1 + irregularite
-
-        # Le sommet doit rester très fin
-        largeur += rect.width() * 0.018 * t
-
-        gauche.append(
-            QPointF(
-                centre_x - largeur,
-                y,
-            )
-        )
-
-        droite.append(
-            QPointF(
-                centre_x + largeur,
-                y,
-            )
-        )
-
-    path = QPainterPath()
-
-    path.moveTo(
-        QPointF(
-            centre_x,
-            haut,
-        )
-    )
-
-    for point in droite[1:]:
-        path.lineTo(point)
-
-    for point in reversed(gauche):
-        path.lineTo(point)
-
-    path.closeSubpath()
-
-    return path
+## 1.2 -- Tronc et ombre -------------------------------------------------------
 
 
-def _dessiner_masses_feuillage(
-    painter: QPainter,
-    rect: QRectF,
-    silhouette: QPainterPath,
-    couleur_feuillage: QColor,
-    sombre: QColor,
-    clair: QColor,
-    rng: random.Random,
-) -> None:
+def _dessiner_pied(painter: QPainter, rect: QRectF, couleur_tronc: QColor) -> None:
+    """Dessine l'ombre au sol, puis le tronc légèrement évasé."""
 
+    cx, y_bas = rect.center().x(), rect.bottom()
+    l, h = rect.width(), rect.height()
+
+    # Ombre étirée à l'opposé du soleil
     painter.save()
-
-    painter.setClipPath(silhouette)
+    painter.translate(cx + l * 0.28, y_bas)
+    painter.scale(1.0, 0.16)
+    ombre = QRadialGradient(QPointF(0, 0), l * 0.95)
+    ombre.setColorAt(0.0, QColor(24, 28, 22, 135))
+    ombre.setColorAt(0.5, QColor(24, 28, 22, 70))
+    ombre.setColorAt(1.0, QColor(24, 28, 22, 0))
     painter.setPen(Qt.PenStyle.NoPen)
-
-    n_masses = 45
-
-    for _ in range(n_masses):
-
-        t = rng.uniform(0.10, 0.96)
-
-        y = rect.top() + rect.height() * t
-
-        profil = math.sin(t * math.pi * 0.72)
-        profil *= 0.72 + 0.28 * t
-
-        demi_largeur = rect.width() * 0.34 * profil
-
-        x = rect.center().x() + rng.uniform(
-            -demi_largeur,
-            demi_largeur,
-        )
-
-        largeur = rect.width() * rng.uniform(
-            0.08,
-            0.20,
-        )
-
-        hauteur = rect.height() * rng.uniform(
-            0.025,
-            0.065,
-        )
-
-        # La partie gauche reçoit davantage d'ombre,
-        # la partie droite davantage de lumière.
-        position_x = (x - rect.center().x()) / max(1, rect.width() / 2)
-
-        if position_x < -0.15:
-            couleur = sombre
-
-        elif position_x > 0.15:
-            couleur = clair
-
-        else:
-            couleur = couleur_feuillage
-
-        couleur = QColor(couleur)
-        couleur.setAlpha(rng.randint(35, 90))
-
-        painter.setBrush(couleur)
-
-        painter.drawEllipse(
-            QRectF(
-                x - largeur / 2,
-                y - hauteur / 2,
-                largeur,
-                hauteur,
-            )
-        )
-
+    painter.setBrush(ombre)
+    painter.drawEllipse(QPointF(0, 0), l * 0.95, l * 0.95)
     painter.restore()
+
+    painter.setPen(Qt.PenStyle.NoPen)
+    tronc = QPainterPath(QPointF(cx - l * 0.115, y_bas))
+    tronc.quadTo(cx - l * 0.055, y_bas - h * 0.03, cx - l * 0.050, y_bas - h * 0.13)
+    tronc.lineTo(cx + l * 0.050, y_bas - h * 0.13)
+    tronc.quadTo(cx + l * 0.055, y_bas - h * 0.03, cx + l * 0.115, y_bas)
+    tronc.closeSubpath()
+
+    bois = QLinearGradient(cx - l * 0.10, 0, cx + l * 0.10, 0)
+    bois.setColorAt(0.0, _melanger(couleur_tronc, QColor("#D1A875"), 0.30))
+    bois.setColorAt(0.45, couleur_tronc)
+    bois.setColorAt(1.0, _melanger(couleur_tronc, QColor("#2C211A"), 0.55))
+    painter.setBrush(bois)
+    painter.drawPath(tronc)
+
+
+## 1.3 -- Feuillage ------------------------------------------------------------
 
 
 def _dessiner_feuillage(
@@ -320,142 +101,89 @@ def _dessiner_feuillage(
     couleur_feuillage: QColor,
     graine: int,
 ) -> None:
+    """
+    Dessine le feuillage : une masse sombre, puis des touffes dressées.
 
-    # Deux générateurs indépendants permettent de conserver une apparence
-    # stable pour la silhouette et les détails du feuillage.
-    rng_silhouette = random.Random(graine)
-    rng_masses = random.Random(graine + 17)
+    Les touffes sont peintes du bas vers le haut et de l'ombre à la lumière,
+    qui vient du haut à gauche.
+    """
 
-    silhouette = _creer_silhouette(
-        rect=rect,
-        rng=rng_silhouette,
-    )
+    rng = random.Random(graine)
+    cx, l, h = rect.center().x(), rect.width(), rect.height()
+    y_haut, y_bas = rect.top(), rect.bottom() - h * 0.055
+    demi = l * 0.46
 
-    sombre = _melanger(
-        couleur_feuillage,
-        QColor("#07170D"),
-        0.42,
-    )
+    sombre = _melanger(couleur_feuillage, QColor("#07170D"), 0.58)
+    clair = _melanger(couleur_feuillage, QColor("#C9D68A"), 0.42)
 
-    clair = _melanger(
-        couleur_feuillage,
-        QColor("#A8C487"),
-        0.20,
-    )
+    # -- Masse du feuillage ------------------------------------------------------
 
-    # -- Dégradé principal ------------------------------------------------------
+    n = 26
+    points = [
+        QPointF(
+            cx + cote * demi * _profil(i / n) * rng.uniform(0.86, 0.97),
+            y_haut + (y_bas - y_haut) * i / n,
+        )
+        for cote, indices in ((1, range(n + 1)), (-1, range(n, -1, -1)))
+        for i in indices
+    ]
+    masse = QPainterPath((points[-1] + points[0]) / 2)
+    for point, suivant in zip(points, points[1:] + points[:1]):
+        masse.quadTo(point, (point + suivant) / 2)
 
-    gradient = QLinearGradient(
-        rect.left(),
-        rect.center().y(),
-        rect.right(),
-        rect.center().y(),
-    )
-
-    gradient.setColorAt(0.0, sombre)
-    gradient.setColorAt(0.28, couleur_feuillage)
-    gradient.setColorAt(0.58, clair)
-    gradient.setColorAt(0.82, couleur_feuillage)
-    gradient.setColorAt(1.0, sombre)
-
+    volume = QLinearGradient(cx - demi, 0, cx + demi, 0)
+    volume.setColorAt(0.0, couleur_feuillage)
+    volume.setColorAt(0.35, _melanger(couleur_feuillage, sombre, 0.35))
+    volume.setColorAt(1.0, sombre)
     painter.setPen(Qt.PenStyle.NoPen)
-    painter.setBrush(QBrush(gradient))
+    painter.setBrush(volume)
+    painter.drawPath(masse)
 
-    painter.drawPath(silhouette)
+    # -- Touffes -----------------------------------------------------------------
 
-    # -- Ombre centrale ---------------------------------------------------------
+    touffes = []
+    for _ in range(330):
+        t = 0.03 + 0.97 * rng.random() ** 0.75
+        u = rng.uniform(-1.0, 1.0)
+        # Lumière : bord gauche clair, droit sombre, avec un peu de hasard
+        lumiere = 0.50 - 0.52 * u - 0.12 * t + rng.gauss(0, 0.17)
+        touffes.append((lumiere, t, u))
 
-    ombre = QRadialGradient(
-        QPointF(
-            rect.center().x() - rect.width() * 0.10,
-            rect.center().y(),
-        ),
-        rect.width() * 0.50,
-    )
+    for lumiere, t, u in sorted(touffes):
+        largeur = demi * _profil(t)
+        x = cx + u * largeur * 0.93
+        y = y_haut + (y_bas - y_haut) * t
+        longueur = h * rng.uniform(0.045, 0.080) * (0.55 + 0.45 * _profil(t))
+        epaisseur = l * rng.uniform(0.040, 0.075) * (0.45 + 0.55 * _profil(t))
 
-    ombre.setColorAt(
-        0.0,
-        QColor(
-            sombre.red(),
-            sombre.green(),
-            sombre.blue(),
-            0,
-        ),
-    )
+        # Rameaux dressés, à peine écartés de l'axe
+        penche = longueur * (0.20 * u + rng.uniform(-0.05, 0.05))
+        pointe = QPointF(x + penche, max(y_haut - h * 0.004, y - longueur))
+        touffe = QPainterPath(QPointF(x, y + longueur * 0.25))
+        touffe.quadTo(QPointF(x - epaisseur, y - longueur * 0.15), pointe)
+        touffe.quadTo(
+            QPointF(x + epaisseur, y - longueur * 0.15), QPointF(x, y + longueur * 0.25)
+        )
 
-    ombre.setColorAt(
-        1.0,
-        QColor(
-            sombre.red(),
-            sombre.green(),
-            sombre.blue(),
-            100,
-        ),
-    )
+        lumiere = max(0.0, min(1.0, lumiere))
+        teinte = (
+            _melanger(sombre, couleur_feuillage, lumiere * 2)
+            if lumiere < 0.5
+            else _melanger(couleur_feuillage, clair, lumiere * 2 - 1)
+        )
+        teinte.setAlpha(215)
+        painter.setBrush(teinte)
+        painter.drawPath(touffe)
 
-    painter.save()
+    # -- Flèche du sommet ----------------------------------------------------------
 
-    painter.setClipPath(silhouette)
-    painter.setBrush(QBrush(ombre))
-    painter.drawRect(rect)
-
-    painter.restore()
-
-    # -- Petites masses de feuillage -------------------------------------------
-
-    _dessiner_masses_feuillage(
-        painter=painter,
-        rect=rect,
-        silhouette=silhouette,
-        couleur_feuillage=couleur_feuillage,
-        sombre=sombre,
-        clair=clair,
-        rng=rng_masses,
-    )
+    stylo = QPen(_melanger(couleur_feuillage, sombre, 0.3), max(0.8, l * 0.035))
+    stylo.setCapStyle(Qt.PenCapStyle.RoundCap)
+    painter.setPen(stylo)
+    painter.drawLine(QPointF(cx, y_haut + h * 0.05), QPointF(cx + l * 0.01, y_haut))
 
 
-def _dessiner_pointe(
-    painter: QPainter,
-    rect: QRectF,
-    couleur_feuillage: QColor,
-) -> None:
-    """
-    Ajoute quelques petites branches à la pointe pour éviter
-    une terminaison trop géométrique.
-    """
-
-    sommet = QPointF(
-        rect.center().x(),
-        rect.top() + rect.height() * 0.025,
-    )
-
-    couleur = _melanger(
-        couleur_feuillage,
-        QColor("#101C12"),
-        0.25,
-    )
-
-    pen = QPen(couleur)
-    pen.setWidthF(max(1.0, rect.width() * 0.018))
-    pen.setCapStyle(Qt.PenCapStyle.RoundCap)
-
-    painter.setPen(pen)
-
-    painter.drawLine(
-        sommet,
-        QPointF(
-            sommet.x() - rect.width() * 0.025,
-            sommet.y() + rect.height() * 0.075,
-        ),
-    )
-
-    painter.drawLine(
-        sommet,
-        QPointF(
-            sommet.x() + rect.width() * 0.020,
-            sommet.y() + rect.height() * 0.065,
-        ),
-    )
+## 1.4 -- Cyprès complet -------------------------------------------------------
 
 
 def _dessiner_un_cypres(
@@ -465,38 +193,16 @@ def _dessiner_un_cypres(
     couleur_tronc: QColor | str = "#6B5140",
     graine: int = 0,
 ) -> None:
-    """Dessine un cyprès complet dans le rectangle fourni."""
+    """Dessine un cyprès complet, dont le pied touche le bas du rectangle."""
 
     if rect.width() <= 0 or rect.height() <= 0:
         return
 
-    couleur_feuillage = QColor(couleur_feuillage)
-    couleur_tronc = QColor(couleur_tronc)
-
     painter.save()
+    painter.setRenderHint(QPainter.RenderHint.Antialiasing)
 
-    painter.setRenderHint(
-        QPainter.RenderHint.Antialiasing,
-    )
-
-    _dessiner_tronc(
-        painter=painter,
-        rect=rect,
-        couleur_tronc=couleur_tronc,
-    )
-
-    _dessiner_feuillage(
-        painter=painter,
-        rect=rect,
-        couleur_feuillage=couleur_feuillage,
-        graine=graine,
-    )
-
-    _dessiner_pointe(
-        painter=painter,
-        rect=rect,
-        couleur_feuillage=couleur_feuillage,
-    )
+    _dessiner_pied(painter, rect, QColor(couleur_tronc))
+    _dessiner_feuillage(painter, rect, QColor(couleur_feuillage), graine)
 
     painter.restore()
 
@@ -506,138 +212,99 @@ def _dessiner_un_cypres(
 
 class Cypres:
     """
-    Gère la génération et le dessin d'un ensemble de cyprès.
+    Gère une allée de cyprès, symétrique par rapport au centre de la scène.
 
     Les positions et dimensions sont exprimées relativement à la scène
     afin de conserver le même décor lors d'un redimensionnement.
     """
 
+    # Largeur d'un cyprès, en part de sa hauteur
+    PROPORTION = 0.21
+
     def __init__(
         self,
-        n: int = 7,
-        proportion_centrale_interdite: float = 1 / 3,
+        n_par_cote: int = 3,
+        x_debut: float = 0.02,
+        x_fin: float = 0.14,
         proportion_sol: float = 0.40,
-        hauteur_min: float = 0.25,
+        hauteur_min: float = 0.30,
         hauteur_max: float = 0.42,
-        largeur_min: float = 0.05,
-        largeur_max: float = 0.075,
-        decalage_sol_min: float = -0.01,
-        decalage_sol_max: float = 0.015,
         couleurs_feuillage: list[str] | None = None,
         couleur_tronc: str = "#6B5140",
         graine: int | None = None,
     ) -> None:
+        """
+        x_debut, x_fin : axes du premier et du dernier cyprès de gauche, en
+        part de la largeur de la scène. Ceux de droite leur font pendant.
+        """
 
-        self.n = n
-
-        self.proportion_centrale_interdite = proportion_centrale_interdite
+        self.n_par_cote = max(1, n_par_cote)
+        self.x_debut = x_debut
+        self.x_fin = x_fin
         self.proportion_sol = proportion_sol
-
         self.hauteur_min = hauteur_min
         self.hauteur_max = hauteur_max
 
-        self.largeur_min = largeur_min
-        self.largeur_max = largeur_max
-
-        self.decalage_sol_min = decalage_sol_min
-        self.decalage_sol_max = decalage_sol_max
-
         self.couleurs_feuillage = couleurs_feuillage or [
-            "#315A3A",
-            "#397245",
-            "#39553F",
+            "#3B6543",
+            "#42704A",
+            "#3F6148",
         ]
-
         self.couleur_tronc = QColor(couleur_tronc)
-
         self.graine = graine
 
         self.arbres = []
-
         self.generer()
 
-    # 2.1 -- Génération ---------------------------------------------------------
+    # 2.1 -- Génération --------------------------------------------------------
 
     def generer(self) -> None:
-        """Génère la position et les caractéristiques des cyprès."""
+        """Génère les cyprès, à intervalles réguliers de chaque côté."""
 
         rng = random.Random(self.graine)
-
-        limite_gauche = 0.5 - self.proportion_centrale_interdite / 2
-
-        limite_droite = 0.5 + self.proportion_centrale_interdite / 2
-
         self.arbres = []
 
-        for _ in range(self.n):
+        for i in range(self.n_par_cote):
+            part = i / max(1, self.n_par_cote - 1)
+            x = self.x_debut + (self.x_fin - self.x_debut) * part
 
-            cote = rng.choice(("gauche", "droite"))
+            # Grands et petits alternent : même taille des deux côtés, à peu près
+            taille = self.hauteur_max if i % 2 else self.hauteur_min
 
-            # Position davantage attirée vers les bords extérieurs
-            t = rng.random() ** 1.5
+            for position in (x, 1.0 - x):
+                self.arbres.append(
+                    {
+                        "x": position,
+                        "hauteur": taille * rng.uniform(0.96, 1.04),
+                        # Les plus petits sont un peu en avant des grands
+                        "decalage_sol": 0.0 if i % 2 else 0.010,
+                        "couleur_feuillage": rng.choice(self.couleurs_feuillage),
+                        "graine": rng.randint(0, 1_000_000),
+                    }
+                )
 
-            if cote == "gauche":
+        self.arbres.sort(key=lambda arbre: arbre["decalage_sol"])
 
-                x = t * limite_gauche
+    # 2.2 -- Dessin ------------------------------------------------------------
 
-            else:
-
-                x = 1.0 - t * (1.0 - limite_droite)
-
-            self.arbres.append(
-                {
-                    "x": x,
-                    "hauteur": rng.uniform(
-                        self.hauteur_min,
-                        self.hauteur_max,
-                    ),
-                    "largeur": rng.uniform(
-                        self.largeur_min,
-                        self.largeur_max,
-                    ),
-                    "decalage_sol": rng.uniform(
-                        self.decalage_sol_min,
-                        self.decalage_sol_max,
-                    ),
-                    "couleur_feuillage": rng.choice(self.couleurs_feuillage),
-                    "graine": rng.randint(
-                        0,
-                        1_000_000,
-                    ),
-                }
-            )
-
-    # 2.2 -- Dessin -------------------------------------------------------------
-
-    def dessiner(
-        self,
-        painter: QPainter,
-        rect_scene: QRectF,
-    ) -> None:
+    def dessiner(self, painter: QPainter, rect_scene: QRectF) -> None:
         """Dessine l'ensemble des cyprès dans la scène."""
 
         y_sol = rect_scene.bottom() - rect_scene.height() * self.proportion_sol
 
         for arbre in self.arbres:
-
-            largeur = rect_scene.width() * arbre["largeur"]
-
             hauteur = rect_scene.height() * arbre["hauteur"]
-
-            x_centre = rect_scene.left() + rect_scene.width() * arbre["x"]
-
-            decalage_sol = rect_scene.height() * arbre["decalage_sol"]
-
-            rect_cypres = QRectF(
-                x_centre - largeur / 2,
-                y_sol - hauteur + decalage_sol,
-                largeur,
-                hauteur,
-            )
+            largeur = hauteur * self.PROPORTION
+            y_pied = y_sol + rect_scene.height() * arbre["decalage_sol"]
 
             _dessiner_un_cypres(
                 painter=painter,
-                rect=rect_cypres,
+                rect=QRectF(
+                    rect_scene.left() + rect_scene.width() * arbre["x"] - largeur / 2,
+                    y_pied - hauteur,
+                    largeur,
+                    hauteur,
+                ),
                 couleur_feuillage=arbre["couleur_feuillage"],
                 couleur_tronc=self.couleur_tronc,
                 graine=arbre["graine"],

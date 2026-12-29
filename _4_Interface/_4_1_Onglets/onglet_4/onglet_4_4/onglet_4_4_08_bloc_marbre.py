@@ -8,968 +8,512 @@
 # 0 -- Initialisation ----------------------------------------------------------
 
 
+import math
 import random
+import re
+from itertools import combinations
 
-from PyQt6.QtCore import (
-    QPointF,
-    QRectF,
-    Qt,
+from PyQt6.QtCore import QPointF, QRectF, Qt
+from PyQt6.QtGui import QColor, QFont, QFontMetricsF, QPainter, QPainterPath, QPen
+
+from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import _QColor_avec_alpha
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_4.onglet_4_4_10_outils import (
+    POLICES,
+    degrade,
+    degrade_vertical,
+    dessiner_laurier,
+    dessiner_tache,
+    melanger,
+    polygone,
+    vers_point_fuite,
 )
 
-from PyQt6.QtGui import (
-    QBrush,
-    QColor,
-    QFont,
-    QFontMetricsF,
-    QLinearGradient,
-    QPainter,
-    QPainterPath,
-    QPen,
-)
 
-# 1 -- Classe de création d'un bloc de marbre ---------------------------------
+# 1 -- Classe de création d'un bloc de marbre ----------------------------------
 
 
 class BlocMarbre:
     """
-    Représente un bloc de marbre avec un léger volume, des marbrures et
-    éventuellement deux lignes de texte gravées sur sa face avant.
+    Représente un piédestal de marbre veiné : socle, dé et corniche.
 
-    Le bloc n'est pas un QWidget : il est directement dessiné dans le
-    QPainter du widget parent.
+    Deux lignes de texte peuvent être gravées sur sa face avant. Le bloc n'est
+    pas un QWidget : il est directement dessiné dans le QPainter du parent.
     """
+
+    # Profondeur du bloc, en part de la distance au point de fuite
+    RECUL = 0.075
+
+    # Moulures, en part de la hauteur
+    HAUTEUR_CORNICHE = 0.13
+    HAUTEUR_SOCLE = 0.15
+    RETRAIT = 0.055
 
     def __init__(
         self,
         texte: str | None = None,
         sous_texte: str | None = None,
-        couleur_marbre: str | QColor = "#D8D3C8",
-        couleur_texte: str | QColor = "#57524D",
+        laurier: bool = False,
         graine: int = 42,
     ):
+        """laurier : encadre la seconde ligne de deux rameaux dorés."""
 
         self.texte = texte
         self.sous_texte = sous_texte
-
-        self.couleur_marbre = QColor(couleur_marbre)
-        self.couleur_texte = QColor(couleur_texte)
-
+        self.laurier = laurier
         self.graine = graine
 
-        # Proportions du relief du bloc
-        self.proportion_profondeur = 0.075
-        self.proportion_dessus = 0.12
-
-        # Marbrures
-        self.n_marbrures_principales = 2
-        self.n_marbrures_secondaires = random.randint(4, 6)
-
-    # 2 -- Paramètres ----------------------------------------------------------
-
-    def set_texte(
-        self,
-        texte: str | None,
-        sous_texte: str | None = None,
-    ) -> None:
-        """Modifie le texte affiché sur le bloc."""
-
-        self.texte = texte
-        self.sous_texte = sous_texte
-
-    def set_couleur_marbre(
-        self,
-        couleur: str | QColor,
-    ) -> None:
-        """Modifie la couleur principale du marbre."""
-
-        self.couleur_marbre = QColor(couleur)
-
-    def set_couleur_texte(
-        self,
-        couleur: str | QColor,
-    ) -> None:
-        """Modifie la couleur du texte gravé."""
-
-        self.couleur_texte = QColor(couleur)
-
-    # 3 -- Gestion des couleurs ------------------------------------------------
+    # 1.1 -- Couleurs ----------------------------------------------------------
 
     @staticmethod
-    def _modifier_couleur(
-        couleur: QColor,
-        facteur: float,
-    ) -> QColor:
-        """
-        Éclaircit ou assombrit une couleur.
+    def _palette(theme) -> dict:
+        """Nuances du marbre, un peu plus claires que celles du dallage."""
 
-        facteur > 1 : éclaircit
-        facteur < 1 : assombrit
-        """
-
-        return QColor(
-            max(0, min(255, int(couleur.red() * facteur))),
-            max(0, min(255, int(couleur.green() * facteur))),
-            max(0, min(255, int(couleur.blue() * facteur))),
-            couleur.alpha(),
-        )
-
-    @staticmethod
-    def _couleur_marbre_aleatoire(
-        couleur: QColor,
-        rng: random.Random,
-        variation: int = 18,
-        luminosite_min: int = -15,
-        luminosite_max: int = 8,
-        alpha: int = 255,
-    ) -> QColor:
-        """
-        Génère une couleur proche de la couleur de base.
-
-        Une variation globale de luminosité est combinée à de très légères
-        variations indépendantes des composantes RGB afin d'éviter des
-        marbrures simplement grises.
-        """
-
-        variation_luminosite = rng.randint(
-            luminosite_min,
-            luminosite_max,
-        )
-
-        def canal(valeur: int) -> int:
-            return max(
-                0,
-                min(
-                    255,
-                    valeur + variation_luminosite + rng.randint(-variation, variation),
-                ),
-            )
-
-        return QColor(
-            canal(couleur.red()),
-            canal(couleur.green()),
-            canal(couleur.blue()),
-            alpha,
-        )
-
-    # 4 -- Géométrie -----------------------------------------------------------
-
-    def _geometrie_bloc(
-        self,
-        rect: QRectF,
-        point_fuite_x: float,
-    ) -> dict:
-        """
-        Calcule les différentes faces du bloc.
-
-        Plus le bloc est éloigné horizontalement du point de fuite,
-        plus sa face latérale est visible.
-        """
-
-        profondeur_max = min(
-            rect.width() * self.proportion_profondeur,
-            rect.height() * 0.14,
-        )
-
-        # Distance horizontale entre le bloc et le point de fuite
-        distance_fuite = rect.center().x() - point_fuite_x
-
-        # Le signe détermine le côté visible
-        if distance_fuite < 0:
-            sens = 1
-        elif distance_fuite > 0:
-            sens = -1
-        else:
-            sens = 0
-
-        # Intensité de la perspective.
-        #
-        # À environ 2 largeurs de bloc du point de fuite,
-        # on atteint la profondeur maximale.
-        distance_reference = rect.width() * 2.0
-
-        intensite = min(
-            1.0,
-            abs(distance_fuite) / max(1.0, distance_reference),
-        )
-
-        # Petite courbe d'adoucissement :
-        # évite que les blocs proches du centre deviennent trop plats.
-        intensite = intensite**0.75
-
-        profondeur = profondeur_max * intensite
-        decalage_x = profondeur * sens
-
-        # La visibilité du dessus dépend beaucoup moins de la position
-        # horizontale : on conserve donc presque toute sa hauteur.
-        hauteur_dessus_max = min(
-            rect.height() * self.proportion_dessus,
-            profondeur_max * 0.85,
-        )
-
-        hauteur_dessus = hauteur_dessus_max * (0.72 + 0.28 * intensite)
-
-        # Face avant
-        if sens >= 0:
-
-            rect_face = QRectF(
-                rect.left(),
-                rect.top() + hauteur_dessus,
-                rect.width() - profondeur,
-                rect.height() - hauteur_dessus,
-            )
-
-        else:
-
-            rect_face = QRectF(
-                rect.left() + profondeur,
-                rect.top() + hauteur_dessus,
-                rect.width() - profondeur,
-                rect.height() - hauteur_dessus,
-            )
-
-        # Dessus
-        dessus = QPainterPath()
-
-        dessus.moveTo(
-            QPointF(
-                rect_face.left(),
-                rect_face.top(),
-            )
-        )
-
-        dessus.lineTo(
-            QPointF(
-                rect_face.left() + decalage_x,
-                rect.top(),
-            )
-        )
-
-        dessus.lineTo(
-            QPointF(
-                rect_face.right() + decalage_x,
-                rect.top(),
-            )
-        )
-
-        dessus.lineTo(
-            QPointF(
-                rect_face.right(),
-                rect_face.top(),
-            )
-        )
-
-        dessus.closeSubpath()
-
-        # Face latérale
-        cote = QPainterPath()
-
-        if sens > 0:
-
-            cote.moveTo(
-                QPointF(
-                    rect_face.right(),
-                    rect_face.top(),
-                )
-            )
-
-            cote.lineTo(
-                QPointF(
-                    rect_face.right() + profondeur,
-                    rect.top(),
-                )
-            )
-
-            cote.lineTo(
-                QPointF(
-                    rect_face.right() + profondeur,
-                    rect.bottom() - hauteur_dessus,
-                )
-            )
-
-            cote.lineTo(
-                QPointF(
-                    rect_face.right(),
-                    rect.bottom(),
-                )
-            )
-
-        elif sens < 0:
-
-            cote.moveTo(
-                QPointF(
-                    rect_face.left(),
-                    rect_face.top(),
-                )
-            )
-
-            cote.lineTo(
-                QPointF(
-                    rect_face.left() - profondeur,
-                    rect.top(),
-                )
-            )
-
-            cote.lineTo(
-                QPointF(
-                    rect_face.left() - profondeur,
-                    rect.bottom() - hauteur_dessus,
-                )
-            )
-
-            cote.lineTo(
-                QPointF(
-                    rect_face.left(),
-                    rect.bottom(),
-                )
-            )
-
-        cote.closeSubpath()
+        claire = theme.couleur("pierre_claire")
+        foncee = theme.couleur("pierre_foncee")
+        base = melanger(claire, "#FFFFFF", 0.34)
 
         return {
-            "face": rect_face,
-            "dessus": dessus,
-            "cote": cote,
-            "sens": sens,
-            "intensite_perspective": intensite,
+            "lumiere": melanger(claire, "#FFFFFF", 0.80),
+            "clair": melanger(claire, "#FFFFFF", 0.55),
+            "base": base,
+            "ombre": melanger(base, foncee, 0.42),
+            "cote": melanger(base, foncee, 0.78),
+            "joint": melanger(foncee, "#2E2A28", 0.30),
+            "veine": melanger(foncee, theme.couleur("bleu"), 0.30),
+            "encre": melanger("#332C28", foncee, 0.06),
+            "ocre": melanger("#8A3420", foncee, 0.04),
+            "or": melanger(theme.couleur("dore"), "#7A5416", 0.25),
         }
 
-    # 5 -- Dessin du volume ----------------------------------------------------
+    # 1.2 -- Géométrie ---------------------------------------------------------
 
-    def _dessiner_volume(
-        self,
-        painter: QPainter,
-        geometrie: dict,
+    def point_dessus(self, rect: QRectF, fuite: QPointF, x: float) -> QPointF:
+        """Point du dessus du bloc situé à mi-profondeur, au-dessus de x."""
+
+        return vers_point_fuite(QPointF(x, rect.top()), fuite, self.RECUL / 2)
+
+    def _dessiner_boite(
+        self, painter: QPainter, rect: QRectF, fuite: QPointF, couleurs: dict
     ) -> None:
-        """Dessine les trois faces principales du bloc."""
+        """Dessine un parallélépipède : côté visible, dessus, face avant."""
 
-        face = geometrie["face"]
+        def fond(point: QPointF) -> QPointF:
+            return vers_point_fuite(point, fuite, self.RECUL)
 
-        # Face avant
-        degrade_face = QLinearGradient(
-            face.left(),
-            face.top(),
-            face.right(),
-            face.bottom(),
-        )
+        hg, hd = rect.topLeft(), rect.topRight()
+        bg, bd = rect.bottomLeft(), rect.bottomRight()
 
-        degrade_face.setColorAt(
-            0.0,
-            self._modifier_couleur(
-                self.couleur_marbre,
-                1.10,
-            ),
-        )
+        painter.setPen(QPen(couleurs["joint"], 0.7))
 
-        degrade_face.setColorAt(
-            0.45,
-            self.couleur_marbre,
-        )
+        # Côté tourné vers le centre de la scène
+        if fuite.x() > rect.right():
+            painter.setBrush(couleurs["cote"])
+            painter.drawPolygon([hd, fond(hd), fond(bd), bd])
+        elif fuite.x() < rect.left():
+            # Éclairé de biais : moins sombre que le côté opposé au soleil
+            painter.setBrush(melanger(couleurs["cote"], couleurs["base"], 0.35))
+            painter.drawPolygon([hg, fond(hg), fond(bg), bg])
 
-        degrade_face.setColorAt(
-            1.0,
-            self._modifier_couleur(
-                self.couleur_marbre,
-                0.91,
-            ),
-        )
-
-        painter.setBrush(QBrush(degrade_face))
-
-        painter.setPen(
-            QPen(
-                self._modifier_couleur(
-                    self.couleur_marbre,
-                    0.72,
-                ),
-                0.8,
+        painter.setBrush(
+            degrade(
+                QPointF(0, fond(hg).y()),
+                QPointF(0, hg.y()),
+                (0.0, melanger(couleurs["base"], couleurs["lumiere"], 0.35)),
+                (1.0, couleurs["lumiere"]),
             )
         )
+        painter.drawPolygon([hg, fond(hg), fond(hd), hd])
 
-        painter.drawRect(face)
-
-        # Dessus
-        couleur_dessus = self._modifier_couleur(
-            self.couleur_marbre,
-            1.13,
-        )
-
-        painter.setBrush(couleur_dessus)
-
-        painter.drawPath(geometrie["dessus"])
-
-        # Côté
-        couleur_cote = self._modifier_couleur(
-            self.couleur_marbre,
-            0.82,
-        )
-
-        painter.setBrush(couleur_cote)
-
-        painter.drawPath(geometrie["cote"])
-
-    # 6 -- Marbrures -----------------------------------------------------------
-
-    def _creer_marbrure(
-        self,
-        rect: QRectF,
-        rng: random.Random,
-        importance: float,
-    ) -> QPainterPath:
-        """
-        Crée une veine irrégulière composée de plusieurs courbes successives.
-        """
-
-        marge = rect.width() * 0.12
-
-        x = rng.uniform(
-            rect.left() - marge,
-            rect.left() + rect.width() * 0.18,
-        )
-
-        y = rng.uniform(
-            rect.top() - rect.height() * 0.10,
-            rect.bottom() + rect.height() * 0.10,
-        )
-
-        chemin = QPainterPath(QPointF(x, y))
-
-        direction_y = rng.choice((-1.0, 1.0))
-
-        n_segments = rng.randint(
-            4,
-            6 if importance >= 0.8 else 5,
-        )
-
-        longueur_totale = rng.uniform(
-            rect.width() * (0.50 + importance * 0.10),
-            rect.width() * (0.85 + importance * 0.18),
-        )
-
-        pas_x = longueur_totale / n_segments
-
-        # Inclinaison générale de la veine
-        pente = direction_y * rng.uniform(
-            rect.height() * 0.025,
-            rect.height() * 0.10,
-        )
-
-        for _ in range(n_segments):
-
-            x_depart = x
-            y_depart = y
-
-            x_fin = x_depart + pas_x * rng.uniform(0.85, 1.15)
-
-            y_fin = (
-                y_depart
-                + pente
-                + rng.uniform(
-                    -rect.height() * 0.055,
-                    rect.height() * 0.055,
-                )
+        painter.setBrush(
+            degrade(
+                rect.topLeft(),
+                rect.bottomRight(),
+                (0.0, couleurs["clair"]),
+                (0.45, couleurs["base"]),
+                (1.0, couleurs["ombre"]),
             )
+        )
+        painter.drawRect(rect)
 
-            # Contrôles légèrement indépendants :
-            # la veine change doucement de direction.
-            controle_1 = QPointF(
-                x_depart + (x_fin - x_depart) * 0.30,
-                y_depart
-                + rng.uniform(
-                    -rect.height() * 0.045,
-                    rect.height() * 0.045,
-                ),
+        # Arête supérieure polie
+        painter.setPen(QPen(couleurs["lumiere"], 0.9))
+        painter.drawLine(hg + QPointF(0.8, 0.8), hd + QPointF(-0.8, 0.8))
+
+    # 1.3 -- Veines du marbre --------------------------------------------------
+
+    @staticmethod
+    def _creer_veine(rect: QRectF, rng: random.Random) -> QPainterPath:
+        """Crée une veine sinueuse qui traverse la face en diagonale."""
+
+        x = rect.left() + rect.width() * rng.uniform(-0.15, 0.75)
+        y = rect.top() - 2
+        pente = rng.uniform(0.5, 1.5) * rng.choice((-1, 1))
+        n = 7
+        pas = (rect.height() + 4) / n
+
+        veine = QPainterPath(QPointF(x, y))
+
+        for _ in range(n):
+            x_suivant = x + pente * pas + rng.uniform(-0.9, 0.9) * pas
+            veine.quadTo(
+                QPointF(x + rng.uniform(-0.5, 1.0) * pas * pente, y + pas * 0.6),
+                QPointF(x_suivant, y + pas),
             )
+            x, y = x_suivant, y + pas
 
-            controle_2 = QPointF(
-                x_depart + (x_fin - x_depart) * 0.72,
-                y_fin
-                + rng.uniform(
-                    -rect.height() * 0.045,
-                    rect.height() * 0.045,
-                ),
-            )
+        return veine
 
-            chemin.cubicTo(
-                controle_1,
-                controle_2,
-                QPointF(x_fin, y_fin),
-            )
-
-            x = x_fin
-            y = y_fin
-
-            # La pente elle-même dérive légèrement
-            pente += rng.uniform(
-                -rect.height() * 0.018,
-                rect.height() * 0.018,
-            )
-
-        return chemin
-
-    def _dessiner_marbrures(
-        self,
-        painter: QPainter,
-        rect: QRectF,
-    ) -> None:
-        """Dessine des veines minérales irrégulières et légèrement ramifiées."""
+    def _dessiner_veines(self, painter: QPainter, rect: QRectF, couleurs: dict) -> None:
+        """Dessine des veines fines, chacune entourée d'un halo diffus."""
 
         rng = random.Random(self.graine)
 
         painter.save()
         painter.setClipRect(rect)
 
-        # ------------------------------------------------------------------
-        # Veines principales
-        # ------------------------------------------------------------------
-
-        for _ in range(self.n_marbrures_principales):
-
-            chemin = self._creer_marbrure(
-                rect=rect,
-                rng=rng,
-                importance=1.0,
+        # Nuages minéraux
+        for _ in range(5):
+            dessiner_tache(
+                painter,
+                QPointF(
+                    rng.uniform(rect.left(), rect.right()),
+                    rng.uniform(rect.top(), rect.bottom()),
+                ),
+                rect.height() * rng.uniform(0.35, 0.8),
+                rect.height() * rng.uniform(0.15, 0.35),
+                _QColor_avec_alpha(
+                    couleurs[rng.choice(("veine", "lumiere"))], rng.randint(16, 34)
+                ),
             )
 
-            couleur = self._couleur_marbre_aleatoire(
-                couleur=self.couleur_marbre,
-                rng=rng,
-                variation=10,
-                luminosite_min=-45,
-                luminosite_max=-15,
-            )
+        # Une veine n'est qu'un trait : sans pinceau, sinon elle serait remplie
+        painter.setBrush(Qt.BrushStyle.NoBrush)
 
-            epaisseur = rng.uniform(0.8, 1.45)
+        for i in range(max(3, round(rect.width() / rect.height() * 3))):
+            veine = self._creer_veine(rect, rng)
+            epaisseur = rng.uniform(0.45, 1.0) if i % 3 else rng.uniform(1.0, 1.5)
 
-            # Halo diffus autour de la veine
-            couleur_halo = QColor(couleur)
-            couleur_halo.setAlpha(rng.randint(10, 22))
-
-            painter.setPen(
-                QPen(
-                    couleur_halo,
-                    epaisseur * rng.uniform(3.0, 4.8),
-                    Qt.PenStyle.SolidLine,
-                    Qt.PenCapStyle.RoundCap,
-                    Qt.PenJoinStyle.RoundJoin,
-                )
-            )
-
-            painter.drawPath(chemin)
-
-            # Corps de la veine
-            couleur_corps = QColor(couleur)
-            couleur_corps.setAlpha(rng.randint(32, 58))
-
-            painter.setPen(
-                QPen(
-                    couleur_corps,
-                    epaisseur,
-                    Qt.PenStyle.SolidLine,
-                    Qt.PenCapStyle.RoundCap,
-                    Qt.PenJoinStyle.RoundJoin,
-                )
-            )
-
-            painter.drawPath(chemin)
-
-            # Très fine ligne centrale
-            if rng.random() < 0.60:
-
-                couleur_coeur = self._couleur_marbre_aleatoire(
-                    couleur=self.couleur_marbre,
-                    rng=rng,
-                    variation=8,
-                    luminosite_min=-58,
-                    luminosite_max=-28,
-                    alpha=rng.randint(22, 42),
-                )
-
+            for facteur, alpha in ((4.5, 16), (2.0, 24), (0.7, 62)):
                 painter.setPen(
                     QPen(
-                        couleur_coeur,
-                        epaisseur * rng.uniform(0.22, 0.42),
+                        _QColor_avec_alpha(couleurs["veine"], alpha),
+                        epaisseur * facteur,
                         Qt.PenStyle.SolidLine,
                         Qt.PenCapStyle.RoundCap,
                         Qt.PenJoinStyle.RoundJoin,
                     )
                 )
-
-                painter.drawPath(chemin)
-
-        # ------------------------------------------------------------------
-        # Petites veines secondaires
-        # ------------------------------------------------------------------
-
-        for _ in range(self.n_marbrures_secondaires):
-
-            chemin = self._creer_marbrure(
-                rect=rect,
-                rng=rng,
-                importance=0.35,
-            )
-
-            couleur = self._couleur_marbre_aleatoire(
-                couleur=self.couleur_marbre,
-                rng=rng,
-                variation=12,
-                luminosite_min=-28,
-                luminosite_max=12,
-                alpha=rng.randint(14, 32),
-            )
-
-            painter.setPen(
-                QPen(
-                    couleur,
-                    rng.uniform(0.25, 0.65),
-                    Qt.PenStyle.SolidLine,
-                    Qt.PenCapStyle.RoundCap,
-                    Qt.PenJoinStyle.RoundJoin,
-                )
-            )
-
-            painter.drawPath(chemin)
-
-        # ------------------------------------------------------------------
-        # Nuances minérales claires
-        # ------------------------------------------------------------------
-
-        for _ in range(8):
-
-            chemin = self._creer_marbrure(
-                rect=rect,
-                rng=rng,
-                importance=0.20,
-            )
-
-            couleur = self._couleur_marbre_aleatoire(
-                couleur=self.couleur_marbre,
-                rng=rng,
-                variation=9,
-                luminosite_min=8,
-                luminosite_max=28,
-                alpha=rng.randint(10, 24),
-            )
-
-            painter.setPen(
-                QPen(
-                    couleur,
-                    rng.uniform(0.35, 1.0),
-                    Qt.PenStyle.SolidLine,
-                    Qt.PenCapStyle.RoundCap,
-                    Qt.PenJoinStyle.RoundJoin,
-                )
-            )
-
-            painter.drawPath(chemin)
+                painter.drawPath(veine)
 
         painter.restore()
 
-    # 7 -- Ajustement des polices ---------------------------------------------
+    # 1.4 -- Textes gravés -----------------------------------------------------
 
     @staticmethod
-    def _police_adaptee(
-        texte: str,
-        largeur_max: float,
-        taille_max: float,
-        taille_min: float = 7.0,
-    ) -> QFont:
-        """Crée une police dont le texte tient dans la largeur disponible."""
+    def _police(graisse: QFont.Weight) -> QFont:
+        """Police des inscriptions, en grande taille pour des mesures précises."""
 
         police = QFont()
-        police.setWeight(QFont.Weight.DemiBold)
-
-        taille = taille_max
-
-        while taille > taille_min:
-
-            police.setPointSizeF(taille)
-
-            metrics = QFontMetricsF(police)
-
-            if metrics.horizontalAdvance(texte) <= largeur_max:
-                break
-
-            taille -= 0.5
+        police.setFamilies(POLICES)
+        police.setWeight(graisse)
+        police.setPixelSize(100)
+        # Chiffres modernes : en chiffres anciens, « 11 » ressemble à un II romain
+        police.setFeature(QFont.Tag("lnum"), 1)
 
         return police
 
-    # 8 -- Texte gravé ---------------------------------------------------------
-
-    def _dessiner_texte_grave(
-        self,
-        painter: QPainter,
-        rect: QRectF,
+    @staticmethod
+    def _composer(
         texte: str,
         police: QFont,
-        couleur: QColor,
-    ) -> None:
+        largeur: float,
+        hauteur: float,
+        taille_max: float,
+        taille_min: float = 8.0,
+        n_lignes_max: int = 3,
+    ) -> tuple[list[str], float]:
         """
-        Dessine un texte avec une impression de gravure dans le marbre.
+        Répartit un texte sur une à trois lignes, en gardant la plus grande taille.
 
-        Un reflet en bas à droite et une ombre en haut à gauche donnent
-        l'impression que les lettres sont creusées dans la pierre.
+        Une ligne supplémentaire n'est utilisée que si elle agrandit nettement
+        le texte. Un texte encore trop long est abrégé.
         """
 
-        # Ombre intérieure
-        couleur_ombre = self._modifier_couleur(
-            couleur,
-            0.52,
+        mesures = QFontMetricsF(police)
+        mots = [mot for mot in re.split(r"(?<=[\s-])", texte) if mot]
+        choix = ([texte], 0.0)
+
+        for n in range(1, min(n_lignes_max, len(mots)) + 1):
+            for coupes in combinations(range(1, len(mots)), n - 1):
+                bornes = [0, *coupes, len(mots)]
+                lignes = [
+                    "".join(mots[a:b]).strip() for a, b in zip(bornes, bornes[1:])
+                ]
+                plus_longue = max(mesures.horizontalAdvance(li) for li in lignes)
+                taille = min(
+                    taille_max,
+                    100 * largeur / max(1.0, plus_longue),
+                    # Une seconde ligne ne doit pas toucher le nombre de voyages
+                    hauteur / (1.08 if n == 1 else 1.28 * n),
+                )
+                gain = 1.0 if n == len(choix[0]) else 1.15
+                if taille > choix[1] * gain:
+                    choix = (lignes, taille)
+
+        lignes, taille = choix
+
+        if taille >= taille_min:
+            return lignes, taille
+
+        # Trop long : lignes remplies l'une après l'autre à la taille minimale,
+        # et la dernière abrégée
+        place = 100 * largeur / taille_min
+        n_lignes = min(n_lignes_max, max(1, int(hauteur / (1.05 * taille_min))))
+        lignes = []
+
+        while mots and len(lignes) < n_lignes - 1:
+            ligne = mots.pop(0)
+            while (
+                mots and mesures.horizontalAdvance((ligne + mots[0]).strip()) <= place
+            ):
+                ligne += mots.pop(0)
+            lignes.append(ligne.strip())
+
+        lignes.append("".join(mots).strip())
+
+        return [
+            mesures.elidedText(ligne, Qt.TextElideMode.ElideRight, place)
+            for ligne in lignes
+            if ligne
+        ], taille_min
+
+    @staticmethod
+    def _graver(
+        painter: QPainter,
+        lignes: list[str],
+        police: QFont,
+        taille: float,
+        centre: QPointF,
+        encre: QColor,
+        reflet: QColor,
+    ) -> float:
+        """
+        Grave des lignes centrées et renvoie la largeur de la plus longue.
+
+        Le texte est converti en tracé pour rester net : le creux est sombre et
+        son bord inférieur, tourné vers le soleil, accroche la lumière.
+        """
+
+        mesures = QFontMetricsF(police)
+        echelle = taille / 100
+        interligne = 108.0
+        trace = QPainterPath()
+        largeur_max = 0.0
+
+        # Centrage sur la hauteur des capitales, et non sur la ligne de texte
+        y = mesures.capHeight() / 2 - interligne * (len(lignes) - 1) / 2
+
+        for ligne in lignes:
+            largeur = mesures.horizontalAdvance(ligne)
+            trace.addText(QPointF(-largeur / 2, y), police, ligne)
+            largeur_max = max(largeur_max, largeur)
+            y += interligne
+
+        painter.save()
+        painter.setPen(Qt.PenStyle.NoPen)
+
+        for decalage, couleur in ((0.75, reflet), (0.0, encre)):
+            painter.save()
+            painter.translate(centre + QPointF(decalage, decalage))
+            painter.scale(echelle, echelle)
+            painter.fillPath(trace, couleur)
+            painter.restore()
+
+        painter.restore()
+
+        return largeur_max * echelle
+
+    def _rect_de(self, rect: QRectF) -> QRectF:
+        """Face du dé, entre la corniche et le socle : la partie gravée."""
+
+        h = rect.height()
+        retrait = min(rect.width(), h * 1.4) * self.RETRAIT
+
+        return rect.adjusted(
+            retrait, h * self.HAUTEUR_CORNICHE, -retrait, -h * self.HAUTEUR_SOCLE
         )
 
-        couleur_ombre.setAlpha(170)
+    def _composer_nom(self, zone: QRectF, taille_max: float) -> tuple[list[str], float]:
+        """Met en page le nom du pays : ses lignes et leur taille."""
 
-        rect_ombre = QRectF(
-            rect.left() - 0.8,
-            rect.top() - 0.8,
-            rect.width(),
-            rect.height(),
+        # Les listes de pays, longues, se lisent mieux en minuscules
+        texte = " ".join(str(self.texte or "").split())
+        if len(texte) <= 26:
+            texte = texte.upper()
+
+        return self._composer(
+            texte=texte,
+            police=self._police(QFont.Weight.Bold),
+            largeur=zone.width(),
+            hauteur=zone.height() * (0.60 if self.sous_texte else 0.90),
+            taille_max=taille_max,
         )
 
-        painter.setFont(police)
-        painter.setPen(couleur_ombre)
+    @staticmethod
+    def _zone_texte(de: QRectF) -> QRectF:
+        """Zone des inscriptions, sous l'ombre de la corniche."""
 
-        painter.drawText(
-            rect_ombre,
-            Qt.AlignmentFlag.AlignCenter,
-            texte,
-        )
+        return de.adjusted(de.width() * 0.05, de.height() * 0.10, -de.width() * 0.05, 0)
 
-        # Reflet du bord inférieur de la gravure
-        couleur_reflet = self._modifier_couleur(
-            self.couleur_marbre,
-            1.28,
-        )
+    def taille_nom(self, rect: QRectF) -> float:
+        """Plus grande taille possible pour le nom, dans un bloc donné."""
 
-        couleur_reflet.setAlpha(190)
+        de = self._rect_de(rect)
 
-        rect_reflet = QRectF(
-            rect.left() + 0.8,
-            rect.top() + 0.8,
-            rect.width(),
-            rect.height(),
-        )
-
-        painter.setPen(couleur_reflet)
-
-        painter.drawText(
-            rect_reflet,
-            Qt.AlignmentFlag.AlignCenter,
-            texte,
-        )
-
-        # Corps de la gravure
-        couleur_finale = QColor(couleur)
-
-        couleur_finale.setAlpha(205)
-
-        painter.setPen(couleur_finale)
-
-        painter.drawText(
-            rect,
-            Qt.AlignmentFlag.AlignCenter,
-            texte,
-        )
+        return self._composer_nom(self._zone_texte(de), de.height() * 0.34)[1]
 
     def _dessiner_textes(
         self,
         painter: QPainter,
         rect: QRectF,
+        couleurs: dict,
+        taille_nom: float | None,
     ) -> None:
-        """Dessine les éventuelles inscriptions du bloc."""
+        """Grave les éventuelles inscriptions du bloc."""
 
         if not self.texte and not self.sous_texte:
             return
 
-        marge_x = rect.width() * 0.09
-        marge_y = rect.height() * 0.10
-
-        zone = rect.adjusted(
-            marge_x,
-            marge_y,
-            -marge_x,
-            -marge_y,
-        )
-
-        # Seulement une ligne
-        if self.texte and not self.sous_texte:
-
-            police = self._police_adaptee(
-                texte=str(self.texte),
-                largeur_max=zone.width(),
-                taille_max=max(
-                    8,
-                    zone.height() * 0.27,
-                ),
-            )
-
-            self._dessiner_texte_grave(
-                painter=painter,
-                rect=zone,
-                texte=str(self.texte),
-                police=police,
-                couleur=self.couleur_texte,
-            )
-
-            return
-
-        # Deux lignes : nom du pays + nombre de voyages
-        hauteur_nom = zone.height() * 0.56
-
-        rect_nom = QRectF(
-            zone.left(),
-            zone.top(),
-            zone.width(),
-            hauteur_nom,
-        )
-
-        rect_valeur = QRectF(
-            zone.left(),
-            zone.top() + hauteur_nom,
-            zone.width(),
-            zone.height() - hauteur_nom,
-        )
+        reflet = _QColor_avec_alpha(melanger(couleurs["lumiere"], "#FFFFFF", 0.5), 220)
+        zone = self._zone_texte(rect)
+        part_nom = 0.60 if self.sous_texte else 0.90
 
         if self.texte:
-
-            police_nom = self._police_adaptee(
-                texte=str(self.texte),
-                largeur_max=rect_nom.width(),
-                taille_max=max(
-                    8,
-                    rect_nom.height() * 0.37,
-                ),
+            police = self._police(QFont.Weight.Bold)
+            lignes, taille = self._composer_nom(
+                zone, min(rect.height() * 0.34, taille_nom or math.inf)
             )
-
-            police_nom.setWeight(QFont.Weight.Bold)
-
-            self._dessiner_texte_grave(
+            self._graver(
                 painter=painter,
-                rect=rect_nom,
-                texte=str(self.texte),
-                police=police_nom,
-                couleur=self.couleur_texte,
+                lignes=lignes,
+                police=police,
+                taille=taille,
+                centre=QPointF(
+                    zone.center().x(), zone.top() + zone.height() * part_nom / 2
+                ),
+                encre=couleurs["encre"],
+                reflet=reflet,
             )
 
         if self.sous_texte:
-
-            police_valeur = self._police_adaptee(
+            police = self._police(QFont.Weight.DemiBold)
+            lignes, taille = self._composer(
                 texte=str(self.sous_texte),
-                largeur_max=rect_valeur.width(),
-                taille_max=max(
-                    7,
-                    rect_valeur.height() * 0.34,
-                ),
+                police=police,
+                largeur=zone.width() * 0.94,
+                hauteur=zone.height() * 0.40,
+                taille_max=rect.height() * 0.27,
+                n_lignes_max=1,
             )
-
-            police_valeur.setWeight(QFont.Weight.Medium)
-
-            couleur_secondaire = QColor(self.couleur_texte)
-
-            couleur_secondaire.setAlpha(185)
-
-            self._dessiner_texte_grave(
+            centre = QPointF(zone.center().x(), zone.top() + zone.height() * 0.755)
+            largeur = self._graver(
                 painter=painter,
-                rect=rect_valeur,
-                texte=str(self.sous_texte),
-                police=police_valeur,
-                couleur=couleur_secondaire,
+                lignes=lignes,
+                police=police,
+                taille=taille,
+                centre=centre,
+                encre=couleurs["ocre"],
+                reflet=reflet,
             )
 
-    # 9 -- Arêtes et finitions -------------------------------------------------
+            # Rameaux dorés, seulement s'ils tiennent de chaque côté du texte
+            place = (rect.width() * 0.97 - largeur) / 2 - taille * 0.30
+            if self.laurier and place > taille * 0.8:
+                longueur = min(place, taille * 2.1)
+                for cote in (-1, 1):
+                    depart = centre + QPointF(cote * (largeur / 2 + taille * 0.30), 0)
+                    dessiner_laurier(
+                        painter,
+                        depart + QPointF(0, taille * 0.22),
+                        depart + QPointF(cote * longueur * 0.6, taille * 0.30),
+                        depart + QPointF(cote * longueur * 0.86, -taille * 0.28),
+                        taille * 0.48,
+                        couleurs["or"],
+                        n_paires=4,
+                    )
 
-    def _dessiner_finitions(
-        self,
-        painter: QPainter,
-        geometrie: dict,
-    ) -> None:
-        """Ajoute quelques arêtes lumineuses pour renforcer le volume."""
-
-        face = geometrie["face"]
-
-        couleur_claire = self._modifier_couleur(
-            self.couleur_marbre,
-            1.24,
-        )
-
-        couleur_claire.setAlpha(175)
-
-        painter.setPen(
-            QPen(
-                couleur_claire,
-                0.9,
-            )
-        )
-
-        # Arête supérieure
-        painter.drawLine(
-            QPointF(
-                face.left(),
-                face.top(),
-            ),
-            QPointF(
-                face.right(),
-                face.top(),
-            ),
-        )
-
-        # Arête gauche
-        painter.drawLine(
-            QPointF(
-                face.left(),
-                face.top(),
-            ),
-            QPointF(
-                face.left(),
-                face.bottom(),
-            ),
-        )
-
-    # 10 -- Dessin principal ---------------------------------------------------
+    # 1.5 -- Dessin principal --------------------------------------------------
 
     def dessiner(
         self,
         painter: QPainter,
         rect: QRectF,
-        point_fuite_x: float | None = None,
+        theme,
+        fuite: QPointF | None = None,
+        taille_nom: float | None = None,
     ) -> None:
-        """Dessine le bloc de marbre complet."""
+        """
+        Dessine le bloc complet.
+
+        rect : face avant, moulures comprises. Le dessus et le côté visibles
+        s'ajoutent en direction du point de fuite.
+        taille_nom : taille maximale du nom, pour accorder plusieurs blocs.
+        """
 
         if rect.width() <= 0 or rect.height() <= 0:
             return
 
-        if point_fuite_x is None:
-            point_fuite_x = rect.center().x()
+        if fuite is None:
+            fuite = QPointF(rect.center().x(), rect.top() - rect.height() * 2)
+
+        couleurs = self._palette(theme)
+        h = rect.height()
+        socle = QRectF(
+            rect.left(),
+            rect.bottom() - h * self.HAUTEUR_SOCLE,
+            rect.width(),
+            h * self.HAUTEUR_SOCLE,
+        )
+        corniche = QRectF(
+            rect.left(), rect.top(), rect.width(), h * self.HAUTEUR_CORNICHE
+        )
+        de = self._rect_de(rect)
 
         painter.save()
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
 
-        painter.setRenderHint(
-            QPainter.RenderHint.Antialiasing,
-            True,
+        # Ombre portée, à l'opposé du soleil
+        dessiner_tache(
+            painter,
+            QPointF(rect.center().x() + h * 0.10, rect.bottom()),
+            rect.width() * 0.60,
+            h * 0.17,
+            _QColor_avec_alpha(melanger(couleurs["joint"], "#15131A", 0.7), 150),
+            coeur=0.55,
         )
 
-        geometrie = self._geometrie_bloc(
-            rect=rect,
-            point_fuite_x=point_fuite_x,
+        self._dessiner_boite(painter, socle, fuite, couleurs)
+        self._dessiner_boite(painter, de, fuite, couleurs)
+        self._dessiner_veines(painter, de, couleurs)
+
+        # Ombre de la corniche sur le dé
+        ombre = QRectF(de.left(), de.top(), de.width(), h * 0.10)
+        painter.fillRect(
+            ombre,
+            degrade_vertical(
+                ombre,
+                (0.0, _QColor_avec_alpha(couleurs["joint"], 120)),
+                (1.0, _QColor_avec_alpha(couleurs["joint"], 0)),
+            ),
         )
 
-        self._dessiner_volume(
-            painter=painter,
-            geometrie=geometrie,
-        )
+        self._dessiner_boite(painter, corniche, fuite, couleurs)
 
-        self._dessiner_marbrures(
-            painter=painter,
-            rect=geometrie["face"],
-        )
+        # Filet creusé dans la corniche
+        y = corniche.top() + corniche.height() * 0.62
+        painter.setPen(QPen(_QColor_avec_alpha(couleurs["joint"], 130), 0.7))
+        painter.drawPolyline(polygone((corniche.left(), y), (corniche.right(), y)))
 
-        self._dessiner_textes(
-            painter=painter,
-            rect=geometrie["face"],
-        )
-
-        self._dessiner_finitions(
-            painter=painter,
-            geometrie=geometrie,
-        )
+        self._dessiner_textes(painter, de, couleurs, taille_nom)
 
         painter.restore()

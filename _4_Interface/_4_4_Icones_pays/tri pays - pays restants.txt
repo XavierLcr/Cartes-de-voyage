@@ -32,7 +32,6 @@
 63  :  Czechia
 64  :  Côte d'Ivoire
 80  :  Finland
-81  :  France
 191  :  Russia
 192  :  Rwanda
 199  :  Saint-Barthélemy

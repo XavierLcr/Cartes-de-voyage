@@ -24,7 +24,6 @@
 45  :  Canada
 48  :  Central African Republic
 49  :  Chad
-51  :  China
 53  :  Clipperton Island
 54  :  Cocos Islands
 58  :  Costa Rica
@@ -32,7 +31,6 @@
 63  :  Czechia
 64  :  Côte d'Ivoire
 80  :  Finland
-191  :  Russia
 192  :  Rwanda
 199  :  Saint-Barthélemy
 204  :  Saudi Arabia

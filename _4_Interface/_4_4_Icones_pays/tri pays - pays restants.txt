@@ -1,19 +1,14 @@
 1  :  Afghanistan
 11  :  Antigua and Barbuda
 16  :  Australia
-22  :  Bangladesh
 23  :  Barbados
 24  :  Belarus
 26  :  Belize
 27  :  Benin
-33  :  Botswana
 37  :  British Virgin Islands
-39  :  Bulgaria
 40  :  Burkina Faso
 44  :  Cameroon
 45  :  Canada
 48  :  Central African Republic
 49  :  Chad
-58  :  Costa Rica
-59  :  Croatia
 64  :  Côte d'Ivoire

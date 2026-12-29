@@ -24,7 +24,7 @@ from _4_Interface._4_1_Onglets.onglet_4.onglet_4_7.onglet_4_7_8_bouton import (
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_7.onglet_4_7_9_choix_modele import (
     ChoixModele,
 )
-from clefs_et_mots_de_passe import modeles_conseilles_ollama
+from constantes import modeles_conseilles_ollama
 
 
 # 1 -- Fonction de simplification des voyages ----------------------------------

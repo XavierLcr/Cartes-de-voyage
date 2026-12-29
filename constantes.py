@@ -204,6 +204,17 @@ granularite_max_pays = ouvrir_fichier(
 )
 
 
+### Import des modèles Ollama conseillés ---------------------------------------
+
+
+modeles_conseilles_ollama = ouvrir_fichier(
+    direction_fichier=direction_donnees_application,
+    nom_fichier="modeles_ollama.yaml",
+    defaut={},
+    afficher_erreur="Modèles Ollama conseillés introuvables.",
+)
+
+
 ### Import du graphe des pays --------------------------------------------------
 
 

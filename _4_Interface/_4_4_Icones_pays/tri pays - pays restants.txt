@@ -1,12 +1,9 @@
 1  :  Afghanistan
-3  :  Aksai Chin
 5  :  Algeria
 9  :  Anguilla
 11  :  Antigua and Barbuda
-15  :  Arunachal Pradesh
 16  :  Australia
 17  :  Austria
-18  :  Azad Kashmir
 22  :  Bangladesh
 23  :  Barbados
 24  :  Belarus
@@ -16,7 +13,6 @@
 31  :  Bonaire, Sint Eustatius and Saba
 33  :  Botswana
 34  :  Bouvet Island
-36  :  British Indian Ocean Territory
 37  :  British Virgin Islands
 39  :  Bulgaria
 40  :  Burkina Faso

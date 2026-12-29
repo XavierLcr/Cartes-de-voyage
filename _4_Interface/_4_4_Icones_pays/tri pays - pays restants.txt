@@ -1,6 +1,5 @@
 1  :  Afghanistan
 5  :  Algeria
-9  :  Anguilla
 11  :  Antigua and Barbuda
 16  :  Australia
 17  :  Austria
@@ -10,9 +9,7 @@
 25  :  Belgium
 26  :  Belize
 27  :  Benin
-31  :  Bonaire, Sint Eustatius and Saba
 33  :  Botswana
-34  :  Bouvet Island
 37  :  British Virgin Islands
 39  :  Bulgaria
 40  :  Burkina Faso
@@ -20,8 +17,6 @@
 45  :  Canada
 48  :  Central African Republic
 49  :  Chad
-53  :  Clipperton Island
-54  :  Cocos Islands
 58  :  Costa Rica
 59  :  Croatia
 63  :  Czechia

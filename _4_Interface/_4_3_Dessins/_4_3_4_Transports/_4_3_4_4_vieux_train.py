@@ -9,12 +9,17 @@
 
 
 import math
+import random
 
-from PyQt6.QtCore import QPointF, QRectF, Qt
+from dataclasses import dataclass
+from functools import lru_cache
+
+from PyQt6.QtCore import QPoint, QPointF, QRectF, Qt
 from PyQt6.QtGui import (
     QBrush,
     QColor,
     QGradient,
+    QImage,
     QLinearGradient,
     QPainter,
     QPainterPath,
@@ -805,6 +810,9 @@ class MotriceRegionale:
     X_MOTRICES = (84.0, 133.0, 182.0)
     X_PORTEUSES = (42.0, 232.0)
 
+    # Ouverture de la cheminée
+    CHEMINEE = (234.5, 11.0)
+
     # Embiellage
     MANIVELLE = 9.0
     LONGUEUR_BIELLE = 70.0
@@ -1232,7 +1240,212 @@ class MotriceRegionale:
         self._peindre_chassis(painter)
 
 
-# 5 -- Classe de train complet -------------------------------------------------
+# 5 -- Classe de panache de vapeur ---------------------------------------------
+
+
+@lru_cache(maxsize=None)
+def _image_bouffee(modele: int, couleur: str) -> QImage:
+    """Bouffée de vapeur aux bords fondus, faite de quelques volutes."""
+    rng = random.Random(modele)
+    volutes = [(0.0, 0.0, 40.0)]
+    for i in range(6):
+        angle = 2 * math.pi * (i + rng.uniform(-0.3, 0.3)) / 6
+        ecart = rng.uniform(17.0, 25.0)
+        volutes.append(
+            (ecart * math.cos(angle), ecart * math.sin(angle), rng.uniform(22.0, 30.0))
+        )
+
+    image = QImage(112, 112, QImage.Format.Format_ARGB32_Premultiplied)
+    image.fill(0)
+
+    painter = QPainter(image)
+    painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+    painter.setPen(Qt.PenStyle.NoPen)
+    painter.translate(56.0, 56.0)
+
+    for x, y, rayon in volutes:
+        degrade = QRadialGradient(QPointF(x, y), rayon)
+        degrade.setColorAt(0.0, _qcolor(couleur, 200))
+        degrade.setColorAt(0.6, _qcolor(couleur, 140))
+        degrade.setColorAt(1.0, _qcolor(couleur, 0))
+        painter.setBrush(degrade)
+        painter.drawEllipse(QPointF(x, y), rayon, rayon)
+
+    painter.end()
+    return image
+
+
+@dataclass
+class Bouffee:
+    """Bouffée de vapeur, à l'abscisse `x` du repère de la locomotive."""
+
+    x: float
+    age: float
+    elan: float  # vitesse du train quand elle est sortie de la cheminée
+    force: float
+    taille: float
+    phase: float
+    modele: int
+
+
+class PanacheVapeur:
+    """
+    Vapeur qui s'échappe de la cheminée.
+
+    Les bouffées sortent au rythme des roues, puis restent sur place dans le
+    paysage : c'est le train qui s'en éloigne. Le panache est dense quand la
+    locomotive tire, très léger quand elle freine. À l'arrêt, un filet de vapeur
+    monte tout droit.
+    """
+
+    ESPACEMENT = 22.0  # chemin parcouru entre deux bouffées
+    BOUFFEES_REPOS = 5.0  # par seconde, même à l'arrêt
+    FORCE_REPOS = 0.25
+
+    # Couleur, décalage vers le haut et taille, en part du rayon de la bouffée
+    COUCHES = (
+        ("#93A7BC", -0.10, 1.0),
+        ("#E6EDF3", 0.10, 0.88),
+        ("#FFFFFF", 0.30, 0.62),
+    )
+
+    MODELES = 3
+    RAPPORT_TAILLES = 1.06  # entre deux tailles d'image gardées en mémoire
+
+    def __init__(self):
+        self._rng = random.Random()
+        self._images: dict[tuple, QImage] = {}
+        self.vider()
+
+    def vider(self) -> None:
+        """Retire toute la vapeur."""
+        self._bouffees: list[Bouffee] = []
+        self._vitesse = 0.0
+        self._force = self.FORCE_REPOS
+        self._attente = 0.0  # part de la prochaine bouffée déjà accumulée
+
+    @property
+    def visible(self) -> bool:
+        """Indique s'il reste de la vapeur dans l'air."""
+        return bool(self._bouffees)
+
+    @staticmethod
+    def _duree(bouffee: Bouffee) -> float:
+        """Temps que met une bouffée à se dissiper, en secondes."""
+        return 0.9 + 1.0 * bouffee.force
+
+    def animer(self, duree: float, avance: float, limite: float = 1.0) -> None:
+        """
+        Fait évoluer la vapeur pendant `duree` secondes.
+
+        `avance` est le chemin fait par le train, dans son repère. `limite`
+        plafonne la densité du panache, de 0 à 1 : à 0, la vapeur déjà sortie se
+        dissipe sans être remplacée.
+        """
+        if duree <= 0:
+            return
+
+        vitesse = avance / duree
+        effort = (vitesse - self._vitesse) / duree / 300.0
+        effort += 0.75 if vitesse > 0 else 0.0
+        effort = max(self.FORCE_REPOS, min(limite, effort))
+        self._force += (effort - self._force) * min(1.0, 5.0 * duree)
+        self._vitesse = vitesse
+
+        for bouffee in self._bouffees:
+            bouffee.age += duree
+            bouffee.x -= avance
+        self._bouffees = [b for b in self._bouffees if b.age < self._duree(b)]
+
+        if limite <= 0:
+            return
+
+        sorties = avance / self.ESPACEMENT + self.BOUFFEES_REPOS * duree
+        self._attente += sorties
+        while self._attente >= 1.0:
+            self._attente -= 1.0
+
+            # Part du trajet faite depuis que cette bouffée est sortie
+            part = self._attente / sorties
+            self._bouffees.append(
+                Bouffee(
+                    x=MotriceRegionale.CHEMINEE[0] - avance * part,
+                    age=duree * part,
+                    elan=vitesse,
+                    force=self._force,
+                    taille=self._rng.uniform(0.70, 1.35),
+                    phase=self._rng.uniform(0.0, 2 * math.pi),
+                    modele=self._rng.randrange(self.MODELES),
+                )
+            )
+
+    def peindre(self, painter: QPainter) -> None:
+        """
+        Dessine le panache.
+
+        Les ombres de toutes les bouffées passent avant leurs lumières, plus
+        petites et plus hautes : elles se fondent ainsi en un seul nuage.
+
+        Les images sont posées pixel pour pixel : les redimensionner à chaque
+        fois serait bien plus lent.
+        """
+        ratio = painter.device().devicePixelRatioF()
+        repere = painter.worldTransform()
+        echelle = abs(repere.m11()) * ratio
+
+        painter.save()
+        painter.resetTransform()
+        painter.scale(1 / ratio, 1 / ratio)
+
+        bouffees = [(b.modele, *self._placer(b)) for b in self._bouffees]
+
+        for couleur, hauteur, reduction in self.COUCHES:
+            for modele, x, y, rayon, opacite in bouffees:
+                image = self._image(modele, couleur, 2 * rayon * reduction * echelle)
+                centre = repere.map(QPointF(x, y - rayon * hauteur)) * ratio
+                demi = image.width() / 2
+                painter.setOpacity(opacite)
+                painter.drawImage(
+                    QPoint(round(centre.x() - demi), round(centre.y() - demi)), image
+                )
+
+        painter.restore()
+
+    def _image(self, modele: int, couleur: str, largeur: float) -> QImage:
+        """Image d'une bouffée, à la taille disponible la plus proche."""
+        rang = round(math.log(max(1.0, largeur), self.RAPPORT_TAILLES))
+        cle = (modele, couleur, rang)
+
+        if cle not in self._images:
+            cote = round(self.RAPPORT_TAILLES**rang)
+            self._images[cle] = _image_bouffee(modele, couleur).scaled(
+                cote,
+                cote,
+                transformMode=Qt.TransformationMode.SmoothTransformation,
+            )
+        return self._images[cle]
+
+    def _placer(self, b: Bouffee) -> tuple[float, float, float, float]:
+        """Centre, rayon et opacité d'une bouffée selon son âge."""
+        age = b.age
+
+        # Elle jaillit, puis ralentit et s'étale.
+        etalement = 1.0 - math.exp(-age / 0.38)
+        rayon = 9.0 + ((13.0 + 31.0 * b.force) * etalement + 9.0 * age) * b.taille
+        montee = (30.0 + 46.0 * b.force) * (1.0 - math.exp(-age / 0.36)) + 20.0 * age
+        montee *= 1.0 + 0.16 * math.sin(b.phase)
+
+        # L'élan du train l'entraîne encore un court instant.
+        x = b.x + b.elan * 0.10 * (1.0 - math.exp(-age / 0.10))
+        x += 5.0 * age * math.sin(b.phase + 2.5 * age)
+
+        reste = 1.0 - age / self._duree(b)
+        opacite = min(1.0, 0.30 + 0.80 * b.force) * reste**1.2
+
+        return x, MotriceRegionale.CHEMINEE[1] - montee, rayon, opacite
+
+
+# 6 -- Classe de train complet -------------------------------------------------
 
 
 class TrainRegional:
@@ -1244,14 +1457,16 @@ class TrainRegional:
         - avec wagon seul ;
         - en conservant des proportions fixes.
 
-    Le dessin comporte trois couches, dans cet ordre : `peindre_roues`,
-    `peindre_caisse` (immobile, donc facile à garder en image), puis
-    `peindre_bielles`. `peindre` les enchaîne.
+    Le dessin comporte quatre couches, dans cet ordre : `peindre_vapeur`,
+    `peindre_roues`, `peindre_caisse` (immobile, donc facile à garder en image),
+    puis `peindre_bielles`. `peindre` les enchaîne.
 
     `phase_roues` est le nombre de tours faits par les roues de la voiture,
     dont le rayon vaut 11 % de la hauteur du train. Il ne faut pas le ramener
     entre 0 et 1 : les roues motrices, plus grandes, tournent moins vite.
     `tours_par_image`, facultatif, sert à flouter les rayons à vive allure.
+
+    La vapeur n'apparaît que si `animer_vapeur` est appelée à chaque image.
     """
 
     def __init__(
@@ -1283,6 +1498,7 @@ class TrainRegional:
             **couleurs,
         )
         self.motrice = MotriceRegionale(cabine_allumee=cabine_allumee, **couleurs)
+        self.panache = PanacheVapeur()
 
     def definir_fenetres_wagon(self, valeurs: list[bool]) -> None:
         """Met à jour les fenêtres du wagon."""
@@ -1298,6 +1514,16 @@ class TrainRegional:
         if self.avec_motrice:
             largeur += self.motrice.largeur_recommandee()
         return largeur
+
+    def animer_vapeur(self, duree: float, tours: float, limite: float = 1.0) -> None:
+        """
+        Fait évoluer la vapeur de la cheminée pendant `duree` secondes.
+
+        `tours` compte les tours faits pendant ce temps par les roues de la
+        voiture. `limite` plafonne la densité du panache : à 0, il se dissipe.
+        """
+        if self.avec_motrice:
+            self.panache.animer(duree, tours * 2 * math.pi * RAYON_ROUE, limite)
 
     # --------------------------------------------------------------------------
     # Dessin
@@ -1345,9 +1571,20 @@ class TrainRegional:
             painter.scale(-1, 1)
             painter.translate(-rect.center().x(), 0)
 
+        self.peindre_vapeur(painter, rect)
         self.peindre_roues(painter, rect, phase_roues, tours_par_image)
         self.peindre_caisse(painter, rect)
         self.peindre_bielles(painter, rect, phase_roues)
+
+        painter.restore()
+
+    def peindre_vapeur(self, painter: QPainter, rect: QRectF) -> None:
+        """Première couche : la vapeur, qui sort de derrière la cheminée."""
+        if not self.panache.visible or not self._ouvrir_repere(painter, rect):
+            return
+
+        painter.translate(self.wagon.largeur_recommandee(), 0.0)
+        self.panache.peindre(painter)
 
         painter.restore()
 
@@ -1358,7 +1595,7 @@ class TrainRegional:
         phase_roues: float = 0.0,
         tours_par_image: float = 0.0,
     ) -> None:
-        """Première couche : les rayons des roues, en partie cachés ensuite."""
+        """Deuxième couche : les rayons des roues, en partie cachés ensuite."""
         if not self._ouvrir_repere(painter, rect):
             return
 
@@ -1371,7 +1608,7 @@ class TrainRegional:
         painter.restore()
 
     def peindre_caisse(self, painter: QPainter, rect: QRectF) -> None:
-        """Deuxième couche : tout ce qui ne bouge pas quand le train roule."""
+        """Troisième couche : tout ce qui ne bouge pas quand le train roule."""
         if not self._ouvrir_repere(painter, rect):
             return
 

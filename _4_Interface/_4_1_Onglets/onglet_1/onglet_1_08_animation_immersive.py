@@ -250,7 +250,8 @@ class AnimationTrainPublication(QWidget):
         - "depart"   : il quitte la gare ;
         - "trajet"   : aucune gare n'est visible ;
         - "approche" : une gare arrive par la droite ;
-        - "termine"  : tout est fini, la scène reste affichée.
+        - "termine"  : tout est fini, la scène reste affichée et se fige dès
+          que la vapeur s'est dissipée.
     """
 
     fini = pyqtSignal()
@@ -271,6 +272,9 @@ class AnimationTrainPublication(QWidget):
     ATTENTE_GARE = 0.55
     ATTENTE_FIN = 0.40
     DUREE_FEU_VERT = 0.75
+
+    # Densité de la vapeur dans une gare traversée sans arrêt, de 0 à 1
+    VAPEUR_EN_GARE = 0.25
 
     # Débord autour d'une gare : elle entre et sort entièrement hors de l'écran.
     MARGE_GARE = 20.0
@@ -415,6 +419,8 @@ class AnimationTrainPublication(QWidget):
 
         self._paysage_courant = self.paysages[0]
         self._paysage_suivant = None
+
+        self.train.panache.vider()
 
         self._changer_etat("arret")
         self._definir_feu("rouge")
@@ -567,10 +573,9 @@ class AnimationTrainPublication(QWidget):
             self._demarrer_gare_suivante()
 
     def _afficher_fin(self) -> None:
-        """Fige la scène et propose de revenir aux paramètres."""
+        """Affiche le message de fin et propose de revenir aux paramètres."""
 
         self._changer_etat("termine")
-        self._timer.stop()
 
         self.bouton_retour.setVisible(True)
         self._positionner_bouton_retour()
@@ -590,12 +595,18 @@ class AnimationTrainPublication(QWidget):
         self._avancer(dt)
         self.update()
 
+        if self._etat == "termine" and not self.train.panache.visible:
+            self._timer.stop()
+
     def _avancer(self, dt: float) -> None:
         """Fait avancer le voyage de `dt` secondes."""
 
         self._actualiser_vitesse(dt)
         self.distance_parcourue += self.vitesse_courante * dt
         self._temps_etat += dt
+
+        tours = self.vitesse_courante * dt / self._circonference_roues()
+        self.train.animer_vapeur(dt, tours, limite=self._limite_vapeur())
 
         if self._etat == "approche":
             self._avancer_approche()
@@ -607,6 +618,18 @@ class AnimationTrainPublication(QWidget):
 
             if self._x_gare() + self._largeur_gare() < -self.MARGE_GARE:
                 self._quitter_gare()
+
+    def _limite_vapeur(self) -> float:
+        """Densité maximale du panache de vapeur, de 0 à 1."""
+
+        if self._etat == "termine":
+            return 0.0
+
+        # Gare traversée sans arrêt : le nom du pays doit rester lisible.
+        if self._gare is not None and self._sans_arret:
+            return self.VAPEUR_EN_GARE
+
+        return 1.0
 
     def _vitesse_visee(self) -> float:
         """Vitesse que le train cherche à atteindre, hors freinage."""
@@ -1057,10 +1080,15 @@ class AnimationTrainPublication(QWidget):
             dessin=dessin,
         )
 
-    def _rotation_roues(self, rect_train: QRectF) -> tuple[float, float]:
+    def _circonference_roues(self) -> float:
+        """Chemin parcouru par le train en un tour des roues de la voiture."""
+
+        return max(1.0, 2 * math.pi * self._rect_train().height() * 0.11)
+
+    def _rotation_roues(self) -> tuple[float, float]:
         """Tours de roue depuis le départ, et tours entre deux images."""
 
-        circonference = max(1.0, 2 * math.pi * rect_train.height() * 0.11)
+        circonference = self._circonference_roues()
         avance = self.vitesse_courante * self.INTERVALLE_IMAGES / 1000
 
         return self.distance_parcourue / circonference, avance / circonference
@@ -1085,7 +1113,9 @@ class AnimationTrainPublication(QWidget):
 
         self._peindre_rails(painter)
 
-        phase_roues, tours_par_image = self._rotation_roues(rect_train)
+        self.train.peindre_vapeur(painter, rect_train)
+
+        phase_roues, tours_par_image = self._rotation_roues()
         self.train.peindre_roues(painter, rect_train, phase_roues, tours_par_image)
         self._peindre_couche(
             painter,

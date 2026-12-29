@@ -34,7 +34,7 @@ from _0_Utilitaires._0_11_classes_pop_up import PopupInfo, PopupOuiNon, PopupSai
 from _4_Interface._4_1_Onglets.onglet_1 import onglet_1
 from _4_Interface._4_1_Onglets.onglet_2 import onglet_2
 from _4_Interface._4_1_Onglets.onglet_4 import onglet_4
-from _4_Interface._4_1_Onglets import onglet_info
+from _4_Interface._4_1_Onglets.onglet_info import onglet_info
 from _4_Interface._4_1_Onglets.onglet_param_profil import onglet_param_profil
 from _4_Interface._4_2_Style._4_2_1_style_principal import style_dynamique_application
 from _4_Interface._4_2_Style._4_2_2_styles_complementaires import (
@@ -214,7 +214,11 @@ class MesVoyagesApplication(QWidget):
         self.onglet_description_application = onglet_info.OngletInformations(
             fct_traduire=self.traduire_depuis_id,
             version_logiciel=self.constantes.version_logiciel,
+            adresse_contact=self.constantes.adresse_contact,
+            chemin_licence=self.constantes.chemin_licence,
+            chemin_sauvegarde=self.sauvegarde.chemin_fichier,
         )
+        self.onglet_description_application.signal_etape.connect(self.ouvrir_etape)
 
         # === Mise en forme === #
 
@@ -252,11 +256,12 @@ class MesVoyagesApplication(QWidget):
         main_layout = QVBoxLayout(self)
         # main_layout.addLayout(layout_top)
         main_layout.addWidget(self.liste_onglets)
-        self.liste_onglets.setCurrentIndex(
-            4 if self.sauvegarde.sauvegarde_vide() else 0
-        )
 
         self.initialiser_sauvegarde(reinitialiser=True)
+
+        # À la première utilisation, l'application s'ouvre sur le mode d'emploi.
+        if self.sauvegarde.sauvegarde_vide():
+            self.liste_onglets.setCurrentWidget(self.onglet_description_application)
 
         if "pluie_emojis" in self.constantes.dict_themes_temporaires.keys():
             self.vue_pluie = VuePluieEmojis(
@@ -484,6 +489,11 @@ class MesVoyagesApplication(QWidget):
         # Onglet des paramètres de profil
         self.onglet_param_profil.set_style(theme=not self.theme_application)
 
+        # Onglet informationnel
+        self.onglet_description_application.set_style(
+            style=style_temp, teinte=teinte_temp, nuances=theme_temp
+        )
+
     def creer_liste_parametres(self):
 
         return (
@@ -589,6 +599,7 @@ class MesVoyagesApplication(QWidget):
             self.liste_onglets.indexOf(self.onglet_statistiques),
             bool_temp,
         )
+        self.onglet_description_application.set_statistiques_disponibles(bool_temp)
 
         self.onglet_statistiques.set_dicts_granu(dict_nv=copy.deepcopy(dictionnaire))
 
@@ -743,6 +754,18 @@ class MesVoyagesApplication(QWidget):
                 # Utilisation du profil en question
                 self.nom_individu.setCurrentText(nouveau_profil)
                 self.initialiser_sauvegarde(reinitialiser=False)
+
+    def ouvrir_etape(self, etape: str):
+        """Ouvre l'onglet d'une étape du mode d'emploi."""
+
+        self.liste_onglets.setCurrentWidget(
+            {
+                "profil": self.onglet_param_profil,
+                "voyages": self.onglet_selection_destinations,
+                "cartes": self.onglet_parametres,
+                "statistiques": self.onglet_statistiques,
+            }[etape]
+        )
 
     def changement_onglet(self, index):
         if index == self.liste_onglets.indexOf(self.onglet_statistiques):

@@ -448,3 +448,26 @@ def ouvrir_dossier(chemin: str):
         subprocess.run(["open", chemin])
     else:  # Linux et autres
         subprocess.run(["xdg-open", chemin])
+
+
+def ouvrir_lien(lien: str):
+    """
+    Ouvre un lien (page web, adresse e-mail) avec l'application associée.
+
+    Sous Windows, le système propose un choix si aucune application n'est définie.
+    Qt afficherait dans ce cas un avertissement dans la console.
+    """
+
+    try:
+        ouvrir_dossier(lien)
+    except OSError as erreur:
+        print(f"Impossible d'ouvrir {lien} : {erreur}")
+
+
+def montrer_fichier(chemin: str):
+    """Ouvre le dossier d'un fichier, qui est sélectionné sous Windows."""
+
+    if platform.system() == "Windows" and os.path.exists(chemin):
+        subprocess.Popen(f'explorer /select,"{os.path.normpath(chemin)}"')
+    else:
+        ouvrir_dossier(os.path.dirname(chemin))

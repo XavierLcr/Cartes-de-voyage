@@ -7,7 +7,7 @@
 # 0 -- Initialisation ----------------------------------------------------------
 
 
-import os, sys, warnings
+import multiprocessing, os, sys, warnings
 
 # PyQt6
 from PyQt6.QtWidgets import QApplication, QSplashScreen
@@ -42,6 +42,10 @@ df_superficie = _0_1_fonctions_utiles_gen.ouvrir_fichier(
 
 
 if __name__ == "__main__":
+
+    # Dans le .exe, la publication des cartes relance ce même programme : il crée
+    # alors les cartes puis s'arrête ici, sans ouvrir de deuxième fenêtre.
+    multiprocessing.freeze_support()
 
     app = QApplication(sys.argv)
 

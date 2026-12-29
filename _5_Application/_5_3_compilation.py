@@ -120,6 +120,9 @@ try:
                     # "pygame",
                     "subprocess",
                     "platform",
+                    # Icônes de pays, importées par leur nom et donc invisibles
+                    # pour cx_Freeze
+                    "_4_Interface._4_4_Icones_pays",
                 ],
                 # Liste des fichiers/dossiers à inclure
                 "include_files": (

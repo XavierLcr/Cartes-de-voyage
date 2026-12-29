@@ -232,6 +232,9 @@ class AnimationTrainPublication(QWidget):
     message de fin et le bouton de retour apparaissent quand le train est à
     quai et que `terminer()` a été appelée. Un clic sur ce bouton émet `fini`.
 
+    Si les cartes sont toutes créées alors que le train est encore loin, il se
+    presse : il ne traverse plus qu'une gare avant celle d'arrivée.
+
     Elle se pilote exactement comme `ProgressionCreationLocale` : `demarrer`,
     `recevoir_signal`, `terminer`, `arreter` et le signal `fini`.
 
@@ -257,6 +260,11 @@ class AnimationTrainPublication(QWidget):
     FREINAGE = 120.0
     RATTRAPAGE_PAR_SIGNAL = 0.30
     RATTRAPAGE_MAX = 2.2
+
+    # Train pressé, une fois les cartes créées : part de la fenêtre parcourue en
+    # une seconde, et durée pour atteindre cette vitesse
+    VITESSE_FIN = 0.9
+    ELAN_FIN = 1.8
 
     # Durées, en secondes
     ATTENTE_DEPART = 2.3
@@ -391,6 +399,7 @@ class AnimationTrainPublication(QWidget):
         self._file_signaux = deque()
         self._dernier_signal = -math.inf
         self._publication_terminee = False
+        self._presse = False
 
         # Dernière gare rencontrée ; `_gare` vaut None entre deux gares.
         self._i_actuel = 0
@@ -484,9 +493,19 @@ class AnimationTrainPublication(QWidget):
                 self._temps_etat = max(self._temps_etat, self.ATTENTE_GARE)
 
     def terminer(self) -> None:
-        """Signale que toutes les cartes sont créées."""
+        """
+        Signale que toutes les cartes sont créées.
 
+        Un train encore en route se presse : des gares en attente, il ne garde
+        que la prochaine, qui s'accorde avec le paysage, et celle d'arrivée.
+        """
         self._publication_terminee = True
+
+        if self._i_actuel < self.n:
+            self._presse = True
+
+        if len(self._file_signaux) > 2:
+            self._file_signaux = deque((self._file_signaux[0], self._file_signaux[-1]))
 
     # --------------------------------------------------------------------------
     # Déroulement du voyage
@@ -520,7 +539,8 @@ class AnimationTrainPublication(QWidget):
         self._sans_arret = i < self.n and (rapide or len(self._file_signaux) > 0)
 
         # Un train lancé très vite freine plus fort, mais toujours en douceur.
-        self._freinage = max(self.FREINAGE, self.vitesse_courante**2 / (2 * reste))
+        vitesse = self._vitesse_visee() if self._presse else self.vitesse_courante
+        self._freinage = max(self.FREINAGE, vitesse**2 / (2 * reste))
 
         self._ouverture_barriere = 0.0
         self._definir_feu("vert" if self._sans_arret else "rouge")
@@ -588,6 +608,20 @@ class AnimationTrainPublication(QWidget):
             if self._x_gare() + self._largeur_gare() < -self.MARGE_GARE:
                 self._quitter_gare()
 
+    def _vitesse_visee(self) -> float:
+        """Vitesse que le train cherche à atteindre, hors freinage."""
+
+        if self._presse:
+            return max(
+                self.vitesse * self.RATTRAPAGE_MAX, self.width() * self.VITESSE_FIN
+            )
+
+        # Plus il y a de signaux en attente, plus le train se dépêche.
+        return self.vitesse * min(
+            self.RATTRAPAGE_MAX,
+            1.0 + self.RATTRAPAGE_PAR_SIGNAL * len(self._file_signaux),
+        )
+
     def _actualiser_vitesse(self, dt: float) -> None:
         """Rapproche la vitesse de sa cible, en accélérant ou en freinant."""
 
@@ -595,15 +629,10 @@ class AnimationTrainPublication(QWidget):
             self.vitesse_courante = 0.0
             return
 
-        # Plus il y a de signaux en attente, plus le train se dépêche.
-        cible = self.vitesse * min(
-            self.RATTRAPAGE_MAX,
-            1.0 + self.RATTRAPAGE_PAR_SIGNAL * len(self._file_signaux),
-        )
+        cible = self._vitesse_visee()
+        acceleration = cible / self.ELAN_FIN if self._presse else self.ACCELERATION
         ecart = cible - self.vitesse_courante
-        self.vitesse_courante += max(
-            -self.FREINAGE * dt, min(self.ACCELERATION * dt, ecart)
-        )
+        self.vitesse_courante += max(-self.FREINAGE * dt, min(acceleration * dt, ecart))
 
         # Vitesse à ne pas dépasser pour s'arrêter pile à quai. Le second terme
         # adoucit les derniers mètres.
@@ -674,8 +703,14 @@ class AnimationTrainPublication(QWidget):
         if self._fil_preparation is not None and self._fil_preparation.is_alive():
             return
 
-        if self._i_actuel < self.n:
-            gare = self.gares[self._i_actuel + 1]
+        # Un train pressé saute des gares : seules ses vraies étapes comptent.
+        if self._presse:
+            etapes = [i for i, *_ in self._file_signaux]
+        else:
+            etapes = range(self._i_actuel + 1, self.n + 1)
+
+        if etapes:
+            gare = self.gares[etapes[0]]
 
             if not self._decor_pret(gare):
                 self._confier_au_fil(
@@ -689,9 +724,9 @@ class AnimationTrainPublication(QWidget):
 
         paysage = next(
             (
-                paysage
-                for paysage in self.paysages[self._i_actuel :]
-                if paysage is not self._paysage_courant
+                self.paysages[i]
+                for i in (self._i_actuel, *etapes)
+                if i < self.n and self.paysages[i] is not self._paysage_courant
             ),
             None,
         )

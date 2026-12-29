@@ -21,7 +21,6 @@ from PyQt6.QtWidgets import (
     QFileDialog,
     QSizePolicy,
     QDialog,
-    QComboBox,
     QToolBar,
 )
 
@@ -44,6 +43,7 @@ from _0_Utilitaires._0_14_QPushButton_QIcon import (
     QPushButtonIcone,
 )
 from _0_Utilitaires._0_15_dates import formater_temps_actuel
+from _0_Utilitaires._0_18_liste_deroulante import ListeDeroulante
 from _4_Interface._4_1_Onglets.onglet_2.onglet_2_ajout_voyage import CreerVoyage
 from _4_Interface._4_1_Onglets.onglet_2.onglet_2_arbre_voyages import ArbreVoyages
 from _4_Interface._4_1_Onglets.onglet_2.onglet_2_arbre_destinations import (
@@ -139,7 +139,7 @@ class OngletSelectionnerDestinations(QWidget):
         )
 
         # Liste des options de tri
-        self.options_tri = QComboBox()
+        self.options_tri = ListeDeroulante()
         self.options_tri.currentTextChanged.connect(lambda x: self.afficher_voyages())
 
         # Bouton d'export des YAML
@@ -199,6 +199,7 @@ class OngletSelectionnerDestinations(QWidget):
             parent=self,
         )
         self.arbre_voyages.voyage_double_clique.connect(self.creer_voyage_ui)
+        self.arbre_voyages.crayon_clique.connect(self.creer_voyage_ui)
         liste_voyage_layout.addWidget(self.arbre_voyages)
 
         # Destinations visitées

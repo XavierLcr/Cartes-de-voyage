@@ -9,6 +9,7 @@
 
 
 from copy import deepcopy
+from html import escape
 
 import pandas as pd
 
@@ -18,7 +19,6 @@ from PyQt6.QtWidgets import (
     QHBoxLayout,
     QLabel,
     QGroupBox,
-    QComboBox,
     QPushButton,
     QListWidget,
     QListWidgetItem,
@@ -38,8 +38,9 @@ from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import (
     creer_ligne_verticale,
 )
 from _0_Utilitaires._0_07_fonctions_voyages import creer_voyage, voyage_id
-from _0_Utilitaires._0_11_classes_pop_up import PopupInfo
+from _0_Utilitaires._0_11_classes_pop_up import PopupInfo, PopupOuiNon
 from _0_Utilitaires._0_16_selecteur_valeurs import SelecteurValeurs
+from _0_Utilitaires._0_18_liste_deroulante import ListeDeroulante
 from _4_Interface._4_1_Onglets.onglet_2.onglet_2_compagnons_voyage import SaisieTags
 from _4_Interface._4_2_Style._4_2_2_styles_complementaires import (
     style_bouton_de_suppression,
@@ -218,19 +219,23 @@ class CreerVoyage(QDialog):
 
         ligne_dates.addStretch()  # pousse tout à gauche proprement
 
+        # Les dates n'apparaissent que si elles sont utilisées.
+        self.utiliser_date.toggled.connect(self.afficher_dates)
+
         # Ajout au layout principal
         general_layout.addLayout(ligne_nom)
         general_layout.addLayout(ligne_dates)
 
         self.general_groupbox.setLayout(general_layout)
         layout.addWidget(self.general_groupbox, 0)
+        self.afficher_dates(self.utiliser_date.isChecked())
 
         # Sélection des lieux de destination
         self.groupe_selection_lieux = QGroupBox()
         layout_selection_lieux = QVBoxLayout()
 
         # Sélection du pays
-        self.liste_des_pays = QComboBox()
+        self.liste_des_pays = ListeDeroulante()
         self.liste_des_pays.addItems(self.liste_pays)
         self.liste_des_pays.currentIndexChanged.connect(self.supprimer_filtre_pattern)
         self.liste_des_pays.currentIndexChanged.connect(self.maj_liste_reg_dep_pays)
@@ -309,6 +314,17 @@ class CreerVoyage(QDialog):
                 break
 
         self.maj_liste_reg_dep_pays()
+
+    def afficher_dates(self, visible: bool):
+        """Affiche ou masque les dates de début et de fin."""
+
+        for widget in (
+            self.debut_voyage_label,
+            self.debut_voyage,
+            self.fin_voyage_label,
+            self.fin_voyage,
+        ):
+            widget.setVisible(visible)
 
     def set_langue(self, langue: str | None):
         """Met à jour les textes du formulaire selon la langue courante."""
@@ -589,7 +605,19 @@ class CreerVoyage(QDialog):
             )
 
     def supprimer_voyage(self):
-        """Demande la suppression du voyage en fermant la boîte de dialogue."""
+        """Demande confirmation, puis ferme la boîte pour supprimer le voyage."""
+
+        nom = self.visite_temp.get("nom")
+
+        if not PopupOuiNon(traducteur=self.fct_traduction, parent=self).montrer(
+            titre=self.fct_traduction("titre_pop_up_suppression_voyage"),
+            contenu=self.fct_traduction(
+                "contenu_pop_up_suppression_voyage",
+                prefixe=f"<b>{escape(nom)}</b><br>" if nom else "",
+            ),
+        ):
+            return
+
         self.ajouter = False
         self.accept()
 

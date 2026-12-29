@@ -15,6 +15,7 @@ from PyQt6.QtCore import (
     pyqtSignal,
     QVariantAnimation,
     QEasingCurve,
+    QEvent,
     QSize,
     QRectF,
 )
@@ -60,6 +61,11 @@ class SelecteurValeurs(QWidget):
             "texte_survol": "#514B6D",
             "survol": "#FFFFFF",
             "ombre": "#85809C",
+            "verrou_fond": "#ECEDF0",
+            "verrou_selection": "#DCDEE3",
+            "verrou_bordure": "#CDD0D7",
+            "verrou_texte": "#A9AEB9",
+            "verrou_texte_selection": "#767C89",
         },
         "sombre": {
             "fond": "#292F40",
@@ -73,6 +79,11 @@ class SelecteurValeurs(QWidget):
             "texte_survol": "#FFFFFF",
             "survol": "#FFFFFF",
             "ombre": "#101522",
+            "verrou_fond": "#23262F",
+            "verrou_selection": "#3A3F4B",
+            "verrou_bordure": "#4A505E",
+            "verrou_texte": "#5F6675",
+            "verrou_texte_selection": "#A3A9B6",
         },
     }
 
@@ -330,7 +341,7 @@ class SelecteurValeurs(QWidget):
             )
         )
 
-        peintre.setBrush(QColor(c["fond"]))
+        peintre.setBrush(QColor(c["fond" if self.isEnabled() else "verrou_fond"]))
 
         peintre.drawRoundedRect(
             zone,
@@ -353,6 +364,16 @@ class SelecteurValeurs(QWidget):
             return
 
         rayon = self.RAYON_SELECTION
+
+        # Sélecteur verrouillé : un aplat gris, sans relief ni reflet
+        if not self.isEnabled():
+
+            peintre.setPen(QPen(QColor(c["verrou_bordure"]), 1))
+            peintre.setBrush(QColor(c["verrou_selection"]))
+            peintre.drawRoundedRect(rectangle, rayon, rayon)
+            self._dessiner_cadenas(peintre, rectangle)
+
+            return
 
         # Ombre diffuse simulée
         for i, alpha in enumerate((8, 12, 17)):
@@ -442,6 +463,22 @@ class SelecteurValeurs(QWidget):
             rayon - 1,
         )
 
+    def _dessiner_cadenas(self, peintre, rectangle):
+        """Dessine un petit cadenas à droite de la valeur verrouillée."""
+
+        couleur = QColor(self.STYLES[self.style_actuel]["verrou_texte_selection"])
+        x, y = rectangle.right() - 15, rectangle.center().y()
+
+        # Anse
+        peintre.setPen(QPen(couleur, 1.4))
+        peintre.setBrush(Qt.BrushStyle.NoBrush)
+        peintre.drawArc(QRectF(x - 3, y - 6, 6, 8), 0, 180 * 16)
+
+        # Corps
+        peintre.setPen(Qt.PenStyle.NoPen)
+        peintre.setBrush(couleur)
+        peintre.drawRoundedRect(QRectF(x - 5, y - 2, 10, 7.5), 1.8, 1.8)
+
     # 1.7 -- Dessin des libellés -----------------------------------------------
 
     def _dessiner_libelles(self, peintre):
@@ -461,7 +498,13 @@ class SelecteurValeurs(QWidget):
 
             rectangle = self._obtenir_rectangle_segment(i)
 
-            if i in self.indices_desactives:
+            if not self.isEnabled():
+
+                couleur = QColor(
+                    c["verrou_texte_selection" if i == self.index else "verrou_texte"]
+                )
+
+            elif i in self.indices_desactives:
 
                 couleur = QColor(c["texte"])
                 couleur.setAlpha(100)
@@ -517,7 +560,7 @@ class SelecteurValeurs(QWidget):
 
     def _dessiner_survol(self, peintre):
 
-        if self.index_survole < 0:
+        if self.index_survole < 0 or not self.isEnabled():
             return
 
         if self.index_survole == self.index:
@@ -720,6 +763,18 @@ class SelecteurValeurs(QWidget):
             self.indices_desactives.add(index)
 
         self.update()
+
+    def changeEvent(self, event):
+        """Adapte le curseur de la souris lorsque le sélecteur est verrouillé."""
+
+        if event.type() == QEvent.Type.EnabledChange:
+            self.setCursor(
+                Qt.CursorShape.PointingHandCursor
+                if self.isEnabled()
+                else Qt.CursorShape.ForbiddenCursor
+            )
+
+        super().changeEvent(event)
 
     # 1.13 -- Redimensionnement ------------------------------------------------
 

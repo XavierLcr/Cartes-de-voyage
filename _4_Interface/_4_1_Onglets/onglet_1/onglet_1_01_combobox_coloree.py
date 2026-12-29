@@ -8,10 +8,11 @@
 # 0 -- Initialisation ----------------------------------------------------------
 
 
-from PyQt6.QtWidgets import QComboBox, QListView
+from PyQt6.QtWidgets import QListView
 from PyQt6.QtGui import QPixmap, QPainter, QColor, QIcon
 from PyQt6.QtCore import Qt
 from _0_Utilitaires._0_1_fonctions_utiles_gen import obtenir_clef_par_valeur
+from _0_Utilitaires._0_18_liste_deroulante import ListeDeroulante
 
 # 1 -- Fonction de création de l'icône -----------------------------------------
 
@@ -53,8 +54,8 @@ def creer_icone_cercle(couleur: QColor, taille=24, transparent=False) -> QIcon:
 # 2 -- Création de la classe ---------------------------------------------------
 
 
-class FondCarteCombo(QComboBox):
-    """Un QComboBox spécialisé pour choisir le fond de carte."""
+class FondCarteCombo(ListeDeroulante):
+    """Une liste déroulante spécialisée pour choisir le fond de carte."""
 
     def __init__(self, constantes, parent=None):
         super().__init__(parent)

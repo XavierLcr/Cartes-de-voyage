@@ -19,7 +19,6 @@ from PyQt6.QtWidgets import (
     QVBoxLayout,
     QGridLayout,
     QLabel,
-    QComboBox,
     QCheckBox,
     QSlider,
     QGroupBox,
@@ -42,6 +41,7 @@ from _0_Utilitaires._0_11_classes_pop_up import PopupInfo
 from _0_Utilitaires._0_12_toggle_checkbox import ToggleSwitch
 from _0_Utilitaires._0_16_selecteur_valeurs import SelecteurValeurs
 from _0_Utilitaires._0_17_compte_email import lire_compte_email
+from _0_Utilitaires._0_18_liste_deroulante import ListeDeroulante
 from _4_Interface._4_1_Onglets.onglet_1.onglet_1_04_publication_cartes import (
     CreerCartes,
     executer_creation_cartes,
@@ -176,7 +176,7 @@ class OngletParametres(QWidget):
         self.groupe_cartes_a_creer = QGroupBox()
         self.carte_monde = QCheckBox()
         self.carte_pays = QCheckBox()
-        self.cartes_pays_detail = QComboBox()
+        self.cartes_pays_detail = ListeDeroulante()
         self.cartes_pays_detail.setStyleSheet("""
         QComboBox {
             background-color: #F1F2F5;
@@ -272,11 +272,11 @@ class OngletParametres(QWidget):
 
         # Choix du thème
         self.theme_label = QLabel()
-        self.theme_combo = QComboBox()
+        self.theme_combo = ListeDeroulante()
 
         # Choix des couleurs
         self.color_label = QLabel()
-        self.color_combo = QComboBox()
+        self.color_combo = ListeDeroulante()
 
         # Choix de la couleur de fond
         self.couleur_fond_label = QLabel()
@@ -345,7 +345,7 @@ class OngletParametres(QWidget):
 
         # Choix du format d'image
         self.label_format = creer_QLabel_centre()
-        self.format_cartes = QComboBox()
+        self.format_cartes = ListeDeroulante()
         self.format_cartes.addItems(
             ["png", "jpg", "svg", "pdf", "tif", "webp", "raw", "ps"]
         )

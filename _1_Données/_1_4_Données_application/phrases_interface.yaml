@@ -118,6 +118,7 @@ animation_immersive_retour : Revenir aux paramètres de carte
 # Onglet 2
 telecharger_lieux_visites : Exporter le fichier YAML des voyages effectués
 bouton_ajouter_voyage : Ajouter un voyage
+bouton_modifier_voyage : Modifier ce voyage
 titre_liste_voyages : Liste des voyages effectués
 export_pas_fonctionnel : L'export n'a pas fonctionné. Veuillez réessayer plus tard
 avertissement_onglet_2 : "<b>Priorité aux départements :</b> pour un pays donné, si des départements sont cochés, les régions visitées sont automatiquement déduites de ceux-ci. Les régions cochées manuellement ne sont alors pas prises en compte"
@@ -138,6 +139,8 @@ onglet_2_filtre_pattern : Filtrer selon un lieu
 precision_diplomatique_onglet_2 : Dans ce logiciel, le terme « pays » est employé par commodité pour regrouper des ensembles géographiques. Il peut ainsi désigner non seulement un État souverain, mais aussi un territoire, une île éloignée ou une subdivision administrative particulière. Cette approche vise uniquement à simplifier l’organisation et l’utilisation des cartes. Elle ne reflète aucune prise de position politique, diplomatique ou juridique concernant le statut des lieux représentés.
 general_voyage_fin : Date de fin
 general_voyage_utiliser_date : Utiliser la date pour ce voyage
+titre_pop_up_suppression_voyage : Suppression du voyage
+contenu_pop_up_suppression_voyage : Souhaitez-vous vraiment supprimer ce voyage ?
 titre_choix_destinations_visitees : Sélection des lieux visités
 compagnons_liste_placeholder : Noms des compagnons de voyage
 compagnons_liste_tooltip : Ce champ est facultatif

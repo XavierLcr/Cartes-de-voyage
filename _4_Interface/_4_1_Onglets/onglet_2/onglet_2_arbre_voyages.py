@@ -10,26 +10,64 @@
 
 from datetime import datetime
 
-from PyQt6.QtCore import Qt, pyqtSignal
+from PyQt6.QtCore import QEvent, QRectF, Qt, QTimer, pyqtSignal
 from PyQt6 import QtGui
-from PyQt6.QtWidgets import QTreeWidget, QTreeWidgetItem
+from PyQt6.QtWidgets import (
+    QStyledItemDelegate,
+    QToolTip,
+    QTreeWidget,
+    QTreeWidgetItem,
+)
 
 from _0_Utilitaires._0_2_fonctions_graphiques import (
     renvoyer_couleur_widget,
 )
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_35_crayon import (
+    _dessiner_icone_crayon,
+)
 
-# 1 -- Classe de création de l'arbre des voyages -------------------------------
+
+# 1 -- Dessin du crayon sur la ligne survolée ----------------------------------
+
+
+class DessinLigneVoyage(QStyledItemDelegate):
+    """Dessine une ligne de l'arbre, avec un crayon si la souris la survole."""
+
+    def paint(self, painter, option, index):
+        super().paint(painter, option, index)
+
+        arbre = self.parent()
+        if arbre.voyage_survole is None or (
+            index.data(Qt.ItemDataRole.UserRole) != arbre.voyage_survole
+        ):
+            return
+
+        zone = arbre.zone_crayon(option.rect)
+        _dessiner_icone_crayon(
+            painter,
+            zone.center(),
+            arbre.TAILLE_CRAYON * (1.2 if arbre.crayon_survole else 1.0),
+        )
+
+
+# 2 -- Classe de création de l'arbre des voyages -------------------------------
 
 
 class ArbreVoyages(QTreeWidget):
     """Affiche les voyages et leurs informations dans un arbre hiérarchique.
 
     L'identifiant de chaque voyage est stocké dans ``UserRole`` afin de permettre
-    son édition lors d'un double-clic.
+    son édition lors d'un double-clic, ou d'un clic sur le crayon de sa ligne.
     """
 
     # Émis avec l'identifiant du voyage lors d'un double-clic
     voyage_double_clique = pyqtSignal(str)
+
+    # Émis avec l'identifiant du voyage lors d'un clic sur son crayon
+    crayon_clique = pyqtSignal(str)
+
+    TAILLE_CRAYON = 14
+    LARGEUR_ZONE_CRAYON = 30
 
     def __init__(self, constantes, fonction_traduire, parent=None):
         super().__init__(parent)
@@ -48,6 +86,13 @@ class ArbreVoyages(QTreeWidget):
         self.setAnimated(True)
 
         self.itemDoubleClicked.connect(self._on_double_clique)
+
+        # Crayon de modification, sur la ligne du voyage survolé
+        self.voyage_survole = None
+        self.crayon_survole = False
+        self.crayon_presse = None
+        self.setMouseTracking(True)
+        self.setItemDelegate(DessinLigneVoyage(self))
 
     # -- Configuration -------------------------------------------------
 
@@ -99,11 +144,87 @@ class ArbreVoyages(QTreeWidget):
         if voyage_identifiant:
             self.voyage_double_clique.emit(voyage_identifiant)
 
+    # -- Crayon ----------------------------------------------------------
+
+    def zone_crayon(self, rectangle) -> QRectF:
+        """Donne la zone du crayon, à droite de la ligne visible."""
+
+        return QRectF(
+            self.viewport().width() - self.LARGEUR_ZONE_CRAYON,
+            rectangle.top(),
+            self.LARGEUR_ZONE_CRAYON,
+            rectangle.height(),
+        )
+
+    def _survoler(self, position=None):
+        """Retient le voyage et le crayon qui se trouvent sous la souris."""
+
+        item = self.itemAt(position) if position is not None else None
+        voyage = item.data(0, Qt.ItemDataRole.UserRole) if item else None
+        crayon = voyage is not None and self.zone_crayon(
+            self.visualItemRect(item)
+        ).contains(position.toPointF())
+
+        if (voyage, crayon) != (self.voyage_survole, self.crayon_survole):
+            self.voyage_survole, self.crayon_survole = voyage, crayon
+            self.viewport().setCursor(
+                Qt.CursorShape.PointingHandCursor
+                if crayon
+                else Qt.CursorShape.ArrowCursor
+            )
+            self.viewport().update()
+
+    def mouseMoveEvent(self, event):
+        super().mouseMoveEvent(event)
+        self._survoler(event.position().toPoint())
+
+    def mousePressEvent(self, event):
+        super().mousePressEvent(event)
+        self._survoler(event.position().toPoint())
+        self.crayon_presse = (
+            self.voyage_survole
+            if self.crayon_survole and event.button() == Qt.MouseButton.LeftButton
+            else None
+        )
+
+    def mouseReleaseEvent(self, event):
+        super().mouseReleaseEvent(event)
+        self._survoler(event.position().toPoint())
+
+        voyage, self.crayon_presse = self.crayon_presse, None
+        if voyage and self.crayon_survole and voyage == self.voyage_survole:
+            # Une fois le clic terminé : l'arbre est reconstruit après l'édition.
+            QTimer.singleShot(0, lambda: self.crayon_clique.emit(voyage))
+
+    def mouseDoubleClickEvent(self, event):
+        """Ignore le double-clic sur le crayon, déjà traité au premier clic."""
+
+        self._survoler(event.position().toPoint())
+        if not self.crayon_survole:
+            super().mouseDoubleClickEvent(event)
+
+    def viewportEvent(self, event):
+        """Gère l'infobulle du crayon et la sortie de la souris."""
+
+        if event.type() == QEvent.Type.Leave:
+            self._survoler()
+
+        elif event.type() == QEvent.Type.ToolTip and self.crayon_survole:
+            QToolTip.showText(
+                event.globalPos(),
+                self.fonction_traduire("bouton_modifier_voyage"),
+                self.viewport(),
+            )
+            return True
+
+        return super().viewportEvent(event)
+
     # -- Remplissage de l'arbre -------------------------------------------
 
     def peupler(self, voyages: dict, ordre_clefs: list):
         """Vide puis reconstruit l'arbre à partir de `voyages`, dans l'ordre donné."""
 
+        self._survoler()
         self.clear()
 
         for voyage_ident in ordre_clefs:

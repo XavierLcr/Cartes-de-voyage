@@ -16,7 +16,6 @@ from PyQt6.QtWidgets import (
     QHBoxLayout,
     QVBoxLayout,
     QPushButton,
-    QComboBox,
     QCheckBox,
     QFileDialog,
     QGroupBox,
@@ -35,6 +34,7 @@ from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import (
     _QLabelIcone,
 )
 from _0_Utilitaires._0_16_selecteur_valeurs import SelecteurValeurs
+from _0_Utilitaires._0_18_liste_deroulante import ListeDeroulante
 from _4_Interface._4_1_Onglets.onglet_param_profil.onglet_param_profil_switch import (
     BoutonSwitch,
 )
@@ -70,7 +70,7 @@ class OngletParametresProfil(QWidget):
         layout = QVBoxLayout()
 
         # Choix de la langue
-        self.langues_dispos = QComboBox()  # Création de la liste déroulante
+        self.langues_dispos = ListeDeroulante()  # Création de la liste déroulante
         self.langues_dispos.addItems(
             ["Français", "English"]
             + sorted(

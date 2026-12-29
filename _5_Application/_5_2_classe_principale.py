@@ -16,7 +16,6 @@ from PyQt6.QtWidgets import (
     QHBoxLayout,
     QVBoxLayout,
     QTabWidget,
-    QComboBox,
     QPushButton,
     QSizePolicy,
 )
@@ -31,6 +30,7 @@ from _0_Utilitaires._0_1_fonctions_utiles_gen import (
 from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import creer_icone
 from _0_Utilitaires._0_07_fonctions_voyages import destinations_vers_voyages
 from _0_Utilitaires._0_11_classes_pop_up import PopupInfo, PopupOuiNon, PopupSaisieTexte
+from _0_Utilitaires._0_18_liste_deroulante import ListeDeroulante
 from _4_Interface._4_1_Onglets.onglet_1 import onglet_1
 from _4_Interface._4_1_Onglets.onglet_2 import onglet_2
 from _4_Interface._4_1_Onglets.onglet_4 import onglet_4
@@ -118,7 +118,7 @@ class MesVoyagesApplication(QWidget):
         profil_modif_layout = QVBoxLayout()
         profil_modif_layout.setSpacing(2)
         profile_layout.setContentsMargins(8, 0, 8, 0)
-        self.nom_individu = QComboBox(self)
+        self.nom_individu = ListeDeroulante(self)
         self.nom_individu.setObjectName("profilCombo")
         self.nom_individu.setSizePolicy(
             QSizePolicy.Policy.Preferred,

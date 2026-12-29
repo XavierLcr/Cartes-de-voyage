@@ -31,6 +31,12 @@ class SelecteurDate(QDateEdit):
         # Calendrier popup (recommandé pour sélection jour)
         self.setCalendarPopup(True)
 
+        # Taille en points et non en pixels : pour dessiner la flèche du champ et
+        # celle du mois, le style de Windows 11 relit la taille en points, qui vaut
+        # -1 si la police est en pixels, d'où l'alerte « QFont::setPointSize ».
+        # 9.75pt équivaut aux 13px du style principal.
+        self.setStyleSheet("QWidget { font-size: 9.75pt; }")
+
         self.calendarWidget().setStyleSheet("""
             QCalendarWidget {
                 color: black;

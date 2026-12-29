@@ -322,6 +322,24 @@ dict_langues_dispo = ouvrir_fichier(
 )
 
 
+### Import des réglages des scripts de traduction ------------------------------
+
+
+liste_langues = ouvrir_fichier(
+    direction_fichier=direction_donnees_traductions,
+    nom_fichier="liste_langues.yaml",
+    defaut=[],
+    afficher_erreur="Liste des langues à traduire introuvable.",
+)
+
+modeles_google = ouvrir_fichier(
+    direction_fichier=direction_donnees_traductions,
+    nom_fichier="modeles_gemini.yaml",
+    defaut=[],
+    afficher_erreur="Modèles Gemini introuvables.",
+)
+
+
 ### Import des paramètres traduits ---------------------------------------------
 
 

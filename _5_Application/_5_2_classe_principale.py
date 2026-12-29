@@ -202,6 +202,9 @@ class MesVoyagesApplication(QWidget):
         # Langue
         self.onglet_param_profil.signal_langue.connect(self.set_langue_interface)
 
+        # Thème de l'application
+        self.onglet_param_profil.signal_theme_application.connect(self.set_style)
+
         # Dossier de stockage
         self.onglet_param_profil.signal_dossier.connect(self.set_dossier)
 
@@ -330,7 +333,6 @@ class MesVoyagesApplication(QWidget):
         )
 
         self.onglet_param_profil.set_langue()
-        self.onglet_param_profil.signal_theme_application.connect(self.set_style)
 
         # Onglet informationnel titre_informations
         self.liste_onglets.setTabText(

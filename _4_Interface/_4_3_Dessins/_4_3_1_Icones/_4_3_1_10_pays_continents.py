@@ -24,7 +24,7 @@ from PyQt6.QtGui import (
 # 1 -- Données de la carte miniature -------------------------------------------
 
 
-# Mêmes couleurs que dans l'onglet 4.1 (ThemeHemicycle)
+# Couleurs des continents dans l'onglet 4.1, assombries pour un fond clair
 _COULEURS = {
     "Europe": "#9A0EE6",
     "Afrique": "#D4C220",

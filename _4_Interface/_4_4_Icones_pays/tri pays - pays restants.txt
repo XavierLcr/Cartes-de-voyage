@@ -38,9 +38,3 @@
 199  :  Saint-Barthélemy
 203  :  Sang
 204  :  Saudi Arabia
-205  :  Senegal
-206  :  Serbia
-208  :  Shaksgam Valley
-216  :  South Africa
-221  :  Spratly Islands
-226  :  Swaziland

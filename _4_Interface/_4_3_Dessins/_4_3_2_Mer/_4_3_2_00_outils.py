@@ -26,12 +26,8 @@ def preparer(
     """
     Place le repère d'un animal. À refermer par ``painter.restore()``.
 
-    sens : 1 vers la droite, -1 vers la gauche. Les valeurs intermédiaires
-    montrent l'animal en train de se retourner.
+    sens : 1 vers la droite, -1 vers la gauche.
     """
-
-    if abs(sens) < 0.12:
-        sens = math.copysign(0.12, sens)
 
     painter.save()
     painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)

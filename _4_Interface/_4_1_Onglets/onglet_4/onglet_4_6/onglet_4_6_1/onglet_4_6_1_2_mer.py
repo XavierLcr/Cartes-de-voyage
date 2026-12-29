@@ -123,6 +123,7 @@ def _generer_animaux(n: int) -> list[dict]:
 
     def ajouter(dessin, taille, profondeur, vitesse, plan, **options) -> None:
         sens = options.pop("sens", rng.choice([-1, 1]))
+        pause = options.pop("pause", rng.uniform(0.3, 3.0))
         animaux.append(
             {
                 "dessin": dessin,
@@ -131,12 +132,14 @@ def _generer_animaux(n: int) -> list[dict]:
                 "profondeur": profondeur,
                 "vitesse": vitesse,
                 "plan": plan,  # 0 = au loin, dans le bleu ; 1 = tout près
-                "sens": sens,  # direction voulue
-                "cap": float(sens),  # direction actuelle, pendant un demi-tour
+                "sens": sens,  # 1 vers la droite, -1 vers la gauche
+                "x_min": 0.20,  # caché derrière le sable
+                "x_max": 1.15,  # sorti du cadre
+                "pause": pause,  # temps passé hors de vue avant de revenir
+                "attente": 0.0,
                 "phase": rng.uniform(0.0, math.tau),
                 "rythme": rng.uniform(0.9, 1.15),
                 "encre": 0.0,
-                "x_min": 0.45,
                 "options": options,
                 "images": {},
                 "cle": None,
@@ -155,6 +158,7 @@ def _generer_animaux(n: int) -> list[dict]:
             0.15,
             espece="sardine",
             sens=sens,
+            pause=1.0,
             x=x + (0.0, -0.055, -0.075, -0.125)[i] * sens,
         )
 
@@ -259,6 +263,7 @@ class MerAnimee:
         self._fond_marin = _generer_fond_marin()
         self._images_fond = {}
         self._cle_fond = None
+        self._rect_trajets = None
 
         # Les bulles montent en chapelets depuis quelques points du fond
         sources = [rng.uniform(0.50, 0.97) for _ in range(4)]
@@ -290,19 +295,27 @@ class MerAnimee:
                 bulle["y"] = 1.0
 
         for animal in self._animaux:
-            # Demi-tour avant le sable à gauche, ou hors de la vue à droite
-            if animal["x"] < animal["x_min"]:
-                animal["sens"] = 1
-            elif animal["x"] > 1.14:
-                animal["sens"] = -1
-            animal["cap"] += (animal["sens"] - animal["cap"]) * min(1, 3.2 * delta_s)
-            animal["x"] += animal["vitesse"] * animal["cap"] * delta_s
+            repos = min(delta_s, animal["attente"])
+            animal["attente"] -= repos
+            animal["x"] += animal["vitesse"] * animal["sens"] * (delta_s - repos)
             animal["phase"] += 5.2 * animal["rythme"] * delta_s
+
+            # Le demi-tour se fait toujours hors de vue. Le rebond exact garde
+            # les sardines en formation
+            borne = animal["x_max"] if animal["sens"] > 0 else animal["x_min"]
+            if (animal["x"] - borne) * animal["sens"] >= 0:
+                animal["x"] = 2 * borne - animal["x"]
+                animal["sens"] = -animal["sens"]
+                animal["attente"] = animal["pause"]
 
             if animal["dessin"] is _dessiner_poulpe:
                 if animal["encre"] > 0:
                     animal["encre"] = max(0.0, animal["encre"] - 0.40 * delta_s)
-                elif random.random() < 0.05 * delta_s:
+                elif (
+                    # Loin des bords : le nuage se dissipe avant le demi-tour
+                    animal["x_min"] + 0.06 < animal["x"] < animal["x_max"] - 0.06
+                    and random.random() < 0.05 * delta_s
+                ):
                     animal["encre"] = 1.0
 
     # 2.2 -- Géométrie ---------------------------------------------------------
@@ -345,6 +358,40 @@ class MerAnimee:
             chemin.lineTo(rect.bottomLeft())
             chemin.closeSubpath()
         return chemin
+
+    def _mesurer_trajets(self, rect: QRectF, profil: Callable) -> None:
+        """
+        Fixe les deux bouts du trajet de chaque animal, là où il est tout à fait
+        caché : derrière le sable à gauche, hors du cadre à droite.
+        """
+
+        self._rect_trajets = QRectF(rect)
+        hauteur_mer = rect.height() * self.niveau_mer_ratio
+
+        for animal in self._animaux:
+            taille = hauteur_mer * animal["taille"]
+            demi_longueur = 0.58 * taille / max(1.0, rect.width())
+
+            # Le sable doit couvrir la queue, du ventre jusqu'au dos
+            dos = max(0.0, hauteur_mer * (animal["profondeur"] - 0.03) - 0.40 * taille)
+            t = 0.95
+            while t > 0 and (
+                profil(rect, rect.left() + rect.width() * t) > self.niveau(rect) + dos
+            ):
+                t -= 0.01
+            animal["x_min"] = t - demi_longueur
+            animal["x_max"] = 1.01 + demi_longueur
+
+        # Les sardines tournent toutes au même endroit, pour rester en banc
+        banc = [a for a in self._animaux if a["options"].get("espece") == "sardine"]
+        if banc:
+            x_min = min(animal["x_min"] for animal in banc)
+            x_max = max(animal["x_max"] for animal in banc)
+            for animal in banc:
+                animal["x_min"], animal["x_max"] = x_min, x_max
+
+        for animal in self._animaux:
+            animal["x"] = min(max(animal["x"], animal["x_min"]), animal["x_max"])
 
     # 2.3 -- Images gardées en mémoire -----------------------------------------
 
@@ -456,7 +503,8 @@ class MerAnimee:
         Dessine toute la mer.
 
         profil : fonction (rect, x) donnant l'ordonnée du sable, sous l'eau
-        comme au sec. Les animaux font demi-tour avant de le toucher.
+        comme au sec. Le sable, dessiné ensuite, cache les animaux qui passent
+        derrière lui.
         """
 
         niveau = self.niveau(rect)
@@ -577,45 +625,32 @@ class MerAnimee:
     ) -> None:
         """Dessine les animaux, du plus lointain au plus proche."""
 
+        if self._rect_trajets != rect:
+            self._mesurer_trajets(rect, profil)
+
         niveau = rect.bottom() - hauteur_mer
 
         for animal in self._animaux:
             taille = hauteur_mer * animal["taille"]
-            y = niveau + hauteur_mer * animal["profondeur"]
-
-            # Point où, à cette profondeur, l'animal toucherait le sable
-            if animal["cle"] is None or animal.get("rect") != rect:
-                animal["rect"] = QRectF(rect)
-                t = 0.30
-                while (
-                    t < 0.95
-                    and profil(rect, rect.left() + rect.width() * t) < y + taille * 0.24
-                ):
-                    t += 0.01
-                animal["x_min"] = t + 0.55 * taille / rect.width()
-                animal["x"] = max(animal["x"], animal["x_min"])
-
             x = rect.left() + rect.width() * animal["x"]
-            if x - taille > rect.right():
+            if animal["attente"] > 0 or x - taille > rect.right():
                 continue
 
-            houle = math.sin(self._temps * 0.9 + animal["x_min"] * 40)
-            y += houle * hauteur_mer * 0.022
+            balancement = self._temps * 0.9 + animal["profondeur"] * 40
+            y = niveau + hauteur_mer * animal["profondeur"]
+            y += math.sin(balancement) * hauteur_mer * 0.022
             centre = QPointF(x, y)
 
             if animal["encre"] > 0:
-                preparer(painter, centre, taille, animal["cap"])
+                preparer(painter, centre, taille, animal["sens"])
                 _dessiner_encre(painter, animal["encre"])
                 painter.restore()
 
             image = self._image_animal(animal, taille, palette, ratio)
-            cap = animal["cap"]
-            if abs(cap) < 0.12:
-                cap = math.copysign(0.12, cap)
             painter.save()
             painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
             painter.translate(centre)
-            painter.scale(cap, 1)
-            painter.rotate(2.5 * math.cos(self._temps * 0.9 + animal["x_min"] * 40))
+            painter.scale(animal["sens"], 1)
+            painter.rotate(2.5 * math.cos(balancement))
             painter.drawPixmap(QPointF(-taille * 0.8, -taille * 0.8), image)
             painter.restore()

@@ -21,7 +21,7 @@ from PyQt6.QtWidgets import (
     QSizePolicy,
 )
 from PyQt6.QtGui import QIcon
-from PyQt6.QtCore import Qt
+from PyQt6.QtCore import Qt, QTimer
 
 # Scripts et fonctions du projet
 from _0_Utilitaires._0_1_fonctions_utiles_gen import (
@@ -276,6 +276,21 @@ class MesVoyagesApplication(QWidget):
                 parent=self,
             )
             self.vue_pluie.show()
+
+        # Une fois la fenêtre affichée, signale une sauvegarde illisible.
+        if self.sauvegarde.probleme_ouverture is not None:
+            QTimer.singleShot(500, self.signaler_probleme_sauvegarde)
+
+    def signaler_probleme_sauvegarde(self):
+        """Prévient que la sauvegarde n'a pas pu être ouverte normalement."""
+
+        clef, precision = self.sauvegarde.probleme_ouverture
+
+        PopupInfo(parent=self).montrer(
+            titre=self.traduire_depuis_id("pop_up_attention_titre"),
+            contenu=self.traduire_depuis_id(clef, suffixe=f" : {precision}."),
+            temps_max=None,
+        )
 
     def set_langue_interface(self, langue: str | None = None):
         """Met à jour les textes des widgets selon la langue sélectionnée."""

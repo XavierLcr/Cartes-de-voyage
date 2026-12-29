@@ -68,16 +68,20 @@ try:
                         ]
                     ]
                     + [
-                        # Paramètres, interface, ...
-                        (
-                            direction_donnees_application,
-                            os.path.join("Données", "2 – Données application"),
-                        ),
                         # Traductions
                         (
                             direction_donnees_traductions,
                             os.path.join("Données", "3 – Traductions"),
                         ),
+                    ]
+                    # Paramètres, interface, ... (sans les profils enregistrés)
+                    + [
+                        (
+                            os.path.join(direction_donnees_application, f),
+                            os.path.join("Données", "2 – Données application", f),
+                        )
+                        for f in os.listdir(direction_donnees_application)
+                        if not f.lower().startswith("sauvegarde")
                     ]
                     # Données pickle des frontières géographiques
                     + [

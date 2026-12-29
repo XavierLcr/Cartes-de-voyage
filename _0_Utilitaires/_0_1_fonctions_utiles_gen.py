@@ -9,6 +9,7 @@
 
 
 import os
+import time
 import pickle
 import yaml
 import numba
@@ -303,7 +304,48 @@ def charger_gdfs(direction_base, max_niveau):
     return liste_gdfs
 
 
-## 3.3 -- Fonction d'export de .yaml et de .pkl --------------------------------
+## 3.3 -- Fonction d'écriture sécurisée d'un .yaml ------------------------------
+
+
+def ecrire_yaml_securise(objet, chemin: str, sort_keys: bool = True):
+    """Écrit un YAML sans jamais laisser de fichier à moitié écrit.
+
+    Tout est écrit dans un fichier voisin, qui remplace ensuite l'original d'un
+    seul coup. En cas d'échec, l'original reste intact.
+    """
+
+    chemin_temp = f"{chemin}.tmp"
+
+    try:
+
+        with open(chemin_temp, "w", encoding="utf-8") as file:
+            yaml.dump(
+                objet,
+                file,
+                allow_unicode=True,
+                default_flow_style=False,
+                sort_keys=sort_keys,
+            )
+            # Force l'écriture sur le disque
+            file.flush()
+            os.fsync(file.fileno())
+
+        # Un antivirus ou OneDrive peut bloquer l'original un court instant.
+        for essai in range(5):
+            try:
+                os.replace(chemin_temp, chemin)
+                break
+            except PermissionError:
+                if essai == 4:
+                    raise
+                time.sleep(0.1)
+
+    finally:
+        if os.path.exists(chemin_temp):
+            os.remove(chemin_temp)
+
+
+## 3.4 -- Fonction d'export de .yaml et de .pkl --------------------------------
 
 
 def exporter_fichier(objet, direction_fichier, nom_fichier, sort_keys: bool = True):
@@ -318,18 +360,7 @@ def exporter_fichier(objet, direction_fichier, nom_fichier, sort_keys: bool = Tr
 
     if extention == ".yaml":
 
-        with open(
-            nom_fichier,
-            "w",
-            encoding="utf-8",
-        ) as file:
-            yaml.dump(
-                objet,
-                file,
-                allow_unicode=True,
-                default_flow_style=False,
-                sort_keys=sort_keys,
-            )
+        ecrire_yaml_securise(objet=objet, chemin=nom_fichier, sort_keys=sort_keys)
 
     elif extention == ".pkl":
         with open(

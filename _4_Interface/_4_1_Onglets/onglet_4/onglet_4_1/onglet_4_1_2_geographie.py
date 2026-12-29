@@ -8,11 +8,15 @@
 # 0 -- Initialisation ----------------------------------------------------------
 
 
-import numpy as np
-from PyQt6.QtCore import Qt
-from PyQt6.QtGui import QColor, QImage, QPainter, QPainterPath
+import math
 
-from _4_Interface._4_1_Onglets.onglet_4.onglet_4_1.onglet_4_1_1_theme import LUEUR
+import numpy as np
+from PyQt6.QtCore import QPointF, Qt
+from PyQt6.QtGui import QColor, QImage, QPainter, QPainterPath, QPolygonF
+
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_1.onglet_4_1_1_theme import (
+    HAUTS_FONDS,
+)
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_7.onglet_4_7_2_mappemonde import (
     projeter_planisphere,
     tracer,
@@ -89,10 +93,10 @@ def tracer_terres(contours: dict) -> dict[str, tuple[QPainterPath, QPainterPath]
     return resultat
 
 
-def creer_lueur_cotes(terres: dict, largeur: int = 1024) -> QImage:
-    """Halo bleuté de part et d'autre des côtes, pour le monde entier.
+def creer_hauts_fonds(terres: dict, largeur: int = 1024) -> QImage:
+    """Hauts-fonds qui bordent les côtes, en deux paliers comme les lignes de sonde.
 
-    L'image est floue par nature : elle peut être agrandie sans dommage.
+    Leurs bords sont doux : l'image peut être agrandie sans dommage.
     """
 
     hauteur = round(largeur * POLE)
@@ -121,15 +125,16 @@ def creer_lueur_cotes(terres: dict, largeur: int = 1024) -> QImage:
         filtre = np.exp(-2 * (np.pi * rayon * frequences) ** 2)
         return np.clip(np.fft.irfft2(spectre * filtre, clair.shape), 0, 1)
 
-    # Maximal sur la côte, nul au large comme au cœur des terres
-    fin, large = flouter(largeur / 340), flouter(largeur / 85)
-    halo = 0.26 * 4 * fin * (1 - fin) + 0.17 * 4 * large * (1 - large)
+    # Le flou diminue en s'éloignant des terres : il donne la distance à la côte
+    proche, loin = flouter(largeur / 300), flouter(largeur / 120)
+    opacite = 0.3 * np.clip((proche - 0.1) / 0.12, 0, 1)
+    opacite += 0.26 * np.clip((loin - 0.07) / 0.06, 0, 1)
 
-    couleur = QColor(LUEUR)
+    couleur = QColor(HAUTS_FONDS)
     pixels = np.empty((hauteur, largeur, 4), np.uint8)
     for canal, valeur in enumerate((couleur.blue(), couleur.green(), couleur.red())):
-        pixels[..., canal] = np.round(valeur * halo)
-    pixels[..., 3] = np.round(255 * halo)
+        pixels[..., canal] = np.round(valeur * opacite)
+    pixels[..., 3] = np.round(255 * opacite)
 
     # La copie rend l'image indépendante du tableau numpy
     return QImage(
@@ -141,7 +146,43 @@ def creer_lueur_cotes(terres: dict, largeur: int = 1024) -> QImage:
     ).copy()
 
 
-# 2 -- Pays et frontières ------------------------------------------------------
+# 2 -- Rose des vents ----------------------------------------------------------
+
+
+# Placée dans le Pacifique Sud, loin de tout pays : longitude, latitude, rayon
+_ROSE = (-111.0, -40.0, 0.066)
+
+
+def tracer_rose() -> tuple[QPainterPath, QPainterPath]:
+    """Rose des vents gravée sur la mer : facettes sombres et traits."""
+
+    longitude, latitude, rayon = _ROSE
+    x, y = projeter_planisphere([longitude], [latitude])[0].tolist()
+    centre = QPointF(x, y)
+
+    def pointe(degres: float, distance: float) -> QPointF:
+        angle = math.radians(degres)
+        return centre + QPointF(math.sin(angle), -math.cos(angle)) * rayon * distance
+
+    facettes, traits = QPainterPath(), QPainterPath()
+    for distance in (0.6, 0.66):
+        traits.addEllipse(centre, rayon * distance, rayon * distance)
+
+    # Graduations entre les deux cercles, puis branches, les principales au-dessus
+    for degres in range(0, 360, 15):
+        traits.moveTo(pointe(degres, 0.6))
+        traits.lineTo(pointe(degres, 0.66))
+    for longueur, depart in ((0.56, 45), (1.0, 0)):
+        for degres in range(depart, 360, 90):
+            for cote, chemin in ((-45, traits), (45, facettes)):
+                creux = pointe(degres + cote, 0.17)
+                chemin.addPolygon(QPolygonF([centre, creux, pointe(degres, longueur)]))
+                chemin.closeSubpath()
+
+    return facettes, traits
+
+
+# 3 -- Pays et frontières ------------------------------------------------------
 
 
 class ReseauPays:

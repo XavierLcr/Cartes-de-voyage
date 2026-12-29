@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_1_Onglets/onglet_4/onglet_4_1                                #
-# Onglet 4.1.4 – Lumières des pays, liaisons et noms                           #
+# Onglet 4.1.4 – Épingles des pays, liaisons et noms                           #
 ################################################################################
 
 
@@ -26,15 +26,19 @@ from PyQt6.QtGui import (
 
 from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import _QColor_avec_alpha
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_1.onglet_4_1_1_theme import (
+    ENCRE,
+    ENCRE_DISCRETE,
     LISSAGE,
-    RESEAU,
-    TEXTE,
-    TEXTE_DISCRET,
+    PORCELAINE,
+    PORCELAINE_OMBRE,
+    TERRE,
+    police_marine,
 )
-from _4_Interface._4_1_Onglets.onglet_4.onglet_4_3.onglet_4_3_8_dessin import (
-    police_technique,
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_4.onglet_4_4_10_outils import (
+    degrade_vertical,
+    dessiner_tache,
+    melanger,
 )
-from _4_Interface._4_1_Onglets.onglet_4.onglet_4_4.onglet_4_4_10_outils import melanger
 
 
 def _image_vide(largeur: float, hauteur: float, ratio: float) -> QPixmap:
@@ -47,23 +51,19 @@ def _image_vide(largeur: float, hauteur: float, ratio: float) -> QPixmap:
     return image
 
 
-# 1 -- Lumières des pays -------------------------------------------------------
-
-
-# Étendue du halo, en rayons du point
-_HALO = 5.2
+# 1 -- Épingles des pays -------------------------------------------------------
 
 
 @lru_cache(maxsize=256)
-def _image_lumiere(
-    couleur: str, rayon: float, allumee: bool, ratio: float
+def _image_epingle(
+    couleur: str, rayon: float, visite: bool, ratio: float
 ) -> tuple[QPixmap, float]:
-    """Point lumineux d'un pays visité, ou balise éteinte d'un autre pays.
+    """Épingle à tête émaillée d'un pays visité, ou simple repère d'un autre pays.
 
     Renvoie l'image et son demi-côté.
     """
 
-    demi = rayon * _HALO if allumee else rayon + 1.5
+    demi = rayon * 2 + 2 if visite else rayon + 1.5
     image = _image_vide(2 * demi, 2 * demi, ratio)
     centre = QPointF(demi, demi)
     teinte = QColor(couleur)
@@ -72,51 +72,64 @@ def _image_lumiere(
     painter.setRenderHints(LISSAGE)
     painter.setPen(Qt.PenStyle.NoPen)
 
-    if allumee:
-        halo = QRadialGradient(centre, demi)
-        for position, alpha in ((0, 175), (0.18, 120), (0.42, 42), (0.7, 10), (1, 0)):
-            halo.setColorAt(position, _QColor_avec_alpha(teinte, alpha))
-        painter.setBrush(halo)
-        painter.drawEllipse(centre, demi, demi)
+    if visite:
+        ombre = centre + QPointF(rayon * 0.3, rayon * 0.5)
+        dessiner_tache(
+            painter,
+            ombre,
+            rayon * 1.7,
+            rayon * 1.6,
+            QColor(16, 32, 52, 150),
+            coeur=0.45,
+        )
 
-        coeur = QRadialGradient(centre, rayon)
-        coeur.setColorAt(0.0, QColor("#FFFFFF"))
-        coeur.setColorAt(0.42, melanger(teinte, "#FFFFFF", 0.82))
-        coeur.setColorAt(0.78, teinte)
-        coeur.setColorAt(1.0, _QColor_avec_alpha(teinte, 210))
-        painter.setBrush(coeur)
+        # Collerette claire, qui détache la tête de la carte
+        painter.setBrush(QColor(PORCELAINE))
+        painter.drawEllipse(centre, rayon + 0.9, rayon + 0.9)
+
+        # Tête bombée, éclairée en haut à gauche
+        tete = QRadialGradient(centre, rayon, centre - QPointF(rayon, rayon) * 0.38)
+        tete.setColorAt(0.0, melanger(teinte, "#FFFFFF", 0.6))
+        tete.setColorAt(0.5, teinte)
+        tete.setColorAt(1.0, melanger(teinte, ENCRE, 0.45))
+        painter.setBrush(tete)
         painter.drawEllipse(centre, rayon, rayon)
     else:
-        painter.setBrush(melanger("#0B1230", teinte, 0.22))
-        painter.setPen(QPen(_QColor_avec_alpha(teinte, 165), max(0.8, rayon * 0.34)))
+        painter.setBrush(melanger(TERRE, teinte, 0.12))
+        painter.setPen(
+            QPen(
+                _QColor_avec_alpha(melanger(teinte, ENCRE, 0.25), 215),
+                max(0.8, rayon * 0.34),
+            )
+        )
         painter.drawEllipse(centre, rayon * 0.8, rayon * 0.8)
 
     painter.end()
     return image, demi
 
 
-def dessiner_lumieres(
+def dessiner_epingles(
     painter: QPainter,
     positions: list,
     couleurs: list[str],
     rayons: list[float],
-    allumages: list[float],
+    poses: list[float],
     opacites: list[float],
     ratio: float,
 ) -> None:
-    """Dessine les pays, les lumières des pays visités par-dessus les autres.
+    """Dessine les pays, les épingles des pays visités par-dessus les repères.
 
-    allumages : de 0 (éteint) à 1 (pleine lumière) pour chaque pays.
+    poses : de 0 (simple repère) à 1 (épingle posée) pour chaque pays.
     """
 
-    for allumee in (False, True):
-        for (x, y), couleur, rayon, allumage, opacite in zip(
-            positions, couleurs, rayons, allumages, opacites, strict=True
+    for visite in (False, True):
+        for (x, y), couleur, rayon, pose, opacite in zip(
+            positions, couleurs, rayons, poses, opacites, strict=True
         ):
-            if allumee and allumage <= 0 or not allumee and allumage >= 1:
+            if visite and pose <= 0 or not visite and pose >= 1:
                 continue
-            image, demi = _image_lumiere(couleur, rayon, allumee, ratio)
-            painter.setOpacity(opacite * (allumage if allumee else 1.0))
+            image, demi = _image_epingle(couleur, rayon, visite, ratio)
+            painter.setOpacity(opacite * (pose if visite else 1.0))
             painter.drawPixmap(QPointF(x - demi, y - demi), image)
 
     painter.setOpacity(1.0)
@@ -125,7 +138,7 @@ def dessiner_lumieres(
 # 2 -- Liaisons ----------------------------------------------------------------
 
 
-def dessiner_liaisons_eteintes(
+def dessiner_liaisons_discretes(
     painter: QPainter, segments: np.ndarray, opacite: float, epaisseur: float
 ) -> None:
     """Dessine d'un seul coup les frontières entre pays non visités."""
@@ -134,59 +147,58 @@ def dessiner_liaisons_eteintes(
         return
 
     painter.setPen(
-        QPen(_QColor_avec_alpha(QColor(RESEAU), round(62 * opacite)), epaisseur)
+        QPen(_QColor_avec_alpha(QColor(ENCRE), round(60 * opacite)), epaisseur)
     )
     painter.drawLines([QLineF(*segment) for segment in segments.tolist()])
 
 
 @lru_cache(maxsize=4096)
 def _teintes_liaison(
-    couleurs: tuple[str, str], eclats: tuple[float, float], renforcee: bool
+    couleurs: tuple[str, str], poses: tuple[float, float], renforcee: bool
 ) -> tuple[list, list]:
-    """Dégradés du filament et de son halo, d'un pays à l'autre."""
+    """Dégradés du fil et de son liseré clair, d'un pays à l'autre."""
 
-    eclat_1, eclat_2 = eclats
-    double = min(eclats) > 0
-    trait, halo = [], []
+    pose_1, pose_2 = poses
+    double = min(poses) > 0
+    trait, lisere = [], []
 
     for t in (0.0, 1.0) if double else (0.0, 0.3, 0.6, 1.0):
         if double:
-            alpha = 235 * (eclat_1 + (eclat_2 - eclat_1) * t)
+            alpha = 235 * (pose_1 + (pose_2 - pose_1) * t)
         else:
-            proche = 1 - t if eclat_1 > 0 else t
-            alpha = 26 + 175 * max(eclats) * proche**1.6
+            proche = 1 - t if pose_1 > 0 else t
+            alpha = 40 + 175 * max(poses) * proche**1.6
         if renforcee:
             alpha = min(255, alpha + 45)
 
         couleur = melanger(couleurs[0], couleurs[1], t)
-        claire = melanger(couleur, "#FFFFFF", 0.25)
-        trait.append((t, _QColor_avec_alpha(claire, round(alpha))))
-        halo.append((t, _QColor_avec_alpha(couleur, round(alpha * 0.25))))
+        trait.append((t, _QColor_avec_alpha(couleur, round(alpha))))
+        lisere.append((t, _QColor_avec_alpha(QColor(PORCELAINE), round(alpha * 0.7))))
 
-    return trait, halo
+    return trait, lisere
 
 
 def dessiner_liaison(
     painter: QPainter,
     segment: list[float],
     couleurs: tuple[str, str],
-    eclats: tuple[float, float],
+    poses: tuple[float, float],
     epaisseur: float,
     renforcee: bool = False,
 ) -> None:
-    """Dessine un filament lumineux entre deux pays.
+    """Dessine un fil de couleur tendu entre deux pays.
 
-    eclats : lumière à chaque bout. Vers un pays non visité, elle s'éteint
-    progressivement.
+    poses : épingle posée ou non à chaque bout. Vers un pays non visité, le fil
+    s'efface progressivement.
     """
 
     ligne = QLineF(*segment)
     degrade = QLinearGradient(ligne.p1(), ligne.p2())
-    trait, halo = _teintes_liaison(couleurs, eclats, renforcee)
+    trait, lisere = _teintes_liaison(couleurs, poses, renforcee)
 
-    if min(eclats) > 0 or renforcee:
-        degrade.setStops(halo)
-        painter.setPen(QPen(QBrush(degrade), epaisseur * 4.2))
+    if min(poses) > 0 or renforcee:
+        degrade.setStops(lisere)
+        painter.setPen(QPen(QBrush(degrade), epaisseur * (2.9 if renforcee else 2.4)))
         painter.drawLine(ligne)
 
     degrade.setStops(trait)
@@ -199,11 +211,11 @@ def dessiner_liaison(
 
 @lru_cache(maxsize=1024)
 def image_nom(texte: str, visite: bool, ratio: float) -> QPixmap:
-    """Nom d'un pays, cerné de sombre pour rester lisible sur la carte."""
+    """Nom d'un pays, cerné de clair pour rester lisible sur la carte."""
 
-    police = QFont(police_technique())
-    police.setPixelSize(11)
-    police.setWeight(QFont.Weight.DemiBold if visite else QFont.Weight.Normal)
+    police = QFont(police_marine())
+    police.setPixelSize(12)
+    police.setWeight(QFont.Weight.Bold if visite else QFont.Weight.Normal)
 
     taille = QFontMetricsF(police).size(0, texte)
     largeur, hauteur = taille.width() + 6, taille.height() + 4
@@ -213,13 +225,13 @@ def image_nom(texte: str, visite: bool, ratio: float) -> QPixmap:
     painter = QPainter(image)
     painter.setRenderHints(LISSAGE)
     painter.setFont(police)
-    painter.setPen(QColor(4, 8, 24, 130))
+    painter.setPen(QColor(252, 251, 247, 120))
     for dx in (-1.2, 0, 1.2):
         for dy in (-1.2, 0, 1.2):
             painter.drawText(
                 cadre.translated(dx, dy), Qt.AlignmentFlag.AlignCenter, texte
             )
-    painter.setPen(QColor(TEXTE if visite else TEXTE_DISCRET))
+    painter.setPen(QColor(ENCRE if visite else ENCRE_DISCRETE))
     painter.drawText(cadre, Qt.AlignmentFlag.AlignCenter, texte)
     painter.end()
 
@@ -274,7 +286,7 @@ def placer_noms(
         caches = recouvrements(points, essais, demis[i] + 2.5)
         libres = ~sur_un_nom & ~caches.any(axis=0)
 
-        # Un pays visité peut masquer un point éteint, jamais une lumière
+        # Un pays visité peut masquer un simple repère, jamais une épingle
         if visites[i] and not libres.any():
             libres = ~sur_un_nom & ~caches[visites].any(axis=0)
 
@@ -298,11 +310,11 @@ def dessiner_etiquette(
     couleur: str,
     drapeau: QPixmap,
 ) -> None:
-    """Dessine l'étiquette de verre d'un pays, au-dessus ou au-dessous de lui."""
+    """Dessine l'étiquette cartonnée d'un pays, au-dessus ou au-dessous de lui."""
 
-    police = QFont(police_technique())
-    police.setPixelSize(14)
-    police.setWeight(QFont.Weight.DemiBold)
+    police = QFont(police_marine())
+    police.setPixelSize(15)
+    police.setWeight(QFont.Weight.Bold)
 
     marge, hauteur = 10.0, 32.0
     taille_drapeau = drapeau.deviceIndependentSize()
@@ -329,18 +341,22 @@ def dessiner_etiquette(
     )
 
     painter.setPen(Qt.PenStyle.NoPen)
-    painter.setBrush(QColor(0, 0, 0, 70))
-    painter.drawRoundedRect(cadre.translated(0, 2).adjusted(-1, -1, 1, 1), 8, 8)
-    painter.setBrush(QColor(12, 20, 52, 238))
-    painter.setPen(QPen(_QColor_avec_alpha(QColor(couleur), 235), 1.3))
-    painter.drawRoundedRect(cadre, 7, 7)
+    painter.setBrush(QColor(16, 32, 52, 60))
+    painter.drawRoundedRect(cadre.translated(0, 2).adjusted(-1, -1, 1, 1), 6, 6)
+    painter.setBrush(
+        degrade_vertical(
+            cadre, (0.0, PORCELAINE), (0.6, PORCELAINE), (1.0, PORCELAINE_OMBRE)
+        )
+    )
+    painter.setPen(QPen(QColor(couleur), 1.4))
+    painter.drawRoundedRect(cadre, 5, 5)
 
     if reserve:
         haut_drapeau = cadre.center().y() - taille_drapeau.height() / 2
         painter.drawPixmap(QPointF(cadre.left() + marge, haut_drapeau), drapeau)
 
     painter.setFont(police)
-    painter.setPen(QColor(TEXTE))
+    painter.setPen(QColor(ENCRE))
     painter.drawText(
         cadre.adjusted(marge + reserve, 0, -marge + 2, -1),
         Qt.AlignmentFlag.AlignVCenter

@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_1_Onglets/onglet_4/onglet_4_1                                #
-# Onglet 4.1.5 – Grand écran : le monde de nuit et ses pays allumés            #
+# Onglet 4.1.5 – Carte marine sous verre et ses pays épinglés                  #
 ################################################################################
 
 
@@ -34,15 +34,19 @@ from PyQt6.QtWidgets import QSizePolicy, QWidget
 
 from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import _QColor_avec_alpha
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_1.onglet_4_1_1_theme import (
-    CYAN,
+    CONTOUR_LAITON,
+    COULEURS,
+    ENCRE,
     LISSAGE,
-    LUMIERES,
-    OCEAN_BORD,
-    OCEAN_CENTRE,
-    TEXTE,
-    VITRE,
+    MER_BORD,
+    MER_CENTRE,
+    MONTURE,
+    PORCELAINE,
+    PORCELAINE_OMBRE,
     couleur_littoral,
     couleur_terre,
+    laiton_poli,
+    laiton_tourne,
 )
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_1.onglet_4_1_2_geographie import (
     CADRAGES,
@@ -50,32 +54,36 @@ from _4_Interface._4_1_Onglets.onglet_4.onglet_4_1.onglet_4_1_2_geographie impor
     PERIODE,
     POLE,
     ReseauPays,
-    creer_lueur_cotes,
+    creer_hauts_fonds,
+    tracer_rose,
     tracer_terres,
 )
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_1.onglet_4_1_3_camera import (
     ZOOM_MAX,
     Camera,
 )
-from _4_Interface._4_1_Onglets.onglet_4.onglet_4_1.onglet_4_1_4_lumieres import (
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_1.onglet_4_1_4_epingles import (
+    dessiner_epingles,
     dessiner_etiquette,
     dessiner_liaison,
-    dessiner_liaisons_eteintes,
-    dessiner_lumieres,
+    dessiner_liaisons_discretes,
     image_nom,
     placer_noms,
+)
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_4.onglet_4_4_10_outils import (
+    degrade_vertical,
 )
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_7.onglet_4_7_2_mappemonde import (
     projeter_planisphere,
 )
 
-DUREE_ALLUMAGE = 1700
+DUREE_POSE = 1700
 RAYON_COINS = 9.0
 
 # Zoom à partir duquel les pays sont nommés
 ZOOM_NOMS = 1.6
 
-# Place laissée aux halos des pays situés juste hors de l'écran
+# Place laissée aux épingles des pays situés juste hors de l'écran
 MARGE = 40.0
 
 # Débord du calque autour de l'écran : on peut glisser d'autant sans redessiner
@@ -92,14 +100,14 @@ def _adoucir(t: float) -> float:
 
 
 class EcranMonde(QWidget):
-    """Planisphère de nuit où chaque pays visité est une lumière.
+    """Carte marine où chaque pays visité est marqué d'une épingle.
 
     On le parcourt à la souris (glisser, molette, double-clic), au clavier ou
-    avec les trois boutons de verre. Rien n'est recalculé au repos.
+    avec les trois boutons de laiton. Rien n'est recalculé au repos.
     """
 
     continent_choisi = pyqtSignal(str)
-    allumage_avance = pyqtSignal(float)
+    pose_avance = pyqtSignal(float)
 
     def __init__(self, contours: dict, reseau: ReseauPays, parent=None):
         super().__init__(parent)
@@ -113,13 +121,14 @@ class EcranMonde(QWidget):
         # Monde
         self.reseau = reseau
         self._terres = tracer_terres(contours)
-        self._lueur = creer_lueur_cotes(self._terres)
+        self._hauts_fonds = creer_hauts_fonds(self._terres)
+        self._rose = tracer_rose()
 
         # Pays
         n = len(reseau.pays)
         self._visites = np.zeros(n, dtype=bool)
-        self._couleurs = [LUMIERES[continent] for continent in reseau.continents]
-        rangs = {continent: i for i, continent in enumerate(LUMIERES)}
+        self._couleurs = [COULEURS[continent] for continent in reseau.continents]
+        rangs = {continent: i for i, continent in enumerate(COULEURS)}
         self._rang_continent = np.array(
             [rangs[continent] for continent in reseau.continents], dtype=int
         )
@@ -130,7 +139,7 @@ class EcranMonde(QWidget):
         # Vue
         self.camera = Camera()
         self._continent, self._continent_survole = "", ""
-        self._opacites = np.ones(len(LUMIERES))
+        self._opacites = np.ones(len(COULEURS))
         self._pays_survole: int | None = None
         self._bouton_survole: int | None = None
         self._souris: QPointF | None = None
@@ -145,7 +154,7 @@ class EcranMonde(QWidget):
         # Animations en cours
         self._vol = None
         self._zoom_vise = None
-        self._allumage, self._a_allumer = 1.0, False
+        self._pose, self._a_poser = 1.0, False
         self._chrono = QElapsedTimer()
         self._minuteur = QTimer(self)
         self._minuteur.setTimerType(Qt.TimerType.PreciseTimer)
@@ -163,7 +172,7 @@ class EcranMonde(QWidget):
     # 1.1 -- Données -----------------------------------------------------------
 
     def set_visites(self, pays_visites: set) -> None:
-        """Change les pays visités ; ils s'allument dès que l'écran est visible."""
+        """Change les pays visités ; ils sont épinglés dès que la carte est visible."""
 
         visites = np.array(
             [pays in pays_visites for pays in self.reseau.pays], dtype=bool
@@ -171,7 +180,7 @@ class EcranMonde(QWidget):
         nouveaux = not np.array_equal(visites, self._visites)
         self._visites = visites
 
-        for i, continent in enumerate(LUMIERES):
+        for i, continent in enumerate(COULEURS):
             membres = visites[self._rang_continent == i]
             part = float(membres.mean()) if len(membres) else 0.0
             self._teintes[continent] = (
@@ -185,9 +194,9 @@ class EcranMonde(QWidget):
         self._mesurer_noms()
 
         if nouveaux:
-            self._a_allumer = bool(visites.any())
-            self._allumage = 0.0 if self._a_allumer else 1.0
-            self.allumage_avance.emit(self._allumage)
+            self._a_poser = bool(visites.any())
+            self._pose = 0.0 if self._a_poser else 1.0
+            self.pose_avance.emit(self._pose)
             if self.isVisible():
                 self._lancer()
         self._vue_calque = None
@@ -257,7 +266,7 @@ class EcranMonde(QWidget):
         milieu = coins[:, 0].mean()
 
         membres = self._visites & (
-            self._rang_continent == list(LUMIERES).index(continent)
+            self._rang_continent == list(COULEURS).index(continent)
         )
         x = self.reseau.x[membres]
         x = milieu + (x - milieu + PERIODE / 2) % PERIODE - PERIODE / 2
@@ -278,7 +287,7 @@ class EcranMonde(QWidget):
         self._lancer()
 
     def _oublier_continent(self) -> None:
-        """Rend leur lumière à tous les continents."""
+        """Remet tous les continents en valeur."""
 
         if self._continent:
             self._continent = ""
@@ -329,17 +338,17 @@ class EcranMonde(QWidget):
                 self.camera.zoomer(zoom, x, y)
                 self._zoom_vise = None
 
-        # Allumage des pays
-        if self._a_allumer:
-            self._allumage = min(1.0, self._allumage + ms / DUREE_ALLUMAGE)
-            self._a_allumer = self._allumage < 1
-            self.allumage_avance.emit(self._allumage)
-            actif |= self._a_allumer
+        # Pose des épingles
+        if self._a_poser:
+            self._pose = min(1.0, self._pose + ms / DUREE_POSE)
+            self._a_poser = self._pose < 1
+            self.pose_avance.emit(self._pose)
+            actif |= self._a_poser
 
         # Mise en valeur d'un continent
         vise = self._continent_survole or self._continent
         cibles = np.array(
-            [1.0 if vise in ("", continent) else 0.25 for continent in LUMIERES]
+            [1.0 if vise in ("", continent) else 0.25 for continent in COULEURS]
         )
         actif |= self._rapprocher(self._opacites, cibles, ms / 200)
 
@@ -384,7 +393,7 @@ class EcranMonde(QWidget):
     # 1.4 -- Positions à l'écran -----------------------------------------------
 
     def _rayon(self) -> float:
-        """Rayon des lumières, qui grossissent un peu avec le zoom."""
+        """Rayon des épingles, qui grossissent un peu avec le zoom."""
 
         base = max(2.6, min(3.8, min(self.width(), self.height()) / 125))
         return round(4 * base * self.camera.zoom**0.27) / 4
@@ -460,30 +469,30 @@ class EcranMonde(QWidget):
 
         self._dessiner_calque(painter, ratio)
         self._dessiner_noms(painter, ratio)
-        if self._a_allumer:
-            self._dessiner_balayage(painter)
+        if self._a_poser:
+            self._dessiner_reflet(painter)
 
         painter.drawPixmap(0, 0, self._verre)
         self._dessiner_boutons(painter)
         self._dessiner_survol(painter)
 
     def _preparer_images(self, ratio: float) -> None:
-        """Prépare l'océan et la vitre, qui ne bougent pas avec la carte."""
+        """Prépare la mer et la vitre, qui ne bougent pas avec la carte."""
 
         cadre = QRectF(self.rect())
         taille = self.size() * ratio
 
-        # Océan, plus clair au centre
+        # Mer, plus claire au centre
         self._fond = QPixmap(taille)
         self._fond.setDevicePixelRatio(ratio)
         painter = QPainter(self._fond)
-        ocean = QRadialGradient(cadre.center(), max(cadre.width(), 1) * 0.62)
-        ocean.setColorAt(0.0, QColor(OCEAN_CENTRE))
-        ocean.setColorAt(1.0, QColor(OCEAN_BORD))
-        painter.fillRect(cadre, ocean)
+        mer = QRadialGradient(cadre.center(), max(cadre.width(), 1) * 0.62)
+        mer.setColorAt(0.0, QColor(MER_CENTRE))
+        mer.setColorAt(1.0, QColor(MER_BORD))
+        painter.fillRect(cadre, mer)
         painter.end()
 
-        # Vitre : bords assombris, reflet, liseré et coins arrondis
+        # Vitre : ombre du cadre, reflet et coins arrondis
         self._verre = QPixmap(taille)
         self._verre.setDevicePixelRatio(ratio)
         self._verre.fill(Qt.GlobalColor.transparent)
@@ -491,15 +500,15 @@ class EcranMonde(QWidget):
         painter.setRenderHints(LISSAGE)
 
         for debut, fin in (
-            (cadre.topLeft(), cadre.topLeft() + QPointF(0, 34)),
-            (cadre.bottomLeft(), cadre.bottomLeft() - QPointF(0, 34)),
-            (cadre.topLeft(), cadre.topLeft() + QPointF(34, 0)),
-            (cadre.topRight(), cadre.topRight() - QPointF(34, 0)),
+            (cadre.topLeft(), cadre.topLeft() + QPointF(0, 16)),
+            (cadre.bottomLeft(), cadre.bottomLeft() - QPointF(0, 8)),
+            (cadre.topLeft(), cadre.topLeft() + QPointF(12, 0)),
+            (cadre.topRight(), cadre.topRight() - QPointF(12, 0)),
         ):
             ombre = QLinearGradient(debut, fin)
-            ombre.setColorAt(0.0, QColor(2, 4, 14, 170))
-            ombre.setColorAt(0.4, QColor(2, 4, 14, 50))
-            ombre.setColorAt(1.0, QColor(2, 4, 14, 0))
+            ombre.setColorAt(0.0, QColor(16, 40, 58, 110))
+            ombre.setColorAt(0.4, QColor(16, 40, 58, 32))
+            ombre.setColorAt(1.0, QColor(16, 40, 58, 0))
             painter.fillRect(cadre, ombre)
 
         l, h = cadre.width(), cadre.height()
@@ -508,15 +517,16 @@ class EcranMonde(QWidget):
             reflet.lineTo(x, y)
         reflet.closeSubpath()
         lumiere = QLinearGradient(QPointF(0, 0), QPointF(l * 0.3, h * 0.55))
-        lumiere.setColorAt(0.0, QColor(190, 215, 255, 20))
-        lumiere.setColorAt(1.0, QColor(190, 215, 255, 3))
+        lumiere.setColorAt(0.0, QColor(255, 255, 255, 60))
+        lumiere.setColorAt(1.0, QColor(255, 255, 255, 12))
         painter.fillPath(reflet, lumiere)
 
         coins = QPainterPath()
         coins.addRect(cadre.adjusted(-1, -1, 1, 1))
         coins.addRoundedRect(cadre, RAYON_COINS, RAYON_COINS)
-        painter.fillPath(coins, QColor(VITRE))
-        painter.setPen(QPen(_QColor_avec_alpha(QColor(CYAN), 70), 1.0))
+        monture = cadre.adjusted(-MONTURE, -MONTURE, MONTURE, MONTURE)
+        painter.fillPath(coins, laiton_poli(monture))
+        painter.setPen(QPen(QColor(CONTOUR_LAITON), 1.0))
         painter.drawRoundedRect(
             cadre.adjusted(0.5, 0.5, -0.5, -0.5), RAYON_COINS, RAYON_COINS
         )
@@ -526,7 +536,7 @@ class EcranMonde(QWidget):
         """Dessine les terres et le réseau, ou décale le dessin précédent."""
 
         camera = self.camera
-        etat = (camera.echelle, self._allumage, ratio, *self._opacites.tolist())
+        etat = (camera.echelle, self._pose, ratio, *self._opacites.tolist())
 
         if self._vue_calque and self._vue_calque[2] == etat:
             x, y, _ = self._vue_calque
@@ -558,7 +568,7 @@ class EcranMonde(QWidget):
         painter.drawPixmap(-DEBORD, -DEBORD, self._calque)
 
     def _dessiner_terres(self, painter: QPainter, debord: int = 0) -> None:
-        """Dessine le graticule, les terres et la lueur de leurs côtes.
+        """Dessine le graticule, les hauts-fonds, les terres et leurs côtes.
 
         debord : largeur à dessiner autour de l'écran.
         """
@@ -578,20 +588,27 @@ class EcranMonde(QWidget):
             painter.scale(echelle, echelle)
             painter.translate(k * PERIODE - camera.x, -camera.y)
 
-            for i, continent in enumerate(LUMIERES):
+            # Les hauts-fonds s'élargissent avec le zoom : ils s'effacent pour ne
+            # pas noyer les mers étroites.
+            painter.setOpacity(camera.zoom**-0.5)
+            painter.drawImage(QRectF(-1, -POLE, PERIODE, 2 * POLE), self._hauts_fonds)
+
+            painter.setOpacity(0.42)
+            painter.fillPath(self._rose[0], QColor(ENCRE))
+            stylo = QPen(QColor(ENCRE), 0.8)
+            stylo.setCosmetic(True)
+            painter.setPen(stylo)
+            painter.setBrush(Qt.BrushStyle.NoBrush)
+            painter.drawPath(self._rose[1])
+
+            for i, continent in enumerate(COULEURS):
                 if continent in self._terres:
                     painter.setOpacity(0.4 + 0.6 * self._opacites[i])
                     painter.fillPath(
                         self._terres[continent][0], self._teintes[continent][0]
                     )
 
-            # La lueur s'élargit avec le zoom : elle s'efface pour ne pas noyer
-            # les mers étroites.
-            painter.setOpacity(camera.zoom**-0.75)
-            painter.drawImage(QRectF(-1, -POLE, PERIODE, 2 * POLE), self._lueur)
-
-            painter.setBrush(Qt.BrushStyle.NoBrush)
-            for i, continent in enumerate(LUMIERES):
+            for i, continent in enumerate(COULEURS):
                 if continent in self._terres:
                     stylo = QPen(self._teintes[continent][1], 1.0)
                     stylo.setCosmetic(True)
@@ -617,7 +634,7 @@ class EcranMonde(QWidget):
 
         # Ces traits droits n'ont pas besoin de lissage
         painter.setRenderHint(QPainter.RenderHint.Antialiasing, False)
-        painter.setPen(QPen(QColor(128, 160, 240, 30), 1.0))
+        painter.setPen(QPen(_QColor_avec_alpha(QColor(ENCRE), 34), 1.0))
         painter.drawLines(
             [QLineF(v, haut, v, bas) for v in x[(x > gauche) & (x < droite)].tolist()]
             + [QLineF(gauche, v, droite, v) for v in y[(y > haut) & (y < bas)].tolist()]
@@ -627,7 +644,7 @@ class EcranMonde(QWidget):
     def _dessiner_reseau(
         self, painter: QPainter, ratio: float, debord: int = 0
     ) -> None:
-        """Dessine les liaisons et les lumières des pays."""
+        """Dessine les liaisons et les épingles des pays."""
 
         reseau, echelle = self.reseau, self.camera.echelle
         if not reseau.pays:
@@ -637,18 +654,18 @@ class EcranMonde(QWidget):
         rayon = self._rayon()
         opacites = self._opacites[self._rang_continent]
 
-        # Le balayage allume les pays sur son passage
-        eclats = self._visites.astype(float)
-        if self._allumage < 1:
-            front = self._front_balayage()
-            eclats *= np.clip((front - x / self.width()) / 0.05, 0, 1)
+        # Le reflet épingle les pays sur son passage
+        poses = self._visites.astype(float)
+        if self._pose < 1:
+            front = self._front_reflet()
+            poses *= np.clip((front - x / self.width()) / 0.05, 0, 1)
 
         # Liaisons
         a, b = reseau.aretes.T
         segments = np.column_stack([x[a], y[a], x[a] + reseau.ecart_x * echelle, y[b]])
         gauche = segments[:, [0, 2]].min(axis=1)
         droite = segments[:, [0, 2]].max(axis=1)
-        eclairees = (eclats[a] > 0) | (eclats[b] > 0)
+        colorees = (poses[a] > 0) | (poses[b] > 0)
         opacites_aretes = np.minimum(opacites[a], opacites[b])
         fines = max(0.8, rayon * 0.26)
 
@@ -657,32 +674,32 @@ class EcranMonde(QWidget):
 
             for opacite in np.unique(opacites_aretes[visibles]):
                 groupe = visibles[opacites_aretes[visibles] == opacite]
-                dessiner_liaisons_eteintes(
-                    painter, decales[groupe[~eclairees[groupe]]], opacite, fines
+                dessiner_liaisons_discretes(
+                    painter, decales[groupe[~colorees[groupe]]], opacite, fines
                 )
-            for i in visibles[eclairees[visibles]]:
+            for i in visibles[colorees[visibles]]:
                 painter.setOpacity(opacites_aretes[i])
                 dessiner_liaison(
                     painter,
                     decales[i].tolist(),
                     (self._couleurs[a[i]], self._couleurs[b[i]]),
-                    (round(float(eclats[a[i]]), 1), round(float(eclats[b[i]]), 1)),
+                    (round(float(poses[a[i]]), 1), round(float(poses[b[i]]), 1)),
                     epaisseur=max(1.1, rayon * 0.38),
                 )
             painter.setOpacity(1.0)
 
-        # Lumières
+        # Épingles et repères
         for decalage, visibles in self._copies(x, x, debord):
             visibles = visibles[
                 (y[visibles] > -MARGE - debord)
                 & (y[visibles] < self.height() + MARGE + debord)
             ]
-            dessiner_lumieres(
+            dessiner_epingles(
                 painter,
                 positions=np.column_stack([x + decalage, y])[visibles].tolist(),
                 couleurs=[self._couleurs[i] for i in visibles],
                 rayons=np.where(self._visites, rayon, rayon * 0.72)[visibles].tolist(),
-                allumages=eclats[visibles].tolist(),
+                poses=poses[visibles].tolist(),
                 opacites=opacites[visibles].tolist(),
                 ratio=ratio,
             )
@@ -710,25 +727,27 @@ class EcranMonde(QWidget):
                 )
         painter.setOpacity(1.0)
 
-    def _front_balayage(self) -> float:
-        """Position du balayage, en part de la largeur de l'écran."""
+    def _front_reflet(self) -> float:
+        """Position du reflet, en part de la largeur de l'écran."""
 
-        return -0.1 + 1.25 * self._allumage
+        return -0.1 + 1.25 * self._pose
 
-    def _dessiner_balayage(self, painter: QPainter) -> None:
-        """Dessine le faisceau vertical qui allume les pays."""
+    def _dessiner_reflet(self, painter: QPainter) -> None:
+        """Dessine le reflet qui glisse sur la vitre pendant la pose des épingles."""
 
-        front, trainee = self._front_balayage() * self.width(), self.width() * 0.16
-        faisceau = QLinearGradient(QPointF(front - trainee, 0), QPointF(front, 0))
-        faisceau.setColorAt(0.0, _QColor_avec_alpha(QColor(CYAN), 0))
-        faisceau.setColorAt(1.0, _QColor_avec_alpha(QColor(CYAN), 60))
-        painter.fillRect(QRectF(front - trainee, 0, trainee, self.height()), faisceau)
-        painter.fillRect(
-            QRectF(front - 1, 0, 1.5, self.height()),
-            _QColor_avec_alpha(QColor(CYAN), 170),
+        largeur = self.width() * 0.2
+        zone = QRectF(
+            self._front_reflet() * self.width() - largeur * 0.7,
+            0,
+            largeur,
+            self.height(),
         )
+        reflet = QLinearGradient(zone.topLeft(), zone.topRight())
+        for position, alpha in ((0.0, 0), (0.4, 45), (0.7, 135), (0.8, 90), (1.0, 0)):
+            reflet.setColorAt(position, QColor(255, 255, 255, alpha))
+        painter.fillRect(zone, reflet)
 
-    # 1.6 -- Boutons de verre et survol ----------------------------------------
+    # 1.6 -- Boutons de laiton et survol ---------------------------------------
 
     def _zones_boutons(self) -> list[QRectF]:
         """Boutons rapprocher, éloigner et monde entier, en haut à droite."""
@@ -754,17 +773,27 @@ class EcranMonde(QWidget):
             actif = self._bouton_actif(i)
             survole = actif and self._bouton_survole == i
 
-            painter.setPen(
-                QPen(_QColor_avec_alpha(QColor(CYAN), 230 if survole else 90), 1.1)
-            )
-            painter.setBrush(
-                QColor(24, 40, 92, 235) if survole else QColor(9, 16, 44, 205)
-            )
+            # Monture de laiton, puis pastille de porcelaine
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.setBrush(QColor(16, 32, 52, 60))
+            painter.drawRoundedRect(zone.translated(0, 1.5), 8, 8)
+            painter.setPen(QPen(QColor(CONTOUR_LAITON), 0.8))
+            painter.setBrush(laiton_tourne(zone.center()))
             painter.drawRoundedRect(zone, 8, 8)
+
+            pastille = zone.adjusted(2.6, 2.6, -2.6, -2.6)
+            painter.setBrush(
+                degrade_vertical(
+                    pastille,
+                    (0.0, "#FFFFFF" if survole else PORCELAINE),
+                    (1.0, "#FFE9B8" if survole else PORCELAINE_OMBRE),
+                )
+            )
+            painter.drawRoundedRect(pastille, 5.5, 5.5)
 
             painter.setPen(
                 QPen(
-                    _QColor_avec_alpha(QColor(TEXTE), 245 if actif else 85),
+                    _QColor_avec_alpha(QColor(ENCRE), 245 if actif else 80),
                     1.7,
                     cap=Qt.PenCapStyle.RoundCap,
                 )
@@ -794,7 +823,8 @@ class EcranMonde(QWidget):
         rayon = self._rayon() + 4
         couleur = self._couleurs[i]
 
-        # Liaisons du pays, renforcées
+        # Liaisons du pays, renforcées, sous son épingle et celles de ses voisins
+        bouts = [(i, centre)]
         for a, b, ecart in zip(
             *self.reseau.aretes.T.tolist(), self.reseau.ecart_x, strict=True
         ):
@@ -802,19 +832,17 @@ class EcranMonde(QWidget):
                 voisin = b if i == a else a
                 dx = ecart if i == a else -ecart
                 dy = self.reseau.y[voisin] - self.reseau.y[i]
+                bout = centre + QPointF(dx, dy) * self.camera.echelle
+                bouts.append((voisin, bout))
                 dessiner_liaison(
                     painter,
-                    [
-                        centre.x(),
-                        centre.y(),
-                        centre.x() + dx * self.camera.echelle,
-                        centre.y() + dy * self.camera.echelle,
-                    ],
+                    [centre.x(), centre.y(), bout.x(), bout.y()],
                     (couleur, self._couleurs[voisin]),
                     (1.0, float(self._visites[voisin])),
                     epaisseur=max(1.1, self._rayon() * 0.38),
                     renforcee=True,
                 )
+        self._dessiner_bouts(painter, bouts)
 
         painter.setBrush(Qt.BrushStyle.NoBrush)
         painter.setPen(QPen(QColor(couleur), 1.6))
@@ -827,6 +855,22 @@ class EcranMonde(QWidget):
             self._noms[i],
             couleur,
             self._vignette(self.reseau.pays[i]),
+        )
+
+    def _dessiner_bouts(self, painter: QPainter, bouts: list) -> None:
+        """Redessine des pays, donnés avec leur position, par-dessus leurs liaisons."""
+
+        rangs = [rang for rang, _ in bouts]
+        visites = self._visites[rangs]
+        rayon = self._rayon()
+        dessiner_epingles(
+            painter,
+            positions=[(point.x(), point.y()) for _, point in bouts],
+            couleurs=[self._couleurs[rang] for rang in rangs],
+            rayons=np.where(visites, rayon, rayon * 0.72).tolist(),
+            poses=visites.astype(float).tolist(),
+            opacites=self._opacites[self._rang_continent[rangs]].tolist(),
+            ratio=self.devicePixelRatioF(),
         )
 
     def _survoler(self, souris: QPointF | None) -> None:

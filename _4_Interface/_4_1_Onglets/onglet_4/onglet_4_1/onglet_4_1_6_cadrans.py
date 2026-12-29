@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_1_Onglets/onglet_4/onglet_4_1                                #
-# Onglet 4.1.6 – Pupitre : un cadran lumineux par continent                    #
+# Onglet 4.1.6 – Pupitre : un cadran de laiton par continent                   #
 ################################################################################
 
 
@@ -21,7 +21,6 @@ from PyQt6.QtCore import (
 )
 from PyQt6.QtGui import (
     QColor,
-    QConicalGradient,
     QFont,
     QFontMetricsF,
     QPainter,
@@ -33,13 +32,18 @@ from PyQt6.QtWidgets import QAbstractButton, QHBoxLayout, QSizePolicy, QWidget
 
 from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import _QColor_avec_alpha
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_1.onglet_4_1_1_theme import (
+    CONTOUR_LAITON,
+    COULEURS,
+    ENCRE,
+    ENCRE_DISCRETE,
+    IVOIRE,
+    IVOIRE_DISCRET,
+    LAITON_CLAIR,
     LISSAGE,
-    LUMIERES,
-    TEXTE,
-    TEXTE_DISCRET,
-)
-from _4_Interface._4_1_Onglets.onglet_4.onglet_4_3.onglet_4_3_8_dessin import (
-    police_technique,
+    PORCELAINE,
+    PORCELAINE_OMBRE,
+    laiton_tourne,
+    police_marine,
 )
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_4.onglet_4_4_10_outils import (
     dessiner_tache,
@@ -55,7 +59,7 @@ N_SEGMENTS = 24
 def police_nom(taille: int) -> QFont:
     """Police des noms de continents."""
 
-    police = QFont(police_technique())
+    police = QFont(police_marine())
     police.setPixelSize(taille)
     police.setWeight(QFont.Weight.DemiBold)
 
@@ -64,7 +68,7 @@ def police_nom(taille: int) -> QFont:
 
 @lru_cache(maxsize=8)
 def _image_cadran(rayon: float, ratio: float) -> QPixmap:
-    """Lunette de métal, fond sombre et segments éteints, communs aux cadrans."""
+    """Lunette de laiton et fond de porcelaine, communs aux cadrans."""
 
     cote = 2 * rayon + 8
     image = QPixmap(round(cote * ratio), round(cote * ratio))
@@ -75,31 +79,26 @@ def _image_cadran(rayon: float, ratio: float) -> QPixmap:
     painter = QPainter(image)
     painter.setRenderHints(LISSAGE)
     dessiner_tache(
-        painter, centre + QPointF(0, 2), rayon + 3, rayon + 3, QColor(0, 0, 0, 170), 0.8
+        painter,
+        centre + QPointF(0, 2),
+        rayon + 3,
+        rayon + 3,
+        QColor(4, 20, 28, 150),
+        0.8,
     )
 
     # Lunette tournée, aux reflets opposés
-    metal = QConicalGradient(centre, 60)
-    for position, couleur in (
-        (0.0, "#C9D3E6"),
-        (0.13, "#5F6B84"),
-        (0.36, "#2F374A"),
-        (0.5, "#8C98B2"),
-        (0.64, "#2B3244"),
-        (0.87, "#667391"),
-        (1.0, "#C9D3E6"),
-    ):
-        metal.setColorAt(position, QColor(couleur))
-    painter.setPen(QPen(QColor("#10131C"), 0.8))
-    painter.setBrush(metal)
+    painter.setPen(QPen(QColor(CONTOUR_LAITON), 0.8))
+    painter.setBrush(laiton_tourne(centre))
     painter.drawEllipse(centre, rayon, rayon)
 
-    # Fond
-    fond = QRadialGradient(centre - QPointF(0, rayon * 0.35), rayon * 1.3)
-    fond.setColorAt(0.0, QColor("#1A2550"))
-    fond.setColorAt(1.0, QColor("#060A1A"))
+    # Fond, à l'ombre de la lunette sur son bord
+    fond = QRadialGradient(centre + QPointF(0, rayon * 0.1), rayon * 0.98)
+    fond.setColorAt(0.0, QColor(PORCELAINE))
+    fond.setColorAt(0.78, QColor(PORCELAINE))
+    fond.setColorAt(1.0, QColor(PORCELAINE_OMBRE))
     painter.setBrush(fond)
-    painter.setPen(QPen(QColor("#04060E"), 1.2))
+    painter.setPen(QPen(QColor(CONTOUR_LAITON), 0.9))
     painter.drawEllipse(centre, rayon * 0.87, rayon * 0.87)
 
     painter.end()
@@ -110,9 +109,9 @@ def _image_cadran(rayon: float, ratio: float) -> QPixmap:
 
 
 class Cadran(QAbstractButton):
-    """Nombre de pays visités d'un continent, entouré de segments lumineux.
+    """Nombre de pays visités d'un continent, entouré de segments émaillés.
 
-    Les segments allumés donnent la part des pays visités. Un clic emmène la
+    Les segments colorés donnent la part des pays visités. Un clic emmène la
     carte vers le continent, un second la ramène au monde entier.
     """
 
@@ -146,7 +145,7 @@ class Cadran(QAbstractButton):
         self.update()
 
     def set_avancement(self, avancement: float) -> None:
-        """Fait monter le compteur pendant l'allumage de la carte."""
+        """Fait monter le compteur pendant la pose des épingles."""
 
         self._avancement = avancement
         self.update()
@@ -177,7 +176,7 @@ class Cadran(QAbstractButton):
         painter = QPainter(self)
         painter.setRenderHints(LISSAGE)
 
-        couleur = QColor(LUMIERES[self.continent])
+        couleur = QColor(COULEURS[self.continent])
         eclat = max(self._survol, float(self.isChecked()), 0.7 * self.hasFocus())
 
         # Place du nom : une ligne, ou deux s'il est trop long
@@ -187,57 +186,46 @@ class Cadran(QAbstractButton):
         bloc = 2 * rayon + 6 + hauteur_nom
         centre = QPointF(self.width() / 2, (self.height() - bloc) / 2 + rayon + 3)
 
-        if eclat > 0:
-            dessiner_tache(
-                painter,
-                centre,
-                rayon * 1.45,
-                rayon * 1.45,
-                _QColor_avec_alpha(couleur, round(105 * eclat)),
-                coeur=0.4,
-            )
-
         boitier = _image_cadran(rayon, self.devicePixelRatioF())
         demi = boitier.deviceIndependentSize().width() / 2
         painter.drawPixmap(centre - QPointF(demi, demi), boitier)
 
+        # Anneau poli autour du cadran survolé ou choisi
+        if eclat > 0:
+            anneau_clair = _QColor_avec_alpha(QColor(LAITON_CLAIR), round(255 * eclat))
+            painter.setPen(QPen(anneau_clair, 2.2))
+            painter.setBrush(Qt.BrushStyle.NoBrush)
+            painter.drawEllipse(centre, rayon + 1.2, rayon + 1.2)
+
         # Segments : au moins un dès le premier pays, tous seulement à la fin
         part = self._visites / self._total
-        allumes = round(part * N_SEGMENTS)
+        remplis = round(part * N_SEGMENTS)
         if self._visites:
-            allumes = max(1, allumes)
+            remplis = max(1, remplis)
         if self._visites < self._total:
-            allumes = min(N_SEGMENTS - 1, allumes)
-        allumes *= self._avancement
+            remplis = min(N_SEGMENTS - 1, remplis)
+        remplis *= self._avancement
 
         anneau = rayon * 0.72
         cadre = QRectF(-anneau, -anneau, 2 * anneau, 2 * anneau).translated(centre)
         pas = 360 / N_SEGMENTS
-        for etat in (False, True):
-            epaisseur = rayon * 0.15
-            traits = [QPen(QColor(120, 142, 205, 58), epaisseur)]
-            if etat:
-                traits = [
-                    QPen(_QColor_avec_alpha(couleur, 70), epaisseur * 2.1),
-                    QPen(melanger(couleur, "#FFFFFF", 0.12), epaisseur),
-                ]
-            for trait in traits:
-                trait.setCapStyle(Qt.PenCapStyle.FlatCap)
-                painter.setPen(trait)
-                for i in range(N_SEGMENTS):
-                    if (i < allumes) == etat:
-                        painter.drawArc(
-                            cadre,
-                            round(16 * (90 - (i + 0.14) * pas)),
-                            round(-16 * pas * 0.72),
-                        )
+        for i in range(N_SEGMENTS):
+            teinte = couleur if i < remplis else _QColor_avec_alpha(QColor(ENCRE), 30)
+            trait = QPen(teinte, rayon * 0.17)
+            trait.setCapStyle(Qt.PenCapStyle.FlatCap)
+            painter.setPen(trait)
+            painter.drawArc(
+                cadre,
+                round(16 * (90 - (i + 0.14) * pas)),
+                round(-16 * pas * 0.72),
+            )
 
         # Nombre de pays visités
-        police = QFont(police_technique())
-        police.setPixelSize(max(9, round(rayon * 0.66)))
+        police = QFont(police_marine())
+        police.setPixelSize(max(9, round(rayon * 0.72)))
         police.setWeight(QFont.Weight.Bold)
         painter.setFont(police)
-        painter.setPen(QColor(TEXTE if self._visites else TEXTE_DISCRET))
+        painter.setPen(QColor(ENCRE if self._visites else ENCRE_DISCRETE))
         painter.drawText(
             QRectF(centre.x() - rayon, centre.y() - rayon, 2 * rayon, 2 * rayon),
             Qt.AlignmentFlag.AlignCenter,
@@ -247,7 +235,7 @@ class Cadran(QAbstractButton):
         self._dessiner_nom(
             painter,
             QRectF(1, centre.y() + rayon + 3, self.width() - 2, hauteur_nom + 2),
-            melanger(TEXTE_DISCRET, melanger(couleur, "#FFFFFF", 0.45), eclat),
+            melanger(IVOIRE_DISCRET, IVOIRE, eclat),
         )
 
     def _dessiner_nom(self, painter: QPainter, zone: QRectF, couleur: QColor) -> None:
@@ -281,7 +269,7 @@ class PupitreContinents(QWidget):
         rangee.setContentsMargins(0, 0, 0, 0)
         rangee.setSpacing(2)
 
-        self.cadrans = {continent: Cadran(continent) for continent in LUMIERES}
+        self.cadrans = {continent: Cadran(continent) for continent in COULEURS}
         for cadran in self.cadrans.values():
             rangee.addWidget(cadran, stretch=1)
             cadran.clicked.connect(
@@ -294,7 +282,7 @@ class PupitreContinents(QWidget):
         self.continent_choisi.emit(continent)
 
     def selectionner(self, continent: str) -> None:
-        """N'allume que le cadran du continent donné."""
+        """Ne met en valeur que le cadran du continent donné."""
 
         for nom, cadran in self.cadrans.items():
             cadran.setChecked(nom == continent)
@@ -310,7 +298,7 @@ class PupitreContinents(QWidget):
         noms = [cadran.text() for cadran in self.cadrans.values()]
         largeur = self.width() / len(noms) - 6
 
-        for taille in (12, 11, 10, 9, 8):
+        for taille in (14, 13, 12, 11, 10, 9, 8):
             metrics = QFontMetricsF(police_nom(taille), self)
             # Un nom composé peut passer sur deux lignes, de petite taille
             morceaux = noms if taille > 10 else " ".join(noms).split()
@@ -326,7 +314,7 @@ class PupitreContinents(QWidget):
         super().resizeEvent(event)
 
     def set_avancement(self, avancement: float) -> None:
-        """Suit l'allumage de la carte."""
+        """Suit la pose des épingles sur la carte."""
 
         for cadran in self.cadrans.values():
             cadran.set_avancement(avancement)

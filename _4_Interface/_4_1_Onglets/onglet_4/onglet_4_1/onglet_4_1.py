@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_1_Onglets/onglet_4/onglet_4_1                                #
-# Onglet 4.1.X – Pays visités par continent : le centre de contrôle            #
+# Onglet 4.1.X – Pays visités par continent : la passerelle du navire          #
 ################################################################################
 
 
@@ -19,12 +19,16 @@ from PyQt6.QtWidgets import QVBoxLayout, QWidget
 
 from _0_Utilitaires._0_07_fonctions_voyages import table_pays_visites
 from _0_Utilitaires._0_1_fonctions_utiles_gen import ouvrir_fichier
-from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import _QColor_avec_alpha
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_1.onglet_4_1_1_theme import (
-    CYAN,
+    CONTOUR_LAITON,
+    COULEURS,
+    LAITON,
+    LAQUE,
+    LAQUE_CLAIRE,
+    LAQUE_SOMBRE,
     LISSAGE,
-    LUMIERES,
-    VITRE,
+    MONTURE,
+    laiton_poli,
 )
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_1.onglet_4_1_2_geographie import (
     ReseauPays,
@@ -34,11 +38,10 @@ from _4_Interface._4_1_Onglets.onglet_4.onglet_4_1.onglet_4_1_6_cadrans import (
     PupitreContinents,
 )
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_3.onglet_4_3_8_dessin import (
+    RIVET_LAITON,
     degrade_vertical,
+    dessiner_ombre,
     dessiner_rivet,
-)
-from _4_Interface._4_1_Onglets.onglet_4.onglet_4_4.onglet_4_4_10_outils import (
-    degrade_horizontal,
 )
 
 
@@ -46,7 +49,7 @@ from _4_Interface._4_1_Onglets.onglet_4.onglet_4_4.onglet_4_4_10_outils import (
 
 
 class OngletHemicycle(QWidget):
-    """Grand écran montrant les pays visités, et pupitre des continents."""
+    """Carte marine des pays visités, et pupitre des continents."""
 
     def __init__(self, constantes, fonction_traduction, drapeaux=None, parent=None):
         super().__init__(parent=parent)
@@ -82,7 +85,7 @@ class OngletHemicycle(QWidget):
         self.pupitre.continent_choisi.connect(self.ecran.viser_continent)
         self.pupitre.continent_survole.connect(self.ecran.souligner_continent)
         self.ecran.continent_choisi.connect(self.pupitre.selectionner)
-        self.ecran.allumage_avance.connect(self.pupitre.set_avancement)
+        self.ecran.pose_avance.connect(self.pupitre.set_avancement)
 
         # Mise en page
         self._disposition = QVBoxLayout(self)
@@ -105,7 +108,7 @@ class OngletHemicycle(QWidget):
         return table[table["pays"].isin(self.liste_pays)]
 
     def set_pays_visites(self, pays_visites: dict):
-        """Actualise les pays allumés et les cadrans."""
+        """Actualise les pays épinglés et les cadrans."""
 
         table = self._creer_table(pays_visites)
         self.ecran.set_visites(set(table.loc[table["visite"], "pays"]))
@@ -122,7 +125,7 @@ class OngletHemicycle(QWidget):
         """Traduit les noms des continents et leurs infobulles."""
 
         self.pupitre.set_noms(
-            {continent: self._traduire_lieu(continent) for continent in LUMIERES}
+            {continent: self._traduire_lieu(continent) for continent in COULEURS}
         )
         for continent, visites, total in self._bilan.itertuples():
             nom = self._traduire_lieu(continent)
@@ -141,7 +144,7 @@ class OngletHemicycle(QWidget):
         self._actualiser_textes()
 
     def set_style(self, style, teinte, nuances):
-        """Le centre de contrôle garde ses couleurs dans tous les thèmes."""
+        """La passerelle garde ses couleurs dans tous les thèmes."""
 
     def reinitialiser_vue(self):
         """Rétablit la vue du monde entier."""
@@ -172,59 +175,47 @@ class OngletHemicycle(QWidget):
         QPainter(self).drawPixmap(0, 0, self._boitier)
 
     def _dessiner_boitier(self, painter: QPainter) -> None:
-        """Dessine le meuble de métal sombre qui porte l'écran et les cadrans."""
+        """Dessine le meuble laqué qui porte la carte et les cadrans."""
 
         cadre = QRectF(self.rect()).adjusted(1, 1, -1, -1)
         ecran = QRectF(self.ecran.geometry())
 
         # Meuble
-        painter.setPen(QPen(QColor("#151A27"), 1.2))
+        painter.setPen(QPen(QColor(LAQUE_SOMBRE), 1.2))
         painter.setBrush(
             degrade_vertical(
                 cadre,
-                (0.0, "#4A556E"),
-                (0.05, "#333C51"),
-                (0.75, "#262D3F"),
-                (0.8, "#2C3448"),
-                (1.0, "#171C2A"),
+                (0.0, LAQUE_CLAIRE),
+                (0.06, LAQUE),
+                (0.76, LAQUE),
+                (0.82, LAQUE_CLAIRE),
+                (1.0, LAQUE_SOMBRE),
             )
         )
         painter.drawRoundedRect(cadre, 13, 13)
+
+        # Filet de laiton incrusté
         painter.setBrush(Qt.BrushStyle.NoBrush)
-        painter.setPen(QPen(QColor(255, 255, 255, 46), 1.0))
-        painter.drawRoundedRect(cadre.adjusted(1.4, 1.4, -1.4, -1.4), 12, 12)
+        painter.setPen(QPen(QColor(LAITON), 1.0))
+        painter.drawRoundedRect(cadre.adjusted(3.5, 3.5, -3.5, -3.5), 10, 10)
 
-        # Joint noir de l'écran
-        painter.setPen(QPen(QColor(255, 255, 255, 40), 1.0))
-        painter.setBrush(QColor(VITRE))
-        painter.drawRoundedRect(ecran.adjusted(-5, -5, 5, 5), 12, 12)
-
-        # Pli du meuble et sa rampe lumineuse
-        pli = ecran.bottom() + 9.5
-        for epaisseur, alpha in ((7.0, 26), (3.6, 60), (1.4, 215)):
-            rampe = QRectF(
-                cadre.left() + 20, pli - epaisseur / 2, cadre.width() - 40, epaisseur
-            )
-            pleine, nulle = (
-                _QColor_avec_alpha(QColor(CYAN), valeur) for valeur in (alpha, 0)
-            )
-            painter.fillRect(
-                rampe,
-                degrade_horizontal(
-                    rampe, (0.0, nulle), (0.12, pleine), (0.88, pleine), (1.0, nulle)
-                ),
-            )
+        # Cadre de laiton de la carte
+        monture = ecran.adjusted(-MONTURE, -MONTURE, MONTURE, MONTURE)
+        dessiner_ombre(painter, monture, 12)
+        painter.setPen(QPen(QColor(CONTOUR_LAITON), 0.9))
+        painter.setBrush(laiton_poli(monture))
+        painter.drawRoundedRect(monture, 12, 12)
 
         # Vis
         for x in (cadre.left() + 9, cadre.right() - 9):
             for y in (cadre.top() + 9, cadre.bottom() - 9):
-                dessiner_rivet(painter, QPointF(x, y), 2.6, fente=True)
+                dessiner_rivet(painter, QPointF(x, y), 2.6, RIVET_LAITON, fente=True)
 
 
 # 2 -- Démonstration -----------------------------------------------------------
 
 
-# À lancer depuis la racine du projet : la carte s'allume puis visite seule
+# À lancer depuis la racine du projet : la carte se garnit puis visite seule
 # chaque continent avant de revenir au monde entier.
 if __name__ == "__main__":
 
@@ -240,7 +231,7 @@ if __name__ == "__main__":
         fonction_traduction=lambda clef, **_: constantes.phrases_interface[clef],
     )
     onglet.set_langue("français")
-    # Un pays sur quatre, pour voir toutes les lumières
+    # Un pays sur quatre, pour voir toutes les couleurs
     onglet.set_pays_visites(
         {"granu_1": dict.fromkeys(onglet.ecran.reseau.pays[::4], ["Région"])}
     )
@@ -249,6 +240,6 @@ if __name__ == "__main__":
 
     for rang, cadran in enumerate(onglet.pupitre.cadrans.values()):
         QTimer.singleShot(3000 + 2500 * rang, cadran.click)
-    QTimer.singleShot(3000 + 2500 * len(LUMIERES), onglet.reinitialiser_vue)
+    QTimer.singleShot(3000 + 2500 * len(COULEURS), onglet.reinitialiser_vue)
 
     application.exec()

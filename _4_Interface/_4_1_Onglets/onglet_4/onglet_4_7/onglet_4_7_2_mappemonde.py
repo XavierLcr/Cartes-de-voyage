@@ -20,8 +20,8 @@ from PyQt6.QtGui import QPainterPath, QPolygonF
 
 
 # Points « longitude,latitude » en degrés ; « ; » sépare les contours. Ils sont
-# tirés de la table des continents (2_1_5_table_continents.py), simplifiée à
-# 0,75 degré près : la lire directement demanderait trop de temps.
+# tirés de la carte du monde (carte_monde_niveau_0.pkl), simplifiée à 0,75 degré
+# près : la lire directement demanderait trop de temps.
 TERRES = """
 -17.5,14.5 -16,17.5 -17,22 -13,27.5 -10,30 -9.5,32.5 -5.5,36 -7,37 -9,37
 -9,43 -2,43.5 -1,44.5 -1,46.5 -5,48.5 -1.5,48.5 -2,49.5 0.5,49.5 5.5,53.5

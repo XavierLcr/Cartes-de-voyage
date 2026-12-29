@@ -65,7 +65,7 @@ class OngletHemicycle(QWidget):
             continents=dict(zip(table["pays"], table["continent"], strict=True)),
         )
 
-        # Contours légers, créés par 2_1_7_contours_continents.py
+        # Contours légers, créés par 2_1_5_contours_continents.py
         self.ecran = EcranMonde(
             contours=ouvrir_fichier(
                 direction_fichier=constantes.direction_donnees_application,

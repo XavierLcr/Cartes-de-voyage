@@ -566,12 +566,6 @@ class OngletParametres(QWidget):
         self.granularite_visite.set_style(style="clair" if style == 1 else "sombre")
         self.granularite_fond.set_style(style="clair" if style == 1 else "sombre")
 
-        self.creation_cartes_bouton.setStyleSheet("""
-            QPushButton {
-                font-weight: 600;
-            }
-            """)
-
     # 3 -- Progression de la création --------------------------------------------
 
     def _afficher_progression(self, n: int) -> None:

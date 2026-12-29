@@ -42,7 +42,5 @@
 206  :  Serbia
 208  :  Shaksgam Valley
 216  :  South Africa
-218  :  South Korea
-220  :  Spain
 221  :  Spratly Islands
 226  :  Swaziland

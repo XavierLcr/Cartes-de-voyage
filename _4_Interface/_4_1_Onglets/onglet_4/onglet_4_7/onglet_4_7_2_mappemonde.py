@@ -20,8 +20,8 @@ from PyQt6.QtGui import QPainterPath, QPolygonF
 
 
 # Points « longitude,latitude » en degrés ; « ; » sépare les contours. Ils sont
-# tirés de carte_monde_continents_simpl.pkl, simplifiée à 0,75 degré près : le
-# fichier d'origine demande une vingtaine de secondes de calcul.
+# tirés de la table des continents (2_1_5_table_continents.py), simplifiée à
+# 0,75 degré près : la lire directement demanderait trop de temps.
 TERRES = """
 -17.5,14.5 -16,17.5 -17,22 -13,27.5 -10,30 -9.5,32.5 -5.5,36 -7,37 -9,37
 -9,43 -2,43.5 -1,44.5 -1,46.5 -5,48.5 -1.5,48.5 -2,49.5 0.5,49.5 5.5,53.5
@@ -236,7 +236,7 @@ def projeter_planisphere(lon, lat) -> np.ndarray:
 # 3 -- Tracés ------------------------------------------------------------------
 
 
-def _tracer(points: np.ndarray, fermer: bool = False) -> QPainterPath:
+def tracer(points: np.ndarray, fermer: bool = False) -> QPainterPath:
     """Transforme un tableau de points en tracé."""
 
     chemin = QPainterPath()
@@ -256,7 +256,7 @@ def terres_hemisphere(lon_centre: float) -> QPainterPath:
     for contour in contours():
         points, visible = projeter_hemisphere(contour[:, 0], contour[:, 1], lon_centre)
         if visible.any():
-            chemin.addPath(_tracer(points, fermer=True))
+            chemin.addPath(tracer(points, fermer=True))
 
     return chemin
 
@@ -270,7 +270,7 @@ def terres_planisphere() -> QPainterPath:
     for contour in contours():
         if contour[:, 1].max() > -60:
             points = projeter_planisphere(contour[:, 0], contour[:, 1])
-            chemin.addPath(_tracer(points, fermer=True))
+            chemin.addPath(tracer(points, fermer=True))
 
     return chemin
 
@@ -288,6 +288,6 @@ def graticule_hemisphere(lon_centre: float, pas: int = 15) -> QPainterPath:
             (lon_centre + longitudes, np.full(37, ecart)),
         )
         for lon, lat in lignes:
-            chemin.addPath(_tracer(projeter_hemisphere(lon, lat, lon_centre)[0]))
+            chemin.addPath(tracer(projeter_hemisphere(lon, lat, lon_centre)[0]))
 
     return chemin

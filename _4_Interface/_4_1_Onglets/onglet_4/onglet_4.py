@@ -121,7 +121,9 @@ class OngletTopPays(QWidget):
 
         # Hémicycle
         self.hemicycle = OngletHemicycle(
-            constantes=constantes, fonction_traduction=fct_traduction
+            constantes=constantes,
+            fonction_traduction=fct_traduction,
+            drapeaux=self.drapeaux_dict,
         )
 
         # Pays les plus visités (en %)

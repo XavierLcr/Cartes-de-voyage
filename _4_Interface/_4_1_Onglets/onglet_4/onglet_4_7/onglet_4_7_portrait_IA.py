@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_1_Onglets/onglet_4/onglet_4_7                                #
-# Onglet 4.7.X – Groupbox de création d'un portrait IA du profil               #
+# Onglet 4.7.X – Création d'un portrait du voyageur par un modèle local        #
 ################################################################################
 
 
@@ -11,29 +11,21 @@
 import re
 from textwrap import dedent
 
-from PyQt6.QtWidgets import (
-    QVBoxLayout,
-    QHBoxLayout,
-    QGroupBox,
-    QPushButton,
-    QComboBox,
-    QWidget,
-    QGraphicsDropShadowEffect,
-)
-from PyQt6.QtGui import QColor
-from PyQt6.QtCore import Qt, QThread, pyqtSignal
+from PyQt6.QtCore import QThread, pyqtSignal
+from PyQt6.QtWidgets import QVBoxLayout, QWidget
 
-from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import (
-    vider_layout,
-    creer_scroll,
-    creer_QLabel_centre,
-    creer_ligne_verticale,
-)
 from _0_Utilitaires._0_13_LLM import LLMClient, tester_ollama
-from _4_Interface._4_1_Onglets.onglet_4.onglet_4_7.onglet_4_7_1_style_parchemin import (
-    creer_QLabel_parchemin,
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_7.onglet_4_7_7_scene import (
+    SceneParchemin,
+)
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_7.onglet_4_7_8_bouton import (
+    BoutonPortrait,
+)
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_7.onglet_4_7_9_choix_modele import (
+    ChoixModele,
 )
 from clefs_et_mots_de_passe import modeles_conseilles_ollama
+
 
 # 1 -- Fonction de simplification des voyages ----------------------------------
 
@@ -175,123 +167,123 @@ class ProfilLLMWorker(QThread):
             self.erreur.emit(str(e))
 
 
-# 3 -- Classe du GroupBox PyQt6 ------------------------------------------------
+# 3 -- Classe de l'onglet ------------------------------------------------------
 
 
-class ProfilVoyageurIA(QGroupBox):
+class ProfilVoyageurIA(QWidget):
+    """Portrait du voyageur, écrit sur un parchemin par un modèle local."""
 
     langue = "français"
-    voyages = {}
+    voyages = ""
     url = "http://localhost:11434/api/generate"
-    clef_probleme = "probleme_label_4_7_ollama"
-
-    # Palette « papier ancien » pour l'affichage du portrait sous forme de lettre
-    couleur_fond_pupitre = "#EFE3C8"  # Fond derrière la feuille (léger contraste)
-    couleur_papier = "#F5ECD7"  # Couleur de la feuille elle-même
-    couleur_bord_papier = "#D8C6A1"  # Bordure sépia de la feuille
-    couleur_encre = "#3B2B20"  # Couleur du texte, façon encre brune
-    police_script = (
-        '"Segoe Script", "Lucida Handwriting", "Segoe Print", '
-        '"Brush Script MT", "Bradley Hand", "Comic Sans MS", cursive'
-    )
 
     def __init__(self, fct_traduction, parent=None, contexte=32768):
         super().__init__(parent=parent)
 
         self.fonction_traduction = fct_traduction
         self.contexte = contexte
-        test_ollama = tester_ollama(url=re.match(r"^([^\d]*\d*)", self.url).group(1))
+        self.thread_profil = None
 
-        self.widget_lancement = QWidget()
-        layout_lancement = QHBoxLayout(self.widget_lancement)
-        self.creer_description_profil_btn = QPushButton("Créer votre profil")
+        # Le profil a changé pendant la création : le portrait sera ignoré.
+        self.portrait_perime = False
+
+        # Bureau et parchemin, avec les commandes dans le tiroir
+        self.scene = SceneParchemin()
+        self.creer_description_profil_btn = BoutonPortrait()
         self.creer_description_profil_btn.clicked.connect(self.creer_descriptif)
-        self.modele = QComboBox()
-        layout_lancement.addWidget(self.creer_description_profil_btn, stretch=4)
-        layout_lancement.addWidget(creer_ligne_verticale())
-        layout_lancement.addWidget(self.modele, stretch=1)
+        self.modele = ChoixModele()
+        self.scene.commandes.addWidget(self.creer_description_profil_btn, stretch=1)
+        self.scene.commandes.addWidget(self.modele)
 
-        layout_temp = QVBoxLayout()
-        self.layout_description_profil = QVBoxLayout()
-        self.initialiser_onglet()
-        self.attente_label = creer_QLabel_centre(wordWrap=True)
-        self.attente_label.hide()
-        self.probleme_label = creer_QLabel_centre(
-            wordWrap=True,
-            alignement=Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignLeft,
-        )
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.addWidget(self.scene)
 
-        if test_ollama.get("disponible", False) == False:
+        # Disponibilité d'Ollama et de ses modèles
+        test_ollama = tester_ollama(url=re.match(r"^([^\d]*\d*)", self.url).group(1))
+        self.lister_modeles(liste_modeles_dispo=test_ollama.get("modeles", []))
 
+        if not test_ollama.get("disponible", False):
             self.clef_probleme = "probleme_label_4_7_ollama"
-            layout_temp.addWidget(self.probleme_label)
-
-        elif (
-            self.lister_modeles(liste_modeles_dispo=test_ollama.get("modeles", []))
-            == False
-        ):
-
+        elif self.modele.count() == 0:
             self.clef_probleme = "probleme_label_4_7_modele"
-            layout_temp.addWidget(self.probleme_label)
-            layout_temp.addStretch()
-
         else:
-            layout_temp.addWidget(self.widget_lancement)
-            layout_temp.addWidget(self.attente_label)
-            layout_temp.addLayout(self.layout_description_profil)
+            self.clef_probleme = None
 
-        self.setLayout(layout_temp)
+        if self.clef_probleme is not None:
+            self.creer_description_profil_btn.hide()
+            self.modele.hide()
+
+    # 3.1 -- Paramètres --------------------------------------------------------
 
     def lister_modeles(self, liste_modeles_dispo):
-        """
-        Sélectionne automatiquement le meilleur modèle disponible.
-        """
+        """Ajoute au sélecteur les modèles installés, sans doublon."""
 
-        # Ajout de la liste de modèles
-        modele_temp = sorted(list(set(liste_modeles_dispo)))
-        self.modele.addItems(modele_temp)
-
-        return len(modele_temp) > 0
+        self.modele.addItems(sorted(set(liste_modeles_dispo)))
 
     def set_langue(self, langue):
+        """Actualise les textes traduits."""
+
         self.langue = langue
 
-        self.setTitle(self.fonction_traduction("groupbox_description_profil"))
-        self.creer_description_profil_btn.setText(
-            self.fonction_traduction("creer_description_profil_btn")
-        )
-        self.attente_label.setText(
-            self.fonction_traduction("attente_label_4_7", prefixe="🔮 ", suffixe="...")
+        self.creer_description_profil_btn.set_textes(
+            texte=self.fonction_traduction("creer_description_profil_btn"),
+            texte_attente=self.fonction_traduction("attente_label_4_7").strip() + "…",
         )
 
-        texte_temp = ""
-
-        for categorie, modeles in modeles_conseilles_ollama.items():
-            texte_temp += (
-                f"\n  • {self.fonction_traduction(categorie, depuis_id=False)}\n"
-            )
-            texte_temp += "\n".join(f"      – {modele}" for modele in modeles)
-            texte_temp += "\n"
-        self.probleme_label.setText(
-            self.fonction_traduction(
-                clef=self.clef_probleme,
-                prefixe="⚠️ ",
-                suffixe=texte_temp,
-            )
-        )
+        categories = [
+            (self.fonction_traduction(categorie, depuis_id=False), modeles)
+            for categorie, modeles in modeles_conseilles_ollama.items()
+        ]
 
         self.modele.setToolTip(
-            self.fonction_traduction("modele_4_7_tooltip", suffixe=f" :{texte_temp}")
+            self.fonction_traduction("modele_4_7_tooltip", suffixe=" :\n")
+            + "\n".join(
+                f"\n  • {categorie}\n" + "\n".join(f"      – {m}" for m in modeles)
+                for categorie, modeles in categories
+            )
         )
 
+        self.scene.set_titre(self.fonction_traduction("groupbox_description_profil"))
+
+        if self.clef_probleme is not None:
+            self.scene.afficher_message(
+                message=self.fonction_traduction(self.clef_probleme),
+                categories=categories,
+            )
+
     def set_voyages(self, voyages: dict):
+        """Prépare les voyages à transmettre au modèle."""
 
         self.voyages = compacter_voyages(voyages)
 
-    def creer_descriptif(self):
+    def initialiser_onglet(self, **kwargs):
+        """Revient à l'accueil avec les paramètres du profil fourni."""
 
-        self.widget_lancement.hide()
-        self.attente_label.show()
+        # Pendant une création, terminer_attente se charge de l'affichage.
+        if self.thread_profil is not None:
+            self.portrait_perime = True
+        elif self.clef_probleme is None:
+            self.scene.afficher_accueil()
+
+        # Récupération du modèle
+        modele_temp = kwargs.get("modele_IA")
+        if modele_temp is not None:
+            self.modele.setCurrentText(modele_temp)
+
+    def get_modele_IA(self):
+        """Renvoie le nom du modèle choisi."""
+
+        return self.modele.currentText()
+
+    # 3.2 -- Création du portrait ----------------------------------------------
+
+    def creer_descriptif(self):
+        """Lance le modèle dans un thread, pendant que la plume écrit."""
+
+        self.portrait_perime = False
+        self._bloquer_commandes(True)
+        self.scene.commencer_attente()
 
         self.thread_profil = ProfilLLMWorker(
             modele=self.get_modele_IA(),
@@ -302,63 +294,28 @@ class ProfilVoyageurIA(QGroupBox):
             url=self.url,
         )
 
-        self.thread_profil.resultat.connect(self.maj_interface_descriptif)
-        self.thread_profil.erreur.connect(self.maj_interface_descriptif)
+        self.thread_profil.resultat.connect(self.terminer_attente)
+        self.thread_profil.erreur.connect(
+            lambda message: self.terminer_attente(message, erreur=True)
+        )
 
         self.thread_profil.start()
 
-    def maj_interface_descriptif(self, descriptif):
+    def terminer_attente(self, descriptif, erreur=False):
+        """Affiche le portrait, ou l'erreur rencontrée, et libère les commandes."""
 
-        vider_layout(layout=self.layout_description_profil)
+        # Le thread émet son résultat juste avant de s'achever.
+        self.thread_profil.wait()
+        self.thread_profil = None
+        self._bloquer_commandes(False)
 
-        # -- La "feuille de lettre" : le texte du portrait, en encre sur papier --
-        label_temp = creer_QLabel_parchemin(
-            text=descriptif,
-            police_script=self.police_script,
-            couleur_papier=self.couleur_papier,
-            couleur_bord_papier=self.couleur_bord_papier,
-            couleur_encre=self.couleur_encre,
-        )
+        if self.portrait_perime:
+            self.scene.annuler_attente()
+        else:
+            self.scene.livrer(descriptif, erreur=erreur)
 
-        # Ombre légère et diffuse, pour donner l'impression d'une feuille
-        # posée sur le pupitre plutôt qu'un simple bloc de couleur
-        ombre = QGraphicsDropShadowEffect(label_temp)
-        ombre.setBlurRadius(20)
-        ombre.setOffset(0, 3)
-        ombre.setColor(QColor(0, 0, 0, 55))
-        label_temp.setGraphicsEffect(ombre)
+    def _bloquer_commandes(self, attente: bool):
+        """Désactive le bouton et le choix du modèle pendant la création."""
 
-        layout_temp = QVBoxLayout()
-        layout_temp.setContentsMargins(18, 18, 18, 18)
-        layout_temp.addWidget(label_temp)
-
-        # -- Le "pupitre" : fond derrière la feuille, y compris hors du texte --
-        scroll_temp = creer_scroll(layout_temp)
-        scroll_temp.setStyleSheet(f"""
-            QScrollArea {{
-                background-color: {self.couleur_fond_pupitre};
-                border: none;
-            }}
-            QScrollArea > QWidget > QWidget {{
-                background-color: {self.couleur_fond_pupitre};
-            }}
-        """)
-
-        self.layout_description_profil.addWidget(scroll_temp)
-
-        self.widget_lancement.show()
-        self.attente_label.hide()
-
-    def initialiser_onglet(self, **kwargs):
-
-        vider_layout(layout=self.layout_description_profil)
-        self.layout_description_profil.addStretch()
-
-        # Récupération du modèle
-        modele_temp = kwargs.get("modele_IA")
-        if modele_temp is not None:
-            self.modele.setCurrentText(modele_temp)
-
-    def get_modele_IA(self):
-
-        return self.modele.currentText()
+        self.creer_description_profil_btn.set_attente(attente)
+        self.modele.setEnabled(not attente)

@@ -18,24 +18,39 @@ from PyQt6.QtWidgets import (
     QLabel,
     QGroupBox,
     QPushButton,
-    QListWidget,
-    QListWidgetItem,
     QLineEdit,
+    QStyledItemDelegate,
+    QStyleOptionViewItem,
 )
-from PyQt6.QtCore import Qt, QSize, QTimer
+from PyQt6.QtCore import QRectF, Qt, QSize, QTimer
+from PyQt6.QtGui import QIcon
 
 from _0_Utilitaires._0_10_selecteur_date import SelecteurDate
 from _0_Utilitaires._0_12_toggle_checkbox import ToggleSwitch
 
 from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import (
     _QLabelIcone,
+    ajuster_fenetre_a_ecran,
     creer_ligne_verticale,
 )
-from _0_Utilitaires._0_07_fonctions_voyages import creer_voyage, voyage_id
+from _0_Utilitaires._0_07_fonctions_voyages import (
+    creer_voyage,
+    trier_noms,
+    voyage_id,
+)
 from _0_Utilitaires._0_11_classes_pop_up import PopupInfo, PopupOuiNon
 from _0_Utilitaires._0_16_selecteur_valeurs import SelecteurValeurs
 from _0_Utilitaires._0_18_liste_deroulante import ListeDeroulante
 from _4_Interface._4_1_Onglets.onglet_2.onglet_2_compagnons_voyage import SaisieTags
+from _4_Interface._4_1_Onglets.onglet_2.onglet_2_dessin import (
+    charger_drapeau,
+    dessiner_drapeau,
+)
+from _4_Interface._4_1_Onglets.onglet_2.onglet_2_liste_lieux import (
+    ROLE_LIEU,
+    EtiquettesLieux,
+    ListeLieux,
+)
 from _4_Interface._4_1_Onglets.onglet_2.onglet_2_recherche_lieux import RechercheLieux
 from _4_Interface._4_2_Style._4_2_2_styles_complementaires import (
     style_bouton_de_suppression,
@@ -50,12 +65,35 @@ LETTRES_AUTRES_PAYS = 3
 # Nombre de lieux affichés au plus dans les autres pays
 LIMITE_AUTRES_PAYS = 40
 
-# Largeur des colonnes de la liste, avec et sans les autres pays
-LARGEUR_LIEU = 180
-LARGEUR_LIEU_AUTRES_PAYS = 270
-
 
 # 1 -- Pop-up d'ajout d'un voyage ----------------------------------------------
+
+
+class DrapeauxListe(QStyledItemDelegate):
+    """Ajoute les drapeaux à une liste de pays, au moment où ils apparaissent."""
+
+    def __init__(self, direction_drapeaux: str, parent=None):
+        super().__init__(parent)
+        self.direction_drapeaux = direction_drapeaux
+
+    def initStyleOption(self, option, index):
+        """Retire l'icône du pays choisi, dont le drapeau est déjà dessiné ici."""
+
+        super().initStyleOption(option, index)
+        option.icon = QIcon()
+        option.features &= ~QStyleOptionViewItem.ViewItemFeature.HasDecoration
+
+    def paint(self, painter, option, index):
+        super().paint(painter, option, index)
+        painter.save()
+        dessiner_drapeau(
+            painter,
+            QRectF(option.rect.right() - 34, option.rect.center().y() - 7, 22, 15),
+            charger_drapeau(
+                self.direction_drapeaux, index.data(Qt.ItemDataRole.UserRole)
+            ),
+        )
+        painter.restore()
 
 
 class CreerVoyage(QDialog):
@@ -72,6 +110,7 @@ class CreerVoyage(QDialog):
         constantes,
         fct_traduction,
         recherche: RechercheLieux,
+        couleurs: dict,
         parent=None,
         style: int = 1,
         longueur: int = 10,
@@ -79,12 +118,14 @@ class CreerVoyage(QDialog):
     ):
         super().__init__(parent)
 
-        self.resize(900, 500)
+        ajuster_fenetre_a_ecran(self, largeur=940, hauteur=600, parent=parent)
 
         self.granularite_traductions = constantes.parametres_traduits.get(
             "granularite", {}
         )
         self.liste_pays = list(constantes.hierarchie_par_pays.keys())
+        self.direction_drapeaux = constantes.direction_donnees_drapeaux
+        self.couleurs = couleurs
         self.recherche = recherche
         self.traductions_pays = constantes.pays_differentes_langues
         self.granularite_max_pays = constantes.granularite_max_pays
@@ -104,8 +145,8 @@ class CreerVoyage(QDialog):
             self.visite_temp = {}
 
         self.dicts_granu = {
-            "granu_1": self.visite_temp.get("granu_1", {}),
-            "granu_2": self.visite_temp.get("granu_2", {}),
+            "granu_1": self.visite_temp.get("granu_1") or {},
+            "granu_2": self.visite_temp.get("granu_2") or {},
         }
 
         # Nom du voyage
@@ -133,13 +174,14 @@ class CreerVoyage(QDialog):
         self.compagnons_liste = SaisieTags(
             fct_traduction=self.fct_traduction,
             tags_initiaux=self.visite_temp.get("compagnons"),
+            couleurs=couleurs,
         )
 
         # Layout principal du groupbox
         self.general_groupbox = QGroupBox()
         general_layout = QVBoxLayout()
-        general_layout.setSpacing(12)
-        general_layout.setContentsMargins(15, 15, 15, 15)
+        general_layout.setSpacing(6)
+        general_layout.setContentsMargins(4, 4, 4, 0)
 
         # --- Ligne 1 : Nom du voyage et des compagnons ---
         ligne_nom = QHBoxLayout()
@@ -183,8 +225,15 @@ class CreerVoyage(QDialog):
         layout_selection_lieux = QVBoxLayout()
 
         # Sélection du pays
+        # Les noms sont traduits, la clef du pays reste dans les données.
         self.liste_des_pays = ListeDeroulante()
-        self.liste_des_pays.addItems(self.liste_pays)
+        self.liste_des_pays.setIconSize(QSize(24, 16))
+        for pays in sorted(self.liste_pays, key=lambda x: trier_noms(self.nom_pays(x))):
+            self.liste_des_pays.addItem(self.nom_pays(pays), pays)
+        self.liste_des_pays.setItemDelegate(
+            DrapeauxListe(self.direction_drapeaux, parent=self.liste_des_pays)
+        )
+        self.liste_des_pays.currentIndexChanged.connect(self.afficher_drapeau_pays)
         self.liste_des_pays.currentIndexChanged.connect(self.supprimer_filtre_pattern)
         self.liste_des_pays.currentIndexChanged.connect(self.maj_liste_reg_dep_pays)
 
@@ -213,15 +262,19 @@ class CreerVoyage(QDialog):
         layout_selection_params.addWidget(self.liste_niveaux, stretch=3)
         layout_selection_params.addWidget(self.filtre_pattern, stretch=4)
 
-        # Liste des lieux
-        self.liste_endroits = QListWidget()
-        self.liste_endroits.setWrapping(True)
-        self.liste_endroits.setResizeMode(QListWidget.ResizeMode.Adjust)
-        self.liste_endroits.setGridSize(QSize(LARGEUR_LIEU, 25))
-        self.liste_endroits.itemChanged.connect(self.changer_item_liste_pays)
+        # Étiquettes des lieux choisis, tous pays confondus
+        self.etiquettes = EtiquettesLieux(couleurs=couleurs)
+        self.etiquettes.lieu_retire.connect(self.retirer_lieu)
 
+        # Liste des lieux
+        self.liste_endroits = ListeLieux(couleurs=couleurs)
+        self.liste_endroits.lieu_change.connect(self.changer_lieu)
+
+        layout_selection_lieux.setSpacing(6)
+        layout_selection_lieux.setContentsMargins(4, 4, 4, 0)
         layout_selection_lieux.addLayout(layout_selection_params)
-        layout_selection_lieux.addWidget(self.liste_endroits)
+        layout_selection_lieux.addWidget(self.etiquettes)
+        layout_selection_lieux.addWidget(self.liste_endroits, 1)
         self.groupe_selection_lieux.setLayout(layout_selection_lieux)
         layout.addWidget(self.groupe_selection_lieux, 1)
 
@@ -230,7 +283,7 @@ class CreerVoyage(QDialog):
         bouton_valider.setAutoDefault(False)
         bouton_valider.setDefault(False)
         bouton_valider.clicked.connect(self.valider)
-        layout.addWidget(bouton_valider)
+        bouton_valider.setFixedHeight(36)
 
         # Bouton de suppression
         self.bouton_supprimer = QPushButton(
@@ -242,9 +295,14 @@ class CreerVoyage(QDialog):
         self.bouton_supprimer.setStyleSheet(
             style_bouton_de_suppression(sombre=style > 1)
         )
+        self.bouton_supprimer.setFixedHeight(36)
         if clef is None:
             self.bouton_supprimer.hide()
-        layout.addWidget(self.bouton_supprimer)
+
+        layout_boutons = QHBoxLayout()
+        layout_boutons.addWidget(self.bouton_supprimer, stretch=1)
+        layout_boutons.addWidget(bouton_valider, stretch=4)
+        layout.addLayout(layout_boutons)
 
         self.setLayout(layout)
 
@@ -257,7 +315,7 @@ class CreerVoyage(QDialog):
 
                 # Sélection du pays
                 self.liste_des_pays.setCurrentIndex(
-                    self.liste_pays.index(
+                    self.liste_des_pays.findData(
                         sorted(self.visite_temp.get(granu_temp, {}).keys())[0]
                     )
                 )
@@ -268,7 +326,25 @@ class CreerVoyage(QDialog):
                 # Sortie de la boucle
                 break
 
+        self.afficher_drapeau_pays()
         self.maj_liste_reg_dep_pays()
+        self.maj_etiquettes()
+
+    def nom_pays(self, pays: str) -> str:
+        """Traduit le nom d'un pays dans la langue de l'interface."""
+        return self.traductions_pays.get(pays, {}).get(self.langue, pays)
+
+    def drapeau(self, pays: str):
+        """Donne le drapeau d'un pays."""
+        return charger_drapeau(self.direction_drapeaux, pays)
+
+    def afficher_drapeau_pays(self, *_):
+        """Montre le drapeau du pays choisi dans la liste déroulante."""
+
+        self.liste_des_pays.setItemIcon(
+            self.liste_des_pays.currentIndex(),
+            QIcon(self.drapeau(self.liste_des_pays.currentData())),
+        )
 
     def afficher_dates(self, visible: bool):
         """Affiche ou masque les dates de début et de fin."""
@@ -309,6 +385,9 @@ class CreerVoyage(QDialog):
         # Compagnons de voyage
         self.compagnons_liste.set_langue()
 
+        # Étiquettes
+        self.etiquettes.texte_vide = self.fct_traduction("etiquettes_vides")
+
         # Sélection des lieux
         self.groupe_selection_lieux.setTitle(
             self.fct_traduction("titre_choix_destinations_visitees")
@@ -326,59 +405,11 @@ class CreerVoyage(QDialog):
             self.fct_traduction("precision_diplomatique_onglet_2", suffixe=".")
         )
 
-    def creer_item(
-        self,
-        texte: str,
-        coche: bool | None = None,
-        gras: bool = False,
-        souligne: bool = False,
-        selectable: bool = True,
-        enabled: bool = True,
-    ):
-        """Crée un élément avec ses flags, son état de case et sa police."""
-        item = QListWidgetItem(texte)
-
-        flags = item.flags()
-
-        if selectable:
-            flags |= Qt.ItemFlag.ItemIsSelectable
-        else:
-            flags &= ~Qt.ItemFlag.ItemIsSelectable
-
-        if enabled:
-            flags |= Qt.ItemFlag.ItemIsEnabled
-        else:
-            flags &= ~Qt.ItemFlag.ItemIsEnabled
-
-        if coche is not None:
-            flags |= Qt.ItemFlag.ItemIsUserCheckable
-        else:
-            flags &= ~Qt.ItemFlag.ItemIsUserCheckable
-
-        item.setFlags(flags)
-
-        if coche is not None:
-            item.setCheckState(
-                Qt.CheckState.Checked if coche else Qt.CheckState.Unchecked
-            )
-
-        if gras or souligne:
-
-            font = item.font()
-
-            if font.pointSize() <= 0:
-                font.setPointSize(9)
-
-            font.setBold(gras)
-            font.setUnderline(souligne)
-
-            item.setFont(font)
-
-        return item
+    # -- Liste des lieux ---------------------------------------------------------
 
     def maj_liste_reg_dep_pays(self, *_):
         """
-        Remplit self.liste_endroits (QListWidget) selon la granularité choisie.
+        Remplit la liste des lieux selon le pays et la granularité choisis.
 
         Les arguments éventuellement émis par les signaux Qt sont ignorés.
         - Si niveau == "Régions" : on affiche une liste de régions cochables.
@@ -390,7 +421,7 @@ class CreerVoyage(QDialog):
         self.attente_recherche.stop()
 
         # Récupération du pays et de la recherche
-        pays_i = self.liste_des_pays.currentText()
+        pays_i = self.liste_des_pays.currentData()
         texte = self.filtre_pattern.text().strip()
         chercher_ailleurs = len(texte) >= LETTRES_AUTRES_PAYS
 
@@ -408,17 +439,14 @@ class CreerVoyage(QDialog):
         # Récupération du niveau de granularité
         departements = self.liste_niveaux.obtenir_valeur(index=True) == 1
 
-        # Liste vidée
-        self.liste_endroits.blockSignals(True)
         self.liste_endroits.clear()
-        self.liste_endroits.setGridSize(
-            QSize(LARGEUR_LIEU_AUTRES_PAYS if chercher_ailleurs else LARGEUR_LIEU, 25)
-        )
+        self.liste_endroits.scrollToTop()
 
         self.ajouter_lieux_du_pays(
             pays=pays_i,
             data=self.recherche.lieux_du_pays(pays=pays_i, texte=texte),
             departements=departements and not sans_departement,
+            bandeau=chercher_ailleurs,
         )
 
         if chercher_ailleurs:
@@ -428,47 +456,31 @@ class CreerVoyage(QDialog):
                 )
             )
 
-        # La connexion itemChanged est conservée : les signaux étaient bloqués
-        # pendant le repeuplement, il n'est pas nécessaire de la reconnecter.
-        self.liste_endroits.blockSignals(False)
+    def est_choisi(self, pays: str, clef: str, lieu: str) -> bool:
+        """Indique si un lieu fait partie du voyage."""
+        return lieu in (self.dicts_granu[clef].get(pays) or [])
 
-    def ajouter_titre(self, texte: str):
-        """Ajoute un titre à la liste, précédé d'une ligne vide si besoin."""
-
-        if self.liste_endroits.count():
-            spacer = QListWidgetItem()
-            spacer.setFlags(Qt.ItemFlag.NoItemFlags)
-            spacer.setSizeHint(QSize(0, 3))
-            self.liste_endroits.addItem(spacer)
-
-        self.liste_endroits.addItem(
-            self.creer_item(texte=texte, gras=True, souligne=True, selectable=False)
-        )
-
-    def ajouter_lieu(self, texte: str, pays: str, clef: str, lieu: str):
-        """Ajoute un lieu cochable, qui retient son pays et sa granularité."""
-
-        item = self.creer_item(
-            texte=texte, coche=lieu in self.dicts_granu.get(clef, {}).get(pays, [])
-        )
-        item.setData(Qt.ItemDataRole.UserRole, (pays, clef, lieu))
-        self.liste_endroits.addItem(item)
-
-        return item
-
-    def ajouter_lieux_du_pays(self, pays: str, data: dict, departements: bool):
+    def ajouter_lieux_du_pays(
+        self, pays: str, data: dict, departements: bool, bandeau: bool
+    ):
         """Ajoute à la liste les régions ou les départements du pays choisi."""
 
-        if not departements:
-            for region in data:
-                self.ajouter_lieu(texte=region, pays=pays, clef="granu_1", lieu=region)
-            return
+        # Le bandeau distingue ce pays des autres pendant une recherche.
+        if bandeau and data:
+            self.liste_endroits.ajouter_bandeau(
+                self.nom_pays(pays), drapeau=self.drapeau(pays)
+            )
 
-        # Afficher régions (non cochables) puis départements cochables
-        for region in sorted(data):
-            self.ajouter_titre(region)
-            for dep in sorted(data[region]):
-                self.ajouter_lieu(texte=dep, pays=pays, clef="granu_2", lieu=dep)
+        clef = "granu_2" if departements else "granu_1"
+        groupes = data if departements else {None: data}
+
+        for region in sorted(groupes, key=trier_noms):
+            if departements:
+                self.liste_endroits.ajouter_region(region)
+            for lieu in sorted(groupes[region], key=trier_noms):
+                self.liste_endroits.ajouter_lieu(
+                    lieu=(pays, clef, lieu), coche=self.est_choisi(pays, clef, lieu)
+                ).setToolTip(lieu)
 
     def ajouter_lieux_ailleurs(self, lieux: list):
         """Ajoute à la liste les lieux trouvés dans les autres pays."""
@@ -476,59 +488,80 @@ class CreerVoyage(QDialog):
         if not lieux:
             return
 
-        self.ajouter_titre(self.fct_traduction("recherche_autres_pays"))
+        self.liste_endroits.ajouter_bandeau(
+            self.fct_traduction("recherche_autres_pays")
+        )
 
         for trouve in lieux[:LIMITE_AUTRES_PAYS]:
 
-            pays = self.traductions_pays.get(trouve.pays, {}).get(
-                self.langue, trouve.pays
-            )
-            commune = f"{trouve.nom_trouve} → "
-            item = self.ajouter_lieu(
-                texte=(commune if trouve.nom_trouve != trouve.lieu else "")
-                + f"{trouve.lieu} ({pays})",
-                pays=trouve.pays,
-                clef=trouve.clef,
-                lieu=trouve.lieu,
-            )
+            # Sous le lieu : la commune qui a permis de le trouver, et le pays
+            pays = self.nom_pays(trouve.pays)
+            precision = [trouve.nom_trouve, pays]
+            if trouve.nom_trouve == trouve.lieu:
+                precision = [pays]
 
             # Chemin complet, de la commune trouvée au pays
             chemin = [trouve.nom_trouve, trouve.lieu, trouve.region, pays]
-            item.setToolTip(" › ".join(dict.fromkeys(chemin)))
+
+            self.liste_endroits.ajouter_lieu(
+                lieu=(trouve.pays, trouve.clef, trouve.lieu),
+                coche=self.est_choisi(trouve.pays, trouve.clef, trouve.lieu),
+                precision=", ".join(precision),
+                drapeau=self.drapeau(trouve.pays),
+            ).setToolTip(" › ".join(dict.fromkeys(chemin)))
 
         if len(lieux) > LIMITE_AUTRES_PAYS:
-            self.liste_endroits.addItem(
-                self.creer_item(
-                    texte=self.fct_traduction("recherche_a_preciser", suffixe="..."),
-                    selectable=False,
-                    enabled=False,
-                )
+            self.liste_endroits.ajouter_note(
+                self.fct_traduction("recherche_a_preciser", suffixe="...")
             )
 
-    def changer_item_liste_pays(self, item):
-        """Met à jour les destinations après un changement de case à cocher."""
+    # -- Lieux choisis -----------------------------------------------------------
 
-        # Pays, clé du dictionnaire selon le niveau, et nom du lieu
-        pays_i, clef, texte = item.data(Qt.ItemDataRole.UserRole)
+    def changer_lieu(self, pays: str, clef: str, lieu: str | None, coche: bool):
+        """Ajoute un lieu au voyage, ou l'en retire."""
 
-        # Initialise le dictionnaire pour le pays s’il n’existe pas
-        self.dicts_granu[clef] = self.dicts_granu.get(clef) or {}
-        self.dicts_granu[clef][pays_i] = self.dicts_granu[clef].get(pays_i) or []
+        lieux = set(self.dicts_granu[clef].get(pays) or [])
+        lieux = lieux | {lieu} if coche else lieux - {lieu}
 
-        # Ajoute ou retire l’élément selon son état
-        if item.checkState() == Qt.CheckState.Checked:
-            if texte not in self.dicts_granu[clef][pays_i]:
-                self.dicts_granu[clef][pays_i].append(texte)
-                self.dicts_granu[clef][pays_i].sort()
-                self.dicts_granu[clef] = {
-                    pays: self.dicts_granu[clef][pays]
-                    for pays in sorted(self.dicts_granu[clef])
-                }
-        else:
-            if texte in self.dicts_granu[clef][pays_i]:
-                self.dicts_granu[clef][pays_i].remove(texte)
-                if self.dicts_granu[clef][pays_i] == []:
-                    del self.dicts_granu[clef][pays_i]
+        # Les pays sont gardés dans l'ordre alphabétique, sans pays vide
+        dict_temp = self.dicts_granu[clef] | {pays: sorted(lieux)}
+        self.dicts_granu[clef] = {
+            x: dict_temp[x] for x in sorted(dict_temp) if x != pays or lieux
+        }
+
+        self.maj_etiquettes()
+
+    def retirer_lieu(self, pays: str, clef: str, lieu: str | None):
+        """Retire un lieu depuis son étiquette, et le décoche dans la liste."""
+
+        self.changer_lieu(pays, clef, lieu, coche=False)
+
+        for i in range(self.liste_endroits.count()):
+            item = self.liste_endroits.item(i)
+            if item.data(ROLE_LIEU) == (pays, clef, lieu):
+                self.liste_endroits.cocher(item, False)
+
+    def maj_etiquettes(self):
+        """Affiche une étiquette par lieu choisi, pays par pays."""
+
+        etiquettes = []
+        for clef, lieux_par_pays in self.dicts_granu.items():
+            for pays, lieux in lieux_par_pays.items():
+                # Un ancien voyage peut contenir un pays sans aucun lieu.
+                for lieu in lieux or [None]:
+                    nom = self.nom_pays(pays)
+                    etiquettes.append(
+                        (
+                            (pays, clef, lieu),
+                            lieu or nom,
+                            f"{lieu} › {nom}" if lieu else nom,
+                            self.drapeau(pays),
+                        )
+                    )
+
+        self.etiquettes.afficher(
+            sorted(etiquettes, key=lambda x: trier_noms(self.nom_pays(x[0][0])))
+        )
 
     def get_voyage(self):
         """Construit le couple ``(identifiant, voyage)`` à partir du formulaire.

@@ -10,6 +10,17 @@ from PIL import Image
 from PyQt6.QtCore import QPointF, Qt
 from PyQt6.QtGui import QColor, QIcon, QImage, QPainter, QPixmap
 
+# Couleur de chaque continent dans toute l'interface, d'ouest en est
+COULEURS_CONTINENTS = {
+    "North America": "#2F60C4",
+    "South America": "#2E8B57",
+    "Europe": "#7D4BAA",
+    "Africa": "#CC841C",
+    "Asia": "#BF433B",
+    "Oceania": "#0F838C",
+    "Antarctica": "#6E8299",
+}
+
 
 # 1 -- Générer une couleur aléatoire selon des contraintes HSV -----------------
 

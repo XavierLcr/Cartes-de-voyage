@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_1_Onglets/onglet_2                                           #
-# Onglet 2 – Arbre d'affichage des voyages                                     #
+# Onglet 2 – Arbre d'affichage des voyages, sous forme de billets              #
 ################################################################################
 
 
@@ -9,55 +9,64 @@
 
 
 from datetime import datetime
+from zlib import crc32
 
-from PyQt6.QtCore import QEvent, QRectF, Qt, QTimer, pyqtSignal
-from PyQt6 import QtGui
-from PyQt6.QtWidgets import (
-    QStyledItemDelegate,
-    QToolTip,
-    QTreeWidget,
-    QTreeWidgetItem,
+from PyQt6.QtCore import QEvent, QPointF, QRectF, Qt, QTimer, pyqtSignal
+from PyQt6.QtGui import QFont, QPainter, QPen
+from PyQt6.QtWidgets import QToolTip
+
+from _0_Utilitaires._0_07_fonctions_voyages import trier_noms
+from _4_Interface._4_1_Onglets.onglet_2.onglet_2_arbre_cartes import (
+    ROLE_IDENTIFIANT,
+    SEPARATEUR,
+    ArbreCartes,
 )
-
-from _0_Utilitaires._0_2_fonctions_graphiques import (
-    renvoyer_couleur_widget,
+from _4_Interface._4_1_Onglets.onglet_2.onglet_2_dessin import (
+    contour_billet,
+    dessiner_billet,
+    dessiner_cachet,
+    dessiner_chevron,
+    dessiner_drapeau,
+    ecrire,
+    police,
 )
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_35_crayon import (
     _dessiner_icone_crayon,
 )
 
 
-# 1 -- Dessin du crayon sur la ligne survolée ----------------------------------
+# 1 -- Fonctions utiles --------------------------------------------------------
 
 
-class DessinLigneVoyage(QStyledItemDelegate):
-    """Dessine une ligne de l'arbre, avec un crayon si la souris la survole."""
+def lieux_par_pays(voyage: dict) -> list:
+    """Donne les lieux d'un voyage : triplets (pays, granularité, lieux)."""
 
-    def paint(self, painter, option, index):
-        super().paint(painter, option, index)
-
-        arbre = self.parent()
-        if arbre.voyage_survole is None or (
-            index.data(Qt.ItemDataRole.UserRole) != arbre.voyage_survole
-        ):
-            return
-
-        zone = arbre.zone_crayon(option.rect)
-        _dessiner_icone_crayon(
-            painter,
-            zone.center(),
-            arbre.TAILLE_CRAYON * (1.2 if arbre.crayon_survole else 1.0),
-        )
+    return [
+        (pays, granularite, lieux or [])
+        for clef, granularite in (("granu_1", "Régions"), ("granu_2", "Départements"))
+        for pays, lieux in (voyage.get(clef) or {}).items()
+    ]
 
 
-# 2 -- Classe de création de l'arbre des voyages -------------------------------
+def formater_dates(voyage: dict) -> str:
+    """Écrit les dates d'un voyage au format jour/mois/année."""
+
+    dates = [
+        datetime.strptime(str(voyage[clef]), "%Y-%m-%d").strftime("%d/%m/%Y")
+        for clef in ("date_debut", "date_fin")
+        if voyage.get(clef)
+    ]
+    return "  →  ".join(dict.fromkeys(dates))
 
 
-class ArbreVoyages(QTreeWidget):
-    """Affiche les voyages et leurs informations dans un arbre hiérarchique.
+# 2 -- Arbre des voyages -------------------------------------------------------
 
-    L'identifiant de chaque voyage est stocké dans ``UserRole`` afin de permettre
-    son édition lors d'un double-clic, ou d'un clic sur le crayon de sa ligne.
+
+class ArbreVoyages(ArbreCartes):
+    """Affiche chaque voyage comme un billet, que l'on déplie pour ses lieux.
+
+    L'identifiant de chaque voyage est stocké dans ``ROLE_IDENTIFIANT`` afin de
+    permettre son édition par un double-clic, ou par le crayon de son billet.
     """
 
     # Émis avec l'identifiant du voyage lors d'un double-clic
@@ -66,150 +75,283 @@ class ArbreVoyages(QTreeWidget):
     # Émis avec l'identifiant du voyage lors d'un clic sur son crayon
     crayon_clique = pyqtSignal(str)
 
-    TAILLE_CRAYON = 14
-    LARGEUR_ZONE_CRAYON = 30
+    # Émis lors d'un clic sur le billet vierge, affiché sans aucun voyage
+    ajout_clique = pyqtSignal()
+
+    HAUTEUR_CARTE = 60
+    LARGEUR_TALON = 56
+    LARGEUR_OUTILS = 30
+    TAILLE_CRAYON = 15
+
+    # Drapeaux affichés au plus sur le talon
+    DRAPEAUX_MAX = 3
 
     def __init__(self, constantes, fonction_traduire, parent=None):
-        super().__init__(parent)
+        super().__init__(constantes, fonction_traduire, parent)
 
-        self.constantes = constantes
-        self.fonction_traduire = fonction_traduire
-        self.langue = "français"
-        self.couleurs = {}
-
-        # Configuration de l'arbre
-        self.setHeaderHidden(True)
-        self.setColumnCount(1)
-        self.setIndentation(20)
-        self.setExpandsOnDoubleClick(True)
-        self.setAlternatingRowColors(False)
-        self.setAnimated(True)
-
-        self.itemDoubleClicked.connect(self._on_double_clique)
-
-        # Crayon de modification, sur la ligne du voyage survolé
-        self.voyage_survole = None
         self.crayon_survole = False
-        self.crayon_presse = None
-        self.setMouseTracking(True)
-        self.setItemDelegate(DessinLigneVoyage(self))
 
-    # -- Configuration -------------------------------------------------
+    # 2.1 -- Remplissage -------------------------------------------------------
 
-    def set_langue(self, langue):
-        """Définit la langue utilisée pour les libellés des sections."""
-        self.langue = langue
+    def peupler(self, voyages: dict, ordre_clefs: list):
+        """Reconstruit l'arbre à partir de `voyages`, dans l'ordre donné."""
 
-    def set_style(self, style, teinte, nuances):
-        """Calcule les couleurs associées aux trois niveaux de l'arbre."""
+        self.remplir(
+            [
+                (clef, *self._preparer_voyage(clef, voyages.get(clef) or {}))
+                for clef in ordre_clefs
+            ]
+        )
 
-        self.couleurs = {
-            1: renvoyer_couleur_widget(
-                style=style,
-                teinte=teinte,
-                nuances=nuances,
-                clair="#C1D9EE",
-                sombre="#1A3B9B",
-            ),
-            2: renvoyer_couleur_widget(
-                style=style,
-                teinte=teinte,
-                nuances=nuances,
-                clair="#D6E4F0",
-                sombre="#2A5BB8",
-            ),
-            3: renvoyer_couleur_widget(
-                style=style,
-                teinte=teinte,
-                nuances=nuances,
-                clair="#E2F0FD",
-                sombre="#3A7BD5",
-            ),
+    def _preparer_voyage(self, clef: str, voyage: dict):
+        """Prépare le contenu du billet d'un voyage, et ses détails."""
+
+        lieux = sorted(
+            lieux_par_pays(voyage), key=lambda x: trier_noms(self.nom_pays(x[0]))
+        )
+        pays = list(dict.fromkeys(x[0] for x in lieux))
+        tous_les_lieux = [lieu for _, _, liste in lieux for lieu in liste]
+        nom = voyage.get("nom") or clef
+
+        # Sous le nom : les dates, sinon les lieux
+        contenu = {
+            "titre": nom,
+            "sous_titre": formater_dates(voyage)
+            or SEPARATEUR.join(tous_les_lieux)
+            or SEPARATEUR.join(self.nom_pays(x) for x in pays),
+            "pays": pays,
+            "continent": self.continent(pays[0] if pays else None),
+            # Chaque cachet a sa propre inclinaison, toujours la même
+            "angle": crc32(str(clef).encode()) % 41 - 20,
         }
 
-    def _appliquer_fond(self, item, niveau=None, transparent=False):
-        """Applique uniformément le fond d'un élément selon son niveau."""
-        couleur = (
-            Qt.GlobalColor.transparent
-            if transparent
-            else self.couleurs.get(niveau, "#FFFFFF")
+        details = [
+            {
+                "titre": self.nom_pays(pays_i),
+                "pays": pays_i,
+                "precision": self.nom_granularite(granularite) if liste else "",
+                "texte": SEPARATEUR.join(sorted(liste, key=trier_noms)),
+            }
+            for pays_i, granularite, liste in lieux
+        ]
+
+        if voyage.get("compagnons"):
+            details.insert(
+                0,
+                {
+                    "titre": self.fonction_traduire("voyage_compagnons"),
+                    "compagnons": True,
+                    "texte": SEPARATEUR.join(
+                        sorted(voyage["compagnons"], key=trier_noms)
+                    ),
+                },
+            )
+
+        return contenu, details
+
+    # 2.2 -- Dessin d'un billet ------------------------------------------------
+
+    def dessiner_carte(self, painter, zone, contenu, survol, ouvert):
+        """Dessine le billet d'un voyage."""
+
+        billet = zone.adjusted(3, 3, -4, -5)
+        dessiner_billet(
+            painter,
+            billet,
+            self.LARGEUR_TALON,
+            self.couleurs,
+            contenu["continent"],
+            survol,
         )
-        item.setBackground(0, QtGui.QBrush(QtGui.QColor(couleur)))
 
-    # -- Interactions ----------------------------------------------------
+        # -- Talon : les drapeaux, en éventail s'il y en a plusieurs -----------
+        pays = contenu["pays"][: self.DRAPEAUX_MAX]
+        ecart = 7.0
+        largeur = 34 - ecart * (len(pays) - 1) * 0.6
+        for i, pays_i in reversed(list(enumerate(pays))):
+            decalage = (i - (len(pays) - 1) / 2) * ecart
+            dessiner_drapeau(
+                painter,
+                QRectF(0, 0, largeur, 24).translated(
+                    billet.left() + (self.LARGEUR_TALON - largeur) / 2 + decalage,
+                    billet.center().y() - 12 + decalage * 0.8,
+                ),
+                self.drapeau(pays_i),
+            )
 
-    def _on_double_clique(self, item, column):
-        """Émet l'identifiant du voyage lorsque son nœud est double-cliqué."""
-        voyage_identifiant = item.data(column, Qt.ItemDataRole.UserRole)
-        if voyage_identifiant:
-            self.voyage_double_clique.emit(voyage_identifiant)
+        # -- Cachet, en partie sous le texte -----------------------------------
+        outils = billet.right() - self.LARGEUR_OUTILS
+        rayon = 17
+        dessiner_cachet(
+            painter,
+            QPointF(outils - rayon - 2, billet.center().y()),
+            rayon,
+            contenu["angle"],
+            self.couleurs["vives"][contenu["continent"]],
+        )
 
-    # -- Crayon ----------------------------------------------------------
+        # -- Nom, puis dates ou lieux ------------------------------------------
+        texte = QRectF(
+            billet.left() + self.LARGEUR_TALON + 11,
+            billet.top() + 6,
+            outils - 2 * rayon - 24 - billet.left() - self.LARGEUR_TALON - 11,
+            21,
+        )
+        ecrire(
+            painter,
+            texte,
+            contenu["titre"],
+            police(self.font(), 14.5, QFont.Weight.Bold),
+            self.couleurs["texte"],
+        )
+        ecrire(
+            painter,
+            texte.translated(0, 20),
+            contenu["sous_titre"],
+            police(self.font(), 11.5),
+            self.couleurs["texte_doux"],
+        )
+
+        # -- Crayon au survol, et flèche d'ouverture ---------------------------
+        x = billet.right() - self.LARGEUR_OUTILS / 2 + 1
+        dessiner_chevron(
+            painter,
+            QPointF(x, billet.bottom() - 14 if survol else billet.center().y()),
+            ouvert,
+            self.couleurs["texte_doux"],
+        )
+        if survol:
+            _dessiner_icone_crayon(
+                painter,
+                QPointF(x, billet.top() + 15),
+                self.TAILLE_CRAYON * (1.25 if self.crayon_survole else 1.0),
+            )
+
+    # 2.3 -- Billet vierge -----------------------------------------------------
+
+    def _zone_billet_vierge(self) -> QRectF:
+        """Donne la place du billet proposé lorsqu'il n'y a aucun voyage."""
+
+        largeur = min(300, self.viewport().width() - 20)
+        zone = QRectF(0, 0, largeur, self.HAUTEUR_CARTE)
+        zone.moveCenter(
+            QPointF(self.viewport().width() / 2, self.viewport().height() * 0.4)
+        )
+        return zone
+
+    def paintEvent(self, event):
+        """Dessine les billets, ou un billet vierge à remplir s'il n'y en a pas."""
+
+        super().paintEvent(event)
+        if self.topLevelItemCount():
+            return
+
+        painter = QPainter(self.viewport())
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        zone = self._zone_billet_vierge()
+        accent = self.couleurs["accent"]
+
+        painter.setBrush(self.couleurs["fond"])
+        painter.setPen(QPen(accent, 1.4, Qt.PenStyle.DashLine))
+        painter.drawPath(contour_billet(zone, zone.left() + self.LARGEUR_TALON))
+
+        # Signe plus sur le talon
+        centre = QPointF(zone.left() + self.LARGEUR_TALON / 2, zone.center().y())
+        painter.setPen(
+            QPen(accent, 2.6, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap)
+        )
+        painter.drawLine(centre - QPointF(8, 0), centre + QPointF(8, 0))
+        painter.drawLine(centre - QPointF(0, 8), centre + QPointF(0, 8))
+
+        ecrire(
+            painter,
+            zone.adjusted(self.LARGEUR_TALON + 14, 0, -10, 0),
+            self.fonction_traduire("bouton_ajouter_voyage"),
+            police(self.font(), 14.5, QFont.Weight.Bold),
+            self.couleurs["texte"],
+        )
+        painter.end()
+
+    # 2.4 -- Souris ------------------------------------------------------------
 
     def zone_crayon(self, rectangle) -> QRectF:
-        """Donne la zone du crayon, à droite de la ligne visible."""
+        """Donne la zone du crayon, en haut à droite du billet."""
 
         return QRectF(
-            self.viewport().width() - self.LARGEUR_ZONE_CRAYON,
+            self.viewport().width() - self.LARGEUR_OUTILS - 4,
             rectangle.top(),
-            self.LARGEUR_ZONE_CRAYON,
-            rectangle.height(),
+            self.LARGEUR_OUTILS + 4,
+            rectangle.height() * 0.55,
         )
 
-    def _survoler(self, position=None):
-        """Retient le voyage et le crayon qui se trouvent sous la souris."""
+    def survoler(self, position=None):
+        """Retient le billet, le crayon ou le billet vierge sous la souris."""
 
-        item = self.itemAt(position) if position is not None else None
-        voyage = item.data(0, Qt.ItemDataRole.UserRole) if item else None
-        crayon = voyage is not None and self.zone_crayon(
-            self.visualItemRect(item)
-        ).contains(position.toPointF())
+        super().survoler(position)
 
-        if (voyage, crayon) != (self.voyage_survole, self.crayon_survole):
-            self.voyage_survole, self.crayon_survole = voyage, crayon
+        if position is not None and not self.topLevelItemCount():
             self.viewport().setCursor(
                 Qt.CursorShape.PointingHandCursor
-                if crayon
+                if self._zone_billet_vierge().contains(position.toPointF())
                 else Qt.CursorShape.ArrowCursor
             )
+
+        crayon = self.carte_survolee is not None and self.zone_crayon(
+            self.visualItemRect(self.itemAt(position))
+        ).contains(position.toPointF())
+
+        if crayon != self.crayon_survole:
+            self.crayon_survole = crayon
             self.viewport().update()
 
-    def mouseMoveEvent(self, event):
-        super().mouseMoveEvent(event)
-        self._survoler(event.position().toPoint())
+    def cliquer(self, item, position):
+        """Ouvre la modification depuis le crayon, sinon déplie le billet."""
 
-    def mousePressEvent(self, event):
-        super().mousePressEvent(event)
-        self._survoler(event.position().toPoint())
-        self.crayon_presse = (
-            self.voyage_survole
-            if self.crayon_survole and event.button() == Qt.MouseButton.LeftButton
-            else None
-        )
+        if self.crayon_survole:
+            # Une fois le clic terminé : l'arbre est reconstruit après l'édition.
+            voyage = item.data(0, ROLE_IDENTIFIANT)
+            QTimer.singleShot(0, lambda: self.crayon_clique.emit(voyage))
+        else:
+            super().cliquer(item, position)
 
     def mouseReleaseEvent(self, event):
         super().mouseReleaseEvent(event)
-        self._survoler(event.position().toPoint())
 
-        voyage, self.crayon_presse = self.crayon_presse, None
-        if voyage and self.crayon_survole and voyage == self.voyage_survole:
-            # Une fois le clic terminé : l'arbre est reconstruit après l'édition.
-            QTimer.singleShot(0, lambda: self.crayon_clique.emit(voyage))
+        if (
+            not self.topLevelItemCount()
+            and event.button() == Qt.MouseButton.LeftButton
+            and self._zone_billet_vierge().contains(event.position())
+        ):
+            QTimer.singleShot(0, self.ajout_clique.emit)
 
     def mouseDoubleClickEvent(self, event):
-        """Ignore le double-clic sur le crayon, déjà traité au premier clic."""
+        """Ouvre la modification du billet double-cliqué.
 
-        self._survoler(event.position().toPoint())
-        if not self.crayon_survole:
-            super().mouseDoubleClickEvent(event)
+        Qt ignore les doubles-clics pendant l'animation de dépliage, que le premier
+        clic vient de lancer : le signal ``itemDoubleClicked`` ne suffit donc pas.
+        """
+
+        position = event.position().toPoint()
+        self.survoler(position)
+
+        # Le crayon a déjà été traité au premier clic.
+        if (
+            event.button() != Qt.MouseButton.LeftButton
+            or self.carte_survolee is None
+            or self.crayon_survole
+        ):
+            return
+
+        # Le premier clic a déplié ou replié le billet : il reprend son état.
+        super().cliquer(self.itemAt(position), position)
+
+        voyage = self.carte_survolee
+        QTimer.singleShot(0, lambda: self.voyage_double_clique.emit(voyage))
 
     def viewportEvent(self, event):
-        """Gère l'infobulle du crayon et la sortie de la souris."""
+        """Affiche l'infobulle du crayon."""
 
-        if event.type() == QEvent.Type.Leave:
-            self._survoler()
-
-        elif event.type() == QEvent.Type.ToolTip and self.crayon_survole:
+        if event.type() == QEvent.Type.ToolTip and self.crayon_survole:
             QToolTip.showText(
                 event.globalPos(),
                 self.fonction_traduire("bouton_modifier_voyage"),
@@ -218,94 +360,3 @@ class ArbreVoyages(QTreeWidget):
             return True
 
         return super().viewportEvent(event)
-
-    # -- Remplissage de l'arbre -------------------------------------------
-
-    def peupler(self, voyages: dict, ordre_clefs: list):
-        """Vide puis reconstruit l'arbre à partir de `voyages`, dans l'ordre donné."""
-
-        self._survoler()
-        self.clear()
-
-        for voyage_ident in ordre_clefs:
-
-            voyage_temp = voyages.get(voyage_ident, {})
-
-            voyage_item = QTreeWidgetItem(
-                self.invisibleRootItem(),
-                [voyage_temp.get("nom") or voyage_ident],
-            )
-            self._appliquer_fond(voyage_item, niveau=1)
-            voyage_item.setData(0, Qt.ItemDataRole.UserRole, voyage_ident)
-
-            self._ajouter_elements(voyage_item, voyage_temp, niveau=2)
-
-        self.collapseAll()
-
-    def _ajouter_elements(self, parent_item, data, niveau=1):
-        """Ajoute récursivement les informations d'un voyage à l'arbre.
-
-        Les dictionnaires sont parcourus par clé, les listes triées et les
-        valeurs scalaires affichées directement. Les dates sont converties au
-        format jour/mois/année pour l'affichage.
-        """
-
-        if isinstance(data, dict):
-            for cle, valeur in data.items():
-
-                if cle == "nom":
-                    continue
-
-                elif cle in ("date_debut", "date_fin"):
-                    if valeur:
-                        child = QTreeWidgetItem(
-                            parent_item,
-                            [
-                                f"{self.fonction_traduire(f'voyage_{cle}')} : "
-                                f"{datetime.strptime(str(valeur), '%Y-%m-%d').strftime('%d/%m/%Y')}"
-                            ],
-                        )
-                        self._appliquer_fond(child, niveau=niveau)
-
-                elif cle in ("granu_1", "granu_2"):
-                    if valeur:
-                        child = QTreeWidgetItem(
-                            parent_item,
-                            [
-                                self.constantes.parametres_traduits.get(
-                                    "granularite", {}
-                                )
-                                .get(self.langue, {})
-                                .get(
-                                    "Départements"
-                                    if str(cle) == "granu_2"
-                                    else "Régions"
-                                )
-                            ],
-                        )
-                        self._appliquer_fond(child, niveau=niveau)
-                        self._ajouter_elements(child, valeur, niveau + 1)
-
-                elif cle == "compagnons":
-
-                    if valeur:
-                        child = QTreeWidgetItem(
-                            parent_item,
-                            [self.fonction_traduire(f"voyage_{cle}")],
-                        )
-                        self._appliquer_fond(child, niveau=niveau)
-                        self._ajouter_elements(child, valeur, niveau + 1)
-
-                else:
-                    child = QTreeWidgetItem(parent_item, [str(cle)])
-                    self._appliquer_fond(child, niveau=niveau)
-                    self._ajouter_elements(child, valeur, niveau + 1)
-
-        elif isinstance(data, list):
-            for item in sorted(data):
-                child = QTreeWidgetItem(parent_item, [f"❉ {str(item)}"])
-                self._appliquer_fond(child, transparent=True)
-
-        else:
-            child = QTreeWidgetItem(parent_item, [str(data)])
-            self._appliquer_fond(child, transparent=True)

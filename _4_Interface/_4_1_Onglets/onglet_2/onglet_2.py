@@ -11,7 +11,7 @@
 import yaml
 from functools import partial
 
-from PyQt6.QtCore import Qt, pyqtSignal
+from PyQt6.QtCore import pyqtSignal
 from PyQt6.QtWidgets import (
     QWidget,
     QVBoxLayout,
@@ -49,6 +49,7 @@ from _4_Interface._4_1_Onglets.onglet_2.onglet_2_arbre_voyages import ArbreVoyag
 from _4_Interface._4_1_Onglets.onglet_2.onglet_2_arbre_destinations import (
     ArbreDestinations,
 )
+from _4_Interface._4_1_Onglets.onglet_2.onglet_2_dessin import couleurs_onglet
 from _4_Interface._4_1_Onglets.onglet_2.onglet_2_recherche_lieux import RechercheLieux
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_22_telecharger import (
     _dessiner_icone_telechargement,
@@ -107,7 +108,8 @@ class OngletSelectionnerDestinations(QWidget):
         self.dossier_stockage = None
         self.langue = "français"
         self.nom_individu = ""
-        self.style = 0
+        self.style = 1
+        self.couleurs = couleurs_onglet(style=1)
         self.longueur = longueur
 
         # Initialisé vide puis rempli avec les libellés traduits dans set_langue.
@@ -210,6 +212,7 @@ class OngletSelectionnerDestinations(QWidget):
         )
         self.arbre_voyages.voyage_double_clique.connect(self.creer_voyage_ui)
         self.arbre_voyages.crayon_clique.connect(self.creer_voyage_ui)
+        self.arbre_voyages.ajout_clique.connect(lambda: self.creer_voyage_ui(None))
         liste_voyage_layout.addWidget(self.arbre_voyages)
 
         # Destinations visitées
@@ -420,20 +423,18 @@ class OngletSelectionnerDestinations(QWidget):
 
         # Arbre des voyages
         self.arbre_voyages.set_langue(self.langue)
-        self.arbre_destinations.set_langue(nouvelle_langue=self.langue)
+        self.arbre_destinations.set_langue(self.langue)
         self.afficher_voyages()
 
     def set_style(self, style, teinte, nuances):
-        """Applique le style graphique aux deux arbres et actualise l'affichage."""
+        """Applique le style graphique aux deux arbres."""
 
         self.style = style
-        self.teinte = teinte
-        self.nuances = nuances
+        self.couleurs = couleurs_onglet(style=style, teinte=teinte, nuances=nuances)
 
-        # Arbres des voyages
-        self.arbre_voyages.set_style(style=style, teinte=teinte, nuances=nuances)
-        self.arbre_destinations.set_style(style=style, teinte=teinte, nuances=nuances)
-        self.afficher_voyages()
+        # Arbres des voyages et des destinations
+        self.arbre_voyages.set_couleurs(self.couleurs)
+        self.arbre_destinations.set_couleurs(self.couleurs)
 
     def initialiser_onglet(self, nom: str | None):
         """Initialise les informations propres au profil sélectionné."""
@@ -460,6 +461,7 @@ class OngletSelectionnerDestinations(QWidget):
             constantes=self.constantes,
             fct_traduction=self.fonction_traduire,
             recherche=self.recherche,
+            couleurs=self.couleurs,
             parent=self,
             longueur=self.longueur,
             langue=self.langue,
@@ -488,20 +490,11 @@ class OngletSelectionnerDestinations(QWidget):
         )
 
         self.arbre_voyages.peupler(voyages=self.voyages, ordre_clefs=clefs_temp)
-        self.arbre_voyages.setVisible(bool(self.voyages))
 
         self.arbre_destinations.set_dicts_granu(
             dict_nv=voyages_vers_destinations(self.voyages)
         )
         self.arbre_destinations.setVisible(bool(self.voyages))
-
-    def voyage_double_clique(self, item, column):
-        """Gère le double-clic sur un voyage."""
-        # Récupère la clé du voyage stockée dans UserRole
-        voyage_identifiant = item.data(column, Qt.ItemDataRole.UserRole)
-        if voyage_identifiant:
-            # Appelle creer_voyage_ui avec la clé du voyage
-            self.creer_voyage_ui(voyage_identifiant)
 
     def replier_deplier_arbre(self, arbre, replier: bool):
         """Replie ou déplie tous les nœuds d'un arbre."""

@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _0_Utilitaires/                                                              #
-# 0.7 – Fonctions utiles afin de manupuler des voyages                         #
+# 0.7 – Fonctions utiles afin de manipuler des voyages                         #
 ################################################################################
 
 
@@ -9,6 +9,7 @@
 
 
 import re
+import unicodedata
 from collections import Counter
 import pandas as pd
 from datetime import datetime, date
@@ -191,6 +192,19 @@ def trier_voyages(
     return [id_voyage for id_voyage, _ in sorted(voyages_prepares, key=cle_tri)]
 
 
+def trier_noms(nom: str) -> str:
+    """Donne la clef de tri d'un nom, sans tenir compte des accents.
+
+    « Émirats arabes unis » se range ainsi avec les E, et non après les Z.
+    """
+
+    return "".join(
+        lettre
+        for lettre in unicodedata.normalize("NFKD", str(nom).casefold())
+        if not unicodedata.combining(lettre)
+    )
+
+
 # 5 -- Opérations sur les destinations et voyages ------------------------------
 
 
@@ -208,9 +222,7 @@ def creer_liste_destinations(dict_regions: dict, dict_dep: dict) -> list:
 
     # Suppression des pays présents dans les départements
     dict_regions = {
-        pays: regions
-        for pays, regions in dict_regions.items()
-        if pays not in dict_dep
+        pays: regions for pays, regions in dict_regions.items() if pays not in dict_dep
     }
 
     # Renvoi

@@ -8,14 +8,21 @@
 # 0 -- Initialisation ----------------------------------------------------------
 
 
-from PyQt6 import QtGui, QtCore
-from PyQt6.QtWidgets import QTreeWidget, QTreeWidgetItem
+from PyQt6.QtCore import QPointF, QRectF, Qt
+from PyQt6.QtGui import QColor, QFont, QFontMetricsF, QPen
 
-from _0_Utilitaires._0_2_fonctions_graphiques import (
-    renvoyer_couleur_widget,
-    creer_dictionnaire_drapeaux,
+from _0_Utilitaires._0_07_fonctions_voyages import creer_liste_destinations, trier_noms
+from _4_Interface._4_1_Onglets.onglet_2.onglet_2_arbre_cartes import (
+    SEPARATEUR,
+    ArbreCartes,
 )
-from _0_Utilitaires._0_07_fonctions_voyages import creer_liste_destinations
+from _4_Interface._4_1_Onglets.onglet_2.onglet_2_dessin import (
+    dessiner_chevron,
+    dessiner_drapeau,
+    ecrire,
+    police,
+)
+
 
 # 1 -- Fonctions utiles --------------------------------------------------------
 
@@ -64,154 +71,24 @@ def filtrer_hierarchie(dico_plat, dico_hier):
 # 2 -- Classe de l'onglet de récapitulation des pays visités -------------------
 
 
-class ArbreDestinations(QTreeWidget):
-    """Affiche les régions et départements visités sous forme d'arbre.
+class ArbreDestinations(ArbreCartes):
+    """Affiche une carte par pays visité, avec la part de ses lieux déjà vus.
 
-    Les noms de pays sont traduits à l'affichage et les drapeaux sont chargés
-    une seule fois lors de l'initialisation.
+    Une fois dépliée, la carte montre les régions ou les départements visités.
     """
 
-    def __init__(
-        self,
-        traduire_depuis_id,
-        constantes,
-        parent=None,
-    ):
-        super().__init__(parent)
+    HAUTEUR_CARTE = 46
 
-        self.traduire_depuis_id = traduire_depuis_id
-        self.emojis_pays = constantes.emojis_pays
-        self.noms_pays = constantes.pays_differentes_langues
-        self.liste_pays = constantes.hierarchie_par_pays
-        self.taille_icone = 24
-        self.drapeaux_icones = creer_dictionnaire_drapeaux(
-            chemin=constantes.direction_donnees_drapeaux,
-            liste_pays=list(constantes.granularite_max_pays.keys()),
-            taille=self.taille_icone,
-            fallback_onu=True,
-        )
+    def __init__(self, traduire_depuis_id, constantes, parent=None):
+        super().__init__(constantes, traduire_depuis_id, parent)
         self.dicts_granu = {"granu_1": {}, "granu_2": {}}
-        self.langue_utilisee = "français"
-        self.couleurs = {}
-        self.utiliser_drapeau = True
-        self.utiliser_emoji = False
-
-        # Configuration de l'arbre
-        self.setHeaderHidden(True)
-        self.setAlternatingRowColors(False)
-        self.setColumnCount(1)
-        self.setIndentation(20)
-        self.setExpandsOnDoubleClick(True)
-        self.setAnimated(True)
-        # Taille de l'icône
-        self.setIconSize(QtCore.QSize(self.taille_icone, self.taille_icone))
 
     def set_dicts_granu(self, dict_nv: dict):
         """Remplace les destinations et reconstruit immédiatement l'arbre."""
         self.dicts_granu = dict_nv
         self.maj_layout_resume()
 
-    def set_langue(self, nouvelle_langue):
-        """Définit la langue utilisée pour les noms de pays."""
-        self.langue_utilisee = nouvelle_langue
-
-    def set_style(self, style, teinte, nuances):
-        """Calcule les couleurs des deux niveaux hiérarchiques."""
-        self.couleurs = {
-            1: renvoyer_couleur_widget(
-                style=style,
-                teinte=teinte,
-                nuances=nuances,
-                clair="#EDE5FF",
-                sombre="#1221C1",
-            ),
-            2: renvoyer_couleur_widget(
-                style=style,
-                teinte=teinte,
-                nuances=nuances,
-                clair="#DCF5FF",
-                sombre="#7E0E5C",
-            ),
-        }
-
-    def remplir_arbre(self, pays_donnees):
-        """Reconstruit récursivement l'arbre à partir des destinations.
-
-        Les dictionnaires représentent les niveaux hiérarchiques et les listes
-        les lieux terminaux. Les couleurs et icônes sont appliquées à chaque
-        élément créé.
-        """
-
-        self.clear()
-
-        def ajouter_elements(parent_item, data, niveau=1):
-            """Ajoute un nœud et ses descendants récursivement."""
-            if isinstance(data, dict):
-                for cle, valeur in sorted(
-                    data.items(),
-                    key=lambda x: (
-                        self.noms_pays.get(x[0], {}).get(
-                            self.langue_utilisee, str(x[0])
-                        )
-                        if niveau == 1
-                        else str(x[0])
-                    ),
-                ):
-                    nom = str(cle)
-
-                    if niveau == 1:
-                        nom = self.noms_pays.get(cle, {}).get(self.langue_utilisee, nom)
-
-                    # Ajout de l'emoji (si souhaité)
-                    if cle in self.emojis_pays and self.utiliser_emoji:
-                        nom += f" {self.emojis_pays[cle]}"
-
-                    child = QTreeWidgetItem(parent_item, [nom])
-
-                    child.setBackground(
-                        0,
-                        QtGui.QBrush(
-                            QtGui.QColor(self.couleurs.get(niveau, "#FFFFFF"))
-                        ),
-                    )
-
-                    # Ajout du drapeau (si souhaité)
-                    if self.utiliser_drapeau:
-                        icone_temp = self.drapeaux_icones.get(cle)
-                        if icone_temp is not None:
-                            child.setIcon(0, icone_temp)
-
-                    ajouter_elements(child, valeur, niveau + 1)
-
-            elif isinstance(data, list):
-                for item_temp in data:
-                    nom = f"❉ {item_temp}"
-
-                    # Ajout de l'emoji (si souhaité)
-                    if item_temp in self.emojis_pays and self.utiliser_emoji:
-                        nom += f" {self.emojis_pays[item_temp]}"
-
-                    child = QTreeWidgetItem(parent_item, [nom])
-                    child.setBackground(
-                        0,
-                        QtGui.QBrush(QtGui.QColor(QtCore.Qt.GlobalColor.transparent)),
-                    )
-
-                    # Ajout du drapeau (si souhaité)
-                    if self.utiliser_drapeau:
-                        icone_temp = self.drapeaux_icones.get(item_temp)
-                        if icone_temp is not None:
-                            child.setIcon(0, icone_temp)
-
-            else:
-                child = QTreeWidgetItem(parent_item, [str(data)])
-                child.setBackground(
-                    0,
-                    QtGui.QBrush(QtGui.QColor(QtCore.Qt.GlobalColor.transparent)),
-                )
-
-        if pays_donnees:
-            ajouter_elements(self.invisibleRootItem(), pays_donnees)
+    # 2.1 -- Remplissage -------------------------------------------------------
 
     def maj_layout_resume(self):
         """Prépare les données puis actualise le résumé des destinations.
@@ -225,9 +102,128 @@ class ArbreDestinations(QTreeWidget):
             dict_dep=self.dicts_granu.get("granu_2", {}),
         )
 
-        dict_temp = (liste_temp[0] or {}) | filtrer_hierarchie(
+        donnees = (liste_temp[0] or {}) | filtrer_hierarchie(
             dico_plat=(liste_temp[1] or {}),
-            dico_hier=self.liste_pays,
+            dico_hier=self.constantes.hierarchie_par_pays,
         )
 
-        self.remplir_arbre(dict_temp)
+        self.remplir(
+            [
+                (pays, *self._preparer_pays(pays, donnees[pays]))
+                for pays in sorted(donnees, key=lambda x: trier_noms(self.nom_pays(x)))
+            ]
+        )
+
+    def _preparer_pays(self, pays: str, lieux: dict | list | None):
+        """Prépare la carte d'un pays et ses détails.
+
+        `lieux` est une liste de régions, ou un dictionnaire dont les clefs sont
+        les régions et les valeurs leurs départements.
+        """
+
+        hierarchie = self.constantes.hierarchie_par_pays.get(pays, {})
+
+        if isinstance(lieux, dict):
+            granularite = "Départements"
+            visites = sum(len(deps) for deps in lieux.values())
+            total = sum(len(deps) for deps in hierarchie.values())
+            details = [
+                {
+                    "titre": region,
+                    "texte": SEPARATEUR.join(sorted(lieux[region], key=trier_noms)),
+                }
+                for region in sorted(lieux, key=trier_noms)
+            ]
+
+        else:
+            lieux = lieux or []
+            granularite = "Régions"
+            visites, total = len(lieux), len(hierarchie)
+            details = [
+                {
+                    "titre": self.nom_granularite(granularite),
+                    "texte": SEPARATEUR.join(sorted(lieux, key=trier_noms)),
+                }
+            ]
+
+        contenu = {
+            "titre": self.nom_pays(pays),
+            "pays": pays,
+            "continent": self.continent(pays),
+            "granularite": self.nom_granularite(granularite),
+            "visites": visites,
+            "total": max(total, visites),
+        }
+
+        return contenu, details if visites else []
+
+    # 2.2 -- Dessin d'une carte ------------------------------------------------
+
+    def dessiner_carte(self, painter, zone, contenu, survol, ouvert):
+        """Dessine la carte d'un pays : drapeau, nom et jauge des lieux visités."""
+
+        carte = zone.adjusted(3, 2, -4, -4)
+        vive = self.couleurs["vives"][contenu["continent"]]
+
+        # -- Ombre et fond -----------------------------------------------------
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(QColor(30, 35, 70, 28 if survol else 16))
+        painter.drawRoundedRect(carte.translated(0, 1.5), 9, 9)
+        painter.setBrush(self.couleurs["fond"])
+        painter.setPen(QPen(vive if survol else self.couleurs["bord"], 1.0))
+        painter.drawRoundedRect(carte, 9, 9)
+
+        # -- Drapeau -----------------------------------------------------------
+        dessiner_drapeau(
+            painter,
+            QRectF(carte.left() + 9, carte.center().y() - 11, 32, 22),
+            self.drapeau(contenu["pays"]),
+        )
+
+        # -- Nom, et nombre de lieux à droite ----------------------------------
+        ligne = QRectF(carte.left() + 51, carte.top() + 4, 0, 19)
+        ligne.setRight(carte.right() - 28)
+
+        compte = ""
+        if contenu["visites"]:
+            compte = f"{contenu['granularite']} : " + (
+                f"{contenu['visites']} / {contenu['total']}"
+            )
+        petite = police(self.font(), 11)
+        largeur = QFontMetricsF(petite).horizontalAdvance(compte) + 1
+
+        ecrire(
+            painter,
+            ligne.adjusted(0, 0, -largeur - 8, 0),
+            contenu["titre"],
+            police(self.font(), 13.5, QFont.Weight.Bold),
+            self.couleurs["texte"],
+        )
+        ecrire(
+            painter,
+            ligne.adjusted(ligne.width() - largeur, 0, 0, 0),
+            compte,
+            petite,
+            self.couleurs["texte_doux"],
+        )
+
+        # -- Jauge -------------------------------------------------------------
+        jauge = QRectF(ligne.left(), carte.bottom() - 12, ligne.width(), 5)
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(self.couleurs["douces"][contenu["continent"]])
+        painter.drawRoundedRect(jauge, 2.5, 2.5)
+        if contenu["visites"]:
+            jauge.setWidth(
+                max(5, jauge.width() * contenu["visites"] / contenu["total"])
+            )
+            painter.setBrush(vive)
+            painter.drawRoundedRect(jauge, 2.5, 2.5)
+
+        # -- Flèche d'ouverture ------------------------------------------------
+        if contenu["visites"]:
+            dessiner_chevron(
+                painter,
+                QPointF(carte.right() - 14, carte.center().y()),
+                ouvert,
+                self.couleurs["texte_doux"],
+            )

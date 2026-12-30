@@ -12,6 +12,7 @@ from PyQt6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QLineEdit, QWidget
 from PyQt6.QtCore import Qt
 
 from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import creer_scroll
+from _4_Interface._4_1_Onglets.onglet_2.onglet_2_dessin import couleur_lisible
 
 # 1 -- Style du widget ---------------------------------------------------------
 
@@ -103,16 +104,19 @@ def style_qscroll_compagnons():
 class SaisieTags(QWidget):
     """Widget de saisie de compagnons sous forme de pilules supprimables."""
 
-    def __init__(self, fct_traduction, tags_initiaux=None):
+    def __init__(self, fct_traduction, couleurs: dict, tags_initiaux=None):
         """Initialise le champ, la zone de tags et les valeurs initiales.
 
         Args:
             fct_traduction: Fonction utilisée pour traduire les textes.
+            couleurs: Couleurs renvoyées par ``couleurs_onglet``.
             tags_initiaux: Liste de chaînes à importer au démarrage,
                 par exemple ``["Alice", "Bob"]``.
         """
         super().__init__()
         self.fct_traduction = fct_traduction
+        self.fond_tag = couleurs["secondaire_doux"]
+        self.texte_tag = couleur_lisible(self.fond_tag)
 
         # --- Layout principal ---
         layout = QHBoxLayout(self)
@@ -150,11 +154,13 @@ class SaisieTags(QWidget):
 
         # --- Widget "pilule" englobant le tag ---
         tag_widget = QWidget()
-        tag_widget.setStyleSheet("""
-            QWidget {
-                background-color: #e8e8e8;
-                border-radius: 10px;
-            }
+        tag_widget.setStyleSheet(f"""
+            QWidget {{
+                background-color: {self.fond_tag.name()};
+                color: {self.texte_tag.name()};
+                border-radius: 11px;
+                font-weight: 600;
+            }}
             """)
 
         tag_layout = QHBoxLayout(tag_widget)
@@ -171,17 +177,17 @@ class SaisieTags(QWidget):
         btn_supprimer.setFlat(True)
         btn_supprimer.setCursor(Qt.CursorShape.PointingHandCursor)
         btn_supprimer.setFixedSize(16, 16)
-        btn_supprimer.setStyleSheet("""
-            QPushButton {
+        btn_supprimer.setStyleSheet(f"""
+            QPushButton {{
                 border: none;
                 background: transparent;
-                color: #555;
+                color: {self.texte_tag.name()};
                 font-weight: bold;
                 padding: 1px 1px;
-            }
-            QPushButton:hover {
+            }}
+            QPushButton:hover {{
                 color: #c0392b;
-            }
+            }}
             """)
         btn_supprimer.clicked.connect(lambda: self.supprimer_tag(tag_widget))
         tag_layout.addWidget(btn_supprimer)

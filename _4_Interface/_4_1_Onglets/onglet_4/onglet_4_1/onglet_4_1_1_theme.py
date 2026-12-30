@@ -13,6 +13,7 @@ from functools import lru_cache
 from PyQt6.QtCore import QPointF, QRectF
 from PyQt6.QtGui import QColor, QConicalGradient, QLinearGradient, QPainter
 
+from _0_Utilitaires._0_2_fonctions_graphiques import COULEURS_CONTINENTS
 from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import _trouver_police_disponible
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_4.onglet_4_4_10_outils import (
     POLICES,
@@ -38,15 +39,7 @@ def police_marine() -> str:
 
 
 # Encre de chaque continent, d'ouest en est comme sur la carte
-COULEURS = {
-    "North America": "#2F60C4",
-    "South America": "#2E8B57",
-    "Europe": "#7D4BAA",
-    "Africa": "#CC841C",
-    "Asia": "#BF433B",
-    "Oceania": "#0F838C",
-    "Antarctica": "#6E8299",
-}
+COULEURS = COULEURS_CONTINENTS
 
 
 # 2 -- Carte marine ------------------------------------------------------------

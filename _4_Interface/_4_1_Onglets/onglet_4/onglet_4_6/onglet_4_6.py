@@ -45,6 +45,9 @@ class OngletTableauDeBord(QWidget):
 
         layout = QVBoxLayout()
 
+        # Nom de chaque langue dans cette langue
+        self.langues = constantes.dict_langues_dispo
+
         # Compteur de pays visités
         self.compteur_pays = CompteurCirculaireWidget(
             maximum=len(constantes.granularite_max_pays.keys()),
@@ -89,7 +92,7 @@ class OngletTableauDeBord(QWidget):
         self.langue = langue
         self.compteur_pays.set_langue()
         self.n_voyages_histo.set_langue()
-        self.n_jours_voyages.set_langue()
+        self.n_jours_voyages.set_langue(langue, self.langues.get(langue, ""))
         self.continent_favori.set_langue(langue=langue)
 
     def set_voyages(self, voyages):

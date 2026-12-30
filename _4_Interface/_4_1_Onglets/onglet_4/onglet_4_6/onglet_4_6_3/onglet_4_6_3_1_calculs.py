@@ -12,12 +12,8 @@ from datetime import datetime, timedelta
 
 from _0_Utilitaires._0_07_fonctions_voyages import date_fin_effective
 
-
 # 1 -- Mois et saisons ---------------------------------------------------------
 
-
-# Initiales des mois, dans l'ordre calendaire (index 0 = janvier)
-NOMS_MOIS_INITIALES = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"]
 
 # Les saisons sont prises en mois entiers : décembre ouvre l'hiver, mars le
 # printemps, juin l'été et septembre l'automne

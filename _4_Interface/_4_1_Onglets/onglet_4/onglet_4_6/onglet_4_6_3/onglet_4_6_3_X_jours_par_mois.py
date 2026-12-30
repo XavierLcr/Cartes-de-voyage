@@ -19,6 +19,7 @@ from PyQt6.QtCore import (
     QPropertyAnimation,
     QRectF,
     QSize,
+    QSizeF,
     Qt,
     QTimer,
     pyqtProperty,
@@ -26,6 +27,7 @@ from PyQt6.QtCore import (
 from PyQt6.QtGui import QColor, QPainter, QPainterPath, QPen, QPixmap
 from PyQt6.QtWidgets import QSizePolicy, QToolTip, QWidget
 
+from _0_Utilitaires._0_15_dates import nom_du_mois
 from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import ombre_onglet_4_6
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_1.onglet_4_6_1_1_theme import (
     CompteurTheme,
@@ -37,23 +39,36 @@ from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_3.onglet_4_6_3_1_c
     jours_voyages_par_mois,
 )
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_3.onglet_4_6_3_2_trace import (
+    Etape,
     Trace,
 )
-from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_3.onglet_4_6_3_3_paysages import (
-    dessiner_paysages,
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_3.onglet_4_6_3_4_hiver import (
+    Hiver,
 )
-from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_3.onglet_4_6_3_4_route import (
-    dessiner_bornes,
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_3.onglet_4_6_3_5_printemps import (
+    Printemps,
+)
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_3.onglet_4_6_3_6_ete import (
+    Ete,
+)
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_3.onglet_4_6_3_7_automne import (
+    Automne,
+)
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_3.onglet_4_6_3_8_chemin import (
+    dessiner_chemin,
     dessiner_limites,
-    dessiner_plaque,
-    dessiner_route,
 )
-from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_3.onglet_4_6_3_5_vie import (
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_3.onglet_4_6_3_9_enseigne import (
+    Enseigne,
+)
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_3.onglet_4_6_3_10_vie import (
     Vie,
 )
 from _4_Interface._4_3_Dessins._4_3_3_Ciel_vegetation._4_3_3_5_arbres_des_mois import (
     dessiner_arbre_du_mois,
 )
+
+PAYSAGES = {"hiver": Hiver, "printemps": Printemps, "ete": Ete, "automne": Automne}
 
 
 # 1 -- Classe des jours voyagés par mois ---------------------------------------
@@ -61,13 +76,12 @@ from _4_Interface._4_3_Dessins._4_3_3_Ciel_vegetation._4_3_3_5_arbres_des_mois i
 
 class JoursVoyagesParMoisWidget(QWidget):
     """
-    Jours voyagés lors des douze derniers mois : une route à travers les saisons.
+    Jours voyagés lors des douze derniers mois : un chemin à travers les saisons.
 
-    - Chaque saison a son paysage, séparé du suivant par un filet blanc, et une
-      borne qui porte son badge.
+    - Chaque saison a son paysage, séparé du suivant par un filet blanc.
     - Chaque mois a son arbre, d'autant plus haut et fourni qu'on y a voyagé. Un
-      mois sans voyage n'a qu'un jeune plant.
-    - Le total est écrit sur une plaque émaillée, à l'entrée de la route.
+      mois sans voyage n'a qu'un jeune plant. Son nom s'affiche au survol.
+    - Le total est gravé sur une enseigne de bois, à l'entrée du chemin.
 
     La scène est presque immobile : elle est gardée en images, et seuls bougent
     un peu de vent, quelques flocons et, parfois, un petit animal.
@@ -81,6 +95,9 @@ class JoursVoyagesParMoisWidget(QWidget):
     # Pendant un redimensionnement, les images sont étirées ; elles ne sont
     # refaites qu'une fois la fenêtre immobile
     ATTENTE_TAILLE_MS = 140
+
+    # Temps accordé, à chaque image, pour refaire celles dont la lumière a changé
+    RETOUCHES_S = 0.012
 
     # Les arbres poussent plus lentement que ne défile un nombre
     FACTEUR_VALEURS = 1.5
@@ -114,7 +131,7 @@ class JoursVoyagesParMoisWidget(QWidget):
 
         self._vie = Vie()
         self._images = {}
-        self._images_arbres = {}
+        self._fin_retouches = 0.0
 
         self.setMouseTracking(True)
         self.setMinimumSize(320, 180)
@@ -152,7 +169,7 @@ class JoursVoyagesParMoisWidget(QWidget):
     progression = pyqtProperty(float, _get_progression, _set_progression)
 
     def _total_affiche(self) -> int:
-        """Total écrit sur la plaque, qui défile jusqu'à sa valeur."""
+        """Total gravé sur l'enseigne, qui défile jusqu'à sa valeur."""
 
         part = QEasingCurve(QEasingCurve.Type.OutCubic).valueForProgress(
             self._progression
@@ -164,7 +181,7 @@ class JoursVoyagesParMoisWidget(QWidget):
         Arbre à montrer pour un mois : sa part, et l'avancement de sa pousse.
 
         Un arbre qui change se retire dans le sol avant de repousser. Les arbres
-        poussent l'un après l'autre, le long de la route.
+        poussent l'un après l'autre, le long du chemin.
         """
 
         ancienne, nouvelle = self._anciennes_parts[rang], self._parts[rang]
@@ -213,7 +230,10 @@ class JoursVoyagesParMoisWidget(QWidget):
         self._anim.start()
         self.update()
 
-    def set_langue(self) -> None:
+    def set_langue(self, langue: str = "français", nom_natif: str = "") -> None:
+        """langue : nom français de la langue ; nom_natif : son propre nom."""
+
+        self.noms_mois = [nom_du_mois(m, langue, nom_natif) for m in range(1, 13)]
         self.textes = (
             self.fonction_traduction("4_6_4_jours_voyages"),
             self.fonction_traduction("4_6_4_annee_glissante"),
@@ -265,7 +285,7 @@ class JoursVoyagesParMoisWidget(QWidget):
     # 1.4 -- Souris ------------------------------------------------------------
 
     def mouseMoveEvent(self, event) -> None:
-        """Donne les jours voyagés du mois sous la souris."""
+        """Donne le nom du mois sous la souris, et ses jours voyagés."""
 
         rang = Trace(self._rect_carte(), self.mois_numeros).mois_sous(event.position())
         if rang is None:
@@ -273,6 +293,7 @@ class JoursVoyagesParMoisWidget(QWidget):
             return
         QToolTip.showText(
             event.globalPosition().toPoint(),
+            f"{self.noms_mois[self.mois_numeros[rang] - 1]}\n"
             f"{self.textes[0]} : {self.jours[rang]}",
             self,
         )
@@ -294,84 +315,87 @@ class JoursVoyagesParMoisWidget(QWidget):
             for moment in ("nuit", "aube", "jour", "crepuscule")
         )
 
-    def _poser_couche(
-        self, painter: QPainter, nom: str, cle: tuple, dessin: Callable
-    ) -> None:
-        """
-        Pose une couche de la taille de la carte, redessinée si sa clé change.
-
-        Pendant un redimensionnement, l'ancienne image est seulement étirée.
-        """
-
-        ratio = painter.device().devicePixelRatioF()
-        cle = (self.width(), self.height(), ratio, self._cle_lumiere(), *cle)
-        ancienne, image = self._images.get(nom, (None, None))
-
-        if image is None or (ancienne != cle and not self._timer_taille.isActive()):
-            image = QPixmap(
-                math.ceil(self.width() * ratio), math.ceil(self.height() * ratio)
-            )
-            image.setDevicePixelRatio(ratio)
-            image.fill(Qt.GlobalColor.transparent)
-            crayon = QPainter(image)
-            crayon.setRenderHint(QPainter.RenderHint.Antialiasing)
-            dessin(crayon)
-            crayon.end()
-            self._images[nom] = (cle, image)
-            ancienne = cle
-
-        if ancienne[:2] == cle[:2]:
-            painter.drawPixmap(0, 0, image)
-        else:
-            painter.drawPixmap(self.rect(), image)
-
-    def _image_arbre(
-        self, rang: int, part: float, taille: float, ratio: float
+    def _image_gardee(
+        self, nom: str, contenu: tuple, taille: QSizeF, finesse: float, dessin: Callable
     ) -> QPixmap:
         """
-        Image de l'arbre d'un mois.
+        Image d'une partie de la scène, redessinée seulement si elle change.
 
-        Quand la lumière ou la taille change, une seule image est refaite à la
-        fois : l'ancienne fait l'affaire en attendant, et rien ne se fige.
+        Quand seule la lumière ou la taille change, l'ancienne image fait
+        l'affaire un instant : les images sont refaites quelques-unes à la fois,
+        et rien ne se fige. Pendant un redimensionnement, on attend la fin.
         """
 
-        mois = self.mois_numeros[rang]
-        arbre = (mois, part)
-        reglages = (round(taille, 2), ratio, self._cle_lumiere())
-        ancien, anciens_reglages, image = self._images_arbres.get(
-            rang, (None, None, None)
-        )
+        reglages = (taille.width(), taille.height(), finesse, self._cle_lumiere())
+        ancien, anciens_reglages, image = self._images.get(nom, (None, None, None))
 
-        if arbre == ancien:
-            if (
-                reglages == anciens_reglages
-                or self._timer_taille.isActive()
-                or self._arbre_refait
-            ):
-                return image
-            self._arbre_refait = True
+        if contenu == ancien and (
+            reglages == anciens_reglages
+            or self._timer_taille.isActive()
+            or time.perf_counter() > self._fin_retouches
+        ):
+            return image
 
-        # Plus fine que l'écran : penchée par le vent, elle reste nette
-        finesse = ratio * 1.25
-        cadre = self.CADRE_ARBRE
         image = QPixmap(
-            math.ceil(cadre.width() * taille * finesse),
-            math.ceil(cadre.height() * taille * finesse),
+            math.ceil(taille.width() * finesse), math.ceil(taille.height() * finesse)
         )
         image.setDevicePixelRatio(finesse)
         image.fill(Qt.GlobalColor.transparent)
         crayon = QPainter(image)
-        dessiner_arbre_du_mois(
-            crayon,
-            -cadre.topLeft() * taille,
-            taille,
-            mois,
-            part,
-            Lumiere(self._PALETTE),
-        )
+        crayon.setRenderHint(QPainter.RenderHint.Antialiasing)
+        dessin(crayon)
         crayon.end()
-        self._images_arbres[rang] = (arbre, reglages, image)
+
+        self._images[nom] = (contenu, reglages, image)
         return image
+
+    def _poser_couche(
+        self,
+        painter: QPainter,
+        nom: str,
+        contenu: tuple,
+        dessin: Callable,
+        gauche: float = 0,
+        droite: float | None = None,
+    ) -> None:
+        """
+        Pose une couche de la carte, entière ou limitée à une bande verticale.
+
+        contenu : ce dont dépend le dessin, en plus de la lumière et de la taille.
+        """
+
+        # La bande commence et finit sur un pixel entier de l'écran
+        ratio = painter.device().devicePixelRatioF()
+        x0 = math.floor(gauche * ratio)
+        x1 = math.ceil((self.width() if droite is None else droite) * ratio)
+        bande = QRectF(x0 / ratio, 0, (x1 - x0) / ratio, self.height())
+
+        def dessiner(crayon: QPainter) -> None:
+            crayon.translate(-bande.left(), 0)
+            dessin(crayon)
+
+        image = self._image_gardee(nom, contenu, bande.size(), ratio, dessiner)
+        if image.width() == x1 - x0 and image.height() == math.ceil(
+            self.height() * ratio
+        ):
+            painter.drawPixmap(bande.topLeft(), image)
+        else:
+            painter.drawPixmap(bande, image, QRectF(image.rect()))
+
+    def _image_arbre(self, rang: int, part: float, taille: float) -> QPixmap:
+        """Image de l'arbre d'un mois."""
+
+        mois, cadre = self.mois_numeros[rang], self.CADRE_ARBRE
+        return self._image_gardee(
+            f"arbre {rang}",
+            (mois, part),
+            cadre.size() * taille,
+            # Plus fine que l'écran : penchée par le vent, elle reste nette
+            self.devicePixelRatioF() * 1.25,
+            lambda p: dessiner_arbre_du_mois(
+                p, -cadre.topLeft() * taille, taille, mois, part, Lumiere(self._PALETTE)
+            ),
+        )
 
     # 1.6 -- Rendu -------------------------------------------------------------
 
@@ -388,59 +412,93 @@ class JoursVoyagesParMoisWidget(QWidget):
         carte = QPainterPath()
         carte.addRoundedRect(rect, rayon, rayon)
 
-        # Du ciel vers la route
+        def poser_saisons(nom: str, dessin: Callable) -> None:
+            """Pose une couche saison par saison."""
+
+            for k, etape in enumerate(trace.etapes):
+                self._poser_couche(
+                    painter,
+                    f"{nom} {k}",
+                    (*mois, k),
+                    lambda p, etape=etape: dessin(p, trace, carte, etape),
+                    etape.gauche if k else 0,
+                    etape.droite if etape is not trace.etapes[-1] else None,
+                )
+
+        # Du ciel vers l'avant du chemin
+        self._fin_retouches = time.perf_counter() + self.RETOUCHES_S
+        poser_saisons("fond", self._fond)
         self._poser_couche(
-            painter, "decor", mois, lambda p: self._decor(p, trace, carte)
+            painter, "chemin", mois, lambda p: self._chemin(p, trace, carte)
         )
-        self._dessiner_arbres(painter, trace)
         painter.save()
+        painter.setClipRect(rect)
+        self._dessiner_arbres(painter, trace)
         painter.setClipPath(carte)
         self._vie.dessiner_meteo(painter, trace, palette)
         painter.restore()
 
-        total = str(self._total_affiche())
-        self._poser_couche(
-            painter,
-            "bornes",
-            (*mois, total, *self.textes),
-            lambda p: self._panneaux(p, trace, total),
-        )
         painter.save()
         painter.setClipRect(rect)
         self._vie.dessiner_animal(painter, trace, palette)
         painter.restore()
+        poser_saisons("avant", self._premier_plan)
+        total = str(self._total_affiche())
+        self._poser_couche(
+            painter,
+            "enseigne",
+            (*mois, total, *self.textes),
+            lambda p: self._enseigne(p, trace, carte, total),
+        )
 
         # Liseré clair, pour détacher la scène de la page
         painter.setBrush(Qt.BrushStyle.NoBrush)
         painter.setPen(QPen(QColor(255, 255, 255, 70), 1.6))
         painter.drawPath(carte)
 
-    def _decor(self, painter: QPainter, trace: Trace, carte: QPainterPath) -> None:
-        """Dessine tout ce qui est derrière les arbres."""
+    def _fond(
+        self, painter: QPainter, trace: Trace, carte: QPainterPath, etape: Etape
+    ) -> None:
+        """Dessine le paysage d'une saison, derrière le chemin et les arbres."""
 
         painter.setClipPath(carte)
-        dessiner_paysages(painter, trace, self._PALETTE)
-        dessiner_route(painter, trace, self._PALETTE)
+        PAYSAGES[etape.saison](painter, trace, etape, self._PALETTE).dessiner_fond()
+
+    def _chemin(self, painter: QPainter, trace: Trace, carte: QPainterPath) -> None:
+        """Dessine le chemin, d'un bord à l'autre de la carte."""
+
+        painter.setClipPath(carte)
+        dessiner_chemin(painter, trace, self._PALETTE)
+
+    def _premier_plan(
+        self, painter: QPainter, trace: Trace, carte: QPainterPath, etape: Etape
+    ) -> None:
+        """Dessine ce qui pousse devant le chemin, et les limites de la saison."""
+
+        painter.setClipPath(carte)
+        PAYSAGES[etape.saison](
+            painter, trace, etape, self._PALETTE
+        ).dessiner_premier_plan()
         dessiner_limites(painter, trace, self._PALETTE)
 
-    def _panneaux(self, painter: QPainter, trace: Trace, total: str) -> None:
-        """Dessine les bornes des saisons et la plaque du total."""
+    def _enseigne(
+        self, painter: QPainter, trace: Trace, carte: QPainterPath, total: str
+    ) -> None:
+        """Dessine l'enseigne du total, au bord de la carte."""
 
-        dessiner_bornes(painter, trace, self._PALETTE)
-        dessiner_plaque(painter, trace, self._PALETTE, total, self.textes)
+        painter.setClipPath(carte)
+        Enseigne(painter, trace, self._PALETTE).dessiner(total, self.textes)
 
     def _dessiner_arbres(self, painter: QPainter, trace: Trace) -> None:
         """Dessine les arbres, à peine penchés par la brise."""
 
-        self._arbre_refait = False
-        ratio, taille = painter.device().devicePixelRatioF(), trace.taille_arbre
-        cadre = self.CADRE_ARBRE
+        cadre, taille = self.CADRE_ARBRE, trace.taille_arbre
 
         for rang in range(self.n_mois):
             part, pousse = self._pousse(rang)
             if pousse <= 0.01:
                 continue
-            image = self._image_arbre(rang, part, taille, ratio)
+            image = self._image_arbre(rang, part, taille)
             painter.save()
             painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
             painter.translate(trace.pied(rang))

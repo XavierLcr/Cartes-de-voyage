@@ -12,7 +12,6 @@ from PyQt6.QtGui import QColor
 
 from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import melanger
 
-
 # 1 -- Lumière du moment -------------------------------------------------------
 
 
@@ -35,3 +34,22 @@ class Lumiere:
 
         couleur = melanger(couleur, "#E88A5E", 0.12 * self._rasante)
         return melanger(couleur, "#5C74B4", 0.30 * self._nuit)
+
+
+class LumiereGardee(Lumiere):
+    """
+    Même lumière, pour les décors aux milliers de touches de couleur.
+
+    Chaque teinte n'est calculée qu'une fois. La couleur renvoyée est partagée :
+    il ne faut pas la modifier.
+    """
+
+    def __init__(self, palette: dict) -> None:
+        super().__init__(palette)
+        self._teintes = {}
+
+    def __call__(self, couleur: QColor | str) -> QColor:
+        cle = couleur if isinstance(couleur, str) else couleur.rgba()
+        if cle not in self._teintes:
+            self._teintes[cle] = super().__call__(couleur)
+        return self._teintes[cle]

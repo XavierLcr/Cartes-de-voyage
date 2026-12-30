@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_1_Onglets/onglet_4/onglet_4_6/onglet_4_6_3                   #
-# Onglet 4.6.3.2 – Tracé de la route : place des mois et des saisons           #
+# Onglet 4.6.3.2 – Tracé du chemin : place des mois et des saisons             #
 ################################################################################
 
 
@@ -10,6 +10,7 @@
 
 from __future__ import annotations
 
+import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
@@ -19,13 +20,12 @@ from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_3.onglet_4_6_3_1_c
     saison_du_mois,
 )
 
-
 # 1 -- Étape d'une saison ------------------------------------------------------
 
 
 @dataclass(frozen=True)
 class Etape:
-    """Partie de la route qui traverse une saison, entière ou entamée."""
+    """Partie du chemin qui traverse une saison, entière ou entamée."""
 
     saison: str
     rangs: tuple  # places des mois dans l'année affichée
@@ -46,17 +46,20 @@ class Trace:
     """
     Donne la place de chaque mois et de chaque saison dans la carte.
 
-    Chaque saison commence par un espace, où se dresse sa borne. L'hiver peut
-    être coupé en deux, au début et à la fin de l'année affichée.
+    Chaque saison commence par un petit espace, et la carte par un plus grand,
+    où se dresse l'enseigne du total. Une saison peut être coupée en deux, au
+    début et à la fin de l'année affichée.
     """
 
-    # Espace en tête de saison et marge à droite, en largeurs de mois
-    ESPACE = 0.76
-    MARGE = 0.20
+    # Espaces à l'entrée, en tête de saison et à la sortie, en largeurs de mois
+    ENTREE = 0.95
+    ESPACE = 0.34
+    MARGE = 0.24
 
-    # Hauteurs, en parts de celle de la carte
-    PIED = 0.795
-    ROUTE = (0.835, 0.957)
+    # Hauteurs de l'arbre et du chemin, en parts de celle de la carte
+    PIED = 0.800
+    CHEMIN = 0.888
+    DEMI_CHEMIN = 0.034
 
     def __init__(self, rect: QRectF, mois: Sequence[int]) -> None:
         self.rect = rect
@@ -71,13 +74,14 @@ class Trace:
                 suites.append((saison, [rang], place))
 
         self.pas = rect.width() / (
-            len(self.mois) + self.ESPACE * len(suites) + self.MARGE
+            len(self.mois) + self.ENTREE + self.ESPACE * (len(suites) - 1) + self.MARGE
         )
         self.etapes, self._centres = [], []
         x = rect.left()
         for saison, rangs, place in suites:
             debut = x
-            x += self.ESPACE * self.pas
+            x += (self.ESPACE if self.etapes else self.ENTREE) * self.pas
+            premier = x
             for _ in rangs:
                 self._centres.append(x + self.pas / 2)
                 x += self.pas
@@ -88,14 +92,12 @@ class Trace:
                     tuple(rangs),
                     debut,
                     fin,
-                    debut - place * self.pas,
+                    premier - (place + self.ESPACE) * self.pas,
                     (3 + self.ESPACE) * self.pas,
                 )
             )
 
-        self.taille_badge = min(rect.height() * 0.088, self.pas * 0.84)
-
-        # Les plus grands arbres se touchent à peine, sans cacher la plaque
+        # Les plus grands arbres se touchent à peine, sans cacher l'enseigne
         self.taille_arbre = min(rect.height() * 0.46, self.pas * 3.45)
 
     def y(self, part: float) -> float:
@@ -109,24 +111,22 @@ class Trace:
         recul = 0.012 if rang % 2 else 0.0
         return QPointF(self._centres[rang], self.y(self.PIED - recul))
 
-    def borne(self, etape: Etape) -> QPointF:
-        """Pied de la borne d'une saison, juste après la limite."""
+    def y_chemin(self, x: float) -> float:
+        """Milieu du chemin, qui ondule doucement d'un bout à l'autre."""
 
-        return QPointF(
-            etape.gauche + self.taille_badge * 0.58 + self.rect.height() * 0.014,
-            self.y(0.808),
-        )
+        t = (x - self.rect.left()) / self.rect.width()
+        return self.y(self.CHEMIN + 0.0095 * math.sin(math.tau * 2.3 * t + 0.6))
 
     @property
-    def plaque(self) -> QRectF:
-        """Place de la plaque du total, accrochée à la première borne."""
+    def enseigne(self) -> QRectF:
+        """Place de la planche du total, suspendue à l'entrée du chemin."""
 
         h = self.rect.height()
         return QRectF(
-            self.borne(self.etapes[0]).x() + h * 0.022,
-            self.y(0.070),
-            min(self.rect.width() * 0.345, h * 0.62),
-            h * 0.188,
+            self.rect.left() + h * 0.098,
+            self.y(0.118),
+            min(self.rect.width() * 0.255, h * 0.46),
+            h * 0.158,
         )
 
     def mois_sous(self, point: QPointF) -> int | None:

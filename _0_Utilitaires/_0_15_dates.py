@@ -10,7 +10,9 @@
 
 import time, math
 from datetime import date, datetime, timezone
+from functools import lru_cache
 
+from PyQt6.QtCore import QLocale
 
 # 1 -- Fonction de formatage de l'heure et de la date actuelles ----------------
 
@@ -251,3 +253,54 @@ def poids_moments(
         "jour": jour,
         "crepuscule": horizon * (1 - matin),
     }
+
+
+# 6 -- Nom des mois ------------------------------------------------------------
+
+
+# Langues que Qt n'écrit pas comme l'application
+CODES_LANGUES = {
+    "indonésien": "id",
+    "kurde": "ku",
+    "mandarin standard": "zh",
+    "mongol": "mn",
+    "norvégien": "nb",
+    "ouzbek": "uz",
+    "serbo-croate": "sr_Latn",
+    "tibétain": "bo",
+    "turkmène": "tk",
+}
+
+
+@lru_cache(maxsize=1)
+def _langues_connues() -> dict[str, QLocale]:
+    """Langues dont Qt connaît les noms de mois, rangées par nom natif."""
+
+    langues = {}
+    for locale in QLocale.matchingLocales(
+        QLocale.Language.AnyLanguage,
+        QLocale.Script.AnyScript,
+        QLocale.Country.AnyCountry,
+    ):
+        langues.setdefault(locale.nativeLanguageName().casefold(), locale)
+    return langues
+
+
+def nom_du_mois(mois: int, langue: str, nom_natif: str = "") -> str:
+    """
+    Donne le nom d'un mois dans une langue, avec sa majuscule.
+
+    mois : de 1 à 12 ; langue : nom français de la langue ; nom_natif : nom de
+    la langue dans cette langue. Un mois dont le nom n'est pas connu, en latin
+    par exemple, est donné par son numéro.
+    """
+
+    if langue in CODES_LANGUES:
+        locale = QLocale(CODES_LANGUES[langue])
+    elif langue == "français":
+        locale = QLocale("fr")
+    else:
+        locale = _langues_connues().get(nom_natif.casefold())
+
+    nom = locale.standaloneMonthName(mois) if locale else ""
+    return nom[:1].title() + nom[1:] if nom else f"{mois:02d}"

@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_1_Onglets/onglet_4/onglet_4_6/onglet_4_6_3                   #
-# Onglet 4.6.3.5 – Vent, neige et petits animaux                               #
+# Onglet 4.6.3.10 – Vent, neige et petits animaux                              #
 ################################################################################
 
 
@@ -211,17 +211,18 @@ class Vie:
     # 1.2 -- Petit animal ------------------------------------------------------
 
     def dessiner_animal(self, painter: QPainter, trace: Trace, palette: dict) -> None:
-        """Dessine l'animal qui longe la route, s'il y en a un."""
+        """Dessine l'animal qui suit le chemin, s'il y en a un."""
 
         if not self._animal:
             return
         rect, taille = trace.rect, trace.rect.height() * 0.150
         chemin = self._parcours * (rect.width() + 1.6 * taille)
         depart = rect.left() if self._sens > 0 else rect.right()
+        x = depart + self._sens * (chemin - 0.8 * taille)
         dessiner_animal(
             painter,
             self._animal,
-            QPointF(depart + self._sens * (chemin - 0.8 * taille), trace.y(0.828)),
+            QPointF(x, trace.y_chemin(x) + rect.height() * 0.010),
             taille,
             chemin,
             self._sens,

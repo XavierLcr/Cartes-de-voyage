@@ -134,7 +134,7 @@ class Pancarte:
         lignes = repartir_en_lignes(texte, self.POLICE, QFont.Weight.Bold)
         haut, bas = (-cote * h for h in self.PLANCHES)
         hauteur = (bas - haut) / len(lignes)
-        echelle = self._echelle(lignes, largeur * 0.78, hauteur * 0.76)
+        echelle = self._echelle(lignes, largeur * 0.72, hauteur * 0.67)
         for i, ligne in enumerate(lignes):
             painter.save()
             painter.translate(cote * (-0.004, 0.005)[i % 2], haut + hauteur * (i + 0.5))

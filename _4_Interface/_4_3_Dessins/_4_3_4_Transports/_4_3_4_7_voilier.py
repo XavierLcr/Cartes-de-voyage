@@ -149,8 +149,14 @@ def _dessiner_voiles(
         painter.drawPath(laize)
     painter.restore()
 
-    # Deux chiffres remplissent la voile ; trois sont réduits pour y tenir
-    ecrire_dans(painter, QRectF(-0.400, -0.612, 0.420, 0.262), nombre, encre)
+    # Même police que les panneaux de bois. Trois chiffres sont un peu réduits
+    ecrire_dans(
+        painter,
+        QRectF(-0.392, -0.592, 0.400, 0.222),
+        nombre,
+        encre,
+        famille="Palatino Linotype",
+    )
 
 
 # 3 -- Coque et mâture ---------------------------------------------------------

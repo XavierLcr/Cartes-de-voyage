@@ -19,7 +19,7 @@ from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_1.onglet_4_6_1_X_n
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_2.onglet_4_6_2_X_n_voyages import (
     NombreVoyagesAnnu,
 )
-from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_3_jours_par_mois import (
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_3.onglet_4_6_3_X_jours_par_mois import (
     JoursVoyagesParMoisWidget,
 )
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_4_continent_favori import (

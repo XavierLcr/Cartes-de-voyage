@@ -51,6 +51,9 @@ VERSE_FIN = 0.80
 SEAU_REPART = 0.86
 CHUTE = 0.045
 
+# Abscisse où la plage commence à descendre, juste après la bouteille
+PENTE_DEBUT = 0.27
+
 
 # 1 -- Fonctions libres --------------------------------------------------------
 
@@ -88,7 +91,7 @@ class SableEtDecorMarin:
     def __init__(
         self,
         plage_hauteur_debut_ratio: float = 0.6,
-        plage_x_fin_ratio: float = 0.78,
+        plage_x_fin_ratio: float = 0.70,
         nb_decor_plage: int | None = None,
     ) -> None:
 
@@ -114,6 +117,16 @@ class SableEtDecorMarin:
 
     # 2.1 -- Relief de la plage ------------------------------------------------
 
+    def sur_pente(self, part: float) -> float:
+        """
+        Abscisse d'un point de la pente, de son sommet (0) au fond marin (1).
+
+        Ce qui suit la rive passe par ici, pour rester en place quand on change
+        la largeur de la plage.
+        """
+
+        return PENTE_DEBUT + (self._x_fin - PENTE_DEBUT) * part
+
     def y_plage(self, rect: QRectF, x: float) -> float:
         """Ordonnée de la surface du sable à l'abscisse x."""
 
@@ -124,7 +137,8 @@ class SableEtDecorMarin:
         y = replat - 0.055 * (1 - _lisser(min(1.0, t / 0.13)))
 
         # Pente douce au départ, forte sous la rive, puis de plus en plus faible
-        u = max(0.0, min(1.0, (t - 0.27) / (self._x_fin - 0.27))) ** 1.35
+        u = max(0.0, min(1.0, (t - PENTE_DEBUT) / (self._x_fin - PENTE_DEBUT)))
+        u **= 1.35
         y += (0.958 - replat) * (1 - (1 - u) ** 2)
 
         # Relief naturel, plus calme autour de la bouteille
@@ -224,10 +238,11 @@ class SableEtDecorMarin:
 
         # Rides laissées par le vent : un creux sombre, une crête claire
         painter.setBrush(Qt.BrushStyle.NoBrush)
+        largeur_rides = rect.width() * self.sur_pente(0.69)
         for k, ecart in enumerate((9, 20, 33, 48, 65)):
             creux = QPainterPath()
             for i in range(41):
-                x = rect.left() + rect.width() * (0.62 * i / 40)
+                x = rect.left() + largeur_rides * i / 40
                 y = self.y_plage(rect, x) + echelle * (
                     ecart
                     + 1.9 * math.sin(0.085 * (x - rect.left()) / echelle + 1.9 * k)
@@ -247,8 +262,11 @@ class SableEtDecorMarin:
 
         # Sable mouillé puis noyé : l'eau fonce et bleuit dans la pente
         noye = QLinearGradient(
-            QPointF(rect.left() + rect.width() * 0.350, niveau_mer - 3 * echelle),
-            QPointF(rect.left() + rect.width() * 0.62, rect.bottom()),
+            QPointF(
+                rect.left() + rect.width() * self.sur_pente(0.16),
+                niveau_mer - 3 * echelle,
+            ),
+            QPointF(rect.left() + rect.width() * self.sur_pente(0.69), rect.bottom()),
         )
         eau = palette["mer_bas"]
         noye.setColorAt(0.0, translucide(eau, 0))
@@ -292,7 +310,7 @@ class SableEtDecorMarin:
         """Dessine l'écume qui monte et redescend au bord de l'eau."""
 
         # Point où l'eau rencontre le sable
-        x = rect.left() + rect.width() * 0.27
+        x = rect.left() + rect.width() * PENTE_DEBUT
         while x < rect.right() and self.y_plage(rect, x) < niveau:
             x += 1.0
 
@@ -356,7 +374,7 @@ class SableEtDecorMarin:
             ("saint-jacques", 0.076, nacres),
         ]
 
-        ancre = element("ancre", 0.175, ["#5C6878", "#6A5F62"], x=0.545)
+        ancre = element("ancre", 0.175, ["#5C6878", "#6A5F62"], x=self.sur_pente(0.54))
         ancre["angle"] = rng.choice([-1, 1]) * rng.uniform(14, 26)
         ancre["profondeur"] = 0.30
 
@@ -368,7 +386,7 @@ class SableEtDecorMarin:
         for i in range(n - 1):
             nouveau = element(*modeles[i % len(modeles)])
             for _ in range(200):
-                x = rng.uniform(0.035, 0.70)
+                x = rng.uniform(0.035, self.sur_pente(0.84))
                 profondeur = rng.uniform(0.10, 0.90)
                 centre = self.point_plage(carte, x, profondeur)
                 rayon = nouveau["taille"] * cote / 2
@@ -388,9 +406,10 @@ class SableEtDecorMarin:
         """
 
         cote = min(rect.width(), rect.height())
+        rive = self.sur_pente(0.33)
         while True:
             debut, fin = (
-                self.point_plage(rect, rng.uniform(0.09, 0.44), rng.uniform(0.1, 0.9))
+                self.point_plage(rect, rng.uniform(0.09, rive), rng.uniform(0.1, 0.9))
                 for _ in range(2)
             )
             trajet = fin - debut
@@ -516,11 +535,11 @@ class SableEtDecorMarin:
         y = self.y_plage(rect, x_bouchon) + taille * 0.10
         painter.drawPixmap(QPointF(x_bouchon - taille, y - taille), image)
 
-    @staticmethod
-    def voile(x: float, palette: dict) -> float:
+    def voile(self, x: float, palette: dict) -> float:
         """Force du voile (0-1) sur un objet posé en x : la nuit et sous l'eau."""
 
-        return 0.42 * palette["nuit"] + 0.26 * _lisser(_avancee(0.36, 0.58, x))
+        sous_eau = _avancee(self.sur_pente(0.18), self.sur_pente(0.61), x)
+        return 0.42 * palette["nuit"] + 0.26 * _lisser(sous_eau)
 
     @staticmethod
     def voiler(painter: QPainter, cote: float, palette: dict, force: float) -> None:

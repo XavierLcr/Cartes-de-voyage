@@ -117,8 +117,9 @@ def _generer_animaux(n: int) -> list[dict]:
     """
 
     rng = random.Random()
-    n_grands = min(len(GRANDS_ANIMAUX), max(1, round(n * 0.34)))
-    n_banc = min(4, max(0, (n - n_grands) // 2))
+    # Il manque toujours un grand animal, pour que la mer change à chaque fois
+    n_grands = min(len(GRANDS_ANIMAUX) - 1, max(1, round(n * 0.34)))
+    n_banc = min(5, max(0, (n - n_grands) // 2))
     animaux = []
 
     def ajouter(dessin, taille, profondeur, vitesse, plan, **options) -> None:
@@ -128,7 +129,7 @@ def _generer_animaux(n: int) -> list[dict]:
             {
                 "dessin": dessin,
                 "taille": taille,
-                "x": options.pop("x", rng.uniform(0.45, 1.10)),
+                "x": options.pop("x", rng.uniform(0.40, 1.10)),
                 "profondeur": profondeur,
                 "vitesse": vitesse,
                 "plan": plan,  # 0 = au loin, dans le bleu ; 1 = tout près
@@ -153,13 +154,13 @@ def _generer_animaux(n: int) -> list[dict]:
         ajouter(
             _dessiner_poisson,
             0.205 * rng.uniform(0.92, 1.08),
-            y + (0.0, 0.10, -0.08, 0.05)[i],
+            y + (0.0, 0.10, -0.08, 0.05, -0.02)[i],
             vitesse,
             0.15,
             espece="sardine",
             sens=sens,
             pause=1.0,
-            x=x + (0.0, -0.055, -0.075, -0.125)[i] * sens,
+            x=x + (0.0, -0.055, -0.075, -0.125, -0.170)[i] * sens,
         )
 
     # Les tropicaux se partagent la hauteur, chacun sa profondeur
@@ -173,7 +174,7 @@ def _generer_animaux(n: int) -> list[dict]:
             rng.uniform(0.022, 0.044),
             rng.uniform(0.45, 0.85),
             espece=especes[i % len(especes)],
-            x=0.45 + 0.65 * (i + rng.uniform(0.0, 1.0)) / max(1, n_tropicaux),
+            x=0.40 + 0.70 * (i + rng.uniform(0.0, 1.0)) / max(1, n_tropicaux),
         )
 
     for i, nom in enumerate(rng.sample(list(GRANDS_ANIMAUX), n_grands)):
@@ -195,7 +196,7 @@ def _generer_bouees(n: int) -> list[dict]:
     """Place les bouées là où elles ne touchent pas le cercle de données."""
 
     rng = random.Random()
-    zones = [(0.475, 0.535), (0.925, 0.945), (0.635, 0.655)]
+    zones = [(0.443, 0.493), (0.925, 0.945), (0.635, 0.655)]
 
     return [
         {
@@ -217,12 +218,21 @@ def _generer_fond_marin() -> list[dict]:
         "algue": ["#3E9A6B", "#5BA54E", "#2F8C86"],
     }
     tailles = {"rocher": 0.24, "corail": 0.31, "algue": 0.50}
-    suite = ["algue", "corail", "rocher", "algue", "corail", "algue", "rocher"]
+    suite = [
+        "algue",
+        "corail",
+        "rocher",
+        "algue",
+        "corail",
+        "algue",
+        "corail",
+        "rocher",
+    ]
 
     return [
         {
             "genre": genre,
-            "x": 0.655 + 0.325 * (i + rng.uniform(0.15, 0.85)) / len(suite),
+            "x": 0.600 + 0.380 * (i + rng.uniform(0.15, 0.85)) / len(suite),
             "taille": tailles[genre] * rng.uniform(0.80, 1.12),
             "couleur": rng.choice(couleurs[genre]),
             "graine": rng.randint(0, 99999),
@@ -266,7 +276,7 @@ class MerAnimee:
         self._rect_trajets = None
 
         # Les bulles montent en chapelets depuis quelques points du fond
-        sources = [rng.uniform(0.50, 0.97) for _ in range(4)]
+        sources = [rng.uniform(0.46, 0.97) for _ in range(4)]
         self._bulles = [
             {
                 "x": rng.choice(sources) + rng.gauss(0.0, 0.008),
@@ -278,7 +288,7 @@ class MerAnimee:
             for _ in range(n_bulles)
         ]
         self._rayons = [
-            (0.42 + 0.60 * (i + rng.uniform(0.2, 0.8)) / 5, rng.uniform(0.0, math.tau))
+            (0.38 + 0.64 * (i + rng.uniform(0.2, 0.8)) / 5, rng.uniform(0.0, math.tau))
             for i in range(5)
         ]
 
@@ -447,12 +457,12 @@ class MerAnimee:
             self._cle_fond, self._images_fond = cle, {}
 
         hauteur_mer = rect.height() * self.niveau_mer_ratio
-        coin = QPointF(rect.left() + rect.width() * 0.60, rect.bottom() - hauteur_mer)
+        coin = QPointF(rect.left() + rect.width() * 0.53, rect.bottom() - hauteur_mer)
         i = int(self._temps / 5.0 * n) % n
 
         if i not in self._images_fond:
             image = QPixmap(
-                math.ceil(rect.width() * 0.40 * ratio), math.ceil(hauteur_mer * ratio)
+                math.ceil(rect.width() * 0.47 * ratio), math.ceil(hauteur_mer * ratio)
             )
             image.setDevicePixelRatio(ratio)
             image.fill(Qt.GlobalColor.transparent)

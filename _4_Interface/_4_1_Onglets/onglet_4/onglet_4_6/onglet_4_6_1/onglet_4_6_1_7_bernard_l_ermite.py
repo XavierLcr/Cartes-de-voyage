@@ -46,9 +46,6 @@ class BernardLErmite:
     PREMIERE_SORTIE = 5
     ATTENTE = (15, 30)
 
-    # Partie de la plage où il se promène, en largeurs de carte
-    ZONE = (0.08, 0.46)
-
     VITESSE = 0.85  # par seconde
     VITESSE_ROTATION = 1.9  # radians par seconde
     DUREE_SORTIE = 2.4  # les yeux, un temps d'arrêt, puis le corps
@@ -59,6 +56,9 @@ class BernardLErmite:
 
     def __init__(self, sable: SableEtDecorMarin) -> None:
         self._sable = sable
+
+        # Il se promène de la dune au bord de l'eau, en largeurs de carte
+        self._zone = (0.08, sable.sur_pente(0.37))
 
         # Place en parts de la carte, pour suivre ses changements de taille
         logis = sable.logis_bernard
@@ -245,7 +245,7 @@ class BernardLErmite:
 
         for _ in range(150):
             arrivee = self._sable.point_plage(
-                rect, random.uniform(*self.ZONE), random.uniform(0.10, 0.90)
+                rect, random.uniform(*self._zone), random.uniform(0.10, 0.90)
             )
             trajet = arrivee - depart
             distance = math.hypot(trajet.x(), trajet.y())

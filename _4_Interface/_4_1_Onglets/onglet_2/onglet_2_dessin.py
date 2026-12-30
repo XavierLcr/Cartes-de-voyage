@@ -29,6 +29,7 @@ from _0_Utilitaires._0_2_fonctions_graphiques import (
     renvoyer_couleur_texte,
     renvoyer_couleur_widget,
 )
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_36_maison import silhouette_maison
 
 # Continent dont la couleur, grise, sert aux pays sans continent
 CONTINENT_INCONNU = "Antarctica"
@@ -278,9 +279,18 @@ def dessiner_compagnons(
 
 
 def dessiner_cachet(
-    painter: QPainter, centre: QPointF, rayon: float, angle: float, couleur: QColor
+    painter: QPainter,
+    centre: QPointF,
+    rayon: float,
+    angle: float,
+    couleur: QColor,
+    maison: bool = False,
 ):
-    """Dessine un cachet de voyage : deux cercles, un avion et des vagues."""
+    """
+    Dessine un cachet de voyage : deux cercles, un avion et des vagues.
+
+    maison : remplace l'avion par une maison, pour un lieu de vie.
+    """
 
     encre = QColor(couleur)
     encre.setAlpha(125)
@@ -308,8 +318,15 @@ def dessiner_cachet(
             )
         painter.drawPath(vague)
 
-    # -- Avion vu de dessus, nez à droite --------------------------------------
+    painter.setPen(Qt.PenStyle.NoPen)
+    painter.setBrush(encre)
     r = rayon * 0.58
+    if maison:
+        painter.drawPath(silhouette_maison(r * 0.9))
+        painter.restore()
+        return
+
+    # -- Avion vu de dessus, nez à droite --------------------------------------
     avion = [
         (1.0, 0.0),
         (0.80, 0.12),
@@ -323,8 +340,6 @@ def dessiner_cachet(
         (-0.86, 0.0),
     ]
     contour = avion + [(x, -y) for x, y in reversed(avion[1:-1])]
-    painter.setPen(Qt.PenStyle.NoPen)
-    painter.setBrush(encre)
     painter.drawPolygon(QPolygonF([QPointF(x * r, y * r) for x, y in contour]))
     painter.restore()
 

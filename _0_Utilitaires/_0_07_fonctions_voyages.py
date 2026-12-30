@@ -31,9 +31,10 @@ def creer_voyage(
     departements: dict,
     langue: str,
     referentiel: dict = pays_differentes_langues,
+    lieu_de_vie: bool = False,
 ):
     """
-    Crée le dictionnaire décrivant un voyage.
+    Crée le dictionnaire décrivant un voyage, ou un lieu de vie.
 
     Convertit un compagnon unique en liste et génère un nom à partir des
     destinations lorsque le nom est absent.
@@ -52,6 +53,7 @@ def creer_voyage(
         "date_fin": date_fin,
         "granu_1": regions,
         "granu_2": departements,
+        "lieu_de_vie": lieu_de_vie,
     }
 
     # Nom automatique s'il est inexistant

@@ -226,6 +226,17 @@ graphe_pays = ouvrir_fichier(
 )
 
 
+### Import du centre des pays, régions et départements -------------------------
+
+
+centres_des_lieux = ouvrir_fichier(
+    direction_fichier=direction_donnees_application,
+    nom_fichier="centres_des_lieux.pkl",
+    defaut={},
+    afficher_erreur="Centres des lieux introuvables.",
+)
+
+
 ## 3.3 -- Import des paramètres accessibles à l'utilisateur –––––––––––––-------
 
 

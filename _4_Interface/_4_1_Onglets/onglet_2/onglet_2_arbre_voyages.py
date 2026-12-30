@@ -16,6 +16,7 @@ from PyQt6.QtGui import QFont, QPainter, QPen
 from PyQt6.QtWidgets import QToolTip
 
 from _0_Utilitaires._0_07_fonctions_voyages import trier_noms
+from _0_Utilitaires._0_19_lieux_de_vie import est_lieu_de_vie
 from _4_Interface._4_1_Onglets.onglet_2.onglet_2_arbre_cartes import (
     ROLE_IDENTIFIANT,
     SEPARATEUR,
@@ -32,6 +33,9 @@ from _4_Interface._4_1_Onglets.onglet_2.onglet_2_dessin import (
 )
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_35_crayon import (
     _dessiner_icone_crayon,
+)
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_36_maison import (
+    _dessiner_icone_maison,
 )
 
 
@@ -82,6 +86,7 @@ class ArbreVoyages(ArbreCartes):
     LARGEUR_TALON = 56
     LARGEUR_OUTILS = 30
     TAILLE_CRAYON = 15
+    TAILLE_MAISON = 18
 
     # Drapeaux affichés au plus sur le talon
     DRAPEAUX_MAX = 3
@@ -123,6 +128,7 @@ class ArbreVoyages(ArbreCartes):
             "continent": self.continent(pays[0] if pays else None),
             # Chaque cachet a sa propre inclinaison, toujours la même
             "angle": crc32(str(clef).encode()) % 41 - 20,
+            "lieu_de_vie": est_lieu_de_vie(voyage),
         }
 
         details = [
@@ -188,6 +194,7 @@ class ArbreVoyages(ArbreCartes):
             rayon,
             contenu["angle"],
             self.couleurs["vives"][contenu["continent"]],
+            maison=contenu["lieu_de_vie"],
         )
 
         # -- Nom, puis dates ou lieux ------------------------------------------
@@ -197,9 +204,17 @@ class ArbreVoyages(ArbreCartes):
             outils - 2 * rayon - 24 - billet.left() - self.LARGEUR_TALON - 11,
             21,
         )
+        titre = QRectF(texte)
+        if contenu["lieu_de_vie"]:
+            titre.setLeft(texte.left() + self.TAILLE_MAISON + 5)
+            _dessiner_icone_maison(
+                painter,
+                QPointF(texte.left() + self.TAILLE_MAISON / 2, texte.center().y()),
+                self.TAILLE_MAISON,
+            )
         ecrire(
             painter,
-            texte,
+            titre,
             contenu["titre"],
             police(self.font(), 14.5, QFont.Weight.Bold),
             self.couleurs["texte"],

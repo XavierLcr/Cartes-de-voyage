@@ -17,6 +17,7 @@ from PyQt6.QtGui import QColor, QFont, QFontMetricsF, QImage, QPainter, QPen
 from PyQt6.QtWidgets import QSizePolicy, QVBoxLayout, QWidget
 
 from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import _QColor_avec_alpha
+from _0_Utilitaires._0_19_lieux_de_vie import garder_voyages
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_4.onglet_4_4_01_drapeau import Drapeau
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_4.onglet_4_4_02_calculs import (
     compter_voyages_par_pays,
@@ -737,7 +738,8 @@ class PaysLesPlusVisites(QWidget):
         voyages: dict,
     ) -> None:
 
-        self.voyages = voyages
+        # Le pays où l'on habite ne compte pas comme une visite.
+        self.voyages = garder_voyages(voyages)
         self.creer_graphique()
 
     def set_style(

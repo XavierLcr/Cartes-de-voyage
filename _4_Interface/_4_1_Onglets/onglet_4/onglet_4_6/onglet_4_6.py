@@ -11,6 +11,7 @@
 from PyQt6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout
 
 from _0_Utilitaires._0_1_fonctions_utiles_gen import voyages_vers_destinations
+from _0_Utilitaires._0_19_lieux_de_vie import garder_voyages
 
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_1.onglet_4_6_1_X_nb_pays_visites import (
     CompteurCirculaireWidget,
@@ -94,8 +95,12 @@ class OngletTableauDeBord(QWidget):
     def set_voyages(self, voyages):
 
         self.voyages = voyages
-        self.n_voyages_histo.set_voyages(voyages=voyages)
-        self.n_jours_voyages.set_voyages(voyages=voyages)
+
+        # Habiter quelque part n'est ni un voyage, ni une suite de jours voyagés.
+        sans_lieux_de_vie = garder_voyages(voyages)
+        self.n_voyages_histo.set_voyages(voyages=sans_lieux_de_vie)
+        self.n_jours_voyages.set_voyages(voyages=sans_lieux_de_vie)
+
         self.continent_favori.set_voyages(voyages=voyages)
 
         destinations_temp = voyages_vers_destinations(dict_voyages=voyages)

@@ -29,6 +29,10 @@ from _0_Utilitaires._0_1_fonctions_utiles_gen import (
 )
 from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import creer_icone
 from _0_Utilitaires._0_07_fonctions_voyages import destinations_vers_voyages
+from _0_Utilitaires._0_19_lieux_de_vie import (
+    actualiser_references,
+    references_manquantes,
+)
 from _0_Utilitaires._0_11_classes_pop_up import PopupInfo, PopupOuiNon, PopupSaisieTexte
 from _0_Utilitaires._0_18_liste_deroulante import ListeDeroulante
 from _4_Interface._4_1_Onglets.onglet_1 import onglet_1
@@ -591,6 +595,11 @@ class MesVoyagesApplication(QWidget):
     def modifier_voyages(self, dictionnaire: dict):
         """Prend en compte des voyages modifiés et les enregistre aussitôt."""
 
+        # Un nouveau lieu de vie peut changer le point de départ de tous les voyages.
+        actualiser_references(
+            voyages=dictionnaire, centres=self.constantes.centres_des_lieux
+        )
+
         self.set_dictionnaire_destinations(dictionnaire=dictionnaire)
         self.enregistrer_si_modifie()
 
@@ -602,6 +611,13 @@ class MesVoyagesApplication(QWidget):
         super().closeEvent(event)
 
     def set_dictionnaire_destinations(self, dictionnaire: dict):
+
+        # Profils enregistrés avant l'arrivée des lieux de vie
+        if references_manquantes(dictionnaire):
+            actualiser_references(
+                voyages=dictionnaire, centres=self.constantes.centres_des_lieux
+            )
+
         self.voyages = dictionnaire
         self.onglet_selection_destinations.set_voyages(dictionnaire=self.voyages)
 

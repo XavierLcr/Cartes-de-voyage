@@ -41,6 +41,7 @@ from _0_Utilitaires._0_07_fonctions_voyages import (
 from _0_Utilitaires._0_11_classes_pop_up import PopupInfo, PopupOuiNon
 from _0_Utilitaires._0_16_selecteur_valeurs import SelecteurValeurs
 from _0_Utilitaires._0_18_liste_deroulante import ListeDeroulante
+from _0_Utilitaires._0_19_lieux_de_vie import est_lieu_de_vie
 from _4_Interface._4_1_Onglets.onglet_2.onglet_2_compagnons_voyage import SaisieTags
 from _4_Interface._4_1_Onglets.onglet_2.onglet_2_dessin import (
     charger_drapeau,
@@ -149,6 +150,14 @@ class CreerVoyage(QDialog):
             "granu_2": self.visite_temp.get("granu_2") or {},
         }
 
+        # Voyage ou lieu de vie
+        self.choix_type = SelecteurValeurs(
+            valeurs=["Voyage", "Lieu de vie"],
+            style="clair" if style == 1 else "sombre",
+        )
+        self.choix_type.definir_valeur(index=int(est_lieu_de_vie(self.visite_temp)))
+        self.choix_type.valeur_changee.connect(self.nommer_dates)
+
         # Nom du voyage
         self.nom_voyage = QLineEdit()
         self.nom_voyage.setText(self.visite_temp.get("nom", ""))
@@ -183,9 +192,10 @@ class CreerVoyage(QDialog):
         general_layout.setSpacing(6)
         general_layout.setContentsMargins(4, 4, 4, 0)
 
-        # --- Ligne 1 : Nom du voyage et des compagnons ---
+        # --- Ligne 1 : Voyage ou lieu de vie, nom et compagnons ---
         ligne_nom = QHBoxLayout()
-        ligne_nom.addWidget(self.nom_voyage, stretch=1)
+        ligne_nom.addWidget(self.choix_type)
+        ligne_nom.addWidget(self.nom_voyage, stretch=2)
         ligne_nom.addWidget(creer_ligne_verticale())
         ligne_nom.addWidget(self.compagnons_liste, stretch=4)
 
@@ -346,6 +356,17 @@ class CreerVoyage(QDialog):
             QIcon(self.drapeau(self.liste_des_pays.currentData())),
         )
 
+    def nommer_dates(self, *_):
+        """Adapte le texte des dates au choix entre voyage et lieu de vie."""
+
+        self.utiliser_date.setText(
+            self.fct_traduction(
+                "type_lieu_de_vie_utiliser_date"
+                if self.choix_type.obtenir_valeur(index=True)
+                else "general_voyage_utiliser_date"
+            )
+        )
+
     def afficher_dates(self, visible: bool):
         """Affiche ou masque les dates de début et de fin."""
 
@@ -368,6 +389,19 @@ class CreerVoyage(QDialog):
         self.general_groupbox.setTitle(self.fct_traduction("general_voyage_groupbox"))
         self.nom_voyage.setPlaceholderText(self.fct_traduction("general_voyage_nom"))
 
+        # Voyage ou lieu de vie
+        types = [
+            self.fct_traduction(clef) for clef in ("type_voyage", "type_lieu_de_vie")
+        ]
+        self.choix_type.definir_valeurs(valeurs=types)
+
+        # Juste la place des deux textes, pour laisser le reste aux compagnons
+        largeur = max(self.fontMetrics().horizontalAdvance(texte) for texte in types)
+        self.choix_type.setFixedWidth(2 * largeur + 60)
+        self.choix_type.setToolTip(
+            self.fct_traduction("type_lieu_de_vie_explication", suffixe=".")
+        )
+
         # Nom du voyage
         self.nom_voyage.setToolTip(
             self.fct_traduction("compagnons_liste_tooltip", suffixe=".")
@@ -380,7 +414,7 @@ class CreerVoyage(QDialog):
         self.fin_voyage_label.setText(
             self.fct_traduction("general_voyage_fin", suffixe=" :")
         )
-        self.utiliser_date.setText(self.fct_traduction("general_voyage_utiliser_date"))
+        self.nommer_dates()
 
         # Compagnons de voyage
         self.compagnons_liste.set_langue()
@@ -592,6 +626,7 @@ class CreerVoyage(QDialog):
             regions=self.dicts_granu.get("granu_1", {}),
             departements=self.dicts_granu.get("granu_2", {}),
             langue=self.langue,
+            lieu_de_vie=self.choix_type.obtenir_valeur(index=True) == 1,
         )
 
         # Renvoi

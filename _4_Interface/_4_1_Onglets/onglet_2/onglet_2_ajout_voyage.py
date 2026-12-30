@@ -17,7 +17,6 @@ from PyQt6.QtWidgets import (
     QVBoxLayout,
     QHBoxLayout,
     QLabel,
-    QGroupBox,
     QPushButton,
     QLineEdit,
     QStyledItemDelegate,
@@ -151,6 +150,13 @@ class CreerVoyage(QDialog):
         self.id_longueur = longueur
 
         layout = QVBoxLayout(self)
+        layout.setSpacing(8)
+
+        # Titres des deux parties : le voyage, puis ses lieux
+        self.titre_voyage = QLabel()
+        self.titre_lieux = QLabel()
+        for titre in (self.titre_voyage, self.titre_lieux):
+            titre.setStyleSheet("font-size: 14px; font-weight: 700;")
 
         if clef is not None:
             # Copie profonde pour isoler les listes et dictionnaires imbriqués.
@@ -202,12 +208,6 @@ class CreerVoyage(QDialog):
             couleurs=couleurs,
         )
 
-        # Layout principal du groupbox
-        self.general_groupbox = QGroupBox()
-        general_layout = QVBoxLayout()
-        general_layout.setSpacing(8)
-        general_layout.setContentsMargins(4, 4, 4, 0)
-
         # --- Ligne 1 : Voyage ou lieu de vie, et nom ---
         self.bloc_type = Bloc(couleurs, icone=_dessiner_icone_valise)
         self.bloc_type.ajouter(self.choix_type)
@@ -238,17 +238,11 @@ class CreerVoyage(QDialog):
         ligne_nom.addWidget(self.bloc_type)
         ligne_nom.addWidget(bloc_nom, stretch=2)
         ligne_nom.addWidget(bloc_compagnons, stretch=3)
-        general_layout.addLayout(ligne_nom)
-        general_layout.addWidget(bloc_dates)
-
-        self.general_groupbox.setLayout(general_layout)
-        layout.addWidget(self.general_groupbox, 0)
+        layout.addWidget(self.titre_voyage)
+        layout.addLayout(ligne_nom)
+        layout.addWidget(bloc_dates)
         self.montrer_type()
         self.afficher_dates()
-
-        # Sélection des lieux de destination
-        self.groupe_selection_lieux = QGroupBox()
-        layout_selection_lieux = QVBoxLayout()
 
         # Sélection du pays
         # Les noms sont traduits, la clef du pays reste dans les données.
@@ -307,13 +301,11 @@ class CreerVoyage(QDialog):
         self.liste_endroits = ListeLieux(couleurs=couleurs)
         self.liste_endroits.lieu_change.connect(self.changer_lieu)
 
-        layout_selection_lieux.setSpacing(8)
-        layout_selection_lieux.setContentsMargins(4, 4, 4, 0)
-        layout_selection_lieux.addWidget(bloc_recherche)
-        layout_selection_lieux.addWidget(bloc_etiquettes)
-        layout_selection_lieux.addWidget(self.liste_endroits, 1)
-        self.groupe_selection_lieux.setLayout(layout_selection_lieux)
-        layout.addWidget(self.groupe_selection_lieux, 1)
+        layout.addSpacing(8)
+        layout.addWidget(self.titre_lieux)
+        layout.addWidget(bloc_recherche)
+        layout.addWidget(bloc_etiquettes)
+        layout.addWidget(self.liste_endroits, 1)
 
         # Bouton de validation
         bouton_valider = QPushButton(self.fct_traduction("valider", suffixe=""))
@@ -416,8 +408,8 @@ class CreerVoyage(QDialog):
         if langue is not None:
             self.langue = langue
 
-        # Groupbox des infos générales
-        self.general_groupbox.setTitle(self.fct_traduction("general_voyage_groupbox"))
+        # Informations générales
+        self.titre_voyage.setText(self.fct_traduction("general_voyage_groupbox"))
         self.nom_voyage.setPlaceholderText(self.fct_traduction("general_voyage_nom"))
 
         # Voyage ou lieu de vie
@@ -449,7 +441,7 @@ class CreerVoyage(QDialog):
         self.etiquettes.texte_vide = self.fct_traduction("etiquettes_vides")
 
         # Sélection des lieux
-        self.groupe_selection_lieux.setTitle(
+        self.titre_lieux.setText(
             self.fct_traduction("titre_choix_destinations_visitees")
         )
         self.liste_niveaux.definir_valeurs(

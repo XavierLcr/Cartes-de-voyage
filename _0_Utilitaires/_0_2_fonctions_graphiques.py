@@ -6,6 +6,7 @@
 
 
 import os, random, math, colorsys
+from collections.abc import Mapping
 from PIL import Image
 from PyQt6.QtCore import QPointF, Qt
 from PyQt6.QtGui import QColor, QIcon, QImage, QPainter, QPixmap
@@ -209,45 +210,43 @@ def recuperer_drapeau_icon(
     return None
 
 
-## 5.4 -- Création d'un dictionnaire des drapeaux ------------------------------
+## 5.4 -- Dictionnaire des drapeaux --------------------------------------------
 
 
-def creer_dictionnaire_drapeaux(
-    chemin: str,
-    liste_pays: list | None,
-    taille: int | None,
-    fallback_onu: bool,
-    icone: bool = True,
-):
-    """Crée le dictionnaire des drapeaux associés aux pays demandés.
+class Drapeaux(Mapping):
+    """Dictionnaire des drapeaux, chacun étant chargé à sa première lecture.
 
-    Si `liste_pays` est None, utilise tous les fichiers du dossier.
+    Les charger tous d'avance prendrait plusieurs secondes. Parcourir les valeurs
+    du dictionnaire les charge toutes : mieux vaut lire les seuls pays utiles.
     """
 
-    # Initialisation du résultat
-    dict_temp = {}
+    def __init__(self, chemin: str, liste_pays: list):
+        self._chemin = chemin
+        self._pays = dict.fromkeys(liste_pays)
+        self._images = {}
 
-    # Liste des fichiers
-    if liste_pays is None:
-        liste_pays = sorted(os.listdir(chemin))
+    def __getitem__(self, pays: str) -> QPixmap | None:
+        if pays not in self._pays:
+            raise KeyError(pays)
 
-    # Boucle sur les fichiers disponibles
-    for image_temp in liste_pays:
+        if pays not in self._images:
+            self._images[pays] = recuperer_drapeau_icon(
+                chemin=self._chemin,
+                pays=pays,
+                taille=None,
+                fallback_onu=True,
+                icone=False,
+            )
+        return self._images[pays]
 
-        # Nom du pays
-        pays_temp, _ = os.path.splitext(image_temp)
+    def __contains__(self, pays) -> bool:
+        return pays in self._pays
 
-        # Ajout au dictionnaire
-        dict_temp[pays_temp] = recuperer_drapeau_icon(
-            chemin=chemin,
-            pays=pays_temp,
-            taille=taille,
-            fallback_onu=fallback_onu,
-            icone=icone,
-        )
+    def __iter__(self):
+        return iter(self._pays)
 
-    # Renvoi
-    return dict_temp
+    def __len__(self) -> int:
+        return len(self._pays)
 
 
 # 6 -- RGB vers hexadécimales --------------------------------------------------

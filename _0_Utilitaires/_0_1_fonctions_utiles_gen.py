@@ -22,6 +22,10 @@ import geopandas as gpd
 import numpy as np
 from shapely.wkb import loads
 
+# Lecteur YAML écrit en C, environ huit fois plus rapide pour le même résultat
+LECTEUR_YAML = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+
+
 # 1 -- Fonctions sur les dictionnaires -----------------------------------------
 
 
@@ -249,7 +253,7 @@ def ouvrir_fichier(
                 "r",
                 encoding="utf-8",
             ) as file:
-                return yaml.safe_load(file)
+                return yaml.load(file, Loader=LECTEUR_YAML)
 
         elif extention == ".parquet":
             df = pd.read_parquet(nom_fichier)

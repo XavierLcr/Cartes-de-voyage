@@ -107,11 +107,10 @@ class Podium(SalleHonneur):
 
         # Ne conserver que les drapeaux des trois pays affichés.
         self._donnees = list(donnees or [])[:3]
+        drapeaux_dict = drapeaux_dict or {}
         noms_pays = {str(pays.get("pays", "")) for pays in self._donnees}
         self._drapeaux_dict = {
-            nom: chemin
-            for nom, chemin in (drapeaux_dict or {}).items()
-            if nom in noms_pays
+            nom: drapeaux_dict[nom] for nom in noms_pays if nom in drapeaux_dict
         }
 
         self._images.clear()

@@ -188,6 +188,9 @@ class MesVoyagesApplication(QWidget):
             parent=None,
             fct_traduction=self.traduire_depuis_id,
         )
+        self.onglet_statistiques.portrait_IA.modeles_listes.connect(
+            self.actualiser_modele_IA
+        )
 
         # === Cinquième onglet ===
 
@@ -574,6 +577,16 @@ class MesVoyagesApplication(QWidget):
             return
 
         self.etat_enregistre = etat
+
+    def actualiser_modele_IA(self):
+        """Prend en compte les modèles d'Ollama, connus après l'ouverture.
+
+        Leur arrivée peut changer le modèle affiché : ce n'est pas une modification
+        du profil, qui ne doit donc pas être réenregistré.
+        """
+
+        if self.etat_enregistre is not None:
+            self.etat_enregistre["modele_IA"] = self.lire_etat()["modele_IA"]
 
     def modifier_voyages(self, dictionnaire: dict):
         """Prend en compte des voyages modifiés et les enregistre aussitôt."""

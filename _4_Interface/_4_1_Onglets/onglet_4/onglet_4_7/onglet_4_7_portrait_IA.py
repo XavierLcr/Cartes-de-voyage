@@ -12,7 +12,7 @@ import re
 from textwrap import dedent
 
 from PyQt6.QtCore import QThread, pyqtSignal
-from PyQt6.QtWidgets import QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QApplication, QVBoxLayout, QWidget
 
 from _0_Utilitaires._0_13_LLM import LLMClient, tester_ollama
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_7.onglet_4_7_7_scene import (
@@ -81,7 +81,20 @@ def compacter_voyages(voyages: dict) -> str:
     return "\n".join(lignes)
 
 
-# 2 -- Classe d'un Worker pour un Thread ---------------------------------------
+# 2 -- Classes des Workers pour les Threads ------------------------------------
+
+
+class TestOllamaWorker(QThread):
+    """Cherche Ollama sans faire attendre l'ouverture de l'application."""
+
+    teste = pyqtSignal(dict)
+
+    def __init__(self, url: str):
+        super().__init__()
+        self.url = url
+
+    def run(self):
+        self.teste.emit(tester_ollama(url=self.url))
 
 
 class ProfilLLMWorker(QThread):
@@ -177,6 +190,9 @@ class ProfilVoyageurIA(QWidget):
     voyages = ""
     url = "http://localhost:11434/api/generate"
 
+    # Émis lorsque les modèles installés sont connus
+    modeles_listes = pyqtSignal()
+
     def __init__(self, fct_traduction, parent=None, contexte=32768):
         super().__init__(parent=parent)
 
@@ -199,22 +215,61 @@ class ProfilVoyageurIA(QWidget):
         layout.setContentsMargins(0, 0, 0, 0)
         layout.addWidget(self.scene)
 
-        # Disponibilité d'Ollama et de ses modèles
-        test_ollama = tester_ollama(url=re.match(r"^([^\d]*\d*)", self.url).group(1))
+        # Les commandes attendent de savoir si Ollama et ses modèles sont là.
+        self.ollama_teste = False
+        self.clef_probleme = None
+        self.modele_voulu = None
+        self.creer_description_profil_btn.hide()
+        self.modele.hide()
+
+        self.thread_ollama = TestOllamaWorker(
+            url=re.match(r"^([^\d]*\d*)", self.url).group(1)
+        )
+        self.thread_ollama.teste.connect(self.terminer_test_ollama)
+        # Un thread encore actif ferait planter la fermeture de l'application.
+        QApplication.instance().aboutToQuit.connect(lambda: self.thread_ollama.wait())
+        self.thread_ollama.start()
+
+    # 3.1 -- Recherche d'Ollama ------------------------------------------------
+
+    def terminer_test_ollama(self, test_ollama: dict):
+        """Affiche les commandes, ou explique ce qui manque pour les utiliser."""
+
+        self.ollama_teste = True
         self.lister_modeles(liste_modeles_dispo=test_ollama.get("modeles", []))
 
         if not test_ollama.get("disponible", False):
             self.clef_probleme = "probleme_label_4_7_ollama"
         elif self.modele.count() == 0:
             self.clef_probleme = "probleme_label_4_7_modele"
-        else:
-            self.clef_probleme = None
 
         if self.clef_probleme is not None:
-            self.creer_description_profil_btn.hide()
-            self.modele.hide()
+            self.afficher_probleme()
+        else:
+            self.choisir_modele_voulu()
+            self.creer_description_profil_btn.show()
+            self.modele.show()
+            self.scene.afficher_accueil()
 
-    # 3.1 -- Paramètres --------------------------------------------------------
+        self.modeles_listes.emit()
+
+    def afficher_probleme(self):
+        """Montre ce qui manque, et les modèles conseillés."""
+
+        self.scene.afficher_message(
+            message=self.fonction_traduction(self.clef_probleme),
+            categories=self.categories_modeles(),
+        )
+
+    # 3.2 -- Paramètres --------------------------------------------------------
+
+    def categories_modeles(self) -> list:
+        """Donne les modèles conseillés, sous leur catégorie traduite."""
+
+        return [
+            (self.fonction_traduction(categorie, depuis_id=False), modeles)
+            for categorie, modeles in modeles_conseilles_ollama.items()
+        ]
 
     def lister_modeles(self, liste_modeles_dispo):
         """Ajoute au sélecteur les modèles installés, sans doublon."""
@@ -231,26 +286,18 @@ class ProfilVoyageurIA(QWidget):
             texte_attente=self.fonction_traduction("attente_label_4_7").strip() + "…",
         )
 
-        categories = [
-            (self.fonction_traduction(categorie, depuis_id=False), modeles)
-            for categorie, modeles in modeles_conseilles_ollama.items()
-        ]
-
         self.modele.setToolTip(
             self.fonction_traduction("modele_4_7_tooltip", suffixe=" :\n")
             + "\n".join(
                 f"\n  • {categorie}\n" + "\n".join(f"      – {m}" for m in modeles)
-                for categorie, modeles in categories
+                for categorie, modeles in self.categories_modeles()
             )
         )
 
         self.scene.set_titre(self.fonction_traduction("groupbox_description_profil"))
 
         if self.clef_probleme is not None:
-            self.scene.afficher_message(
-                message=self.fonction_traduction(self.clef_probleme),
-                categories=categories,
-            )
+            self.afficher_probleme()
 
     def set_voyages(self, voyages: dict):
         """Prépare les voyages à transmettre au modèle."""
@@ -263,20 +310,25 @@ class ProfilVoyageurIA(QWidget):
         # Pendant une création, terminer_attente se charge de l'affichage.
         if self.thread_profil is not None:
             self.portrait_perime = True
-        elif self.clef_probleme is None:
+        elif self.ollama_teste and self.clef_probleme is None:
             self.scene.afficher_accueil()
 
         # Récupération du modèle
-        modele_temp = kwargs.get("modele_IA")
-        if modele_temp is not None:
-            self.modele.setCurrentText(modele_temp)
+        self.modele_voulu = kwargs.get("modele_IA")
+        self.choisir_modele_voulu()
+
+    def choisir_modele_voulu(self):
+        """Sélectionne le modèle du profil, s'il est installé."""
+
+        if self.modele_voulu is not None:
+            self.modele.setCurrentText(self.modele_voulu)
 
     def get_modele_IA(self):
-        """Renvoie le nom du modèle choisi."""
+        """Renvoie le modèle choisi, ou celui du profil tant qu'aucun n'est listé."""
 
-        return self.modele.currentText()
+        return self.modele.currentText() or self.modele_voulu or ""
 
-    # 3.2 -- Création du portrait ----------------------------------------------
+    # 3.3 -- Création du portrait ----------------------------------------------
 
     def creer_descriptif(self):
         """Lance le modèle dans un thread, pendant que la plume écrit."""

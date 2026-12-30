@@ -23,7 +23,7 @@ from _0_Utilitaires._0_1_fonctions_utiles_gen import voyages_vers_destinations
 from _0_Utilitaires._0_2_fonctions_graphiques import (
     renvoyer_couleur_widget,
     renvoyer_couleur_texte,
-    creer_dictionnaire_drapeaux,
+    Drapeaux,
 )
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_0_menu import BoutonNav
 from _4_Interface._4_1_Onglets.onglet_4 import (
@@ -110,13 +110,10 @@ class OngletTopPays(QWidget):
         # Fonction de traduction
         self.fonction_traduction = fct_traduction
 
-        # Drapeaux
-        self.drapeaux_dict = creer_dictionnaire_drapeaux(
+        # Drapeaux, chargés au moment où ils s'affichent
+        self.drapeaux_dict = Drapeaux(
             chemin=constantes.direction_donnees_drapeaux,
             liste_pays=list(constantes.granularite_max_pays.keys()),
-            taille=None,
-            fallback_onu=True,
-            icone=False,
         )
 
         # Hémicycle

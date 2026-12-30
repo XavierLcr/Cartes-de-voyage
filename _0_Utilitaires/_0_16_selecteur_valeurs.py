@@ -563,10 +563,13 @@ class SelecteurValeurs(QWidget):
 
             peintre.setPen(couleur)
 
+            # Un libellé trop long est raccourci : il ne couvre pas ses voisins.
             peintre.drawText(
                 rectangle,
                 Qt.AlignmentFlag.AlignCenter,
-                valeur,
+                peintre.fontMetrics().elidedText(
+                    valeur, Qt.TextElideMode.ElideRight, int(rectangle.width()) - 4
+                ),
             )
 
             peintre.setFont(font)

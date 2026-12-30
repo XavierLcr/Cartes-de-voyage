@@ -43,7 +43,6 @@ from _4_Interface._4_3_Dessins._4_3_6_Paysages._4_3_6_4_paysage_maritime import 
     PaysageMaritime,
 )
 
-
 # 1 -- Génération des gares et paysages ---------------------------------------
 
 
@@ -459,6 +458,22 @@ class AnimationTrainPublication(QWidget):
 
         self.bouton_retour.setVisible(False)
         self.demarrer()
+        self.update()
+
+    def montrer_en_route(self, duree: float = 3.0) -> None:
+        """
+        Place le train en pleine campagne, pour un aperçu : aucune gare ne viendra.
+
+        duree : temps joué d'un coup, pour que le panache de vapeur soit formé.
+        """
+
+        # Le voyage est au bout : il n'y a plus rien à préparer en arrière-plan.
+        self._i_actuel = self.n
+        self._quitter_gare()
+
+        self.vitesse_courante = self._vitesse_visee()
+        for _ in range(round(duree * 60)):
+            self._avancer(1 / 60)
         self.update()
 
     def definir_vitesse(self, vitesse: float) -> None:

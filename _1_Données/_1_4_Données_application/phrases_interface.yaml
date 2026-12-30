@@ -98,9 +98,6 @@ qualite_elevee : Élevée
 qualite_faible : Faible
 nombre_exemplaires_cartes : Nombre de versions conservées pour chaque carte
 description_nombre_exemplaires_cartes : S'il existe plus de versions d'une carte que la limite sélectionnée, alors la carte la plus ancienne sera supprimée
-cinq_cartes : Cinq cartes
-dix_cartes : Dix cartes
-quinze_cartes : Quinze cartes
 pas_de_limite_de_cartes : Pas de limite
 
 # Boutons finaux du premier onglet

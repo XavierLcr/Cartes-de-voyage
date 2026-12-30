@@ -18,7 +18,7 @@ from PyQt6.QtCore import (
     QPointF,
 )
 from PyQt6.QtGui import QPainter, QColor, QFontMetrics, QPalette
-from PyQt6.QtWidgets import QCheckBox
+from PyQt6.QtWidgets import QCheckBox, QLabel
 
 from _0_Utilitaires._0_2_fonctions_graphiques import (
     renvoyer_couleur_texte,
@@ -500,3 +500,29 @@ class ToggleSwitch(QCheckBox):
     def hitButton(self, pos):
         """Considère comme cliquable toute la zone intérieure du widget."""
         return self.contentsRect().contains(pos)
+
+
+# 2 -- Texte d'un interrupteur -------------------------------------------------
+
+
+class TexteInterrupteur(QLabel):
+    """Texte placé à côté d'un interrupteur, qui le bascule quand on clique dessus.
+
+    Contrairement au texte d'un `ToggleSwitch`, il peut tenir sur plusieurs lignes.
+    """
+
+    def __init__(self, interrupteur: QCheckBox, parent=None):
+        """interrupteur : case à basculer d'un clic."""
+
+        super().__init__(parent)
+        self.interrupteur = interrupteur
+        self.setWordWrap(True)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+
+    def mouseReleaseEvent(self, event):
+        """Bascule l'interrupteur, si la souris est encore sur le texte."""
+
+        if event.button() == Qt.MouseButton.LeftButton and self.rect().contains(
+            event.position().toPoint()
+        ):
+            self.interrupteur.click()

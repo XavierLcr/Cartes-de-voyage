@@ -15,7 +15,6 @@ from PyQt6.QtCore import (
     QEasingCurve,
     pyqtProperty,
     QRectF,
-    QSize,
     pyqtSignal,
 )
 from PyQt6.QtGui import QPainter, QColor
@@ -34,9 +33,10 @@ class BoutonSwitch(QWidget):
 
     stateChanged = pyqtSignal(bool)
 
-    def __init__(self):
+    def __init__(self, largeur: int = 74, hauteur: int = 36):
         super().__init__()
-        self.setMinimumSize(QSize(100, 50))
+        self.setFixedSize(largeur, hauteur)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
 
         self._checked = True
         self._anim_pos = 1.0
@@ -109,7 +109,7 @@ class BoutonSwitch(QWidget):
         # Curseur
         # =========================================================
 
-        margin = 5
+        margin = self.height() / 10
 
         d = self.height() - 2 * margin
 
@@ -133,14 +133,3 @@ class BoutonSwitch(QWidget):
             _dessiner_lune(
                 painter=painter, centre=center, taille=d, phase=phase_lunaire()
             )
-
-    def resizeEvent(self, event):
-        # La hauteur idéale d'un switch = moitié de la largeur (forme "pilule")
-        hauteur_max = int(max(30, self.width() / 1.1))
-
-        if self.height() > hauteur_max:
-            self.setMaximumHeight(hauteur_max)
-        else:
-            self.setMaximumHeight(16777215)  # QWIDGETSIZE_MAX, on retire la contrainte
-
-        super().resizeEvent(event)

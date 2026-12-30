@@ -12,7 +12,7 @@ from typing import Callable
 
 from PyQt6.QtCore import QPointF, QRectF, Qt
 from PyQt6.QtGui import QColor, QFont, QPainter, QPainterPath, QPen
-from PyQt6.QtWidgets import QGroupBox, QHBoxLayout, QLabel, QWidget
+from PyQt6.QtWidgets import QGroupBox, QHBoxLayout, QLabel, QLayout, QWidget
 
 from _4_Interface._4_1_Onglets.onglet_2.onglet_2_dessin import ecrire, police
 
@@ -107,7 +107,7 @@ class Bloc(QWidget):
 
 class Panneau(QGroupBox):
     """
-    Grand billet qui contient une liste : son titre est écrit sur le talon.
+    Grand billet qui contient une liste ou des réglages : son titre est écrit sur le talon.
 
     Le talon est en haut, séparé du reste par une perforation et deux encoches.
     """
@@ -137,6 +137,12 @@ class Panneau(QGroupBox):
         ligne = QHBoxLayout(self)
         ligne.setContentsMargins(8, self.HAUTEUR_TALON + 7, 5, 9)
         ligne.addWidget(liste)
+
+    def accueillir_reglages(self, contenu: QLayout):
+        """Place une disposition de blocs ou d'autres réglages sous le talon."""
+
+        contenu.setContentsMargins(10, self.HAUTEUR_TALON + 9, 10, 12)
+        self.setLayout(contenu)
 
     def set_couleurs(self, couleurs: dict):
         """Applique les couleurs renvoyées par ``couleurs_onglet``."""

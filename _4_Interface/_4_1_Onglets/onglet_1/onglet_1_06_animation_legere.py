@@ -47,7 +47,6 @@ from _4_Interface._4_3_Dessins._4_3_4_Transports._4_3_4_2_avion._4_3_4_2_X_avion
 )
 from _4_Interface._4_3_Dessins._4_3_6_Paysages import _4_3_6_5_vue_du_ciel as ciel
 
-
 # 1 -- Constantes --------------------------------------------------------------
 
 
@@ -355,6 +354,13 @@ class VueDuCiel(QWidget):
             rapidite /= CREATION_LONGUE - CREATION_RAPIDE
             self._allure_visee += (ALLURE_MAX - 1) * max(0.0, min(1.0, rapidite))
         self.demarrer()
+
+    def montrer_en_route(self, duree: float = 14.0) -> None:
+        """Joue d'un coup le début du vol : l'avion est alors en croisière."""
+
+        for _ in range(round(duree * 30)):
+            self._avancer(1 / 30)
+        self.update()
 
     # 3.2 -- Déplacements ------------------------------------------------------
 
@@ -754,11 +760,22 @@ class AnimationCreationLegere(QWidget):
 
         self.vue.terminer()
 
+    def montrer_en_route(self):
+        """Place l'avion en croisière, pour un aperçu."""
+
+        self._placer_vue()
+        self.vue.montrer_en_route()
+
     # 4.4 -- Dessin du billet --------------------------------------------------
 
     def resizeEvent(self, event):
 
         super().resizeEvent(event)
+        self._placer_vue()
+
+    def _placer_vue(self) -> None:
+        """Étend la fenêtre du billet jusqu'à la souche."""
+
         largeur = max(1, self.width() - LARGEUR_SOUCHE)
         self.vue.setGeometry(0, HAUTEUR_ENTETE, largeur, HAUTEUR_VUE)
 

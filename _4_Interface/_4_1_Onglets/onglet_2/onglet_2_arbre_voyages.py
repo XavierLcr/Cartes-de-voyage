@@ -37,7 +37,6 @@ from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_35_crayon import (
 )
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_36_maison import silhouette_maison
 
-
 # 1 -- Fonctions utiles --------------------------------------------------------
 
 
@@ -127,6 +126,7 @@ class ArbreVoyages(ArbreCartes):
 
         # Sous le nom : les dates, sinon les lieux
         contenu = {
+            "voyage": clef,
             "titre": nom,
             "sous_titre": formater_dates(
                 voyage, self.fonction_traduire("dates_aujourdhui")
@@ -172,7 +172,7 @@ class ArbreVoyages(ArbreCartes):
         # Un lieu de vie, tout en couleur, sépare les voyages de deux périodes.
         lieu_de_vie = contenu["lieu_de_vie"]
         couleurs = couleurs_billet(
-            self.couleurs, contenu["continent"], plein=lieu_de_vie
+            self.couleurs, contenu["voyage"], contenu["continent"], plein=lieu_de_vie
         )
 
         billet = zone.adjusted(3, 3, -4, -5)

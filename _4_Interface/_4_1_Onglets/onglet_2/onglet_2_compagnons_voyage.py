@@ -12,7 +12,7 @@ from PyQt6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QLineEdit, QWidget
 from PyQt6.QtCore import Qt
 
 from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import creer_scroll
-from _4_Interface._4_1_Onglets.onglet_2.onglet_2_dessin import couleur_lisible
+from _4_Interface._4_1_Onglets.onglet_2.onglet_2_dessin import couleurs_pastille
 
 # 1 -- Style du widget ---------------------------------------------------------
 
@@ -115,8 +115,7 @@ class SaisieTags(QWidget):
         """
         super().__init__()
         self.fct_traduction = fct_traduction
-        self.fond_tag = couleurs["secondaire_doux"]
-        self.texte_tag = couleur_lisible(self.fond_tag)
+        self.couleurs = couleurs
 
         # --- Layout principal ---
         layout = QHBoxLayout(self)
@@ -152,12 +151,14 @@ class SaisieTags(QWidget):
         if not texte:
             return
 
+        _, fond_tag, texte_tag = couleurs_pastille(self.couleurs, texte, "secondaire")
+
         # --- Widget "pilule" englobant le tag ---
         tag_widget = QWidget()
         tag_widget.setStyleSheet(f"""
             QWidget {{
-                background-color: {self.fond_tag.name()};
-                color: {self.texte_tag.name()};
+                background-color: {fond_tag.name()};
+                color: {texte_tag.name()};
                 border-radius: 11px;
                 font-weight: 600;
             }}
@@ -181,7 +182,7 @@ class SaisieTags(QWidget):
             QPushButton {{
                 border: none;
                 background: transparent;
-                color: {self.texte_tag.name()};
+                color: {texte_tag.name()};
                 font-weight: bold;
                 padding: 1px 1px;
             }}

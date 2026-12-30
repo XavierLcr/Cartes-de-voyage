@@ -42,6 +42,7 @@ class Bloc(QWidget):
             self.LARGEUR_TALON + 8 if icone is not None else 8, 5, 8, 5
         )
         self.ligne.setSpacing(8)
+        self._colorer_textes()
 
     def ajouter(self, widget: QWidget, stretch: int = 0, style: str = ""):
         """
@@ -56,9 +57,10 @@ class Bloc(QWidget):
         self.ligne.addWidget(widget, stretch)
 
     def _colorer_textes(self):
-        """Donne aux textes une couleur lisible sur le fond du bloc."""
+        """Donne aux textes et aux listes une couleur lisible sur le fond du bloc."""
 
         couleur = self.couleurs["texte"].name()
+        self.setStyleSheet(f"QComboBox {{ color: {couleur}; }}")
         for texte, style in self.textes:
             texte.setStyleSheet(f"background: transparent; color: {couleur}; {style}")
 
@@ -128,7 +130,10 @@ class Panneau(QGroupBox):
     def accueillir(self, liste: QWidget):
         """Place la liste sous le talon, sur le fond du panneau."""
 
-        liste.setStyleSheet("QAbstractItemView { background: transparent; }")
+        # Sans ce fond, la barre de défilement garderait celui de la fenêtre.
+        liste.setStyleSheet(
+            "QAbstractItemView, #qt_scrollarea_vcontainer { background: transparent; }"
+        )
         ligne = QHBoxLayout(self)
         ligne.setContentsMargins(8, self.HAUTEUR_TALON + 7, 5, 9)
         ligne.addWidget(liste)

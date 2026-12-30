@@ -27,6 +27,13 @@ from _0_Utilitaires._0_07_fonctions_voyages import (
     trier_voyages,
 )
 
+# Teintes tirées des drapeaux : leur couleur exacte (1), ou leur seule teinte (2)
+TEINTES_DRAPEAUX = {
+    "Couleurs du drapeau": 1,
+    "Couleurs du drapeau (nuances)": 2,
+}
+
+
 # 1 -- Classe de suivi de l'avancement de la publication des cartes ------------
 
 
@@ -80,10 +87,7 @@ class CreerCartes(QObject):
         )
 
         # Gestion du cas "couleur du pays"
-        self.couleur_pays = {
-            "Couleurs du drapeau": 1,
-            "Couleurs du drapeau (nuances)": 2,
-        }.get(self.parametres.get("couleur"), 0)
+        self.couleur_pays = TEINTES_DRAPEAUX.get(self.parametres.get("couleur"), 0)
 
         if self.couleur_pays:
             self.parametres["couleur"] = "Multicolore"

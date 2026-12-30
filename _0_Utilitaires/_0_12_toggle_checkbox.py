@@ -17,7 +17,7 @@ from PyQt6.QtCore import (
     QSize,
     QPointF,
 )
-from PyQt6.QtGui import QPainter, QColor, QFontMetrics
+from PyQt6.QtGui import QPainter, QColor, QFontMetrics, QPalette
 from PyQt6.QtWidgets import QCheckBox
 
 from _0_Utilitaires._0_2_fonctions_graphiques import (
@@ -274,13 +274,6 @@ class ToggleSwitch(QCheckBox):
 
             couleur = "#0C808F"
 
-        texte_temp = str(
-            renvoyer_couleur_texte(
-                style=style,
-                couleur=couleur,
-            )
-        )
-
         poignee_temp = {
             1: "#FFFFFF",
             2: transformer_couleur_texte(bg_color="#000000"),
@@ -295,7 +288,13 @@ class ToggleSwitch(QCheckBox):
 
         self._color_on = QColor(couleur)
         self._color_knob = QColor(poignee_temp)
-        self._color_text = QColor(texte_temp)
+
+        # Avec le thème des cartes, le texte s'accorde au fond de la fenêtre.
+        self._color_text = (
+            None
+            if style == 0
+            else QColor(renvoyer_couleur_texte(style=style, couleur=couleur))
+        )
 
         self.update()
 
@@ -451,7 +450,11 @@ class ToggleSwitch(QCheckBox):
 
         if has_text:
 
-            painter.setPen(self._color_text)
+            painter.setPen(
+                self.palette().color(QPalette.ColorRole.WindowText)
+                if self._color_text is None
+                else self._color_text
+            )
 
             text_rect = QRectF(
                 x,

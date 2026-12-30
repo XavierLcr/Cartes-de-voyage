@@ -9,6 +9,7 @@
 
 
 from functools import lru_cache
+from zlib import crc32
 
 from PyQt6.QtCore import QPointF, QRectF, Qt
 from PyQt6.QtGui import (
@@ -24,10 +25,13 @@ from PyQt6.QtGui import (
 
 from _0_Utilitaires._0_2_fonctions_graphiques import (
     COULEURS_CONTINENTS,
+    ENCRE,
+    contraste,
+    generer_couleur_aleatoire_hex,
     interpoler_couleurs,
     recuperer_drapeau_icon,
     renvoyer_couleur_texte,
-    renvoyer_couleur_widget,
+    texte_sur_vive,
 )
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_36_maison import silhouette_maison
 
@@ -41,6 +45,9 @@ COULEURS_INTERFACE = {
     "alerte": "#D9657F",
 }
 
+# Nombre de couleurs tirées du thème des cartes, à répartir entre les éléments
+COULEURS_THEME = 60
+
 
 # 1 -- Couleurs ----------------------------------------------------------------
 
@@ -53,49 +60,62 @@ def melanger(couleur_1, couleur_2, part: float) -> QColor:
     )
 
 
-def couleurs_onglet(style: int, teinte=None, nuances=None) -> dict:
-    """Donne les couleurs des cartes de l'onglet selon le style de l'application."""
+def couleurs_onglet(style: int, teinte=None, nuances=None, sombre=False) -> dict:
+    """
+    Donne les couleurs de l'onglet selon le style de l'application.
 
-    parametres = {"style": style, "teinte": teinte, "nuances": nuances or {}}
+    Avec le thème des cartes (style 0), les cadres gardent les couleurs de
+    l'application claire ou sombre : seuls les petits éléments prennent celles du
+    thème, par ``couleur_element``.
 
-    fond = renvoyer_couleur_widget(**parametres, clair="#FFFFFF", sombre="#1C2636")
-    texte = QColor(renvoyer_couleur_texte(style=style, couleur=fond))
-    vives = {
-        continent: QColor(
-            renvoyer_couleur_widget(
-                **parametres,
-                clair=couleur,
-                # Un peu éclaircie, pour ressortir sur le fond sombre
-                sombre=melanger(couleur, "#FFFFFF", 0.18).name(),
+    sombre : indique si l'application est sombre, sous le thème des cartes.
+    """
+
+    theme = []
+    if style == 0:
+        theme = [
+            QColor(
+                generer_couleur_aleatoire_hex(
+                    preset=nuances or {}, teintes_autorisees=teinte
+                )
             )
-        )
+            for _ in range(COULEURS_THEME)
+        ]
+        style = 2 if sombre else 1
+
+    clair = style == 1
+    fond = QColor("#FFFFFF" if clair else "#1C2636")
+    texte = QColor(renvoyer_couleur_texte(style=style, couleur=fond.name()))
+    accent = QColor(COULEURS_INTERFACE["accent"])
+    secondaire = QColor(COULEURS_INTERFACE["secondaire"])
+
+    # Un peu éclaircies, pour ressortir sur le fond sombre
+    vives = {
+        continent: melanger(couleur, "#FFFFFF", 0 if clair else 0.18)
         for continent, couleur in COULEURS_CONTINENTS.items()
-    }
-    interface = {
-        nom: QColor(
-            renvoyer_couleur_widget(**parametres, clair=couleur, sombre=couleur)
-        )
-        for nom, couleur in COULEURS_INTERFACE.items()
     }
 
     # Sur un fond sombre, les teintes douces doivent rester assez marquées.
-    clair = QColor(fond).lightnessF() > 0.5
     part_fond = 0.62 if clair else 0.45
 
     return {
-        "fond": QColor(fond),
-        "fond_doux": melanger(fond, interface["accent"], 0.11),
+        "sombre": not clair,
+        "theme": theme,
+        "fond": fond,
+        "fond_doux": melanger(fond, accent, 0.11),
         # Un peu plus foncé que les billets, pour qu'ils s'en détachent
         "panneau": melanger(
-            fond, interface["accent"] if clair else "#05080F", 0.09 if clair else 0.38
+            fond, accent if clair else "#05080F", 0.09 if clair else 0.38
         ),
         "bord": melanger(fond, texte, 0.17),
         "texte": texte,
         "texte_doux": melanger(texte, fond, 0.38),
-        **interface,
-        "accent_doux": melanger(interface["accent"], fond, part_fond),
-        "talon_bloc": melanger(fond, interface["accent"], 0.24),
-        "secondaire_doux": melanger(interface["secondaire"], fond, part_fond),
+        "accent": accent,
+        "secondaire": secondaire,
+        "alerte": QColor(COULEURS_INTERFACE["alerte"]),
+        "accent_doux": melanger(accent, fond, part_fond),
+        "talon_bloc": melanger(fond, accent, 0.24),
+        "secondaire_doux": melanger(secondaire, fond, part_fond),
         "vives": vives,
         "douces": {
             continent: melanger(couleur, fond, part_fond)
@@ -104,25 +124,38 @@ def couleurs_onglet(style: int, teinte=None, nuances=None) -> dict:
     }
 
 
+def couleur_element(couleurs: dict, clef, defaut=None) -> QColor | None:
+    """
+    Donne la couleur d'un petit élément : un voyage, un pays, un lieu...
+
+    Avec le thème des cartes, chaque élément garde celle que lui vaut sa clef.
+    Sinon, c'est la couleur par défaut.
+    """
+
+    theme = couleurs["theme"]
+    return theme[crc32(str(clef).encode()) % len(theme)] if theme else defaut
+
+
+def couleurs_pastille(couleurs: dict, clef, nom: str = "accent") -> tuple:
+    """
+    Donne les couleurs d'une petite pastille : contour, fond et texte.
+
+    nom : couleur de l'interface à utiliser sans le thème des cartes.
+    """
+
+    vive = couleur_element(couleurs, clef)
+    if vive is None:
+        fond = couleurs[f"{nom}_doux"]
+        return couleurs[nom], fond, couleur_lisible(fond)
+
+    return melanger(vive, couleurs["texte"], 0.45), vive, texte_sur_vive(vive)
+
+
 def couleur_lisible(fond: QColor) -> QColor:
     """Donne du blanc ou un bleu nuit, selon le fond."""
 
     luminosite = 0.299 * fond.redF() + 0.587 * fond.greenF() + 0.114 * fond.blueF()
     return QColor("#2C3350") if luminosite > 0.6 else QColor("#FFFFFF")
-
-
-def contraste(couleur_1: QColor, couleur_2: QColor) -> float:
-    """Mesure le contraste de deux couleurs, de 1 (identiques) à 21 (noir et blanc)."""
-
-    clartes = []
-    for couleur in (couleur_1, couleur_2):
-        r, v, b = (
-            x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4
-            for x in (couleur.redF(), couleur.greenF(), couleur.blueF())
-        )
-        clartes.append(0.2126 * r + 0.7152 * v + 0.0722 * b + 0.05)
-
-    return max(clartes) / min(clartes)
 
 
 # 2 -- Drapeaux ----------------------------------------------------------------
@@ -388,40 +421,46 @@ def contour_billet(zone: QRectF, x_talon: float, rayon=9.0, encoche=5.0):
     return billet.subtracted(trous)
 
 
-def couleurs_billet(couleurs: dict, continent: str, plein: bool) -> dict:
+def couleurs_billet(couleurs: dict, clef, continent: str, plein: bool) -> dict:
     """
     Donne les couleurs d'un billet : papier, talon, perforation, bord et textes.
 
-    plein : tout le billet prend la couleur du continent, et non son seul talon.
+    clef : identifiant qui donne sa couleur au billet, avec le thème des cartes.
+    plein : tout le billet prend sa couleur, et non son seul talon.
     """
 
-    vive = couleurs["vives"][continent]
+    vive = couleur_element(couleurs, clef, defaut=couleurs["vives"][continent])
     if not plein:
+        # Une couleur du thème trop proche du papier est renforcée pour l'encre.
+        encre = vive
+        if couleurs["theme"] and contraste(vive, couleurs["fond"]) < 2:
+            encre = melanger(vive, couleurs["texte"], 0.5)
+
         return {
             "papier": couleurs["fond"],
-            "talon": couleurs["douces"][continent],
+            "talon": vive if couleurs["theme"] else couleurs["douces"][continent],
             "perforation": melanger(vive, couleurs["fond"], 0.4),
             "bord": couleurs["bord"],
-            "bord_survol": vive,
+            "bord_survol": encre,
             "texte": couleurs["texte"],
             "texte_doux": couleurs["texte_doux"],
-            "cachet": vive,
+            "cachet": encre,
+            "jauge": vive,
+            "jauge_vide": couleurs["douces"][continent],
         }
 
-    # Du blanc tant qu'il se lit bien, sinon un bleu nuit
-    texte = QColor("#FFFFFF")
-    if contraste(texte, vive) < 3.5:
-        texte = QColor("#1B2038")
-
+    texte = texte_sur_vive(vive)
     return {
         "papier": vive,
-        "talon": melanger(vive, "#1B2038", 0.28),
+        "talon": melanger(vive, ENCRE, 0.28),
         "perforation": melanger(vive, texte, 0.55),
-        "bord": melanger(vive, "#1B2038", 0.28),
-        "bord_survol": melanger(vive, "#1B2038", 0.6),
+        "bord": melanger(vive, ENCRE, 0.28),
+        "bord_survol": melanger(vive, ENCRE, 0.6),
         "texte": texte,
         "texte_doux": melanger(texte, vive, 0.08),
         "cachet": texte,
+        "jauge": texte,
+        "jauge_vide": melanger(vive, texte, 0.3),
     }
 
 

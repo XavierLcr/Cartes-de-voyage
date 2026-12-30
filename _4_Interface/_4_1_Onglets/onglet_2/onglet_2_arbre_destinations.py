@@ -17,12 +17,12 @@ from _4_Interface._4_1_Onglets.onglet_2.onglet_2_arbre_cartes import (
     ArbreCartes,
 )
 from _4_Interface._4_1_Onglets.onglet_2.onglet_2_dessin import (
+    couleurs_billet,
     dessiner_chevron,
     dessiner_drapeau,
     ecrire,
     police,
 )
-
 
 # 1 -- Fonctions utiles --------------------------------------------------------
 
@@ -44,9 +44,7 @@ def filtrer_hierarchie(dico_plat, dico_hier):
     """
     dico_filtre = {}
     dico_plat = {
-        clef: valeur
-        for clef, valeur in (dico_plat or {}).items()
-        if valeur is not None
+        clef: valeur for clef, valeur in (dico_plat or {}).items() if valeur is not None
     }
 
     for pays, regions in (dico_hier or {}).items():
@@ -163,14 +161,21 @@ class ArbreDestinations(ArbreCartes):
         """Dessine la carte d'un pays : drapeau, nom et jauge des lieux visités."""
 
         carte = zone.adjusted(3, 2, -4, -4)
-        vive = self.couleurs["vives"][contenu["continent"]]
+
+        # Avec le thème des cartes, toute la carte prend la couleur du pays.
+        couleurs = couleurs_billet(
+            self.couleurs,
+            contenu["pays"],
+            contenu["continent"],
+            plein=bool(self.couleurs["theme"]),
+        )
 
         # -- Ombre et fond -----------------------------------------------------
         painter.setPen(Qt.PenStyle.NoPen)
         painter.setBrush(QColor(30, 35, 70, 28 if survol else 16))
         painter.drawRoundedRect(carte.translated(0, 1.5), 9, 9)
-        painter.setBrush(self.couleurs["fond"])
-        painter.setPen(QPen(vive if survol else self.couleurs["bord"], 1.0))
+        painter.setBrush(couleurs["papier"])
+        painter.setPen(QPen(couleurs["bord_survol" if survol else "bord"], 1.0))
         painter.drawRoundedRect(carte, 9, 9)
 
         # -- Drapeau -----------------------------------------------------------
@@ -197,26 +202,26 @@ class ArbreDestinations(ArbreCartes):
             ligne.adjusted(0, 0, -largeur - 8, 0),
             contenu["titre"],
             police(self.font(), 13.5, QFont.Weight.Bold),
-            self.couleurs["texte"],
+            couleurs["texte"],
         )
         ecrire(
             painter,
             ligne.adjusted(ligne.width() - largeur, 0, 0, 0),
             compte,
             petite,
-            self.couleurs["texte_doux"],
+            couleurs["texte_doux"],
         )
 
         # -- Jauge -------------------------------------------------------------
         jauge = QRectF(ligne.left(), carte.bottom() - 12, ligne.width(), 5)
         painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(self.couleurs["douces"][contenu["continent"]])
+        painter.setBrush(couleurs["jauge_vide"])
         painter.drawRoundedRect(jauge, 2.5, 2.5)
         if contenu["visites"]:
             jauge.setWidth(
                 max(5, jauge.width() * contenu["visites"] / contenu["total"])
             )
-            painter.setBrush(vive)
+            painter.setBrush(couleurs["jauge"])
             painter.drawRoundedRect(jauge, 2.5, 2.5)
 
         # -- Flèche d'ouverture ------------------------------------------------
@@ -225,5 +230,5 @@ class ArbreDestinations(ArbreCartes):
                 painter,
                 QPointF(carte.right() - 14, carte.center().y()),
                 ouvert,
-                self.couleurs["texte_doux"],
+                couleurs["texte_doux"],
             )

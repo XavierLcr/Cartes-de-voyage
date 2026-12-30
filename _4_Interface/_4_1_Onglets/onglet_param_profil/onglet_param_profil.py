@@ -306,9 +306,18 @@ class OngletParametresProfil(QWidget):
         # Bouton de suppression
         self.suppression_profil.setText(self.fonction_traduction("supprimer_profil"))
 
-    def set_style(self, theme: bool):
+    def set_style(self, theme: bool, accent=None):
+        """
+        Applique le style de l'application à l'onglet.
+
+        theme : indique si l'application est sombre.
+        accent : couleur du sélecteur, avec le thème des cartes.
+        """
+
         self.suppression_profil.setStyleSheet(style_bouton_de_suppression(sombre=theme))
-        self.type_animation.set_style(style="clair" if not theme else "sombre")
+        self.type_animation.set_style(
+            style="clair" if not theme else "sombre", accent=accent
+        )
 
     def get_dossier(self):
         return self.dossier_stockage

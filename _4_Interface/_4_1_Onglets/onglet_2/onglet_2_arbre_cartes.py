@@ -22,10 +22,12 @@ from _0_Utilitaires._0_07_fonctions_voyages import table_pays_visites
 from _4_Interface._4_1_Onglets.onglet_2.onglet_2_dessin import (
     CONTINENT_INCONNU,
     charger_drapeau,
+    couleur_element,
     couleurs_onglet,
     dessiner_compagnons,
     dessiner_drapeau,
     ecrire,
+    melanger,
     police,
 )
 
@@ -197,7 +199,12 @@ class ArbreCartes(QTreeWidget):
                 ligne.setData(
                     0,
                     ROLE_CONTENU,
-                    detail | {"premier": i == 0, "dernier": i == len(details) - 1},
+                    detail
+                    | {
+                        "carte": identifiant,
+                        "premier": i == 0,
+                        "dernier": i == len(details) - 1,
+                    },
                 )
 
             items.append(item)
@@ -257,7 +264,16 @@ class ArbreCartes(QTreeWidget):
         else:
             fond.addRect(volet)
         painter.setClipRect(zone)
-        painter.fillPath(fond, self.couleurs["fond_doux"])
+        # Avec le thème des cartes, le volet rappelle la couleur de sa carte.
+        teinte = couleur_element(self.couleurs, detail["carte"])
+        painter.fillPath(
+            fond,
+            (
+                self.couleurs["fond_doux"]
+                if teinte is None
+                else melanger(self.couleurs["fond"], teinte, 0.2)
+            ),
+        )
 
         if not detail["premier"]:
             painter.setPen(QPen(self.couleurs["bord"], 0.8, Qt.PenStyle.DotLine))

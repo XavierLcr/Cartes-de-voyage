@@ -27,6 +27,7 @@ from _0_Utilitaires._0_1_fonctions_utiles_gen import (
     voyages_vers_destinations,
     obtenir_clef_par_valeur,
 )
+from _0_Utilitaires._0_2_fonctions_graphiques import renvoyer_couleur_widget
 from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import creer_icone
 from _0_Utilitaires._0_07_fonctions_voyages import destinations_vers_voyages
 from _0_Utilitaires._0_19_lieux_de_vie import (
@@ -480,12 +481,18 @@ class MesVoyagesApplication(QWidget):
 
         # Onglet 1
         self.onglet_parametres.set_style(
-            style=style_temp, teintes=teinte_temp, preset=theme_temp
+            style=style_temp,
+            teintes=teinte_temp,
+            preset=theme_temp,
+            sombre=not self.theme_application,
         )
 
         # Onglet 2
         self.onglet_selection_destinations.set_style(
-            style=style_temp, teinte=teinte_temp, nuances=theme_temp
+            style=style_temp,
+            teinte=teinte_temp,
+            nuances=theme_temp,
+            sombre=not self.theme_application,
         )
 
         # Onglet de statistiques
@@ -494,7 +501,16 @@ class MesVoyagesApplication(QWidget):
         )
 
         # Onglet des paramètres de profil
-        self.onglet_param_profil.set_style(theme=not self.theme_application)
+        self.onglet_param_profil.set_style(
+            theme=not self.theme_application,
+            accent=renvoyer_couleur_widget(
+                style=style_temp,
+                teinte=teinte_temp,
+                nuances=theme_temp,
+                clair=None,
+                sombre=None,
+            ),
+        )
 
         # Onglet informationnel
         self.onglet_description_application.set_style(
@@ -631,6 +647,9 @@ class MesVoyagesApplication(QWidget):
         self.onglet_description_application.set_statistiques_disponibles(bool_temp)
 
         self.onglet_statistiques.set_dicts_granu(dict_nv=copy.deepcopy(dictionnaire))
+        self.onglet_parametres.set_pays_visites(
+            sorted({pays for granu in dict_temp.values() for pays in granu or {}})
+        )
 
     def publier_cartes(self):
 

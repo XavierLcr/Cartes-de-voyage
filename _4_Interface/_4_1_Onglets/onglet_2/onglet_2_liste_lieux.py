@@ -19,9 +19,10 @@ from PyQt6.QtWidgets import (
     QStyledItemDelegate,
 )
 
+from _0_Utilitaires._0_2_fonctions_graphiques import contraste
 from _4_Interface._4_1_Onglets.onglet_2.onglet_2_dessin import (
-    contraste,
     couleur_lisible,
+    couleurs_pastille,
     dessiner_coche,
     dessiner_croix,
     dessiner_drapeau,
@@ -123,7 +124,7 @@ class ListeDessinee(QListWidget):
     def sur_fenetre(self, couleur: QColor) -> QColor:
         """Garde une couleur si elle se lit sur le fond de la fenêtre.
 
-        Les couleurs aléatoires d'un thème peuvent se confondre avec ce fond.
+        Avec le thème des cartes, ce fond est tiré au hasard et peut s'en rapprocher.
         """
 
         palette = self.window().palette()
@@ -141,7 +142,7 @@ class ListeDessinee(QListWidget):
             else Qt.ItemFlag.NoItemFlags
         )
         item.setData(ROLE_LIEU, lieu)
-        item.setData(ROLE_CONTENU, contenu)
+        item.setData(ROLE_CONTENU, contenu | {"lieu": lieu})
         item.setData(Qt.ItemDataRole.AccessibleTextRole, contenu["texte"])
         self.addItem(item)
 
@@ -171,13 +172,14 @@ class ListeLieux(ListeDessinee):
 
     # 2.1 -- Remplissage -------------------------------------------------------
 
-    def ajouter_bandeau(self, texte: str, drapeau=None):
+    def ajouter_bandeau(self, texte: str, pays: str | None = None, drapeau=None):
         """Ajoute un grand titre : un pays, ou les autres pays (sans drapeau)."""
 
         return self.ajouter(
             {
                 "type": "bandeau",
                 "texte": texte,
+                "pays": pays,
                 "drapeau": drapeau,
                 "premier": self.count() == 0,
             }
@@ -261,13 +263,14 @@ class ListeLieux(ListeDessinee):
 
         bandeau = zone.adjusted(2, 4 if contenu["premier"] else 14, -2, -4)
         ailleurs = contenu["drapeau"] is None
-        fond = self.couleurs["secondaire_doux" if ailleurs else "accent_doux"]
+        _, fond, texte = couleurs_pastille(
+            self.couleurs, contenu["pays"], "secondaire" if ailleurs else "accent"
+        )
 
         painter.setPen(Qt.PenStyle.NoPen)
         painter.setBrush(fond)
         painter.drawRoundedRect(bandeau, 8, 8)
 
-        texte = couleur_lisible(fond)
         icone = QRectF(bandeau.left() + 8, bandeau.center().y() - 8, 24, 16)
         if ailleurs:
             dessiner_globe(painter, icone.center(), 7.5, texte)
@@ -307,14 +310,14 @@ class ListeLieux(ListeDessinee):
         """Pastille d'un lieu : colorée et cochée s'il est choisi."""
 
         pastille = zone.adjusted(3, 2.5, -3, -2.5)
-        accent = self.couleurs["accent"]
+        accent, fond, couleur_coche = couleurs_pastille(self.couleurs, contenu["lieu"])
 
         # -- Fond --------------------------------------------------------------
         painter.setPen(
             QPen(accent if survol or coche or actif else self.couleurs["bord"], 1)
         )
         painter.setBrush(
-            self.couleurs["accent_doux"]
+            fond
             if coche
             else self.couleurs["fond_doux"] if survol else self.couleurs["fond"]
         )
@@ -322,18 +325,23 @@ class ListeLieux(ListeDessinee):
 
         # -- Case --------------------------------------------------------------
         case = QRectF(pastille.left() + 7, pastille.center().y() - 7, 14, 14)
-        painter.setPen(QPen(accent if coche else self.couleurs["texte_doux"], 1.2))
+        painter.setPen(
+            QPen(
+                (
+                    accent
+                    if coche or self.couleurs["theme"]
+                    else self.couleurs["texte_doux"]
+                ),
+                1.2,
+            )
+        )
         painter.setBrush(accent if coche else Qt.GlobalColor.transparent)
         painter.drawRoundedRect(case, 4, 4)
         if coche:
             dessiner_coche(painter, case, couleur_lisible(accent))
 
         # -- Texte -------------------------------------------------------------
-        couleur = (
-            couleur_lisible(self.couleurs["accent_doux"])
-            if coche
-            else self.couleurs["texte"]
-        )
+        couleur = couleur_coche if coche else self.couleurs["texte"]
         texte = pastille.adjusted(28, 0, -7, 0)
         fonte = police(
             self.font(), 12.5, QFont.Weight.DemiBold if coche else QFont.Weight.Medium
@@ -430,14 +438,9 @@ class EtiquettesLieux(ListeDessinee):
         """Dessine une étiquette : drapeau, nom du lieu et croix."""
 
         etiquette = zone.adjusted(2, 3, -4, -3)
-        fond = self.couleurs["accent_doux"]
-        texte = couleur_lisible(fond)
+        contour, fond, texte = couleurs_pastille(self.couleurs, contenu["lieu"])
 
-        painter.setPen(
-            QPen(self.couleurs["accent"], 1)
-            if survol or actif
-            else QPen(Qt.PenStyle.NoPen)
-        )
+        painter.setPen(QPen(contour, 1) if survol or actif else QPen(Qt.PenStyle.NoPen))
         painter.setBrush(fond)
         painter.drawRoundedRect(
             etiquette, etiquette.height() / 2, etiquette.height() / 2
@@ -459,7 +462,8 @@ class EtiquettesLieux(ListeDessinee):
             painter,
             QPointF(etiquette.right() - 13, etiquette.center().y()),
             7,
-            self.couleurs["alerte"] if survol else texte,
+            # Sur une couleur du thème, la croix pourrait disparaître au survol.
+            self.couleurs["alerte"] if survol and not self.couleurs["theme"] else texte,
         )
 
     def paintEvent(self, event):

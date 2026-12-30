@@ -8,7 +8,7 @@
 # 0 -- Initialisation ----------------------------------------------------------
 
 
-import os, multiprocessing
+import os, multiprocessing, random
 from functools import partial
 from queue import Empty
 
@@ -29,6 +29,7 @@ from PyQt6.QtWidgets import (
 from _0_Utilitaires._0_1_fonctions_utiles_gen import (
     obtenir_clef_par_valeur,
 )
+from _0_Utilitaires._0_2_fonctions_graphiques import renvoyer_couleur_widget
 from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import (
     reset_combo,
     creer_QLabel_centre,
@@ -43,6 +44,7 @@ from _0_Utilitaires._0_16_selecteur_valeurs import SelecteurValeurs
 from _0_Utilitaires._0_17_compte_email import lire_compte_email
 from _0_Utilitaires._0_18_liste_deroulante import ListeDeroulante
 from _4_Interface._4_1_Onglets.onglet_1.onglet_1_04_publication_cartes import (
+    TEINTES_DRAPEAUX,
     CreerCartes,
     executer_creation_cartes,
 )
@@ -59,6 +61,14 @@ from _4_Interface._4_1_Onglets.onglet_1.onglet_1_09_compte_email import (
 from _4_Interface._4_1_Onglets.onglet_1.onglet_1_07_progression_locale import (
     ProgressionCreationLocale,
 )
+from _4_Interface._4_1_Onglets.onglet_1.onglet_1_10_nuancier import (
+    DRAPEAUX_MAX,
+    PAYS_EXEMPLE,
+    Nuancier,
+    couleurs_des_drapeaux,
+    couleurs_des_teintes,
+)
+from _4_Interface._4_1_Onglets.onglet_2.onglet_2_dessin import charger_drapeau
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_30_stylo import (
     _dessiner_icone_stylo_plume,
 )
@@ -177,41 +187,19 @@ class OngletParametres(QWidget):
         self.carte_monde = QCheckBox()
         self.carte_pays = QCheckBox()
         self.cartes_pays_detail = ListeDeroulante()
+
+        # Plus petite que les autres listes, dont elle garde les couleurs
         self.cartes_pays_detail.setStyleSheet("""
         QComboBox {
-            background-color: #F1F2F5;
-            color: #555B66;
-            border: 1px solid #E1E3E8;
             border-radius: 6px;
             padding: 3px 8px;
             min-height: 20px;
             font-size: 11px;
         }
 
-        QComboBox:hover {
-            background-color: #E9EBF0;
-            border: 1px solid #D2D6DF;
-        }
-
-        QComboBox:disabled {
-            background-color: #F5F5F6;
-            color: #B5B8C0;
-            border-color: #EBEBED;
-        }
-
         QComboBox::drop-down {
             border: none;
             width: 20px;
-        }
-
-        QComboBox QAbstractItemView {
-            background-color: #FFFFFF;
-            color: #555B66;
-            border: 1px solid #E1E3E8;
-            selection-background-color: #E8EAF0;
-            selection-color: #333844;
-            outline: none;
-            padding: 3px;
         }
         """)
 
@@ -270,6 +258,9 @@ class OngletParametres(QWidget):
         self.groupe_couleurs = QGroupBox()
         layout_theme_couleurs = QVBoxLayout(self.groupe_couleurs)
 
+        # La marge du bas laisse sa place au nuancier.
+        layout_theme_couleurs.setContentsMargins(9, 9, 9, 0)
+
         # Choix du thème
         self.theme_label = QLabel()
         self.theme_combo = ListeDeroulante()
@@ -277,6 +268,11 @@ class OngletParametres(QWidget):
         # Choix des couleurs
         self.color_label = QLabel()
         self.color_combo = ListeDeroulante()
+
+        # Exemples des couleurs obtenues avec ce thème et ces teintes
+        self.nuancier = Nuancier()
+        self.contenu_nuancier = None
+        self.pays_visites = []
 
         # Choix de la couleur de fond
         self.couleur_fond_label = QLabel()
@@ -288,14 +284,24 @@ class OngletParametres(QWidget):
             self.theme_label, 0, 0, alignment=Qt.AlignmentFlag.AlignLeft
         )
         layout_theme_teintes.addWidget(self.theme_combo, 0, 1)
+
+        # Le texte reste à la hauteur de la liste, au-dessus du nuancier.
+        layout_label_teintes = QVBoxLayout()
+        layout_label_teintes.setSpacing(0)
+        layout_label_teintes.addWidget(self.color_label)
+        layout_label_teintes.addSpacing(self.nuancier.height() + 2)
+        layout_theme_teintes.addLayout(layout_label_teintes, 1, 0)
+
+        layout_teintes = QVBoxLayout()
+        layout_teintes.setSpacing(2)
+        layout_teintes.addWidget(self.color_combo)
+        layout_teintes.addWidget(self.nuancier)
+        layout_theme_teintes.addLayout(layout_teintes, 1, 1)
+
         layout_theme_teintes.addWidget(
-            self.color_label, 1, 0, alignment=Qt.AlignmentFlag.AlignLeft
+            self.couleur_fond_label, 2, 0, alignment=Qt.AlignmentFlag.AlignLeft
         )
-        layout_theme_teintes.addWidget(self.color_combo, 1, 1)
-        layout_theme_teintes.addWidget(
-            self.couleur_fond_label, 3, 0, alignment=Qt.AlignmentFlag.AlignLeft
-        )
-        layout_theme_teintes.addWidget(self.combo_couleur_fond, 3, 1)
+        layout_theme_teintes.addWidget(self.combo_couleur_fond, 2, 1)
 
         # Répartition des colonnes
         layout_theme_teintes.setColumnStretch(0, 1)
@@ -550,7 +556,63 @@ class OngletParametres(QWidget):
 
         self.restaurer_listes(**choix)
 
-    def set_style(self, style, preset, teintes):
+    def set_pays_visites(self, pays: list):
+        """Actualise les pays dont les drapeaux peuvent colorer les cartes."""
+
+        self.pays_visites = pays
+        self.maj_nuancier()
+
+    def maj_nuancier(self):
+        """Montre des couleurs du thème et des teintes choisis.
+
+        Les couleurs ne sont tirées à nouveau que si l'un de ces choix a changé.
+        """
+
+        trads = self.constantes.parametres_traduits
+        teinte, theme = (
+            obtenir_clef_par_valeur(
+                dictionnaire=trads.get(clef, {}).get(self.langue, {}),
+                valeur=liste.currentText(),
+            )
+            for clef, liste in (
+                ("teintes_couleurs", self.color_combo),
+                ("themes_cartes", self.theme_combo),
+            )
+        )
+        teintes = self.constantes.liste_couleurs.get(teinte)
+        nuances = self.constantes.liste_ambiances.get(theme) or {}
+        drapeaux = TEINTES_DRAPEAUX.get(teinte)
+
+        contenu = (teinte, theme, self.pays_visites if drapeaux else None)
+        if contenu == self.contenu_nuancier:
+            return
+        self.contenu_nuancier = contenu
+
+        nombre = Nuancier.NOMBRE
+        if teintes:
+            couleurs = couleurs_des_teintes(teintes, nuances, nombre)
+        elif drapeaux:
+            pays = self.pays_visites or PAYS_EXEMPLE
+            couleurs = couleurs_des_drapeaux(
+                drapeaux=[
+                    charger_drapeau(self.constantes.direction_donnees_drapeaux, x)
+                    for x in random.sample(pays, min(DRAPEAUX_MAX, len(pays)))
+                ],
+                nuances=nuances if drapeaux == 2 else None,
+                nombre=nombre,
+            )
+        else:
+            couleurs = []
+
+        self.nuancier.afficher(couleurs)
+
+    def set_style(self, style, preset, teintes, sombre=False):
+        """
+        Applique le style de l'application à l'onglet.
+
+        sombre : indique si l'application est sombre, sous le thème des cartes.
+        """
+
         self.style = style
         # Bouton de style
         self.utiliser_theme.set_style(style=style, preset=preset, teintes=teintes)
@@ -562,8 +624,16 @@ class OngletParametres(QWidget):
         )
 
         # Granularité
-        self.granularite_visite.set_style(style="clair" if style == 1 else "sombre")
-        self.granularite_fond.set_style(style="clair" if style == 1 else "sombre")
+        for selecteur in (self.granularite_visite, self.granularite_fond):
+            selecteur.set_style(
+                style="sombre" if sombre else "clair",
+                accent=renvoyer_couleur_widget(
+                    style=style, teinte=teintes, nuances=preset, clair=None, sombre=None
+                ),
+            )
+
+        # Exemples de couleurs
+        self.maj_nuancier()
 
     # 3 -- Progression de la création --------------------------------------------
 

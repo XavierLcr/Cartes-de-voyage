@@ -35,6 +35,12 @@ from PyQt6.QtWidgets import (
     QSizePolicy,
 )
 
+from _0_Utilitaires._0_2_fonctions_graphiques import (
+    ENCRE,
+    interpoler_couleurs,
+    texte_sur_vive,
+)
+
 # 1 -- Sélecteur de valeurs ----------------------------------------------------
 
 
@@ -112,6 +118,7 @@ class SelecteurValeurs(QWidget):
         self.index = None
         self.layout_horizontal = layout_horizontal
         self.style_actuel = None
+        self.palette_actuelle = {}
 
         self.index_survole = -1
         self.indices_desactives = set()
@@ -179,8 +186,12 @@ class SelecteurValeurs(QWidget):
 
     # 1.2 -- Gestion des styles ------------------------------------------------
 
-    def set_style(self, style="clair"):
-        """Applique un style graphique connu et demande un nouveau dessin."""
+    def set_style(self, style="clair", accent=None):
+        """
+        Applique un style graphique connu et demande un nouveau dessin.
+
+        accent : couleur de la valeur choisie, à la place de celle du style.
+        """
 
         if style not in self.STYLES:
 
@@ -190,8 +201,32 @@ class SelecteurValeurs(QWidget):
             )
 
         self.style_actuel = style
+        self.palette_actuelle = dict(self.STYLES[style])
+
+        if accent is not None:
+
+            self.palette_actuelle |= self._colorer_selection(accent)
 
         self.update()
+
+    @staticmethod
+    def _colorer_selection(accent):
+        """Décline une couleur pour la valeur choisie, son relief et son texte."""
+
+        accent = QColor(accent)
+
+        return {
+            nom: interpoler_couleurs(
+                [accent, melange], poids=[1 - part, part], espace="rvb"
+            )
+            for nom, melange, part in (
+                ("selection_haut", "#FFFFFF", 0.14),
+                ("selection_bas", accent, 0),
+                ("bordure_selection", ENCRE, 0.25),
+                # Plus discret que sur le violet, pour ne pas voiler le texte
+                ("reflet", "#FFFFFF", 0.35),
+            )
+        } | {"texte_selection": texte_sur_vive(accent)}
 
     # 1.3 -- Géométrie ---------------------------------------------------------
 
@@ -330,7 +365,7 @@ class SelecteurValeurs(QWidget):
 
     def _dessiner_fond(self, peintre):
 
-        c = self.STYLES[self.style_actuel]
+        c = self.palette_actuelle
 
         zone = self._obtenir_zone()
 
@@ -356,7 +391,7 @@ class SelecteurValeurs(QWidget):
         if self.index is None or not self.valeurs:
             return
 
-        c = self.STYLES[self.style_actuel]
+        c = self.palette_actuelle
 
         rectangle = self._obtenir_rectangle_selection()
 
@@ -466,7 +501,7 @@ class SelecteurValeurs(QWidget):
     def _dessiner_cadenas(self, peintre, rectangle):
         """Dessine un petit cadenas à droite de la valeur verrouillée."""
 
-        couleur = QColor(self.STYLES[self.style_actuel]["verrou_texte_selection"])
+        couleur = QColor(self.palette_actuelle["verrou_texte_selection"])
         x, y = rectangle.right() - 15, rectangle.center().y()
 
         # Anse
@@ -486,7 +521,7 @@ class SelecteurValeurs(QWidget):
         if not self.valeurs:
             return
 
-        c = self.STYLES[self.style_actuel]
+        c = self.palette_actuelle
 
         font = QFont(self.font())
         font.setPointSizeF(10)
@@ -569,7 +604,7 @@ class SelecteurValeurs(QWidget):
         if self.index_survole in self.indices_desactives:
             return
 
-        c = self.STYLES[self.style_actuel]
+        c = self.palette_actuelle
 
         rectangle = self._obtenir_rectangle_segment(self.index_survole)
 

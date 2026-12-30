@@ -41,6 +41,7 @@ from _4_Interface._4_1_Onglets.onglet_2.onglet_2_bloc import Bloc
 from _4_Interface._4_1_Onglets.onglet_2.onglet_2_compagnons_voyage import SaisieTags
 from _4_Interface._4_1_Onglets.onglet_2.onglet_2_dessin import (
     charger_drapeau,
+    couleur_element,
     dessiner_compagnons,
     dessiner_drapeau,
     dessiner_epingle,
@@ -126,7 +127,6 @@ class CreerVoyage(QDialog):
         recherche: RechercheLieux,
         couleurs: dict,
         parent=None,
-        style: int = 1,
         longueur: int = 10,
         langue: str = "français",
     ):
@@ -164,10 +164,7 @@ class CreerVoyage(QDialog):
         }
 
         # Voyage ou lieu de vie
-        style_selecteurs = "clair" if style == 1 else "sombre"
-        self.choix_type = SelecteurValeurs(
-            valeurs=["Voyage", "Lieu de vie"], style=style_selecteurs
-        )
+        self.choix_type = SelecteurValeurs(valeurs=["Voyage", "Lieu de vie"])
         self.choix_type.definir_valeur(index=int(est_lieu_de_vie(self.visite_temp)))
         self.choix_type.valeur_changee.connect(self.montrer_type)
 
@@ -190,7 +187,7 @@ class CreerVoyage(QDialog):
 
         # Utilisation des dates : aucune, début et fin, ou début seulement
         self.choix_dates = SelecteurValeurs(
-            valeurs=["Sans date", "Période", "En cours"], style=style_selecteurs
+            valeurs=["Sans date", "Période", "En cours"]
         )
         if self.visite_temp.get("date_debut"):
             self.choix_dates.definir_valeur(
@@ -267,12 +264,20 @@ class CreerVoyage(QDialog):
         self.liste_des_pays.currentIndexChanged.connect(self.maj_liste_reg_dep_pays)
 
         # Sélection de la granularité
-        self.liste_niveaux = SelecteurValeurs(
-            valeurs=["Régions", "Départements"],
-            style="clair" if style == 1 else "sombre",
-        )
+        self.liste_niveaux = SelecteurValeurs(valeurs=["Régions", "Départements"])
         self.liste_niveaux.setMinimumWidth(210)  # place du cadenas
         self.liste_niveaux.valeur_changee.connect(self.maj_liste_reg_dep_pays)
+
+        # Couleurs des sélecteurs
+        for nom, selecteur in (
+            ("type", self.choix_type),
+            ("dates", self.choix_dates),
+            ("niveaux", self.liste_niveaux),
+        ):
+            selecteur.set_style(
+                style="sombre" if couleurs["sombre"] else "clair",
+                accent=couleur_element(couleurs, nom),
+            )
 
         # Filtre textuel, appliqué une fois la saisie en pause
         self.attente_recherche = QTimer(self)
@@ -325,7 +330,7 @@ class CreerVoyage(QDialog):
         self.bouton_supprimer.setDefault(False)
         self.bouton_supprimer.clicked.connect(self.supprimer_voyage)
         self.bouton_supprimer.setStyleSheet(
-            style_bouton_de_suppression(sombre=style > 1)
+            style_bouton_de_suppression(sombre=couleurs["sombre"])
         )
         self.bouton_supprimer.setFixedHeight(36)
         if clef is None:
@@ -523,7 +528,7 @@ class CreerVoyage(QDialog):
         # Le bandeau distingue ce pays des autres pendant une recherche.
         if bandeau and data:
             self.liste_endroits.ajouter_bandeau(
-                self.nom_pays(pays), drapeau=self.drapeau(pays)
+                self.nom_pays(pays), pays=pays, drapeau=self.drapeau(pays)
             )
 
         clef = "granu_2" if departements else "granu_1"

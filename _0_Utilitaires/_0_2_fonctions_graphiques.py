@@ -22,6 +22,9 @@ COULEURS_CONTINENTS = {
     "Antarctica": "#6E8299",
 }
 
+# Encre des textes et des contours posés sur une couleur vive
+ENCRE = "#1B2038"
+
 
 # 1 -- Générer une couleur aléatoire selon des contraintes HSV -----------------
 
@@ -452,3 +455,27 @@ def dessiner_image_mobile(
     else:
         painter.drawPixmap(origine, image)
     painter.restore()
+
+
+# 9 -- Contraste et lisibilité -------------------------------------------------
+
+
+def contraste(couleur_1: QColor, couleur_2: QColor) -> float:
+    """Mesure le contraste de deux couleurs, de 1 (identiques) à 21 (noir et blanc)."""
+
+    clartes = []
+    for couleur in (couleur_1, couleur_2):
+        r, v, b = (
+            x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4
+            for x in (couleur.redF(), couleur.greenF(), couleur.blueF())
+        )
+        clartes.append(0.2126 * r + 0.7152 * v + 0.0722 * b + 0.05)
+
+    return max(clartes) / min(clartes)
+
+
+def texte_sur_vive(couleur: QColor) -> QColor:
+    """Donne du blanc tant qu'il se lit bien sur la couleur, sinon l'encre."""
+
+    blanc = QColor("#FFFFFF")
+    return blanc if contraste(blanc, couleur) >= 3.5 else QColor(ENCRE)

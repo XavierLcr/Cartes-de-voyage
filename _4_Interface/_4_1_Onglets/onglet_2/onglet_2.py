@@ -99,7 +99,6 @@ class OngletSelectionnerDestinations(QWidget):
         self.dossier_stockage = None
         self.langue = "français"
         self.nom_individu = ""
-        self.style = 1
         self.couleurs = couleurs_onglet(style=1)
         self.longueur = longueur
 
@@ -431,11 +430,16 @@ class OngletSelectionnerDestinations(QWidget):
         self.arbre_destinations.set_langue(self.langue)
         self.afficher_voyages()
 
-    def set_style(self, style, teinte, nuances):
-        """Applique le style graphique aux arbres et à leur cadre."""
+    def set_style(self, style, teinte, nuances, sombre=False):
+        """
+        Applique le style graphique aux arbres et à leur cadre.
 
-        self.style = style
-        self.couleurs = couleurs_onglet(style=style, teinte=teinte, nuances=nuances)
+        sombre : indique si l'application est sombre, sous le thème des cartes.
+        """
+
+        self.couleurs = couleurs_onglet(
+            style=style, teinte=teinte, nuances=nuances, sombre=sombre
+        )
 
         for element in self.elements_colores:
             element.set_couleurs(self.couleurs)
@@ -469,7 +473,6 @@ class OngletSelectionnerDestinations(QWidget):
             parent=self,
             longueur=self.longueur,
             langue=self.langue,
-            style=self.style,
         )
 
         if objet.exec() == QDialog.DialogCode.Accepted:

@@ -11,6 +11,7 @@
 from PyQt6.QtGui import QColor
 
 from _0_Utilitaires._0_2_fonctions_graphiques import (
+    contraste,
     renvoyer_couleur_widget,
     renvoyer_couleur_texte,
 )
@@ -23,13 +24,18 @@ _ARGUMENT_OMIS = object()
 
 
 def renvoyer_couleur_widget_differente(
-    style, teinte, nuances, clair, sombre, reference, essais=20
+    style, teinte, nuances, clair, sombre, reference, essais=20, contraste_min=1.0
 ):
     """Choisit une couleur différente d'une ou plusieurs couleurs de référence.
 
-    Effectue jusqu'à ``essais`` tirages. Si tous les résultats sont dans la
-    référence, le dernier est renvoyé pour conserver un résultat valide.
+    Effectue jusqu'à ``essais`` tirages. Si aucun résultat ne se distingue assez
+    des références, le meilleur est renvoyé.
+
+    contraste_min : contraste à atteindre avec chaque référence, de 1 à 21.
     """
+
+    references = [reference] if isinstance(reference, str) else reference
+    meilleure, meilleur_ecart = None, 0
 
     parametres_couleur = {
         "style": style,
@@ -43,11 +49,14 @@ def renvoyer_couleur_widget_differente(
             clair=clair,
             sombre=sombre,
         )
-        if resultat not in reference:
+        ecart = min(contraste(QColor(resultat), QColor(x)) for x in references)
+        if ecart > meilleur_ecart:
+            meilleure, meilleur_ecart = resultat, ecart
+        if resultat not in references and ecart >= contraste_min:
             break
 
     # Renvoi
-    return resultat
+    return meilleure
 
 
 # 2 -- Fonction de création du style complet de l'application ------------------
@@ -139,14 +148,6 @@ def style_dynamique_application(
         f"{couleur_push_texte_desactive.blue()}, "
         f"127)"
     )
-    # Boites
-    couleur_box = renvoyer_couleur_widget(
-        **parametres_couleur, clair="#EDF5F3", sombre="#1696A9"
-    )
-    couleur_box_texte = renvoyer_couleur_texte(
-        style=style,
-        couleur=couleur_box,
-    )
 
     # Lignes
     couleur_line = renvoyer_couleur_widget(
@@ -174,6 +175,7 @@ def style_dynamique_application(
         sombre="#1FA4B6",
         reference=couleur_slider,
         essais=limite_essais,
+        contraste_min=1.5,
     )
     couleur_slider_rempli = renvoyer_couleur_widget(
         **parametres_couleur, clair="#31ABD8", sombre="#26C6DA"
@@ -189,7 +191,7 @@ def style_dynamique_application(
     onglet_actuel = renvoyer_couleur_widget(
         **parametres_couleur, clair="#C2D4E8", sombre="#1C7A94"
     )
-    onglet_actuel_texte = couleur_line_texte = renvoyer_couleur_texte(
+    onglet_actuel_texte = renvoyer_couleur_texte(
         style=style,
         couleur=onglet_actuel,
     )
@@ -198,7 +200,7 @@ def style_dynamique_application(
     onglet_fond = renvoyer_couleur_widget(
         **parametres_couleur, clair="#E8EAF1", sombre="#1A1F2B"
     )
-    onglet_texte = couleur_line_texte = renvoyer_couleur_texte(
+    onglet_texte = renvoyer_couleur_texte(
         style=style,
         couleur=onglet_fond,
     )
@@ -217,6 +219,7 @@ def style_dynamique_application(
         sombre="#2C5A6C",
         reference=couleur_widget,
         essais=limite_essais,
+        contraste_min=1.6,
     )
     couleur_checkbox_cochee_fond = renvoyer_couleur_widget_differente(
         **parametres_couleur,
@@ -224,6 +227,7 @@ def style_dynamique_application(
         sombre="#26C6DA",
         reference=[couleur_widget, couleur_checkbox_bord],
         essais=limite_essais,
+        contraste_min=1.25,
     )
 
     # Scroll area
@@ -402,7 +406,7 @@ def style_dynamique_application(
 
             QComboBox {{
                 background-color: rgba(180, 200, 220, 35);
-                color: {couleur_box_texte};
+                color: {couleur_widget_texte};
                 border: 1px solid rgba(150, 175, 195, 55);
                 border-radius: 9px;
 

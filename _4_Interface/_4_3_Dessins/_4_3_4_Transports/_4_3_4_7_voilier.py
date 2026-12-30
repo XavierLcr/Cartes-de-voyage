@@ -21,6 +21,7 @@ from PyQt6.QtGui import (
     QLinearGradient,
     QPainter,
     QPainterPath,
+    QPolygonF,
 )
 
 from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import (
@@ -227,14 +228,8 @@ def _dessiner_barreur(painter: QPainter, phase: float, eclairer: Callable) -> No
     painter.restore()
 
 
-def _dessiner_coque(
-    painter: QPainter,
-    nom: str,
-    eclairer: Callable,
-    eclairer_toile: Callable,
-    nuit: float,
-) -> None:
-    """Dessine la cabine puis la coque, avec le nom du bateau."""
+def _dessiner_coque(painter: QPainter, eclairer: Callable, nuit: float) -> None:
+    """Dessine la cabine puis la coque, ornée d'un filet et d'une étoile."""
 
     # Cabine en bois, derrière le plat-bord
     painter.setPen(crayon(eclairer("#5E3820"), 0.006))
@@ -271,6 +266,16 @@ def _dessiner_coque(
     painter.fillRect(QRectF(-0.6, -0.022, 1.2, 0.06), eclairer("#C8452F"))
     painter.setPen(crayon(eclairer("#FFFFFF"), 0.007))
     painter.drawLine(QPointF(-0.6, -0.024), QPointF(0.6, -0.024))
+
+    # Virures du bordé, puis filet clair qui suit la tonture
+    tonture = QPainterPath(QPointF(-0.520, -0.128))
+    tonture.cubicTo(-0.25, -0.080, 0.12, -0.078, 0.420, -0.150)
+    painter.setBrush(Qt.BrushStyle.NoBrush)
+    painter.setPen(crayon(translucide(eclairer("#0F2440"), 120), 0.004))
+    for dy in (0.026, 0.044):
+        painter.drawPath(tonture.translated(0, dy))
+    painter.setPen(crayon(eclairer("#F3E3B8"), 0.010))
+    painter.drawPath(tonture)
     painter.restore()
 
     # Plat-bord en bois verni
@@ -282,12 +287,19 @@ def _dessiner_coque(
     painter.setPen(crayon(eclairer("#D19A66"), 0.008))
     painter.drawPath(lisse.translated(0, -0.004))
 
-    ecrire_dans(
-        painter,
-        QRectF(-0.420, -0.104, 0.710, 0.070),
-        nom,
-        eclairer_toile("#FFFFFF"),
-        graisse=QFont.Weight.DemiBold,
+    # Étoile dorée à l'étrave
+    painter.setPen(Qt.PenStyle.NoPen)
+    painter.setBrush(eclairer("#F2C75C"))
+    painter.drawPolygon(
+        QPolygonF(
+            [
+                QPointF(
+                    0.292 + rayon * math.cos(math.tau * i / 10 - math.pi / 2),
+                    -0.078 + rayon * math.sin(math.tau * i / 10 - math.pi / 2),
+                )
+                for i, rayon in enumerate((0.026, 0.011) * 5)
+            ]
+        )
     )
 
 
@@ -299,7 +311,6 @@ def _dessiner_voilier(
     flottaison: QPointF,
     taille: float,
     nombre: str = "",
-    nom: str = "",
     phase: float = 0.0,
     roulis: float = 0.0,
     nuit: float = 0.0,
@@ -311,7 +322,7 @@ def _dessiner_voilier(
 
     flottaison : milieu de la coque, au ras de l'eau.
     taille : longueur du voilier, beaupré compris.
-    nombre, nom : textes de la grand-voile et de la coque.
+    nombre : texte de la grand-voile.
     phase : temps qui fait vivre les voiles et la flamme.
     roulis : inclinaison, en degrés.
     nuit : part de la nuit (0-1), qui allume les hublots.
@@ -324,5 +335,5 @@ def _dessiner_voilier(
     _dessiner_voiles(painter, nombre, phase, eclairer_toile, QColor("#1F3F66"))
     _dessiner_mature(painter, phase, eclairer)
     _dessiner_barreur(painter, phase, eclairer)
-    _dessiner_coque(painter, nom, eclairer, eclairer_toile, nuit)
+    _dessiner_coque(painter, eclairer, nuit)
     painter.restore()

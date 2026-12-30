@@ -20,6 +20,7 @@ from PyQt6.QtCore import (
     QPropertyAnimation,
     QRectF,
     QSize,
+    QSizeF,
     Qt,
     QTimer,
     pyqtProperty,
@@ -50,14 +51,19 @@ from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_2.onglet_4_6_2_4_m
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_2.onglet_4_6_2_5_port import (
     Port,
 )
-from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_2.onglet_4_6_2_6_bouee import (
-    dessiner_bouee_evolution,
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_2.onglet_4_6_2_6_bouees import (
+    Chenal,
+)
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_2.onglet_4_6_2_7_pancarte import (
+    Pancarte,
+)
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_2.onglet_4_6_2_8_poissons import (
+    Poissons,
 )
 from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import translucide
 from _4_Interface._4_3_Dessins._4_3_4_Transports._4_3_4_7_voilier import (
     _dessiner_voilier,
 )
-
 
 # 1 -- Classe du nombre de voyages ---------------------------------------------
 
@@ -68,9 +74,11 @@ class NombreVoyagesAnnu(QWidget):
 
     - Un voilier porte le total sur sa grand-voile. Il traverse lentement la
       carte, sort à droite et revient à gauche.
-    - L'évolution par rapport à l'an dernier est peinte sur une bouée.
+    - Une pancarte de bois flotté, plantée dans l'eau, dit ce que l'on compte.
     - Chaque ponton en bois est une année : sa longueur donne le nombre de
       voyages, rappelé par une pancarte suspendue au bout.
+    - Deux bouées marquent l'entrée du port, et de temps en temps un poisson
+      vient à la surface ou saute hors de l'eau.
 
     Le ciel et ses couleurs sont ceux de la plage voisine : ils suivent l'heure.
     Les mouvements sont lents, pour ne pas distraire de la lecture. La scène est
@@ -99,12 +107,9 @@ class NombreVoyagesAnnu(QWidget):
     # Milieu de la coque dans l'image du voilier, en parts de sa longueur
     PIED_VOILIER = QPointF(0.62, 1.08)
 
-    # Route du voilier et place de la bouée, en parts de la hauteur
+    # Route du voilier, en part de la hauteur, et lueur du ciel, en part de la
+    # largeur
     Y_VOILIER = 0.505
-    Y_BOUEE = 0.585
-
-    # Place de la bouée et de la lueur du ciel, en parts de la largeur
-    X_BOUEE = 0.165
     X_LUEUR = 0.36
 
     # Noms de voyages affichés au plus dans l'infobulle d'une année
@@ -132,14 +137,14 @@ class NombreVoyagesAnnu(QWidget):
         self._progression = 1.0
         self._route = self.DEPART
 
-        # Texte de la bouée avant et après un changement de voyages
-        self._textes_bouee = (None, None)
-
         # Éléments de la scène
         self._ciel = CielMarin()
         self._port = Port()
         self._cote = Cote(horizon=Port.HORIZON)
         self._mer = Mer(horizon=Port.HORIZON, quai=Port.QUAI)
+        self._chenal = Chenal()
+        self._pancarte = Pancarte()
+        self._poissons = Poissons()
 
         # Images des couches : nom -> (clé, image), et numéro de leur version
         self._couches = {}
@@ -210,54 +215,19 @@ class NombreVoyagesAnnu(QWidget):
         if cibles == self._cibles:
             return
 
-        texte = self._texte_bouee()
-        self._lancer(departs=list(self._valeurs), cibles=cibles, texte=texte)
+        self._lancer(departs=list(self._valeurs), cibles=cibles)
 
     def relancer_animation(self) -> None:
-        """Rejoue la pose des planches et l'arrivée de la bouée."""
+        """Rejoue la pose des planches."""
 
-        self._lancer(departs=[0.0] * len(self._cibles), cibles=self._cibles, texte=None)
+        self._lancer(departs=[0.0] * len(self._cibles), cibles=self._cibles)
 
-    def _lancer(self, departs: list, cibles: list, texte: tuple | None) -> None:
-        """
-        Anime le total, les pontons et la bouée ; le voilier garde son cap.
-
-        texte : ce que la bouée porte avant le changement.
-        """
+    def _lancer(self, departs: list, cibles: list) -> None:
+        """Anime le total et les pontons ; le voilier garde son cap."""
 
         self._anim.stop()
         self._departs, self._cibles = departs, cibles
-        self._textes_bouee = (texte, self._evolution())
         self._anim.start()
-
-    def _evolution(self) -> tuple | None:
-        """Textes de la bouée, ou None sans voyage récent."""
-
-        actuel, precedent = self._cibles[-1], self._cibles[-2]
-        if not (actuel or precedent):
-            return None
-        return (
-            f"{actuel - precedent:+d}".replace("-", "−"),
-            f"vs {list(self._annees)[-2]}",
-        )
-
-    def _emersion_bouee(self) -> float:
-        """
-        Part de la bouée sortie de l'eau. Pour changer de texte, elle plonge
-        puis remonte.
-        """
-
-        avant, apres = self._textes_bouee
-        if avant == apres:
-            return 1.0
-        t = 2 * self._progression - 1
-        return t * t * (3 - 2 * abs(t))
-
-    def _texte_bouee(self) -> tuple | None:
-        """Texte que la bouée porte en ce moment."""
-
-        avant, apres = self._textes_bouee
-        return avant if avant != apres and self._progression < 0.5 else apres
 
     def set_langue(self) -> None:
         self.texte_etiquette = self.fonction_traduction("4_6_3_voyages_effectues")
@@ -282,6 +252,7 @@ class NombreVoyagesAnnu(QWidget):
         self._instant = self._instant_couleurs = time.monotonic()
         # À l'ouverture de l'onglet, le total est bien en vue
         self._route = self.DEPART
+        self._poissons.reposer()
         self._timer.start()
 
     def hideEvent(self, event) -> None:
@@ -305,11 +276,89 @@ class NombreVoyagesAnnu(QWidget):
         self._cote.avancer(delta_s)
         self._mer.avancer(delta_s)
         self._route += delta_s / self.TRAVERSEE_S
+        rect = self._rect_carte()
+        self._poissons.avancer(delta_s, rect, Port.cote(rect), self._eau_libre)
         self._tour = (self._tour + 1) % len(self.TOURS)
         self._versions[self.TOURS[self._tour]] += 1
         self.update()
 
-    # 1.4 -- Souris ------------------------------------------------------------
+    # 1.4 -- Place du voilier et des poissons ----------------------------------
+
+    def _place_voilier(
+        self, rect: QRectF, dans_s: float = 0.0
+    ) -> tuple[float, float, float, float]:
+        """
+        Abscisse du voilier, sa longueur, celle de sa boucle et son parcours.
+
+        dans_s : pour savoir où il sera dans quelques secondes.
+        """
+
+        taille = min(rect.height() * 0.50, rect.width() * 0.40)
+
+        # Il ne revient à gauche qu'une fois tout à fait sorti à droite
+        boucle = rect.width() + taille * 1.25
+        tours, part = divmod(self._route + dans_s / self.TRAVERSEE_S, 1.0)
+        part += self.RALENTI * math.sin(math.tau * part) / math.tau
+        x = rect.left() - taille * 0.68 + boucle * part
+
+        return x, taille, boucle, boucle * (tours + part)
+
+    def _eau_libre(
+        self,
+        plan: str,
+        y: float,
+        emprise: tuple[float, float],
+        sommet: float,
+        duree_s: float,
+    ) -> bool:
+        """
+        Dit si un poisson peut se montrer sans rien heurter.
+
+        plan : "loin" ou "pres", derrière ou devant la route du voilier ;
+        y : ordonnée de l'eau où il nage ;
+        emprise : abscisses entre lesquelles il reste ;
+        sommet : ordonnée la plus haute qu'il atteint ;
+        duree_s : temps pendant lequel l'eau doit rester libre.
+        """
+
+        rect = self._rect_carte()
+        cote = Port.cote(rect)
+        debut, fin = emprise
+        if debut < rect.left() + cote * 0.03 or fin > rect.right() - cote * 0.03:
+            return False
+
+        def touche(gauche: float, droite: float) -> bool:
+            return debut < droite and gauche < fin
+
+        # Tout ce que le voilier balaiera d'ici là, de l'écume de poupe au beaupré.
+        # S'il passe la fin de sa boucle, il sort à droite et rentre à gauche
+        x, taille, *_ = self._place_voilier(rect)
+        arrivee = self._place_voilier(rect, duree_s)[0]
+        poupe, etrave = x - taille * 0.80, arrivee + taille * 0.72
+        if arrivee >= x:
+            if touche(poupe, etrave):
+                return False
+        elif touche(poupe, math.inf) or touche(-math.inf, etrave):
+            return False
+
+        cadre = self._pancarte.cadre(rect, cote)
+        if touche(cadre.left(), cadre.right()):
+            return False
+        if plan == "loin":
+            return True
+
+        # Près du quai, il y a aussi les bouées et les plus longs pontons
+        obstacles = self._chenal.emprises(rect, cote)
+        obstacles += [
+            (gauche, droite)
+            for gauche, droite, haut in self._port.emprises(
+                rect, self._cibles[1:], max(self._cibles[1:])
+            )
+            if haut < y + cote * 0.045
+        ]
+        return not any(touche(*obstacle) for obstacle in obstacles)
+
+    # 1.5 -- Souris ------------------------------------------------------------
 
     def mouseMoveEvent(self, event) -> None:
         """Donne les voyages de l'année dont le ponton est sous la souris."""
@@ -332,17 +381,29 @@ class NombreVoyagesAnnu(QWidget):
         QToolTip.hideText()
         super().leaveEvent(event)
 
-    # 1.5 -- Rendu -------------------------------------------------------------
+    # 1.6 -- Rendu -------------------------------------------------------------
 
     def _rect_carte(self) -> QRectF:
         return QRectF(0, 0, self.width(), self.height()).adjusted(2, 2, -2, -2)
 
-    def _couche(self, nom: str, cle: tuple, dessin: Callable, ratio: float) -> QPixmap:
-        """Image d'une couche, redessinée seulement si sa clé change."""
+    def _couche(
+        self,
+        nom: str,
+        cle: tuple,
+        dessin: Callable,
+        ratio: float,
+        taille: QSizeF | None = None,
+    ) -> QPixmap:
+        """
+        Image d'une couche, redessinée seulement si sa clé change.
 
+        taille : celle de l'image, quand elle ne couvre pas toute la carte.
+        """
+
+        taille = taille or QSizeF(self.size())
         cle = (
-            self.width(),
-            self.height(),
+            taille.width(),
+            taille.height(),
             ratio,
             *cle,
             *(
@@ -354,7 +415,7 @@ class NombreVoyagesAnnu(QWidget):
             return self._couches[nom][1]
 
         image = QPixmap(
-            math.ceil(self.width() * ratio), math.ceil(self.height() * ratio)
+            math.ceil(taille.width() * ratio), math.ceil(taille.height() * ratio)
         )
         image.setDevicePixelRatio(ratio)
         image.fill(Qt.GlobalColor.transparent)
@@ -417,7 +478,11 @@ class NombreVoyagesAnnu(QWidget):
             x_astre=self.X_LUEUR,
             x_phare=(self._cote.lampe_phare(rect).x() - rect.left()) / rect.width(),
         )
+        # Un poisson passe derrière le voilier, ou devant lui
+        cote = Port.cote(rect)
+        self._poissons.dessiner(painter, rect, cote, palette, self._mer, "loin")
         self._dessiner_voiliers(painter, rect, ratio)
+        self._poissons.dessiner(painter, rect, cote, palette, self._mer, "pres")
         poser("pres", self._dessiner_pres)
 
         # Liseré clair, pour détacher la scène de la page
@@ -431,12 +496,16 @@ class NombreVoyagesAnnu(QWidget):
         self._cote.dessiner(painter, rect, self._PALETTE)
 
     def _dessiner_pres(self, painter: QPainter, rect: QRectF) -> None:
-        """Dessine tout ce qui est devant le voilier : bouée, pontons et quai."""
+        """Dessine ce qui est devant le voilier : bouées, pancarte et port."""
 
         port, palette = self._port, self._PALETTE
         valeurs, annees = self._valeurs[1:], list(self._annees)
+        ratio = painter.device().devicePixelRatioF()
 
-        self._dessiner_bouee(painter, rect)
+        self._chenal.dessiner(
+            painter, rect, port.cote(rect), palette, self._mer, self._temps
+        )
+        self._dessiner_pancarte(painter, rect, ratio)
         self._mer.dessiner_ressac(
             painter, rect, palette, rect.top() + rect.height() * Port.QUAI
         )
@@ -446,7 +515,6 @@ class NombreVoyagesAnnu(QWidget):
             port.dessiner_quai(p, rect, palette, annees)
 
         cle = (*valeurs, self._echelle, *annees)
-        ratio = painter.device().devicePixelRatioF()
         painter.drawPixmap(0, 0, self._couche("fixes", cle, dessiner_fixes, ratio))
         port.dessiner_barques(painter, rect, palette, self.n_annees)
         port.dessiner_mouette(painter, rect, palette, self.n_annees)
@@ -455,15 +523,7 @@ class NombreVoyagesAnnu(QWidget):
     def _dessiner_voiliers(self, painter: QPainter, rect: QRectF, ratio: float) -> None:
         """Dessine le voilier là où sa traversée l'a mené."""
 
-        taille = min(rect.height() * 0.50, rect.width() * 0.40)
-
-        # Il ne revient à gauche qu'une fois tout à fait sorti à droite
-        boucle = rect.width() + taille * 1.25
-        tours, part = divmod(self._route, 1.0)
-        part += self.RALENTI * math.sin(math.tau * part) / math.tau
-        parcours = boucle * (tours + part)
-        x = rect.left() - taille * 0.68 + boucle * part
-
+        x, taille, boucle, parcours = self._place_voilier(rect)
         mer, palette = self._mer, self._PALETTE
         self._dessiner_voilier(painter, rect, x, taille, ratio)
 
@@ -521,7 +581,7 @@ class NombreVoyagesAnnu(QWidget):
     ) -> QPixmap:
         """Image du voilier, avec son roulis et ses voiles du moment."""
 
-        cle = (self._versions["voilier"], round(taille, 1), ratio, self.texte_etiquette)
+        cle = (self._versions["voilier"], round(taille, 1), ratio)
         if self._couches.get("voilier", (None,))[0] == cle:
             return self._couches["voilier"][1]
 
@@ -542,7 +602,6 @@ class NombreVoyagesAnnu(QWidget):
             self.PIED_VOILIER * taille,
             taille,
             nombre=str(round(self._valeurs[0])),
-            nom=self.texte_etiquette,
             phase=self._temps * 0.6,
             roulis=roulis,
             nuit=self._PALETTE["nuit"],
@@ -554,74 +613,58 @@ class NombreVoyagesAnnu(QWidget):
         self._couches["voilier"] = (cle, image)
         return image
 
-    def _dessiner_bouee(self, painter: QPainter, rect: QRectF) -> None:
-        """Dessine la bouée de l'évolution, à demi plongée dans l'eau."""
+    def _dessiner_pancarte(self, painter: QPainter, rect: QRectF, ratio: float) -> None:
+        """Dessine la pancarte, que l'eau monte et descend le long de ses pieux."""
 
-        palette, mer = self._PALETTE, self._mer
-        lignes, emersion = self._texte_bouee(), self._emersion_bouee()
-        if not lignes or emersion <= 0:
-            return
+        mer, pancarte, palette = self._mer, self._pancarte, self._PALETTE
+        cote = Port.cote(rect)
+        cadre, pied = pancarte.cadre(rect, cote), pancarte.pied(rect)
 
-        lumiere = Lumiere(palette)
-        taille = min(rect.height() * 0.235, rect.width() * 0.20)
-        x = rect.left() + rect.width() * self.X_BOUEE
-        y = mer.surface(rect, self.Y_BOUEE, x)
-
-        # Reflet, en lames qui ondulent sous le flotteur
-        painter.setPen(Qt.PenStyle.NoPen)
-        for i in range(9):
-            t = i / 8
-            demi = taille * 0.53 * (1 - 0.55 * t**1.6)
-            ecart = taille * 0.035 * t * math.sin(self._temps * 1.0 - i * 1.1)
-            couleur = "#C8452F" if i < 2 else "#E9EEF5" if i < 7 else "#C8452F"
-            painter.setBrush(
-                translucide(lumiere(couleur), round(105 * emersion * (1 - t) ** 0.9))
-            )
-            painter.drawRoundedRect(
-                QRectF(
-                    x + ecart - demi,
-                    y + taille * (0.055 + 0.050 * i),
-                    2 * demi,
-                    taille * 0.052,
-                ),
-                taille * 0.026,
-                taille * 0.026,
-            )
-
+        image = self._couche(
+            "pancarte",
+            (self.texte_etiquette, cote),
+            lambda p: pancarte.dessiner(
+                p,
+                pied - cadre.topLeft(),
+                pancarte.largeur(rect, cote),
+                cote,
+                self.texte_etiquette,
+                Lumiere(palette),
+            ),
+            ratio,
+            cadre.size(),
+        )
+        # Posée sur un pixel entier : le texte reste net
+        origine = QPointF(
+            round(cadre.left() * ratio) / ratio, round(cadre.top() * ratio) / ratio
+        )
+        mer.refleter(
+            painter,
+            image,
+            origine,
+            pied=cote * (pancarte.HAUT + 0.012),
+            hauteur=cote * pancarte.POTEAUX,
+            force=0.34,
+        )
         painter.save()
         painter.setClipPath(
             mer.hors_de_l_eau(
-                rect, self.Y_BOUEE, x - taille, x + taille, taille * 0.085
+                rect, pancarte.Y, cadre.left(), cadre.right(), cote * 0.012
             ),
             Qt.ClipOperation.IntersectClip,
         )
-        dessiner_bouee_evolution(
-            painter,
-            QPointF(x, y + taille * 1.15 * (1 - emersion)),
-            taille,
-            lignes,
-            inclinaison=0.8 * mer.pente(rect, self.Y_BOUEE, x, taille)
-            + 2.6 * math.sin(self._temps * 0.70),
-            temps=self._temps,
-            eclairer=lumiere,
-            nuit=palette["nuit"],
-        )
+        painter.drawPixmap(origine, image)
         painter.restore()
 
-        # Écume qui borde le flotteur
-        n = 20
-        bord = QPainterPath()
-        for sens, epaisseur in ((1, 0.0), (-1, 0.030)):
-            for i in range(n + 1):
-                t = i / n if sens > 0 else 1 - i / n
-                abscisse = x + taille * 0.62 * (2 * t - 1)
-                frise = 0.010 * math.sin(t * 19 - self._temps * 1.2)
-                point = QPointF(
-                    abscisse,
-                    mer.surface(rect, self.Y_BOUEE, abscisse)
-                    + taille * (0.070 + frise + epaisseur * math.sin(math.pi * t)),
+        # Écume autour des pieux
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(translucide(palette["ecume"], 190))
+        for sens in (-1, 1):
+            x = pied.x() + sens * 0.425 * pancarte.largeur(rect, cote)
+            y = mer.surface(rect, pancarte.Y, x) + cote * 0.012
+            onde = 0.003 * math.sin(self._temps * 1.1 + sens)
+            for dx, large in ((-0.013, 0.012), (0.002, 0.017), (0.015, 0.011)):
+                painter.drawEllipse(
+                    QPointF(x + cote * dx, y), cote * (large + onde), cote * 0.0034
                 )
-                bord.lineTo(point) if bord.elementCount() else bord.moveTo(point)
-        bord.closeSubpath()
-        painter.setBrush(translucide(palette["ecume"], round(215 * emersion)))
-        painter.drawPath(bord)
+        pancarte.dessiner_lueur(painter, rect, cote, palette["nuit"], self._temps)

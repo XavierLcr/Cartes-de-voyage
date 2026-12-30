@@ -34,7 +34,6 @@ from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import (
 )
 from _4_Interface._4_3_Dessins._4_3_4_Transports._4_3_4_7_voilier import ecrire_dans
 
-
 # 1 -- Classe du port ----------------------------------------------------------
 
 
@@ -111,7 +110,7 @@ class Port:
         """Numéro du ponton sous la souris, pancarte et année comprises."""
 
         n = len(valeurs)
-        portique = self._cote(rect) * 0.13
+        portique = self.cote(rect) * 0.13
         for i, valeur in enumerate(valeurs):
             y = self._bout(rect, valeur, echelle) - portique
             axe = self._point(rect, self._axe(i, n), max(pos.y(), y)).x()
@@ -119,8 +118,26 @@ class Port:
                 return i
         return None
 
+    def emprises(
+        self, rect: QRectF, valeurs: list, echelle: float
+    ) -> list[tuple[float, float, float]]:
+        """Bords gauche et droit de chaque ponton, et haut de son portique."""
+
+        n, cote = len(valeurs), self.cote(rect)
+        places = []
+        for i, valeur in enumerate(valeurs):
+            gauche, droite, haut = self._portique(rect, i, n, valeur, echelle)
+            places.append(
+                (
+                    gauche.x() - cote * 0.025,
+                    droite.x() + cote * 0.025,
+                    haut.y() - cote * 0.010,
+                )
+            )
+        return places
+
     @staticmethod
-    def _cote(rect: QRectF) -> float:
+    def cote(rect: QRectF) -> float:
         """Taille de référence des détails, dans une carte large ou étroite."""
 
         return min(rect.height(), rect.width() * 0.70)
@@ -142,7 +159,7 @@ class Port:
         """
 
         eclairer = Lumiere(palette)
-        cote = self._cote(rect)
+        cote = self.cote(rect)
         quai = rect.top() + rect.height() * self.QUAI
         n = len(valeurs)
         demi = self._demi_largeur(n)
@@ -237,7 +254,7 @@ class Port:
         """Dessine quelques barques amarrées au quai, simple décor."""
 
         eclairer = Lumiere(palette)
-        cote = self._cote(rect)
+        cote = self.cote(rect)
         quai = rect.top() + rect.height() * self.QUAI
 
         for i, couleur in self.BARQUES:
@@ -289,7 +306,7 @@ class Port:
         """Dessine le quai de pierre, avec l'année gravée au pied du ponton."""
 
         eclairer = Lumiere(palette)
-        cote = self._cote(rect)
+        cote = self.cote(rect)
         haut = rect.top() + rect.height() * self.QUAI
         n = len(annees)
 
@@ -381,7 +398,7 @@ class Port:
             return
 
         eclairer = Lumiere(palette)
-        cote = self._cote(rect)
+        cote = self.cote(rect)
         # Elle regarde longtemps d'un côté, puis tourne la tête sans se presser
         regard = max(-1.0, min(1.0, 3.2 * math.sin(self._temps * 0.42)))
         souffle = 0.012 * math.sin(self._temps * 1.3)
@@ -445,7 +462,7 @@ class Port:
     ) -> tuple[QPointF, QPointF, QPointF]:
         """Pieds gauche et droit du portique du ponton i, et milieu de sa poutre."""
 
-        cote = self._cote(rect)
+        cote = self.cote(rect)
         bout = self._bout(rect, valeur, echelle) + cote * 0.010
         axe, demi = self._axe(i, n), self._demi_largeur(n) + 0.003
         gauche = self._point(rect, axe - demi, bout)
@@ -507,7 +524,7 @@ class Port:
         """
 
         eclairer, nuit = Lumiere(palette), palette["nuit"]
-        cote = self._cote(rect)
+        cote = self.cote(rect)
         n = len(valeurs)
 
         for i, valeur in enumerate(valeurs):

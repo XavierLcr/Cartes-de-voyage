@@ -196,6 +196,37 @@ def _dessiner_mature(painter: QPainter, phase: float, eclairer: Callable) -> Non
     painter.drawPath(flamme)
 
 
+def _dessiner_barreur(painter: QPainter, phase: float, eclairer: Callable) -> None:
+    """Dessine le marin à la barre, en marinière et bonnet rouge."""
+
+    painter.save()
+    painter.translate(-0.420, -0.148)
+    painter.rotate(2.5 * math.sin(phase * 0.8))
+
+    # Barre, bras, puis buste rayé
+    painter.setPen(crayon(eclairer("#7A4A2C"), 0.010))
+    painter.drawLine(QPointF(-0.045, -0.010), QPointF(0.040, -0.034))
+    buste = QPainterPath()
+    buste.addRoundedRect(QRectF(-0.021, -0.064, 0.042, 0.070), 0.014, 0.014)
+    painter.setPen(Qt.PenStyle.NoPen)
+    painter.fillPath(buste, eclairer("#FFFFFF"))
+    painter.setBrush(eclairer("#2F5F94"))
+    for y in (-0.052, -0.034, -0.016):
+        painter.drawRect(QRectF(-0.021, y, 0.042, 0.008))
+    painter.setPen(crayon(eclairer("#FFFFFF"), 0.013))
+    painter.drawLine(QPointF(0.008, -0.048), QPointF(0.036, -0.032))
+
+    painter.setPen(Qt.PenStyle.NoPen)
+    painter.setBrush(eclairer("#E9B48C"))
+    painter.drawEllipse(QPointF(0.002, -0.082), 0.020, 0.021)
+    bonnet = QPainterPath(QPointF(-0.021, -0.086))
+    bonnet.cubicTo(-0.022, -0.118, 0.024, -0.118, 0.023, -0.088)
+    bonnet.closeSubpath()
+    painter.setBrush(eclairer("#D8452E"))
+    painter.drawPath(bonnet)
+    painter.restore()
+
+
 def _dessiner_coque(
     painter: QPainter,
     nom: str,
@@ -292,5 +323,6 @@ def _dessiner_voilier(
     painter.rotate(roulis)
     _dessiner_voiles(painter, nombre, phase, eclairer_toile, QColor("#1F3F66"))
     _dessiner_mature(painter, phase, eclairer)
+    _dessiner_barreur(painter, phase, eclairer)
     _dessiner_coque(painter, nom, eclairer, eclairer_toile, nuit)
     painter.restore()

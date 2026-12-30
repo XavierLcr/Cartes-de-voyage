@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_1_Onglets/onglet_4/onglet_4_6/onglet_4_6_2                   #
-# Onglet 4.6.2.4 – Bouée qui porte l'évolution du nombre de voyages            #
+# Onglet 4.6.2.6 – Bouée qui porte l'évolution du nombre de voyages            #
 ################################################################################
 
 
@@ -22,7 +22,7 @@ from PyQt6.QtGui import (
     QRadialGradient,
 )
 
-from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_2.onglet_4_6_2_2_port import (
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_2.onglet_4_6_2_2_lumiere import (
     Lumiere,
 )
 from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import (

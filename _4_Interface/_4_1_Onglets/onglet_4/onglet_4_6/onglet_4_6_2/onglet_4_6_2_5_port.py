@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_1_Onglets/onglet_4/onglet_4_6/onglet_4_6_2                   #
-# Onglet 4.6.2.2 – Port : côte, phare, quai, pontons et barques                #
+# Onglet 4.6.2.5 – Port : quai, pontons, pancartes et barques                  #
 ################################################################################
 
 
@@ -24,40 +24,18 @@ from PyQt6.QtGui import (
     QRadialGradient,
 )
 
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_2.onglet_4_6_2_2_lumiere import (
+    Lumiere,
+)
 from _4_Interface._4_2_Style._4_2_1_style_principal import renvoyer_couleur_texte
 from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import (
     crayon,
-    melanger,
     translucide,
 )
 from _4_Interface._4_3_Dessins._4_3_4_Transports._4_3_4_7_voilier import ecrire_dans
 
 
-# 1 -- Lumière du moment -------------------------------------------------------
-
-
-class Lumiere:
-    """Donne à une couleur de plein jour la lumière de l'heure qu'il est."""
-
-    def __init__(self, palette: dict) -> None:
-        self._nuit = palette["nuit"]
-        self._rasante = palette["aube"] + palette["crepuscule"]
-
-    def __call__(self, couleur: QColor | str) -> QColor:
-        couleur = melanger(couleur, "#E88A5E", 0.16 * self._rasante)
-        return melanger(couleur, "#16204A", 0.52 * self._nuit)
-
-    def toile(self, couleur: QColor | str) -> QColor:
-        """
-        Lumière sur une voile ou un fanion : la lune les éclaire davantage, pour
-        que le nombre qu'ils portent se lise aussi la nuit.
-        """
-
-        couleur = melanger(couleur, "#E88A5E", 0.12 * self._rasante)
-        return melanger(couleur, "#5C74B4", 0.30 * self._nuit)
-
-
-# 2 -- Classe du port ----------------------------------------------------------
+# 1 -- Classe du port ----------------------------------------------------------
 
 
 class Port:
@@ -73,9 +51,6 @@ class Port:
     HORIZON = 0.29
     PONTON_MAX = 0.660
     QUAI = 0.875
-
-    # Durée d'un tour de phare, en secondes
-    TOUR_PHARE_S = 16
 
     # Sous ce nombre de voyages, le plus long ponton n'occupe pas toute la place
     ECHELLE_MIN = 5
@@ -97,7 +72,7 @@ class Port:
     def avancer(self, delta_s: float) -> None:
         self._temps += delta_s
 
-    # 2.1 -- Géométrie ---------------------------------------------------------
+    # 1.1 -- Géométrie ---------------------------------------------------------
 
     @staticmethod
     def _point(rect: QRectF, x: float, y: float) -> QPointF:
@@ -150,205 +125,7 @@ class Port:
 
         return min(rect.height(), rect.width() * 0.70)
 
-    # 2.2 -- Le large ----------------------------------------------------------
-
-    def dessiner_large(self, painter: QPainter, rect: QRectF, palette: dict) -> None:
-        """Dessine la côte, le village et le phare."""
-
-        eclairer = Lumiere(palette)
-        cote = self._cote(rect)
-        horizon = rect.top() + rect.height() * self.HORIZON
-        gauche, largeur = rect.left(), rect.width()
-
-        # Collines, noyées dans la brume du lointain
-        painter.setPen(Qt.PenStyle.NoPen)
-        for hauteurs, couleur, brume in (
-            ((0.055, 0.085, 0.045, 0.075, 0.095, 0.060, 0.030), "#6E9BB8", 0.45),
-            ((0.075, 0.048, 0.022, 0.012, 0.020, 0.040, 0.062), "#4E8C80", 0.18),
-        ):
-            colline = QPainterPath(QPointF(gauche, horizon + 2))
-            pas = largeur / (len(hauteurs) - 1)
-            points = [
-                QPointF(gauche + pas * i, horizon - cote * h)
-                for i, h in enumerate(hauteurs)
-            ]
-            colline.lineTo(points[0])
-            for a, b in zip(points, points[1:]):
-                milieu = (a.x() + b.x()) / 2
-                colline.cubicTo(QPointF(milieu, a.y()), QPointF(milieu, b.y()), b)
-            colline.lineTo(rect.right(), horizon + 2)
-            colline.closeSubpath()
-            painter.setBrush(melanger(eclairer(couleur), palette["ciel_bas"], brume))
-            painter.drawPath(colline)
-
-        self._dessiner_village(painter, rect, palette["nuit"], eclairer)
-
-        # Le phare se dresse sur un rocher, à l'entrée du port
-        pied = self._pied_phare(rect)
-        rocher = QPainterPath(QPointF(pied.x() - cote * 0.115, horizon + 2))
-        rocher.cubicTo(
-            pied + QPointF(-cote * 0.075, cote * 0.006),
-            pied + QPointF(-cote * 0.045, cote * 0.004),
-            pied + QPointF(-cote * 0.020, 0),
-        )
-        rocher.lineTo(pied + QPointF(cote * 0.030, 0))
-        rocher.cubicTo(
-            pied + QPointF(cote * 0.060, cote * 0.010),
-            pied + QPointF(cote * 0.085, cote * 0.030),
-            QPointF(pied.x() + cote * 0.140, horizon + 2),
-        )
-        roche = QLinearGradient(0, pied.y(), 0, horizon)
-        roche.setColorAt(0.0, eclairer("#93A4B4"))
-        roche.setColorAt(1.0, eclairer("#5B6E82"))
-        painter.setBrush(roche)
-        painter.drawPath(rocher)
-        self._dessiner_phare(painter, pied, cote * 0.20, eclairer)
-
-    def _pied_phare(self, rect: QRectF) -> QPointF:
-        return QPointF(
-            rect.left() + rect.width() * 0.105,
-            rect.top() + rect.height() * self.HORIZON - self._cote(rect) * 0.045,
-        )
-
-    def _dessiner_village(
-        self, painter: QPainter, rect: QRectF, nuit: float, eclairer: Lumiere
-    ) -> None:
-        """Dessine les petites maisons du port d'en face."""
-
-        cote = self._cote(rect)
-        horizon = rect.top() + rect.height() * self.HORIZON
-        painter.setPen(Qt.PenStyle.NoPen)
-
-        for x, l, h, mur, toit in (
-            # (abscisse, largeur, hauteur, mur, toit), en parts de la carte
-            (0.285, 0.040, 0.030, "#F2F6FA", "#D8694E"),
-            (0.322, 0.032, 0.040, "#BFD9EA", "#4B6E92"),
-            (0.352, 0.044, 0.028, "#FFFFFF", "#D8694E"),
-            (0.915, 0.036, 0.034, "#FFFFFF", "#4B6E92"),
-            (0.946, 0.042, 0.044, "#F3C9BC", "#C8573F"),
-            (0.984, 0.040, 0.030, "#F2F6FA", "#D8694E"),
-        ):
-            zone = QRectF(
-                rect.left() + rect.width() * x, horizon - cote * h, cote * l, cote * h
-            )
-            painter.setBrush(eclairer(mur))
-            painter.drawRect(zone)
-            painter.setBrush(eclairer(toit))
-            painter.drawPolygon(
-                QPolygonF(
-                    [
-                        zone.topLeft() - QPointF(cote * 0.004, 0),
-                        QPointF(zone.center().x(), zone.top() - cote * 0.020),
-                        zone.topRight() + QPointF(cote * 0.004, 0),
-                    ]
-                )
-            )
-            for t in (0.28, 0.72):
-                fenetre = QRectF(0, 0, cote * 0.007, cote * 0.010)
-                fenetre.moveCenter(
-                    QPointF(zone.left() + zone.width() * t, zone.center().y())
-                )
-                painter.setBrush(eclairer("#6E8BA8"))
-                painter.drawRect(fenetre)
-                painter.setBrush(translucide("#FFD680", round(255 * nuit)))
-                painter.drawRect(fenetre)
-
-    @staticmethod
-    def _dessiner_phare(
-        painter: QPainter, pied: QPointF, hauteur: float, eclairer: Lumiere
-    ) -> None:
-        """Dessine un petit phare à bandes bleues et blanches."""
-
-        painter.save()
-        painter.translate(pied)
-        painter.scale(hauteur, hauteur)
-        painter.setPen(Qt.PenStyle.NoPen)
-
-        tour = QPainterPath(QPointF(-0.130, 0.10))
-        tour.lineTo(-0.085, -0.70)
-        tour.lineTo(0.085, -0.70)
-        tour.lineTo(0.130, 0.10)
-        tour.closeSubpath()
-        volume = QLinearGradient(-0.13, 0, 0.13, 0)
-        volume.setColorAt(0.0, eclairer("#FFFFFF"))
-        volume.setColorAt(1.0, eclairer("#C3D2E2"))
-        painter.fillPath(tour, volume)
-        painter.save()
-        painter.setClipPath(tour, Qt.ClipOperation.IntersectClip)
-        for y in (-0.60, -0.28, 0.04):
-            painter.fillRect(QRectF(-0.2, y, 0.4, 0.16), eclairer("#2F6CA8"))
-        painter.restore()
-
-        painter.setBrush(eclairer("#2B4A6E"))
-        painter.drawRect(QRectF(-0.135, -0.735, 0.27, 0.045))
-        painter.setBrush(eclairer("#FFE9A8"))
-        painter.drawRect(QRectF(-0.065, -0.870, 0.13, 0.14))
-        painter.setBrush(eclairer("#D8503A"))
-        toit = QPainterPath(QPointF(-0.10, -0.865))
-        toit.quadTo(-0.06, -0.985, 0.0, -1.0)
-        toit.quadTo(0.06, -0.985, 0.10, -0.865)
-        toit.closeSubpath()
-        painter.drawPath(toit)
-        painter.restore()
-
-    def lampe_phare(self, rect: QRectF) -> QPointF:
-        return self._pied_phare(rect) - QPointF(0, self._cote(rect) * 0.20 * 0.80)
-
-    def dessiner_faisceaux(
-        self, painter: QPainter, rect: QRectF, palette: dict
-    ) -> None:
-        """La nuit, dessine les deux faisceaux opposés du phare, qui tourne."""
-
-        nuit = palette["nuit"]
-        if nuit < 0.02:
-            return
-
-        cote = self._cote(rect)
-        lampe = self.lampe_phare(rect)
-        angle = self._temps * math.tau / self.TOUR_PHARE_S
-
-        painter.save()
-        painter.setClipRect(
-            QRectF(rect.left(), rect.top(), rect.width(), rect.height() * self.HORIZON),
-            Qt.ClipOperation.IntersectClip,
-        )
-        painter.setPen(Qt.PenStyle.NoPen)
-        for demi_tour in (0.0, math.pi):
-            # Vu de côté, un faisceau qui tourne s'allonge puis se raccourcit ;
-            # il s'élargit quand il vient vers nous
-            travers = math.cos(angle + demi_tour)
-            face = math.sin(angle + demi_tour)
-            bout = lampe.x() + rect.width() * 0.95 * travers
-            ouverture = cote * (0.035 + 0.055 * (1 + face))
-            force = nuit * abs(travers) ** 0.7
-            clarte = QLinearGradient(lampe.x(), 0, bout, 0)
-            clarte.setColorAt(0.0, translucide("#FFEDB8", round(170 * force)))
-            clarte.setColorAt(0.35, translucide("#FFE7A6", round(75 * force)))
-            clarte.setColorAt(1.0, translucide("#FFE7A6", 0))
-            painter.setBrush(clarte)
-            painter.drawPolygon(
-                QPolygonF(
-                    [
-                        lampe - QPointF(0, cote * 0.006),
-                        QPointF(bout, lampe.y() - ouverture),
-                        QPointF(bout, lampe.y() + ouverture),
-                        lampe + QPointF(0, cote * 0.006),
-                    ]
-                )
-            )
-
-        # Le halo grandit doucement quand un faisceau passe face à nous
-        eclat = abs(math.sin(angle)) ** 5
-        rayon = cote * (0.060 + 0.060 * eclat)
-        halo = QRadialGradient(lampe, rayon)
-        halo.setColorAt(0.0, translucide("#FFF6D8", round(245 * nuit)))
-        halo.setColorAt(0.30, translucide("#FFE7A6", round((110 + 70 * eclat) * nuit)))
-        halo.setColorAt(1.0, translucide("#FFE7A6", 0))
-        painter.setBrush(halo)
-        painter.drawEllipse(lampe, rayon, rayon)
-        painter.restore()
-
-    # 2.3 -- Pontons -----------------------------------------------------------
+    # 1.2 -- Pontons -----------------------------------------------------------
 
     def dessiner_pontons(
         self,
@@ -452,7 +229,7 @@ class Port:
             QPointF(pied.x(), pied.y() - haut + demi * 0.4), demi * 1.05, demi * 0.65
         )
 
-    # 2.4 -- Barques -----------------------------------------------------------
+    # 1.3 -- Barques -----------------------------------------------------------
 
     def dessiner_barques(
         self, painter: QPainter, rect: QRectF, palette: dict, n: int
@@ -498,9 +275,13 @@ class Port:
             painter.setPen(crayon(eclairer("#D9A877"), 0.10))
             painter.drawLine(QPointF(-0.17, -0.10), QPointF(0.17, -0.10))
             painter.drawLine(QPointF(-0.17, 0.20), QPointF(0.17, 0.20))
+            # Rames, rentrées dans la barque
+            painter.setPen(crayon(eclairer("#F0DCC0"), 0.045))
+            painter.drawLine(QPointF(-0.06, -0.30), QPointF(-0.09, 0.36))
+            painter.drawLine(QPointF(0.07, -0.26), QPointF(0.09, 0.38))
             painter.restore()
 
-    # 2.5 -- Quai --------------------------------------------------------------
+    # 1.4 -- Quai --------------------------------------------------------------
 
     def dessiner_quai(
         self, painter: QPainter, rect: QRectF, palette: dict, annees: list
@@ -557,6 +338,20 @@ class Port:
                 cote * 0.008,
             )
 
+        # Cordage lové au pied du deuxième bollard
+        if n > 2:
+            centre = QPointF(joints[1], haut + cote * 0.060)
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.setBrush(translucide("#04182E", 45))
+            painter.drawEllipse(centre + QPointF(1, 1.5), cote * 0.028, cote * 0.014)
+            painter.setBrush(Qt.BrushStyle.NoBrush)
+            for rayon in (1.0, 0.72, 0.44):
+                for couleur, trait in (("#8A6A45", 0.0095), ("#E5CDA2", 0.0055)):
+                    painter.setPen(crayon(eclairer(couleur), cote * trait))
+                    painter.drawEllipse(
+                        centre, cote * 0.025 * rayon, cote * 0.0115 * rayon
+                    )
+
         encre = QColor(
             renvoyer_couleur_texte(style=0, couleur=eclairer("#B4C3D2").name())
         )
@@ -577,7 +372,73 @@ class Port:
                 graisse=QFont.Weight.Bold if actuelle else QFont.Weight.DemiBold,
             )
 
-    # 2.6 -- Portiques et pancartes --------------------------------------------
+    def dessiner_mouette(
+        self, painter: QPainter, rect: QRectF, palette: dict, n: int
+    ) -> None:
+        """Dessine une mouette posée sur un bollard, qui tourne la tête."""
+
+        if n < 5:
+            return
+
+        eclairer = Lumiere(palette)
+        cote = self._cote(rect)
+        # Elle regarde longtemps d'un côté, puis tourne la tête sans se presser
+        regard = max(-1.0, min(1.0, 3.2 * math.sin(self._temps * 0.42)))
+        souffle = 0.012 * math.sin(self._temps * 1.3)
+
+        painter.save()
+        painter.translate(
+            rect.left() + rect.width() * self._axe(3 - 0.5 + 1, n),
+            rect.top() + rect.height() * self.QUAI - cote * 0.007,
+        )
+        painter.scale(cote * 0.062, cote * 0.062)
+
+        painter.setPen(crayon(eclairer("#E89A3C"), 0.05))
+        painter.drawLine(QPointF(-0.06, 0.0), QPointF(-0.05, -0.18))
+        painter.drawLine(QPointF(0.08, 0.0), QPointF(0.06, -0.18))
+        painter.setPen(Qt.PenStyle.NoPen)
+
+        corps = QPainterPath(QPointF(0.30, -0.52))
+        corps.cubicTo(0.34, -0.22, 0.10, -0.10, -0.14, -0.16)
+        corps.cubicTo(-0.34, -0.20, -0.52, -0.22, -0.66, -0.20)
+        corps.cubicTo(-0.46, -0.36, -0.20, -0.56, 0.06, -0.62 - souffle)
+        corps.closeSubpath()
+        painter.setBrush(eclairer.toile("#FFFFFF"))
+        painter.drawPath(corps)
+        aile = QPainterPath(QPointF(0.10, -0.50 - souffle))
+        aile.cubicTo(0.08, -0.26, -0.20, -0.22, -0.64, -0.20)
+        aile.cubicTo(-0.44, -0.34, -0.20, -0.54, 0.10, -0.50 - souffle)
+        painter.setBrush(eclairer("#A9B8C8"))
+        painter.drawPath(aile)
+        painter.setBrush(eclairer("#2B3646"))
+        painter.drawPolygon(
+            QPolygonF(
+                [QPointF(-0.66, -0.20), QPointF(-0.44, -0.29), QPointF(-0.40, -0.21)]
+            )
+        )
+
+        # Tête : le bec glisse d'un côté à l'autre
+        tete = QPointF(0.19, -0.74 - souffle)
+        painter.setBrush(eclairer.toile("#FFFFFF"))
+        painter.drawEllipse(tete + QPointF(0, 0.10), 0.13, 0.18)
+        painter.drawEllipse(tete, 0.155, 0.145)
+        painter.setBrush(eclairer("#F2A93C"))
+        pointe = tete + QPointF(0.30 * regard, 0.05)
+        painter.drawPolygon(
+            QPolygonF(
+                [
+                    tete + QPointF(0.10 * regard - 0.03, -0.02),
+                    pointe,
+                    tete + QPointF(0.10 * regard + 0.03, 0.08),
+                    tete + QPointF(0.10 * regard - 0.03, 0.08),
+                ]
+            )
+        )
+        painter.setBrush(QColor("#1B2430"))
+        painter.drawEllipse(tete + QPointF(0.055 * regard, -0.035), 0.026, 0.026)
+        painter.restore()
+
+    # 1.5 -- Portiques et pancartes --------------------------------------------
 
     def _portique(
         self, rect: QRectF, i: int, n: int, valeur: float, echelle: float

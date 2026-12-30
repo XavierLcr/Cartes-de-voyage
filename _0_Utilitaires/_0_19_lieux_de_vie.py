@@ -68,15 +68,21 @@ def lieux_du_voyage(voyage: dict) -> list:
 
 
 def lire_dates(voyage: dict) -> tuple | None:
-    """Donne les dates de début et de fin, ou None si elles sont inconnues."""
+    """
+    Donne les dates de début et de fin, ou None sans date de début.
+
+    Sans date de fin, l'élément est en cours : sa période ne se termine jamais.
+    """
 
     try:
-        debut, fin = (
-            date.fromisoformat(str(voyage.get(clef))[:10])
-            for clef in ("date_debut", "date_fin")
-        )
+        debut = date.fromisoformat(str(voyage.get("date_debut"))[:10])
     except ValueError:
         return None
+
+    try:
+        fin = date.fromisoformat(str(voyage.get("date_fin"))[:10])
+    except ValueError:
+        fin = date.max
 
     return debut, max(debut, fin)
 
@@ -86,8 +92,8 @@ def choisir_lieu_de_vie(voyage: dict, lieux_de_vie: dict) -> tuple:
     Choisit le lieu de vie d'où part un voyage : couple (mode, identifiant).
 
     1. S'il n'y en a qu'un, c'est lui, avec ou sans dates.
-    2. Sinon, celui où l'on vivait le jour du départ. Si plusieurs se chevauchent,
-       le dernier où l'on s'est installé.
+    2. Sinon, celui où l'on vivait le jour du départ. Sans date de fin, on y vit
+       toujours. Si plusieurs se chevauchent, le dernier où l'on s'est installé.
     3. Sinon, le lieu de vie sans date, qui sert pour toutes les autres périodes.
     4. Sinon, le plus proche dans le temps.
     """

@@ -50,7 +50,7 @@ def compacter_voyages(voyages: dict) -> str:
             else:
                 elements.append(f"({debut}→{fin})")
         elif debut:
-            elements.append(f"({debut})")
+            elements.append(f"({debut}→present)")
         elif fin:
             elements.append(f"({fin})")
 

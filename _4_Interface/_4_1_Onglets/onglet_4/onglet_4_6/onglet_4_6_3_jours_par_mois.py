@@ -30,6 +30,7 @@ from PyQt6.QtGui import (
 )
 from PyQt6.QtWidgets import QSizePolicy, QWidget, QToolTip
 
+from _0_Utilitaires._0_07_fonctions_voyages import date_fin_effective
 from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import (
     ombre_onglet_4_6,
     _QColor_avec_alpha,
@@ -67,8 +68,9 @@ def jours_voyages_par_mois(
     mois (mois calendaire courant inclus), à partir de `date_debut` et
     `date_fin`.
 
-    - Un voyage dont `date_debut` OU `date_fin` vaut None (ou est mal
-      formatée) est ignoré.
+    - Un voyage sans date de début, ou dont une date est mal formatée, est
+      ignoré.
+    - Un voyage en cours, sans date de fin, compte jusqu'à aujourd'hui.
     - Un voyage à cheval sur plusieurs mois voit ses jours répartis sur
       chacun des mois concernés.
     - Un jour couvert par plusieurs voyages qui se chevauchent n'est
@@ -107,7 +109,7 @@ def jours_voyages_par_mois(
 
     for voyage in data.values():
         date_deb_str = voyage.get("date_debut")
-        date_fin_str = voyage.get("date_fin")
+        date_fin_str = date_fin_effective(voyage)
 
         if date_deb_str is None or date_fin_str is None:
             continue

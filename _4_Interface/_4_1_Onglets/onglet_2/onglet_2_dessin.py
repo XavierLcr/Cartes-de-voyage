@@ -89,6 +89,7 @@ def couleurs_onglet(style: int, teinte=None, nuances=None) -> dict:
         "texte_doux": melanger(texte, fond, 0.38),
         **interface,
         "accent_doux": melanger(interface["accent"], fond, part_fond),
+        "talon_bloc": melanger(fond, interface["accent"], 0.24),
         "secondaire_doux": melanger(interface["secondaire"], fond, part_fond),
         "vives": vives,
         "douces": {
@@ -275,6 +276,28 @@ def dessiner_compagnons(
         painter.drawPath(epaules)
 
 
+def dessiner_epingle(painter: QPainter, centre: QPointF, taille: float):
+    """Dessine une épingle de carte corail, et son ombre au sol."""
+
+    painter.save()
+    painter.translate(centre)
+    painter.scale(taille, taille)
+    painter.setPen(Qt.PenStyle.NoPen)
+
+    painter.setBrush(QColor(40, 50, 80, 60))
+    painter.drawEllipse(QPointF(0, 0.44), 0.18, 0.06)
+
+    goutte = QPainterPath(QPointF(0, 0.45))
+    goutte.cubicTo(-0.10, 0.20, -0.32, 0.06, -0.32, -0.16)
+    goutte.arcTo(QRectF(-0.32, -0.48, 0.64, 0.64), 180, -180)
+    goutte.cubicTo(0.32, 0.06, 0.10, 0.20, 0, 0.45)
+    painter.setBrush(QColor("#E5738A"))
+    painter.drawPath(goutte)
+    painter.setBrush(QColor("#FFFFFF"))
+    painter.drawEllipse(QPointF(0, -0.16), 0.13, 0.13)
+    painter.restore()
+
+
 # 4 -- Cachet postal -----------------------------------------------------------
 
 
@@ -285,15 +308,17 @@ def dessiner_cachet(
     angle: float,
     couleur: QColor,
     maison: bool = False,
+    alpha: int = 125,
 ):
     """
     Dessine un cachet de voyage : deux cercles, un avion et des vagues.
 
     maison : remplace l'avion par une maison, pour un lieu de vie.
+    alpha : opacité de l'encre.
     """
 
     encre = QColor(couleur)
-    encre.setAlpha(125)
+    encre.setAlpha(alpha)
 
     painter.save()
     painter.translate(centre)
@@ -358,19 +383,58 @@ def contour_billet(zone: QRectF, x_talon: float, rayon=9.0, encoche=5.0):
     return billet.subtracted(trous)
 
 
+def couleurs_billet(couleurs: dict, continent: str, plein: bool) -> dict:
+    """
+    Donne les couleurs d'un billet : papier, talon, perforation, bord et textes.
+
+    plein : tout le billet prend la couleur du continent, et non son seul talon.
+    """
+
+    vive = couleurs["vives"][continent]
+    if not plein:
+        return {
+            "papier": couleurs["fond"],
+            "talon": couleurs["douces"][continent],
+            "perforation": melanger(vive, couleurs["fond"], 0.4),
+            "bord": couleurs["bord"],
+            "bord_survol": vive,
+            "texte": couleurs["texte"],
+            "texte_doux": couleurs["texte_doux"],
+            "cachet": vive,
+        }
+
+    # Du blanc tant qu'il se lit bien, sinon un bleu nuit
+    texte = QColor("#FFFFFF")
+    if contraste(texte, vive) < 3.5:
+        texte = QColor("#1B2038")
+
+    return {
+        "papier": vive,
+        "talon": melanger(vive, "#1B2038", 0.28),
+        "perforation": melanger(vive, texte, 0.55),
+        "bord": melanger(vive, "#1B2038", 0.28),
+        "bord_survol": melanger(vive, "#1B2038", 0.6),
+        "texte": texte,
+        "texte_doux": melanger(texte, vive, 0.08),
+        "cachet": texte,
+    }
+
+
 def dessiner_billet(
     painter: QPainter,
     zone: QRectF,
     largeur_talon: float,
     couleurs: dict,
-    continent: str,
     survol: bool,
 ):
-    """Dessine un billet vierge : ombre, papier, talon coloré et perforation."""
+    """
+    Dessine un billet vierge : ombre, papier, talon coloré et perforation.
+
+    couleurs : celles renvoyées par ``couleurs_billet``.
+    """
 
     x_talon = zone.left() + largeur_talon
     contour = contour_billet(zone, x_talon)
-    vive, douce = couleurs["vives"][continent], couleurs["douces"][continent]
 
     # -- Ombre -----------------------------------------------------------------
     painter.setPen(Qt.PenStyle.NoPen)
@@ -379,17 +443,17 @@ def dessiner_billet(
         painter.drawPath(contour.translated(0, decalage))
 
     # -- Papier et talon -------------------------------------------------------
-    painter.setBrush(couleurs["fond"])
+    painter.setBrush(couleurs["papier"])
     painter.drawPath(contour)
     talon = QPainterPath()
     talon.addRect(QRectF(zone.left(), zone.top(), largeur_talon, zone.height()))
-    painter.setBrush(douce)
+    painter.setBrush(couleurs["talon"])
     painter.drawPath(contour.intersected(talon))
 
     # -- Perforation -----------------------------------------------------------
     painter.setPen(
         QPen(
-            melanger(vive, couleurs["fond"], 0.4),
+            couleurs["perforation"],
             1.4,
             Qt.PenStyle.DotLine,
             Qt.PenCapStyle.RoundCap,
@@ -401,5 +465,5 @@ def dessiner_billet(
 
     # -- Bord ------------------------------------------------------------------
     painter.setBrush(Qt.BrushStyle.NoBrush)
-    painter.setPen(QPen(vive if survol else couleurs["bord"], 1.0))
+    painter.setPen(QPen(couleurs["bord_survol" if survol else "bord"], 1.0))
     painter.drawPath(contour)

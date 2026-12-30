@@ -24,6 +24,7 @@ from _4_Interface._4_1_Onglets.onglet_2.onglet_2_arbre_cartes import (
 )
 from _4_Interface._4_1_Onglets.onglet_2.onglet_2_dessin import (
     contour_billet,
+    couleurs_billet,
     dessiner_billet,
     dessiner_cachet,
     dessiner_chevron,
@@ -34,9 +35,7 @@ from _4_Interface._4_1_Onglets.onglet_2.onglet_2_dessin import (
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_35_crayon import (
     _dessiner_icone_crayon,
 )
-from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_36_maison import (
-    _dessiner_icone_maison,
-)
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_36_maison import silhouette_maison
 
 
 # 1 -- Fonctions utiles --------------------------------------------------------
@@ -52,14 +51,22 @@ def lieux_par_pays(voyage: dict) -> list:
     ]
 
 
-def formater_dates(voyage: dict) -> str:
-    """Écrit les dates d'un voyage au format jour/mois/année."""
+def formater_dates(voyage: dict, aujourdhui: str) -> str:
+    """
+    Écrit les dates d'un voyage au format jour/mois/année.
+
+    aujourdhui : texte qui remplace la date de fin d'un voyage en cours.
+    """
 
     dates = [
         datetime.strptime(str(voyage[clef]), "%Y-%m-%d").strftime("%d/%m/%Y")
         for clef in ("date_debut", "date_fin")
         if voyage.get(clef)
     ]
+    if voyage.get("date_debut") and not voyage.get("date_fin"):
+        commence = str(voyage["date_debut"]) <= datetime.now().strftime("%Y-%m-%d")
+        dates.append(aujourdhui if commence else "…")
+
     return "  →  ".join(dict.fromkeys(dates))
 
 
@@ -121,7 +128,9 @@ class ArbreVoyages(ArbreCartes):
         # Sous le nom : les dates, sinon les lieux
         contenu = {
             "titre": nom,
-            "sous_titre": formater_dates(voyage)
+            "sous_titre": formater_dates(
+                voyage, self.fonction_traduire("dates_aujourdhui")
+            )
             or SEPARATEUR.join(tous_les_lieux)
             or SEPARATEUR.join(self.nom_pays(x) for x in pays),
             "pays": pays,
@@ -160,15 +169,14 @@ class ArbreVoyages(ArbreCartes):
     def dessiner_carte(self, painter, zone, contenu, survol, ouvert):
         """Dessine le billet d'un voyage."""
 
-        billet = zone.adjusted(3, 3, -4, -5)
-        dessiner_billet(
-            painter,
-            billet,
-            self.LARGEUR_TALON,
-            self.couleurs,
-            contenu["continent"],
-            survol,
+        # Un lieu de vie, tout en couleur, sépare les voyages de deux périodes.
+        lieu_de_vie = contenu["lieu_de_vie"]
+        couleurs = couleurs_billet(
+            self.couleurs, contenu["continent"], plein=lieu_de_vie
         )
+
+        billet = zone.adjusted(3, 3, -4, -5)
+        dessiner_billet(painter, billet, self.LARGEUR_TALON, couleurs, survol)
 
         # -- Talon : les drapeaux, en éventail s'il y en a plusieurs -----------
         pays = contenu["pays"][: self.DRAPEAUX_MAX]
@@ -193,8 +201,9 @@ class ArbreVoyages(ArbreCartes):
             QPointF(outils - rayon - 2, billet.center().y()),
             rayon,
             contenu["angle"],
-            self.couleurs["vives"][contenu["continent"]],
-            maison=contenu["lieu_de_vie"],
+            couleurs["cachet"],
+            maison=lieu_de_vie,
+            alpha=190 if lieu_de_vie else 125,
         )
 
         # -- Nom, puis dates ou lieux ------------------------------------------
@@ -205,26 +214,28 @@ class ArbreVoyages(ArbreCartes):
             21,
         )
         titre = QRectF(texte)
-        if contenu["lieu_de_vie"]:
-            titre.setLeft(texte.left() + self.TAILLE_MAISON + 5)
-            _dessiner_icone_maison(
-                painter,
-                QPointF(texte.left() + self.TAILLE_MAISON / 2, texte.center().y()),
-                self.TAILLE_MAISON,
+        if lieu_de_vie:
+            rayon = self.TAILLE_MAISON / 2
+            titre.setLeft(texte.left() + self.TAILLE_MAISON + 6)
+            painter.fillPath(
+                silhouette_maison(rayon).translated(
+                    texte.left() + rayon, texte.center().y() + 1
+                ),
+                couleurs["texte"],
             )
         ecrire(
             painter,
             titre,
             contenu["titre"],
             police(self.font(), 14.5, QFont.Weight.Bold),
-            self.couleurs["texte"],
+            couleurs["texte"],
         )
         ecrire(
             painter,
             texte.translated(0, 20),
             contenu["sous_titre"],
             police(self.font(), 11.5),
-            self.couleurs["texte_doux"],
+            couleurs["texte_doux"],
         )
 
         # -- Crayon au survol, et flèche d'ouverture ---------------------------
@@ -233,7 +244,7 @@ class ArbreVoyages(ArbreCartes):
             painter,
             QPointF(x, billet.bottom() - 14 if survol else billet.center().y()),
             ouvert,
-            self.couleurs["texte_doux"],
+            couleurs["texte_doux"],
         )
         if survol:
             _dessiner_icone_crayon(

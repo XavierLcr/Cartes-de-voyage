@@ -9,6 +9,7 @@
 
 
 from copy import deepcopy
+from functools import partial
 from html import escape
 
 from PyQt6.QtWidgets import (
@@ -26,13 +27,7 @@ from PyQt6.QtCore import QRectF, Qt, QSize, QTimer
 from PyQt6.QtGui import QIcon
 
 from _0_Utilitaires._0_10_selecteur_date import SelecteurDate
-from _0_Utilitaires._0_12_toggle_checkbox import ToggleSwitch
-
-from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import (
-    _QLabelIcone,
-    ajuster_fenetre_a_ecran,
-    creer_ligne_verticale,
-)
+from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import ajuster_fenetre_a_ecran
 from _0_Utilitaires._0_07_fonctions_voyages import (
     creer_voyage,
     trier_noms,
@@ -42,10 +37,13 @@ from _0_Utilitaires._0_11_classes_pop_up import PopupInfo, PopupOuiNon
 from _0_Utilitaires._0_16_selecteur_valeurs import SelecteurValeurs
 from _0_Utilitaires._0_18_liste_deroulante import ListeDeroulante
 from _0_Utilitaires._0_19_lieux_de_vie import est_lieu_de_vie
+from _4_Interface._4_1_Onglets.onglet_2.onglet_2_bloc import Bloc
 from _4_Interface._4_1_Onglets.onglet_2.onglet_2_compagnons_voyage import SaisieTags
 from _4_Interface._4_1_Onglets.onglet_2.onglet_2_dessin import (
     charger_drapeau,
+    dessiner_compagnons,
     dessiner_drapeau,
+    dessiner_epingle,
 )
 from _4_Interface._4_1_Onglets.onglet_2.onglet_2_liste_lieux import (
     ROLE_LIEU,
@@ -56,8 +54,20 @@ from _4_Interface._4_1_Onglets.onglet_2.onglet_2_recherche_lieux import Recherch
 from _4_Interface._4_2_Style._4_2_2_styles_complementaires import (
     style_bouton_de_suppression,
 )
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_17_valise import (
+    _dessiner_icone_valise,
+)
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_28_panneaux_destination import (
+    _dessiner_icone_voyage,
+)
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_30_stylo import (
+    _dessiner_icone_stylo_plume,
+)
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_31_calendrier import (
     _dessiner_icone_calendrier,
+)
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_36_maison import (
+    _dessiner_icone_maison,
 )
 
 # Nombre de lettres à partir duquel la recherche s'étend aux autres pays
@@ -65,6 +75,9 @@ LETTRES_AUTRES_PAYS = 3
 
 # Nombre de lieux affichés au plus dans les autres pays
 LIMITE_AUTRES_PAYS = 40
+
+# Choix possibles pour les dates, dans l'ordre du sélecteur
+SANS_DATE, PERIODE, EN_COURS = range(3)
 
 
 # 1 -- Pop-up d'ajout d'un voyage ----------------------------------------------
@@ -119,7 +132,7 @@ class CreerVoyage(QDialog):
     ):
         super().__init__(parent)
 
-        ajuster_fenetre_a_ecran(self, largeur=940, hauteur=600, parent=parent)
+        ajuster_fenetre_a_ecran(self, largeur=1080, hauteur=600, parent=parent)
 
         self.granularite_traductions = constantes.parametres_traduits.get(
             "granularite", {}
@@ -151,12 +164,12 @@ class CreerVoyage(QDialog):
         }
 
         # Voyage ou lieu de vie
+        style_selecteurs = "clair" if style == 1 else "sombre"
         self.choix_type = SelecteurValeurs(
-            valeurs=["Voyage", "Lieu de vie"],
-            style="clair" if style == 1 else "sombre",
+            valeurs=["Voyage", "Lieu de vie"], style=style_selecteurs
         )
         self.choix_type.definir_valeur(index=int(est_lieu_de_vie(self.visite_temp)))
-        self.choix_type.valeur_changee.connect(self.nommer_dates)
+        self.choix_type.valeur_changee.connect(self.montrer_type)
 
         # Nom du voyage
         self.nom_voyage = QLineEdit()
@@ -175,9 +188,15 @@ class CreerVoyage(QDialog):
             parent=self, date=self.visite_temp.get("date_fin")
         )
 
-        # Utilisation des dates
-        self.utiliser_date = ToggleSwitch(style=style)
-        self.utiliser_date.setChecked(self.visite_temp.get("date_fin") is not None)
+        # Utilisation des dates : aucune, début et fin, ou début seulement
+        self.choix_dates = SelecteurValeurs(
+            valeurs=["Sans date", "Période", "En cours"], style=style_selecteurs
+        )
+        if self.visite_temp.get("date_debut"):
+            self.choix_dates.definir_valeur(
+                index=PERIODE if self.visite_temp.get("date_fin") else EN_COURS
+            )
+        self.choix_dates.valeur_changee.connect(self.afficher_dates)
 
         # Ajout de compagnons de voyages
         self.compagnons_liste = SaisieTags(
@@ -189,46 +208,46 @@ class CreerVoyage(QDialog):
         # Layout principal du groupbox
         self.general_groupbox = QGroupBox()
         general_layout = QVBoxLayout()
-        general_layout.setSpacing(6)
+        general_layout.setSpacing(8)
         general_layout.setContentsMargins(4, 4, 4, 0)
 
-        # --- Ligne 1 : Voyage ou lieu de vie, nom et compagnons ---
-        ligne_nom = QHBoxLayout()
-        ligne_nom.addWidget(self.choix_type)
-        ligne_nom.addWidget(self.nom_voyage, stretch=2)
-        ligne_nom.addWidget(creer_ligne_verticale())
-        ligne_nom.addWidget(self.compagnons_liste, stretch=4)
+        # --- Ligne 1 : Voyage ou lieu de vie, et nom ---
+        self.bloc_type = Bloc(couleurs, icone=_dessiner_icone_valise)
+        self.bloc_type.ajouter(self.choix_type)
+
+        bloc_nom = Bloc(couleurs, icone=_dessiner_icone_stylo_plume)
+        bloc_nom.ajouter(self.nom_voyage, stretch=1)
+
+        # --- Compagnons ---
+        bloc_compagnons = Bloc(
+            couleurs, icone=partial(dessiner_compagnons, couleur=couleurs["secondaire"])
+        )
+        bloc_compagnons.ajouter(self.compagnons_liste, stretch=1)
 
         # --- Ligne 2 : Dates ---
-        ligne_dates = QHBoxLayout()
-        ligne_dates.setSpacing(10)
-
-        ligne_dates.addWidget(
-            _QLabelIcone(fonction_dessin=_dessiner_icone_calendrier, taille_px=40)
-        )
-
-        ligne_dates.addWidget(self.utiliser_date)
-        ligne_dates.addSpacing(20)
-
-        ligne_dates.addWidget(self.debut_voyage_label)
-        ligne_dates.addWidget(self.debut_voyage)
-        ligne_dates.addSpacing(20)
-
-        ligne_dates.addWidget(self.fin_voyage_label)
-        ligne_dates.addWidget(self.fin_voyage)
-
-        ligne_dates.addStretch()  # pousse tout à gauche proprement
-
-        # Les dates n'apparaissent que si elles sont utilisées.
-        self.utiliser_date.toggled.connect(self.afficher_dates)
+        bloc_dates = Bloc(couleurs, icone=_dessiner_icone_calendrier)
+        bloc_dates.ajouter(self.choix_dates)
+        bloc_dates.ligne.addSpacing(16)
+        bloc_dates.ajouter(self.debut_voyage_label)
+        bloc_dates.ajouter(self.debut_voyage)
+        bloc_dates.ligne.addSpacing(16)
+        bloc_dates.ajouter(self.fin_voyage_label)
+        bloc_dates.ajouter(self.fin_voyage)
+        bloc_dates.ligne.addStretch()  # pousse tout à gauche proprement
 
         # Ajout au layout principal
+        ligne_nom = QHBoxLayout()
+        ligne_nom.setSpacing(8)
+        ligne_nom.addWidget(self.bloc_type)
+        ligne_nom.addWidget(bloc_nom, stretch=2)
+        ligne_nom.addWidget(bloc_compagnons, stretch=3)
         general_layout.addLayout(ligne_nom)
-        general_layout.addLayout(ligne_dates)
+        general_layout.addWidget(bloc_dates)
 
         self.general_groupbox.setLayout(general_layout)
         layout.addWidget(self.general_groupbox, 0)
-        self.afficher_dates(self.utiliser_date.isChecked())
+        self.montrer_type()
+        self.afficher_dates()
 
         # Sélection des lieux de destination
         self.groupe_selection_lieux = QGroupBox()
@@ -252,6 +271,7 @@ class CreerVoyage(QDialog):
             valeurs=["Régions", "Départements"],
             style="clair" if style == 1 else "sombre",
         )
+        self.liste_niveaux.setMinimumWidth(210)  # place du cadenas
         self.liste_niveaux.valeur_changee.connect(self.maj_liste_reg_dep_pays)
 
         # Filtre textuel, appliqué une fois la saisie en pause
@@ -267,23 +287,25 @@ class CreerVoyage(QDialog):
             lambda _: self.attente_recherche.start()
         )
 
-        layout_selection_params = QHBoxLayout()
-        layout_selection_params.addWidget(self.liste_des_pays, stretch=3)
-        layout_selection_params.addWidget(self.liste_niveaux, stretch=3)
-        layout_selection_params.addWidget(self.filtre_pattern, stretch=4)
+        bloc_recherche = Bloc(couleurs, icone=_dessiner_icone_voyage)
+        bloc_recherche.ajouter(self.liste_des_pays, stretch=3)
+        bloc_recherche.ajouter(self.liste_niveaux, stretch=3)
+        bloc_recherche.ajouter(self.filtre_pattern, stretch=4)
 
         # Étiquettes des lieux choisis, tous pays confondus
         self.etiquettes = EtiquettesLieux(couleurs=couleurs)
         self.etiquettes.lieu_retire.connect(self.retirer_lieu)
+        bloc_etiquettes = Bloc(couleurs, icone=dessiner_epingle)
+        bloc_etiquettes.ajouter(self.etiquettes, stretch=1)
 
         # Liste des lieux
         self.liste_endroits = ListeLieux(couleurs=couleurs)
         self.liste_endroits.lieu_change.connect(self.changer_lieu)
 
-        layout_selection_lieux.setSpacing(6)
+        layout_selection_lieux.setSpacing(8)
         layout_selection_lieux.setContentsMargins(4, 4, 4, 0)
-        layout_selection_lieux.addLayout(layout_selection_params)
-        layout_selection_lieux.addWidget(self.etiquettes)
+        layout_selection_lieux.addWidget(bloc_recherche)
+        layout_selection_lieux.addWidget(bloc_etiquettes)
         layout_selection_lieux.addWidget(self.liste_endroits, 1)
         self.groupe_selection_lieux.setLayout(layout_selection_lieux)
         layout.addWidget(self.groupe_selection_lieux, 1)
@@ -356,27 +378,31 @@ class CreerVoyage(QDialog):
             QIcon(self.drapeau(self.liste_des_pays.currentData())),
         )
 
-    def nommer_dates(self, *_):
-        """Adapte le texte des dates au choix entre voyage et lieu de vie."""
+    def montrer_type(self, *_):
+        """Montre une valise pour un voyage, une maison pour un lieu de vie."""
 
-        self.utiliser_date.setText(
-            self.fct_traduction(
-                "type_lieu_de_vie_utiliser_date"
-                if self.choix_type.obtenir_valeur(index=True)
-                else "general_voyage_utiliser_date"
-            )
+        self.bloc_type.changer_icone(
+            _dessiner_icone_maison
+            if self.choix_type.obtenir_valeur(index=True)
+            else _dessiner_icone_valise
         )
 
-    def afficher_dates(self, visible: bool):
-        """Affiche ou masque les dates de début et de fin."""
+    def afficher_dates(self, *_):
+        """Affiche les dates utiles selon le choix : aucune, une ou deux."""
 
-        for widget in (
-            self.debut_voyage_label,
-            self.debut_voyage,
-            self.fin_voyage_label,
-            self.fin_voyage,
-        ):
-            widget.setVisible(visible)
+        choix = self.choix_dates.obtenir_valeur(index=True)
+        for widget in (self.debut_voyage_label, self.debut_voyage):
+            widget.setVisible(choix != SANS_DATE)
+        for widget in (self.fin_voyage_label, self.fin_voyage):
+            widget.setVisible(choix == PERIODE)
+
+    def nommer_choix(self, selecteur: SelecteurValeurs, clefs: tuple):
+        """Traduit les choix d'un sélecteur, et ajuste sa largeur à leur texte."""
+
+        textes = [self.fct_traduction(clef) for clef in clefs]
+        selecteur.definir_valeurs(valeurs=textes)
+        largeur = max(self.fontMetrics().horizontalAdvance(texte) for texte in textes)
+        selecteur.setFixedWidth(len(textes) * (largeur + 30))
 
     def set_langue(self, langue: str | None):
         """Met à jour les textes du formulaire selon la langue courante."""
@@ -390,14 +416,7 @@ class CreerVoyage(QDialog):
         self.nom_voyage.setPlaceholderText(self.fct_traduction("general_voyage_nom"))
 
         # Voyage ou lieu de vie
-        types = [
-            self.fct_traduction(clef) for clef in ("type_voyage", "type_lieu_de_vie")
-        ]
-        self.choix_type.definir_valeurs(valeurs=types)
-
-        # Juste la place des deux textes, pour laisser le reste aux compagnons
-        largeur = max(self.fontMetrics().horizontalAdvance(texte) for texte in types)
-        self.choix_type.setFixedWidth(2 * largeur + 60)
+        self.nommer_choix(self.choix_type, ("type_voyage", "type_lieu_de_vie"))
         self.choix_type.setToolTip(
             self.fct_traduction("type_lieu_de_vie_explication", suffixe=".")
         )
@@ -414,7 +433,9 @@ class CreerVoyage(QDialog):
         self.fin_voyage_label.setText(
             self.fct_traduction("general_voyage_fin", suffixe=" :")
         )
-        self.nommer_dates()
+        self.nommer_choix(
+            self.choix_dates, ("dates_aucune", "dates_periode", "dates_en_cours")
+        )
 
         # Compagnons de voyage
         self.compagnons_liste.set_langue()
@@ -601,7 +622,8 @@ class CreerVoyage(QDialog):
         """Construit le couple ``(identifiant, voyage)`` à partir du formulaire.
 
         Les dates sont stockées au format ISO ; si la date de fin est antérieure
-        à la date de début, la date de début est conservée comme borne finale.
+        à la date de début, la date de début est conservée comme borne finale. Un
+        voyage en cours n'a pas de date de fin.
         """
 
         # Création de l'identifiant
@@ -610,12 +632,12 @@ class CreerVoyage(QDialog):
         )
 
         # Récupération de la date si utilisée
-        if self.utiliser_date.isChecked():
+        choix_dates = self.choix_dates.obtenir_valeur(index=True)
+        date_debut = date_fin = None
+        if choix_dates != SANS_DATE:
             date_debut = self.debut_voyage.obtenir_date_str()
+        if choix_dates == PERIODE:
             date_fin = max(date_debut, self.fin_voyage.obtenir_date_str())
-        else:
-            date_debut = None
-            date_fin = None
 
         # Création du voyage
         voyage = creer_voyage(

@@ -72,6 +72,21 @@ def creer_voyage(
     return resultat
 
 
+def date_fin_effective(voyage: dict) -> str | None:
+    """
+    Donne la date de fin d'un voyage, au format AAAA-MM-JJ.
+
+    Un voyage commencé mais sans date de fin est encore en cours : il dure
+    jusqu'à aujourd'hui.
+    """
+
+    debut, fin = voyage.get("date_debut"), voyage.get("date_fin")
+    if debut and not fin:
+        return max(str(debut)[:10], date.today().isoformat())
+
+    return fin
+
+
 # 2 -- Fonction de détection du type d'un YAML chargé --------------------------
 
 
@@ -150,7 +165,8 @@ def trier_voyages(
     Trie les voyages selon le nom, les dates ou la clé.
 
     Les dates manquantes sont remplacées par des bornes de date pour le tri,
-    sans modifier le dictionnaire d'origine. Retourne les clés triées.
+    sans modifier le dictionnaire d'origine. Un lieu de vie passe avant les voyages
+    commencés le même jour, puisqu'il ouvre une période. Retourne les clés triées.
     """
 
     # Copie du dictionnaire
@@ -160,7 +176,7 @@ def trier_voyages(
     if tri == "nom":
         criteres_tri = ["nom", "date_debut", "date_fin", "clef"]
     elif tri == "date":
-        criteres_tri = ["date_debut", "date_fin", "nom", "clef"]
+        criteres_tri = ["date_debut", "rang", "date_fin", "nom", "clef"]
     else:  # tri == "clef"
         criteres_tri = ["clef"]
 
@@ -175,6 +191,7 @@ def trier_voyages(
             date.max if date_max else date.min
         )
         infos["clef"] = id_voyage
+        infos["rang"] = 0 if infos.get("lieu_de_vie") else 1
         voyages_prepares.append((id_voyage, infos))
 
     # Fonction de clé de tri

@@ -477,6 +477,6 @@ class EtiquettesLieux(ListeDessinee):
             QRectF(self.viewport().rect()).adjusted(6, 0, -6, 0),
             self.texte_vide,
             fonte,
-            self.sur_fenetre(self.couleurs["texte_doux"]),
+            self.couleurs["texte_doux"],
         )
         painter.end()

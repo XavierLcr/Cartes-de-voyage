@@ -23,6 +23,7 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
+from _0_Utilitaires._0_07_fonctions_voyages import date_fin_effective
 from _0_Utilitaires._0_10_selecteur_date import SelecteurDate
 from _0_Utilitaires._0_2_fonctions_graphiques import generer_couleur_aleatoire_hex
 
@@ -74,12 +75,12 @@ def traiter_voyages(
     voyages: dict,
     voyage_label: str = "nom",
     date_min_label: str = "date_debut",
-    date_max_label: str = "date_fin",
 ) -> list[Voyage]:
     """
     Normalise les voyages une seule fois, triés chronologiquement.
 
-    Les voyages sans nom, sans date ou avec une date invalide sont ignorés.
+    Les voyages sans nom, sans date ou avec une date invalide sont ignorés. Un
+    voyage en cours s'arrête à aujourd'hui.
     """
 
     resultat = []
@@ -88,7 +89,7 @@ def traiter_voyages(
 
         label = item.get(voyage_label)
         debut = item.get(date_min_label)
-        fin = item.get(date_max_label)
+        fin = date_fin_effective(item)
 
         if not (label and debut and fin):
             continue

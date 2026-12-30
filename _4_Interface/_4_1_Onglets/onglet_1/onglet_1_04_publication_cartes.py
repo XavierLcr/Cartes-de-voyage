@@ -12,6 +12,7 @@ import traceback
 import importlib
 from PyQt6.QtCore import pyqtSignal, QObject
 
+from _0_Utilitaires._0_19_lieux_de_vie import garder_voyages
 from _3_Calculs._3_4_carte_main import (
     creer_multiples_cartes,
     lister_cartes_a_publier,
@@ -153,6 +154,9 @@ class CreerCartes(QObject):
             voyages_temp = self.parametres.get("dictionnaire_voyages", {}).copy()
             if voyages_temp is None:
                 return None
+
+            # Un emménagement n'est pas un voyage.
+            voyages_temp = garder_voyages(voyages_temp) or voyages_temp
 
             voyages_tries = trier_voyages(voyages_temp, tri="date", date_max=False)
             voyage_ref = voyages_temp.get(voyages_tries[-1], {})

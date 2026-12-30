@@ -31,18 +31,52 @@ from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import (
 
 
 def _patte(
-    painter: QPainter, hanche: tuple, longueur: float, angle: float, e: float, couleur
+    painter: QPainter,
+    haut: tuple,
+    articulations: tuple,
+    pas: float,
+    sol: float,
+    amplitude: float,
+    couleurs: tuple,
 ) -> None:
-    """Patte pliée au genou : elle se lève quand elle revient vers l'avant."""
+    """
+    Patte d'un animal qui trotte, de la cuisse ou de l'épaule jusqu'au pied.
 
-    x, y = hanche
-    leve = max(0.0, math.cos(angle)) * 0.16 * longueur
-    pied = (x + 0.42 * longueur * math.sin(angle), y + longueur - leve)
-    genou = ((x + pied[0]) / 2 + 0.10 * longueur, (y + pied[1]) / 2)
-    painter.setPen(crayon(couleur, e))
-    painter.setBrush(Qt.BrushStyle.NoBrush)
-    painter.drawPath(courbe([hanche, genou, pied]))
-    painter.setPen(Qt.PenStyle.NoPen)
+    Le pied posé recule à la vitesse du sol, puis se lève et revient devant.
+
+    haut : départ de la patte ;
+    articulations : pour chacune, sa place entre le haut et le pied, son écart
+    vers l'avant, l'écart ajouté quand la patte se lève, et la largeur ;
+    amplitude : écart du pied vers l'avant, puis vers l'arrière ;
+    couleurs : pelage et chaussette.
+    """
+
+    pas %= 1.0
+    if pas < 0.5:
+        ecart, leve = 1 - 4 * pas, 0.0
+    else:
+        retour = 2 * pas - 1
+        ecart, leve = -math.cos(math.pi * retour), math.sin(math.pi * retour)
+    x, y = haut
+    pied = (x + amplitude * ecart, sol - 0.060 * leve)
+
+    points, largeurs = [haut], [0.085]
+    for part, avance, pli, largeur in articulations:
+        points.append(
+            (
+                x + (pied[0] - x) * part + avance + pli * leve,
+                y + (pied[1] - y) * part,
+            )
+        )
+        largeurs.append(largeur)
+    points.append((pied[0], pied[1] - 0.012))
+    largeurs.append(0.028)
+
+    pelage, chaussette = couleurs
+    painter.fillPath(ruban(points, largeurs), pelage)
+    painter.fillPath(ruban(points[-2:], largeurs[-2:]), chaussette)
+    _rond(painter, *points[-2], largeurs[-2] / 2, largeurs[-2] / 2, chaussette)
+    _rond(painter, pied[0] + 0.012, pied[1] - 0.013, 0.028, 0.014, chaussette)
 
 
 def _rond(painter: QPainter, x: float, y: float, rx: float, ry: float, couleur) -> None:
@@ -61,17 +95,39 @@ def _triangle(painter: QPainter, couleur, *points: tuple) -> None:
 # 2 -- Animaux -----------------------------------------------------------------
 
 
+# Distance parcourue par le renard à chaque foulée, en parts de sa longueur
+_FOULEE_RENARD = 0.52
+
+
 def _dessiner_renard(painter: QPainter, pas: float, c: Callable) -> None:
     """Renard qui trotte, la queue à l'horizontale."""
 
     roux, sombre, clair = c("#E2752B"), c("#B4521C"), c("#FFF4E6")
     noir = c("#3A2A2A")
     tour = math.tau * pas
-    saut = 0.012 * math.sin(2 * tour)
+    saut = 0.008 * math.sin(2 * tour)
     painter.translate(0, saut)
 
-    for x, decalage in ((-0.115, math.pi), (0.180, 0.0)):
-        _patte(painter, (x, -0.24), 0.24 - saut, tour + decalage, 0.036, noir)
+    # Genou et jarret derrière, coude et poignet devant : les pattes en
+    # diagonale avancent ensemble
+    arriere = ((0.36, 0.030, 0.020, 0.066), (0.68, -0.040, -0.012, 0.034))
+    avant = ((0.38, -0.014, 0.010, 0.052), (0.70, 0.004, 0.034, 0.034))
+
+    def pattes(decalage: float, recul: float, couleurs: tuple) -> None:
+        """Patte arrière et patte avant d'un même côté."""
+
+        for x, articulations, phase in ((-0.105, arriere, 0.0), (0.175, avant, 0.5)):
+            _patte(
+                painter,
+                (x + recul, -0.255),
+                articulations,
+                pas + phase + decalage,
+                -saut,
+                _FOULEE_RENARD / 4,
+                couleurs,
+            )
+
+    pattes(0.5, 0.022, (c("#96441A"), c("#2C1F21")))
 
     # Queue touffue, au bout blanc
     bat = 0.020 * math.sin(tour)
@@ -111,9 +167,8 @@ def _dessiner_renard(painter: QPainter, pas: float, c: Callable) -> None:
     _rond(painter, 0.452, -0.395, 0.014, 0.012, noir)
     _rond(painter, 0.335, -0.425, 0.011, 0.013, noir)
 
-    for x, decalage in ((-0.090, 0.0), (0.205, math.pi)):
-        _patte(painter, (x, -0.25), 0.25 - saut, tour + decalage, 0.040, noir)
-    _rond(painter, -0.095, -0.270, 0.075, 0.075, roux)
+    pattes(0.0, 0.0, (roux, noir))
+    _rond(painter, -0.100, -0.285, 0.072, 0.080, roux)
 
 
 def _dessiner_lapin(painter: QPainter, pas: float, c: Callable) -> None:
@@ -186,7 +241,7 @@ def _dessiner_lapin(painter: QPainter, pas: float, c: Callable) -> None:
 def _dessiner_herisson(painter: QPainter, pas: float, c: Callable) -> None:
     """Hérisson qui trottine, le nez en avant."""
 
-    beige, brun, sombre = c("#E3C19A"), c("#7A5B46"), c("#4C382E")
+    beige, brun, sombre = c("#F7E6CC"), c("#7A5B46"), c("#4C382E")
     painter.translate(0, 0.010 * math.sin(2 * math.tau * pas))
 
     for x, decalage in ((-0.24, 0.0), (-0.12, math.pi), (0.12, 0.6), (0.24, 3.7)):
@@ -328,7 +383,7 @@ def _dessiner_cane(painter: QPainter, pas: float, c: Callable) -> None:
 
 # Dessin, longueur par rapport au renard, et foulée en parts de sa longueur
 ANIMAUX = {
-    "renard": (_dessiner_renard, 1.00, 0.75),
+    "renard": (_dessiner_renard, 1.00, _FOULEE_RENARD),
     "lapin": (_dessiner_lapin, 0.50, 1.55),
     "herisson": (_dessiner_herisson, 0.42, 0.55),
     "cane": (_dessiner_cane, 1.15, 0.24),

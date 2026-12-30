@@ -103,51 +103,52 @@ def dessiner_chemin(painter: QPainter, trace: Trace, palette: dict) -> None:
             painter.drawPath(ligne.translated(0, decalage * demi))
     painter.setPen(Qt.PenStyle.NoPen)
 
-    for etape in trace.etapes:
-        gauche, largeur = etape.cadre
-        bords, terres = _BORDS[etape.saison], _TERRES[etape.saison]
-        painter.save()
-        painter.setClipRect(
-            QRectF(gauche, rect.top(), largeur, rect.height()),
-            Qt.ClipOperation.IntersectClip,
+    def saison(x: float) -> str:
+        """Saison dont le chemin a l'aspect : elles se mêlent près d'une limite."""
+
+        x += trace.pas * hasard.triangular(-0.40, 0.40)
+        for etape in trace.etapes:
+            if x < etape.droite:
+                break
+        return etape.saison
+
+    def tache(x: float, ecart: float, rx: float, ry: float, couleur: str) -> None:
+        painter.setBrush(lumiere(couleur))
+        painter.drawEllipse(
+            QPointF(x, trace.y_chemin(x) + ecart * demi), rx * h, ry * h
         )
 
-        def tache(x: float, ecart: float, rx: float, ry: float, couleur: str) -> None:
-            painter.setBrush(lumiere(couleur))
-            painter.drawEllipse(
-                QPointF(x, trace.y_chemin(x) + ecart * demi), rx * h, ry * h
-            )
-
-        # Cailloux, puis herbe du milieu et bords irréguliers
-        for _ in range(round(largeur / h * 60)):
+    # Cailloux, puis herbe du milieu et bords irréguliers
+    for _ in range(round(rect.width() / h * 60)):
+        x = rect.left() + rect.width() * hasard.random()
+        tache(
+            x,
+            hasard.uniform(-0.80, 0.85),
+            hasard.uniform(0.0016, 0.0040),
+            hasard.uniform(0.0012, 0.0026),
+            _TERRES[saison(x)][hasard.choice((0, 2))],
+        )
+    for _ in range(round(rect.width() / h * 70)):
+        x = rect.left() + rect.width() * hasard.random()
+        tache(
+            x,
+            hasard.gauss(0.0, 0.07),
+            hasard.uniform(0.004, 0.010),
+            hasard.uniform(0.0018, 0.0036),
+            hasard.choice(_BORDS[saison(x)]),
+        )
+    for ecart in (-1.10, 1.08):
+        x = rect.left()
+        while x < rect.right():
+            rx = hasard.uniform(0.008, 0.022)
             tache(
-                gauche + largeur * hasard.random(),
-                hasard.uniform(-0.80, 0.85),
-                hasard.uniform(0.0016, 0.0040),
-                hasard.uniform(0.0012, 0.0026),
-                terres[hasard.choice((0, 2))],
+                x,
+                ecart + hasard.uniform(-0.08, 0.08),
+                rx,
+                hasard.uniform(0.0040, 0.0080),
+                hasard.choice(_BORDS[saison(x)]),
             )
-        for _ in range(round(largeur / h * 70)):
-            tache(
-                gauche + largeur * hasard.random(),
-                hasard.gauss(0.0, 0.07),
-                hasard.uniform(0.004, 0.010),
-                hasard.uniform(0.0018, 0.0036),
-                hasard.choice(bords),
-            )
-        for ecart in (-1.10, 1.08):
-            x = gauche
-            while x < gauche + largeur:
-                rx = hasard.uniform(0.008, 0.022)
-                tache(
-                    x,
-                    ecart + hasard.uniform(-0.08, 0.08),
-                    rx,
-                    hasard.uniform(0.0040, 0.0080),
-                    hasard.choice(bords),
-                )
-                x += rx * h * 1.1
-        painter.restore()
+            x += rx * h * 1.1
 
 
 # 2 -- Limites des saisons -----------------------------------------------------
@@ -162,7 +163,7 @@ def dessiner_limites(painter: QPainter, trace: Trace, palette: dict) -> None:
     """
 
     h, rect = trace.rect.height(), trace.rect
-    blanc, epaisseur = Lumiere(palette).toile("#FFFFFF"), max(2.0, h * 0.0105)
+    blanc, epaisseur = Lumiere(palette).toile("#FFFFFF"), trace.epaisseur_limite
 
     for etape in trace.etapes[1:]:
         x = etape.gauche

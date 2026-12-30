@@ -24,7 +24,6 @@ from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import (
     translucide,
 )
 
-
 # 1 -- Printemps ---------------------------------------------------------------
 
 
@@ -80,8 +79,7 @@ class Printemps(Paysage):
 
         for _ in range(26):
             self._touffe(
-                self._au_hasard(),
-                self.hasard.uniform(0.70, 0.838),
+                *self._semer(0.70, 0.0, 0.002),
                 self.hasard.uniform(0.012, 0.018),
                 "#6FB24A",
                 "#BCE486",
@@ -293,7 +291,8 @@ class Printemps(Paysage):
                 self.DEBUT
                 + (self.FIN - self.DEBUT) * (i + self.hasard.uniform(0.2, 0.8)) / 11
             )
-            with self._repere(s, 1.004, self.hasard.uniform(0.062, 0.088)):
+            taille = self.hasard.uniform(0.062, 0.088)
+            with self._repere(self._entiere(s, taille * 0.28), 1.004, taille):
                 penche = self.hasard.uniform(-0.10, 0.10)
                 self._trait(
                     "#4C9438", 0.050, (0, 0), (penche * 0.4, -0.40), (penche, -0.74)

@@ -59,6 +59,9 @@ class Enseigne:
     GRAVURE = "#43240F"
     POLICE = "Palatino Linotype"
 
+    # Hauteurs des planches du total : la dernière, plus haute, porte le titre
+    PLANCHES = (0.31, 0.31, 0.38)
+
     def __init__(self, painter: QPainter, trace: Trace, palette: dict) -> None:
         self.painter = painter
         self.trace = trace
@@ -75,8 +78,8 @@ class Enseigne:
         """
 
         h, grande = self.h, self.trace.enseigne
-        petite = QRectF(0, 0, grande.width() * 0.82, h * 0.046)
-        petite.moveCenter(QPointF(grande.center().x(), grande.bottom() + h * 0.041))
+        petite = QRectF(0, 0, grande.width() * 0.82, h * 0.062)
+        petite.moveCenter(QPointF(grande.center().x(), grande.bottom() + h * 0.045))
 
         x = self.trace.rect.left() + h * 0.052
         self._poteau(x, grande.right() + h * 0.030)
@@ -91,8 +94,8 @@ class Enseigne:
                 QPointF(haut, grande.bottom() - h * 0.010),
                 QPointF(haut, petite.top() + h * 0.010),
             )
-        self._planches(grande, 3)
-        self._planches(petite, 1)
+        self._planches(grande, self.PLANCHES)
+        self._planches(petite, (1.0,))
         self._textes(grande, petite, nombre, lignes)
 
         self._grimpante(x, grande)
@@ -211,16 +214,23 @@ class Enseigne:
         self.painter.drawLine(haut, bas)
         self.painter.setPen(Qt.PenStyle.NoPen)
 
-    def _planches(self, cadre: QRectF, n: int) -> None:
-        """Planches assemblées : bouts irréguliers, veines, nœuds et clous."""
+    def _planches(self, cadre: QRectF, hauteurs: tuple) -> None:
+        """
+        Planches assemblées : bouts irréguliers, veines, nœuds et clous.
+
+        hauteurs : celles des planches, en parts de celle du cadre.
+        """
 
         painter, h, hasard = self.painter, self.h, self.hasard
         eclairer = self.lumiere.toile
-        haut = cadre.height() / n
+        n = len(hauteurs)
+        joints = [
+            cadre.top() + cadre.height() * sum(hauteurs[:i]) for i in range(n + 1)
+        ]
         sombre, moyen, clair = self.BOIS
 
         def contour(i: int) -> QPainterPath:
-            y0, y1 = cadre.top() + haut * i, cadre.top() + haut * (i + 1)
+            y0, y1 = joints[i], joints[i + 1]
             a, b = (h * hasard.uniform(-0.007, 0.007) for _ in range(2))
             points = [
                 (cadre.left() + a, y0 + h * 0.003),
@@ -245,7 +255,7 @@ class Enseigne:
             )
 
         for i, forme in enumerate(formes):
-            y0 = cadre.top() + haut * i
+            y0, haut = joints[i], joints[i + 1] - joints[i]
             painter.fillPath(forme.translated(0, h * 0.0030), eclairer(sombre))
             teinte = melanger(moyen, clair, (0.30, 0.62, 0.42)[i % 3])
             bois = QLinearGradient(0, y0, 0, y0 + haut)
@@ -337,23 +347,23 @@ class Enseigne:
         self, grande: QRectF, petite: QRectF, nombre: str, lignes: tuple[str, str]
     ) -> None:
         h = self.h
-        utile = grande.adjusted(h * 0.028, 0, -h * 0.028, 0)
+        utile = grande.adjusted(h * 0.032, 0, -h * 0.032, 0)
         gras = QFont.Weight.Bold
         self._graver(
             QRectF(
                 utile.left(),
-                grande.top() + grande.height() * 0.095,
+                grande.top() + grande.height() * 0.085,
                 utile.width(),
-                grande.height() * 0.53,
+                grande.height() * 0.46,
             ),
             nombre,
             gras,
         )
         titre = QRectF(
             utile.left(),
-            grande.top() + grande.height() * 0.69,
+            grande.top() + grande.height() * 0.685,
             utile.width(),
-            grande.height() * 0.215,
+            grande.height() * 0.245,
         )
         self._graver(titre, lignes[0], gras)
 
@@ -363,8 +373,8 @@ class Enseigne:
             titre.width() / max(1.0, cadres[0].width()),
             titre.height() / max(1.0, cadres[0].height()),
         )
-        zone = petite.adjusted(h * 0.024, 0, -h * 0.024, 0)
-        haut = min(petite.height() * 0.62, cadres[1].height() * echelle * 0.88)
+        zone = petite.adjusted(h * 0.032, 0, -h * 0.032, 0)
+        haut = min(petite.height() * 0.66, cadres[1].height() * echelle * 0.88)
         self._graver(
             QRectF(zone.left(), zone.center().y() - haut / 2, zone.width(), haut),
             lignes[1],

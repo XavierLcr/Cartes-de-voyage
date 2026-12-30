@@ -23,7 +23,6 @@ from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import (
     translucide,
 )
 
-
 # 1 -- Hiver -------------------------------------------------------------------
 
 
@@ -294,10 +293,10 @@ class Hiver(Paysage):
             "#D3E1F3",
             bas=1.02,
         )
-        for s in (-0.02, 0.36, 0.62, 1.00):
+        for s in (-0.10, 0.36, 0.62, 1.06):
             self._touffe(s, 0.978, 0.040, "#B99C74", "#D9C3A0", brins=5)
         for s in (0.17, 0.83):
-            with self._repere(s, 0.985, 0.060):
+            with self._repere(self._entiere(s, 0.040), 0.985, 0.060):
                 for x, y, tour in (
                     (-0.36, -0.10, -30),
                     (0.34, -0.12, 28),

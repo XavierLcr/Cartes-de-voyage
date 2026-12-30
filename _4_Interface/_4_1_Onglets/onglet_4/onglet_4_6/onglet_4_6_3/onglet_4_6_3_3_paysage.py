@@ -92,6 +92,41 @@ class Paysage:
 
         return self.hasard.uniform(self.DEBUT, self.FIN)
 
+    def _entiere(self, s: float, demi: float) -> float:
+        """
+        Abscisse d'une plante, pour qu'une limite de saison ne la coupe jamais.
+
+        Une plante à cheval sur la limite est décalée du bon côté, ou cachée si
+        elle en est trop près. demi : sa demi-largeur.
+        """
+
+        x, demi = self._point(s, 0).x(), demi * self.h + self.trace.epaisseur_limite
+        gauche, droite = self.etape.gauche, self.etape.droite
+        if gauche + demi / 2 <= x <= droite - demi / 2:
+            x = max(gauche + demi, min(droite - demi, x))
+        elif x < (gauche + droite) / 2:
+            x = min(x, gauche - demi)
+        else:
+            x = max(x, droite + demi)
+        return (x - self.etape.origine) / self.etape.largeur
+
+    def _semer(
+        self, haut: float, demi: float, pied: float, profondeur: float | None = None
+    ) -> tuple[float, float]:
+        """
+        Place d'une fleur ou d'une herbe, au hasard entre une hauteur et le chemin.
+
+        pied : ce qui dépasse sous elle, et que le chemin ne doit pas couvrir ;
+        profondeur : 0 au loin, 1 au bord du chemin.
+        """
+
+        s = self._entiere(self._au_hasard(), demi)
+        if profondeur is None:
+            profondeur = self.hasard.random()
+        bord = self.trace.y_bord_du_chemin(self._point(s, 0).x())
+        bas = (bord - self.trace.rect.top()) / self.h - pied
+        return s, haut + (bas - haut) * profondeur
+
     @contextmanager
     def _repere(
         self, s: float, v: float, taille: float, miroir: bool = False
@@ -145,7 +180,7 @@ class Paysage:
     ) -> None:
         """Touffe d'herbes, dont les brins s'ouvrent en éventail."""
 
-        with self._repere(s, v, taille):
+        with self._repere(self._entiere(s, taille * 0.70), v, taille):
             for i in range(brins):
                 u = (i + 0.5) / brins * 2 - 1 + self.hasard.uniform(-0.12, 0.12)
                 haut = (1 - 0.42 * abs(u)) * self.hasard.uniform(0.75, 1.0)
@@ -384,8 +419,7 @@ class Paysage:
             profondeur = self.hasard.random() ** 0.7
             cote = taille * (0.55 + 0.65 * profondeur)
             self._pois(
-                self._au_hasard(),
-                0.690 + 0.150 * profondeur,
+                *self._semer(0.690, cote, cote, profondeur),
                 cote,
                 cote * 0.85,
                 self.lumiere(self.hasard.choice(couleurs)),

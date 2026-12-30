@@ -24,7 +24,6 @@ from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import (
     translucide,
 )
 
-
 # 1 -- Été ---------------------------------------------------------------------
 
 
@@ -76,8 +75,7 @@ class Ete(Paysage):
 
         for _ in range(26):
             self._touffe(
-                self._au_hasard(),
-                self.hasard.uniform(0.760, 0.838),
+                *self._semer(0.760, 0.0, 0.002),
                 self.hasard.uniform(0.013, 0.021),
                 "#B59B45",
                 "#8F9A48",
@@ -85,7 +83,7 @@ class Ete(Paysage):
                 brins=4,
             )
         for _ in range(40):
-            s, v = self._au_hasard(), self.hasard.uniform(0.755, 0.835)
+            s, v = self._semer(0.755, 0.0062, 0.014)
             tige = self._point(s, v)
             self.painter.setPen(crayon(self.lumiere("#6C8A3C"), self.h * 0.0025))
             self.painter.drawLine(tige, tige + QPointF(0, self.h * 0.012))
@@ -98,7 +96,7 @@ class Ete(Paysage):
         """Le jour, le soleil ; la nuit, la lune à la même place."""
 
         rayon = self.h * 0.056
-        centre = self._place_dans_le_ciel(0.070, haut=0.200, bas=0.388)
+        centre = self._place_dans_le_ciel(0.070, haut=0.200, bas=0.436)
         halo = QRadialGradient(centre, rayon * 3.4)
         for t, alpha in ((0.0, 190), (0.29, 120), (0.55, 40), (1.0, 0)):
             halo.setColorAt(
@@ -314,20 +312,20 @@ class Ete(Paysage):
                 "#EAD67E",
             )
         for s, taille in (
-            (-0.15, 0.100),
-            (0.055, 0.112),
-            (0.145, 0.086),
-            (0.405, 0.098),
-            (0.690, 0.114),
-            (0.775, 0.088),
-            (1.00, 0.104),
+            (-0.150, 0.100),
+            (0.140, 0.112),
+            (0.235, 0.086),
+            (0.450, 0.098),
+            (0.700, 0.088),
+            (0.800, 0.114),
+            (1.080, 0.100),
         ):
             self._tournesol(s, taille)
 
     def _tournesol(self, s: float, taille: float) -> None:
         """Tournesol, la fleur tournée vers la lumière."""
 
-        with self._repere(s, 1.006, taille):
+        with self._repere(self._entiere(s, taille * 0.36), 1.006, taille):
             self._trait("#4F7F34", 0.050, (0.03, 0.0), (0.03, -0.40), (0.0, -0.72))
             self._souple(
                 "#5E9440", (0.02, -0.30), (0.20, -0.46), (0.34, -0.38), (0.18, -0.28)

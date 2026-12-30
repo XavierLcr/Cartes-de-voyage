@@ -117,6 +117,18 @@ class Trace:
         t = (x - self.rect.left()) / self.rect.width()
         return self.y(self.CHEMIN + 0.0095 * math.sin(math.tau * 2.3 * t + 0.6))
 
+    def y_bord_du_chemin(self, x: float) -> float:
+        """Ordonnée où commence l'herbe du chemin, côté paysage."""
+
+        h = self.rect.height()
+        return self.y_chemin(x) - (1.18 * self.DEMI_CHEMIN + 0.008) * h
+
+    @property
+    def epaisseur_limite(self) -> float:
+        """Épaisseur du filet qui sépare deux saisons."""
+
+        return max(2.0, self.rect.height() * 0.0105)
+
     @property
     def enseigne(self) -> QRectF:
         """Place de la planche du total, suspendue à l'entrée du chemin."""
@@ -124,9 +136,9 @@ class Trace:
         h = self.rect.height()
         return QRectF(
             self.rect.left() + h * 0.098,
-            self.y(0.118),
-            min(self.rect.width() * 0.255, h * 0.46),
-            h * 0.158,
+            self.y(0.108),
+            min(self.rect.width() * 0.285, h * 0.51),
+            h * 0.195,
         )
 
     def mois_sous(self, point: QPointF) -> int | None:

@@ -24,7 +24,6 @@ from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import (
     translucide,
 )
 
-
 # 1 -- Automne -----------------------------------------------------------------
 
 
@@ -85,8 +84,7 @@ class Automne(Paysage):
 
         for _ in range(22):
             self._touffe(
-                self._au_hasard(),
-                self.hasard.uniform(0.765, 0.838),
+                *self._semer(0.765, 0.0, 0.002),
                 self.hasard.uniform(0.013, 0.020),
                 "#8A6A2E",
                 "#C99A44",
@@ -104,7 +102,7 @@ class Automne(Paysage):
     def _oiseaux(self) -> None:
         """Oiseaux migrateurs, en V."""
 
-        tete = self._place_dans_le_ciel(0.10, haut=0.135, bas=0.390)
+        tete = self._place_dans_le_ciel(0.10, haut=0.135, bas=0.428)
         tete += QPointF(self.h * 0.050, 0)
         self.painter.setBrush(Qt.BrushStyle.NoBrush)
         self.painter.setPen(crayon(self.lumiere("#4A5068"), self.h * 0.0038))
@@ -348,7 +346,7 @@ class Automne(Paysage):
             )
         for _ in range(46):
             self._pois(
-                self._au_hasard(),
+                self._entiere(self._au_hasard(), 0.0066),
                 self.hasard.uniform(0.945, 0.995),
                 0.0066,
                 0.0042,
@@ -357,8 +355,8 @@ class Automne(Paysage):
                 ),
             )
         for s, taille in (
-            (0.02, 0.060),
-            (0.085, 0.040),
+            (0.105, 0.060),
+            (0.175, 0.040),
             (0.44, 0.052),
             (0.500, 0.036),
             (0.86, 0.058),
@@ -369,7 +367,7 @@ class Automne(Paysage):
     def _champignon(self, s: float, taille: float) -> None:
         """Amanite rouge à pois blancs."""
 
-        with self._repere(s, 0.992, taille):
+        with self._repere(self._entiere(s, taille * 0.48), 0.992, taille):
             self._souple(
                 "#FFF6E8", (-0.13, 0.0), (-0.09, -0.52), (0.09, -0.52), (0.14, 0.0)
             )

@@ -11,7 +11,7 @@
 import math
 
 from PyQt6.QtCore import QPointF, Qt
-from PyQt6.QtGui import QColor, QPainter, QPainterPath, QRadialGradient
+from PyQt6.QtGui import QColor, QPainter, QPainterPath, QRadialGradient, QTransform
 
 from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import (
     crayon,
@@ -101,8 +101,55 @@ def _dessiner_saint_jacques(painter: QPainter, couleur: QColor, contour: QColor)
 # 2 -- Coquillage en vis -------------------------------------------------------
 
 
-def _dessiner_vis(painter: QPainter, couleur: QColor, contour: QColor) -> None:
-    """Cône torsadé couché sur le sable, l'ouverture à gauche."""
+def _rond(y: float, rayon: float, angles: tuple) -> QPainterPath:
+    """Cercle centré en (0, y), fait d'un arc entre chaque angle et le suivant."""
+
+    def bord(angle: float) -> QPointF:
+        return QPointF(rayon * math.cos(angle), y + rayon * math.sin(angle))
+
+    etapes = [math.radians(angle) for angle in angles]
+    chemin = QPainterPath(bord(etapes[0]))
+    for a, b in zip(etapes, etapes[1:]):
+        # Longueur des poignées pour laquelle la courbe suit le cercle
+        k = 4 / 3 * math.tan((b - a) / 4) * rayon
+        depart, arrivee = bord(a), bord(b)
+        chemin.cubicTo(
+            depart + QPointF(-math.sin(a), math.cos(a)) * k,
+            arrivee - QPointF(-math.sin(b), math.cos(b)) * k,
+            arrivee,
+        )
+
+    return chemin
+
+
+def _pivoter(profil: QPainterPath, face: QPainterPath, cap: float) -> QPainterPath:
+    """Contour vu sous l'angle ``cap``, entre son profil (0) et sa face (pi / 2)."""
+
+    c, s = math.cos(cap), math.sin(cap)
+    chemin = QPainterPath(profil)
+    for i in range(profil.elementCount()):
+        a, b = profil.elementAt(i), face.elementAt(i)
+        chemin.setElementPositionAt(i, c * a.x + s * b.x, (1 - s) * a.y + s * b.y)
+
+    return chemin
+
+
+def _dessiner_vis(
+    painter: QPainter, couleur: QColor, contour: QColor, cap: float = 0.0
+) -> None:
+    """
+    Cône torsadé couché sur le sable.
+
+    cap : 0 pour l'ouverture à gauche, pi / 2 face à nous, pi à droite.
+    """
+
+    if cap > math.pi / 2:
+        # De face, la coquille est symétrique : le passage ne se voit pas
+        painter.save()
+        painter.scale(-1, 1)
+        _dessiner_vis(painter, couleur, contour, math.pi - cap)
+        painter.restore()
+        return
 
     # Tours de spire, du plus grand au plus petit
     x, demi = -0.18, 0.235
@@ -127,11 +174,16 @@ def _dessiner_vis(painter: QPainter, couleur: QColor, contour: QColor) -> None:
         tour.quadTo(x - largeur * 0.10, demi * 1.10, x - largeur * 0.30, demi * 0.80)
         tour.quadTo(x - largeur * 0.60, -demi * 0.40, x, -demi)
         tour.closeSubpath()
+        # De face, la pointe est derrière l'ouverture, un peu plus haut
+        recul = -0.35 * (x + 0.18)
+        if cap:
+            tour = _pivoter(tour, _rond(recul, demi, (-90, 50, 130, 270)), cap)
+        milieu = recul * math.sin(cap)
         painter.setPen(crayon(contour, 0.022))
         painter.setBrush(
             degrade_haut_bas(
-                -demi,
-                demi,
+                milieu - demi,
+                milieu + demi,
                 (0.0, melanger(couleur, "#FFFFFF", 0.62)),
                 (0.5, couleur),
                 (1.0, melanger(couleur, "#6A2B22", 0.38)),
@@ -141,9 +193,12 @@ def _dessiner_vis(painter: QPainter, couleur: QColor, contour: QColor) -> None:
         if i < 5:
             bande = QPainterPath(QPointF(x + largeur * 0.42, -demi * 0.72))
             bande.quadTo(x + largeur * 0.85, 0, x + largeur * 0.36, demi * 0.76)
+            # Les bandes s'effacent quand la coquille se tourne vers nous
+            bande = QTransform.fromScale(math.cos(cap), 1).map(bande)
             painter.setBrush(Qt.BrushStyle.NoBrush)
+            alpha = round(150 * math.cos(cap))
             painter.setPen(
-                crayon(translucide(melanger(couleur, "#7A2E1E", 0.65), 150), 0.030)
+                crayon(translucide(melanger(couleur, "#7A2E1E", 0.65), alpha), 0.030)
             )
             painter.drawPath(bande)
 
@@ -151,21 +206,29 @@ def _dessiner_vis(painter: QPainter, couleur: QColor, contour: QColor) -> None:
     painter.setPen(crayon(contour, 0.022))
     painter.setBrush(melanger(couleur, "#FFFFFF", 0.35))
     painter.drawPath(
-        nageoire(
-            (-0.13, -0.215),
-            ((-0.42, -0.19), (-0.47, 0.060)),
-            ((-0.43, 0.245), (-0.20, 0.215)),
-            ((-0.06, 0.02), (-0.13, -0.215)),
+        _pivoter(
+            nageoire(
+                (-0.13, -0.215),
+                ((-0.42, -0.19), (-0.47, 0.060)),
+                ((-0.43, 0.245), (-0.20, 0.215)),
+                ((-0.06, 0.02), (-0.13, -0.215)),
+            ),
+            _rond(0.0, 0.205, (-90, -190, -290, -450)),
+            cap,
         )
     )
     painter.setPen(Qt.PenStyle.NoPen)
     painter.setBrush(melanger(couleur, "#5A2030", 0.55))
     painter.drawPath(
-        nageoire(
-            (-0.185, -0.130),
-            ((-0.36, -0.10), (-0.385, 0.060)),
-            ((-0.36, 0.165), (-0.225, 0.140)),
-            ((-0.13, 0.02), (-0.185, -0.130)),
+        _pivoter(
+            nageoire(
+                (-0.185, -0.130),
+                ((-0.36, -0.10), (-0.385, 0.060)),
+                ((-0.36, 0.165), (-0.225, 0.140)),
+                ((-0.13, 0.02), (-0.185, -0.130)),
+            ),
+            _rond(0.0, 0.145, (-90, -190, -290, -450)),
+            cap,
         )
     )
 

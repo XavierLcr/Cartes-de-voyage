@@ -47,6 +47,9 @@ from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_1.onglet_4_6_1_5_b
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_1.onglet_4_6_1_6_ciel import (
     CielMarin,
 )
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_1.onglet_4_6_1_7_bernard_l_ermite import (
+    BernardLErmite,
+)
 
 
 # 1 -- Classe du compteur ------------------------------------------------------
@@ -61,9 +64,12 @@ class CompteurCirculaireWidget(QWidget):
     - Le cercle de données donne le nombre et le pourcentage. Il fait office de
       soleil le jour et de lune la nuit : les couleurs suivent l'heure.
     - La mer, vue en coupe, abrite des animaux différents à chaque ouverture.
+    - Un des coquillages de la plage est un bernard-l'ermite, qui change de place
+      de temps en temps.
 
     Ce qui est immobile (ciel, plage, bouteille au repos) est gardé en image ;
-    seuls les nuages, la mouette et la mer sont redessinés en continu.
+    seuls les nuages, la mouette, la mer et le bernard-l'ermite en promenade sont
+    redessinés en continu.
     """
 
     INTERVALLE_ANIMATION_MS = 30
@@ -108,6 +114,7 @@ class CompteurCirculaireWidget(QWidget):
         self._sable = SableEtDecorMarin(
             plage_hauteur_debut_ratio=plage_hauteur_debut_ratio
         )
+        self._bernard = BernardLErmite(self._sable)
         self._mer = MerAnimee(n_bulles=18, n_poissons=n_poissons, n_bouees=n_bouees)
 
         # Images des parties immobiles : nom -> (clé, image)
@@ -256,7 +263,7 @@ class CompteurCirculaireWidget(QWidget):
         super().hideEvent(event)
 
     def _animer(self) -> None:
-        """Fait avancer le ciel et la mer du temps réellement écoulé."""
+        """Fait avancer le ciel, la mer et la plage du temps réellement écoulé."""
 
         maintenant = time.monotonic()
         delta_s = min(0.1, maintenant - self._instant)
@@ -269,6 +276,7 @@ class CompteurCirculaireWidget(QWidget):
 
         self._ciel.avancer(delta_s)
         self._mer.avancer(delta_s)
+        self._bernard.avancer(delta_s, self._rect_carte())
         self.update()
 
     # 1.4 -- Rendu -------------------------------------------------------------
@@ -303,17 +311,21 @@ class CompteurCirculaireWidget(QWidget):
         self._couches[nom] = (cle, image)
         return image
 
+    def _rect_carte(self) -> QRectF:
+        """Place de la carte dans le widget."""
+
+        return QRectF(0, 0, self.width(), self.height()).adjusted(2, 2, -2, -2)
+
     def paintEvent(self, event) -> None:
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
 
         palette = self._PALETTE
         ratio = painter.device().devicePixelRatioF()
-        largeur, hauteur = self.width(), self.height()
-        cote = min(largeur, hauteur)
+        cote = min(self.width(), self.height())
 
         # Carte aux coins arrondis, comme les cartes voisines
-        rect = QRectF(0, 0, largeur, hauteur).adjusted(2, 2, -2, -2)
+        rect = self._rect_carte()
         rayon = min(24, cote * 0.18)
         carte = QPainterPath()
         carte.addRoundedRect(rect, rayon, rayon)
@@ -420,6 +432,7 @@ class CompteurCirculaireWidget(QWidget):
                 ratio,
             ),
         )
+        self._bernard.dessiner(painter, rect, palette)
         self._sable.dessiner_ecume(painter, rect, palette, niveau_mer, self._temps)
 
         # Liseré clair, pour détacher la scène de la page

@@ -107,7 +107,8 @@ class SableEtDecorMarin:
         self._jauge = None
         self._cle_jauge = None
 
-        self._decor = self._generer_decor(
+        # Le bernard-l'ermite se déplace : il est dessiné à part
+        self.logis_bernard, *self._decor = self._generer_decor(
             rng.randint(7, 9) if nb_decor_plage is None else nb_decor_plage
         )
 
@@ -326,6 +327,10 @@ class SableEtDecorMarin:
         """
         Sème n coquillages et étoiles de mer, sans qu'ils se touchent, et une
         ancre au fond de l'eau.
+
+        Le premier est un coquillage du sable sec, habité par le
+        bernard-l'ermite. Une allée reste libre devant lui, sans quoi il serait
+        presque toujours coincé.
         """
 
         rng = random.Random()
@@ -354,40 +359,95 @@ class SableEtDecorMarin:
         ancre = element("ancre", 0.175, ["#5C6878", "#6A5F62"], x=0.545)
         ancre["angle"] = rng.choice([-1, 1]) * rng.uniform(14, 26)
         ancre["profondeur"] = 0.30
+
+        logis = element("vis", 0.108, cones)
+        allee = self._tracer_allee(carte, logis["taille"], rng)
+        logis |= allee[0]
         semes = [ancre]
 
-        # Place prise au pied de la bouteille par son bouchon
-        bouchon = {"x": 0.28, "profondeur": 0.0, "taille": 0.085}
-
-        for i in range(n):
+        for i in range(n - 1):
             nouveau = element(*modeles[i % len(modeles)])
             for _ in range(200):
                 x = rng.uniform(0.035, 0.70)
                 profondeur = rng.uniform(0.10, 0.90)
-                centre = self._point_plage(carte, x, profondeur)
+                centre = self.point_plage(carte, x, profondeur)
                 rayon = nouveau["taille"] * cote / 2
-                surface = self.y_plage(carte, centre.x())
-                if centre.y() - surface < rayon * 0.7:
-                    continue  # trop près du bord
-                if carte.bottom() - centre.y() < rayon * 1.05:
-                    continue
-                if any(
-                    math.hypot(
-                        centre.x()
-                        - self._point_plage(carte, a["x"], a["profondeur"]).x(),
-                        centre.y()
-                        - self._point_plage(carte, a["x"], a["profondeur"]).y(),
-                    )
-                    < rayon + a["taille"] * cote / 2 + 5
-                    for a in (bouchon, *semes)
-                ):
-                    continue
-                semes.append(nouveau | {"x": x, "profondeur": profondeur})
+                if self.place_libre(carte, centre, rayon, decor=semes + allee):
+                    semes.append(nouveau | {"x": x, "profondeur": profondeur})
+                    break
+
+        return [logis, *semes]
+
+    def _tracer_allee(
+        self, rect: QRectF, taille: float, rng: random.Random
+    ) -> list[dict]:
+        """
+        Choisit une bande de sable sec à garder libre, en ligne droite.
+
+        Renvoie les places qui la jalonnent, d'un bout à l'autre.
+        """
+
+        cote = min(rect.width(), rect.height())
+        while True:
+            debut, fin = (
+                self.point_plage(rect, rng.uniform(0.09, 0.44), rng.uniform(0.1, 0.9))
+                for _ in range(2)
+            )
+            trajet = fin - debut
+            longueur = math.hypot(trajet.x(), trajet.y()) / (taille * cote)
+            if not 3.0 < longueur < 5.5 or abs(trajet.y()) > 0.7 * abs(trajet.x()):
+                continue
+            points = [debut + trajet * (i / 10) for i in range(11)]
+            if all(
+                self.place_libre(rect, point, taille * cote / 2, decor=[])
+                for point in points
+            ):
                 break
 
-        return semes
+        allee = []
+        for point in points:
+            surface = self.y_plage(rect, point.x())
+            allee.append(
+                {
+                    "x": (point.x() - rect.left()) / rect.width(),
+                    "profondeur": (point.y() - surface) / (rect.bottom() - surface),
+                    "taille": taille,
+                }
+            )
+        return allee
 
-    def _point_plage(self, rect: QRectF, x: float, profondeur: float) -> QPointF:
+    def place_libre(
+        self,
+        rect: QRectF,
+        centre: QPointF,
+        rayon: float,
+        marge: float = 5,
+        decor: list[dict] | None = None,
+    ) -> bool:
+        """
+        Indique si un objet de ce rayon tient sur le sable sans rien toucher.
+
+        marge : espace à laisser entre deux objets, pour une carte haute de 218.
+        decor : objets déjà posés, par défaut tous ceux de la plage.
+        """
+
+        if centre.y() - self.y_plage(rect, centre.x()) < rayon * 0.7:
+            return False  # trop près du bord
+        if rect.bottom() - centre.y() < rayon * 1.05:
+            return False
+
+        # Place prise au pied de la bouteille par son bouchon
+        bouchon = {"x": 0.28, "profondeur": 0.0, "taille": 0.085}
+        cote = min(rect.width(), rect.height())
+        for objet in (bouchon, *(self._decor if decor is None else decor)):
+            ecart = centre - self.point_plage(rect, objet["x"], objet["profondeur"])
+            distance = rayon + cote * (objet["taille"] / 2 + marge / 218)
+            if math.hypot(ecart.x(), ecart.y()) < distance:
+                return False
+
+        return True
+
+    def point_plage(self, rect: QRectF, x: float, profondeur: float) -> QPointF:
         """Point de la plage, entre sa surface (0) et le bas de la carte (1)."""
 
         px = rect.left() + rect.width() * x
@@ -407,10 +467,9 @@ class SableEtDecorMarin:
         cote = min(rect.width(), rect.height())
 
         for element in self._decor:
-            centre = self._point_plage(rect, element["x"], element["profondeur"])
+            centre = self.point_plage(rect, element["x"], element["profondeur"])
             taille = cote * element["taille"]
-            sous_eau = _lisser(_avancee(0.36, 0.58, element["x"]))
-            voile = 0.42 * palette["nuit"] + 0.26 * sous_eau
+            voile = self.voile(element["x"], palette)
 
             # Chaque objet est peint à part, pour ne voiler que lui
             demi = taille * 0.80
@@ -442,7 +501,7 @@ class SableEtDecorMarin:
                     element["angle"],
                     forme=element["genre"],
                 )
-            self._voiler(pinceau, 2 * demi, palette, voile)
+            self.voiler(pinceau, 2 * demi, palette, voile)
             painter.drawPixmap(centre - milieu, image)
 
         # Bouchon de la bouteille
@@ -453,12 +512,18 @@ class SableEtDecorMarin:
         pinceau = QPainter(image)
         pinceau.setRenderHint(QPainter.RenderHint.Antialiasing)
         dessiner_bouchon(pinceau, QPointF(taille, taille), taille, angle=14)
-        self._voiler(pinceau, 2 * taille, palette, 0.42 * palette["nuit"])
+        self.voiler(pinceau, 2 * taille, palette, 0.42 * palette["nuit"])
         y = self.y_plage(rect, x_bouchon) + taille * 0.10
         painter.drawPixmap(QPointF(x_bouchon - taille, y - taille), image)
 
     @staticmethod
-    def _voiler(painter: QPainter, cote: float, palette: dict, force: float) -> None:
+    def voile(x: float, palette: dict) -> float:
+        """Force du voile (0-1) sur un objet posé en x : la nuit et sous l'eau."""
+
+        return 0.42 * palette["nuit"] + 0.26 * _lisser(_avancee(0.36, 0.58, x))
+
+    @staticmethod
+    def voiler(painter: QPainter, cote: float, palette: dict, force: float) -> None:
         """Teinte ce qui vient d'être peint avec la couleur de l'eau, et termine."""
 
         painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_SourceAtop)

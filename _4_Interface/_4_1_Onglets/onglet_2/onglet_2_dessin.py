@@ -79,11 +79,16 @@ def couleurs_onglet(style: int, teinte=None, nuances=None) -> dict:
     }
 
     # Sur un fond sombre, les teintes douces doivent rester assez marquées.
-    part_fond = 0.62 if QColor(fond).lightnessF() > 0.5 else 0.45
+    clair = QColor(fond).lightnessF() > 0.5
+    part_fond = 0.62 if clair else 0.45
 
     return {
         "fond": QColor(fond),
         "fond_doux": melanger(fond, interface["accent"], 0.11),
+        # Un peu plus foncé que les billets, pour qu'ils s'en détachent
+        "panneau": melanger(
+            fond, interface["accent"] if clair else "#05080F", 0.09 if clair else 0.38
+        ),
         "bord": melanger(fond, texte, 0.17),
         "texte": texte,
         "texte_doux": melanger(texte, fond, 0.38),

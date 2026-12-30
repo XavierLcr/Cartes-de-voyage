@@ -17,7 +17,6 @@ from PyQt6.QtWidgets import (
     QVBoxLayout,
     QHBoxLayout,
     QLabel,
-    QGroupBox,
     QFileDialog,
     QSizePolicy,
     QDialog,
@@ -28,10 +27,7 @@ from _0_Utilitaires._0_1_fonctions_utiles_gen import (
     exporter_fichier,
     voyages_vers_destinations,
 )
-from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import (
-    reset_combo,
-    _QLabelIcone,
-)
+from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import reset_combo
 from _0_Utilitaires._0_07_fonctions_voyages import (
     detecter_type_yaml,
     voyage_id,
@@ -49,8 +45,15 @@ from _4_Interface._4_1_Onglets.onglet_2.onglet_2_arbre_voyages import ArbreVoyag
 from _4_Interface._4_1_Onglets.onglet_2.onglet_2_arbre_destinations import (
     ArbreDestinations,
 )
-from _4_Interface._4_1_Onglets.onglet_2.onglet_2_dessin import couleurs_onglet
+from _4_Interface._4_1_Onglets.onglet_2.onglet_2_bloc import Bloc, Panneau
+from _4_Interface._4_1_Onglets.onglet_2.onglet_2_dessin import (
+    couleurs_onglet,
+    dessiner_epingle,
+)
 from _4_Interface._4_1_Onglets.onglet_2.onglet_2_recherche_lieux import RechercheLieux
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_17_valise import (
+    _dessiner_icone_valise,
+)
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_22_telecharger import (
     _dessiner_icone_telechargement,
 )
@@ -65,7 +68,6 @@ from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_28_panneaux_destination impo
     _dessiner_icone_voyage,
 )
 
-
 # Correspondances entre les identifiants de tri et les critères utilisés
 # par la fonction utilitaire de tri des voyages.
 CORRESPONDANCES_TRI = {
@@ -75,18 +77,7 @@ CORRESPONDANCES_TRI = {
 }
 
 
-# 1 -- Ajustements du style des QGroupBox --------------------------------------
-
-
-def style_QGroupBox_ajustements():
-    """Retourne les marges communes aux groupes de l'onglet."""
-
-    return """QGroupBox {
-                padding: 5px 4px 4px 4px;
-            }"""
-
-
-# 2 -- Classe de sélection des destinations ------------------------------------
+# 1 -- Classe de sélection des destinations ------------------------------------
 
 
 class OngletSelectionnerDestinations(QWidget):
@@ -133,14 +124,12 @@ class OngletSelectionnerDestinations(QWidget):
         layout = QVBoxLayout()
 
         # Avertissement
-        layout_avertissement = QHBoxLayout()
-        layout_avertissement.addWidget(
-            _QLabelIcone(fonction_dessin=_dessiner_icone_avertissement, taille_px=31)
-        )
         self.avertissement_prio = QLabel()
-        self.avertissement_prio.setStyleSheet("font-size: 9pt;")
         self.avertissement_prio.setWordWrap(True)
-        layout_avertissement.addWidget(self.avertissement_prio)
+        bloc_avertissement = Bloc(self.couleurs, icone=_dessiner_icone_avertissement)
+        bloc_avertissement.ajouter(
+            self.avertissement_prio, stretch=1, style="font-size: 9pt;"
+        )
 
         # Bouton d'ajout de voyages
         self.ajouter_voyage_bouton = QPushButtonIcone(
@@ -186,9 +175,11 @@ class OngletSelectionnerDestinations(QWidget):
         # Barre d'outils
         spacer = QWidget()
         spacer.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
+        spacer.setStyleSheet("background: transparent;")
         toolbar_temp = QToolBar()
         toolbar_temp.setMovable(False)  # On ne peut pas la déplacer
         toolbar_temp.setFloatable(False)
+        toolbar_temp.setStyleSheet("QToolBar { padding: 0px; }")
         toolbar_temp.addWidget(self.ajouter_voyage_bouton)
         toolbar_temp.addWidget(self.telecharger_lieux_visites)
         toolbar_temp.addWidget(self.chargement_yaml_bouton)
@@ -196,11 +187,13 @@ class OngletSelectionnerDestinations(QWidget):
         toolbar_temp.addWidget(self.options_tri)
         toolbar_temp.addWidget(self.deplier)
         toolbar_temp.addWidget(self.replier)
+        bloc_outils = Bloc(self.couleurs)
+        bloc_outils.ajouter(toolbar_temp, stretch=1)
 
         # Voyages effectués
-        self.liste_voyage_groupbox = QGroupBox()
-        self.liste_voyage_groupbox.setStyleSheet(style_QGroupBox_ajustements())
-        liste_voyage_layout = QVBoxLayout(self.liste_voyage_groupbox)
+        self.liste_voyage_groupbox = Panneau(
+            self.couleurs, icone=_dessiner_icone_valise
+        )
         self.liste_voyage_groupbox.setSizePolicy(
             QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Expanding
         )
@@ -213,18 +206,18 @@ class OngletSelectionnerDestinations(QWidget):
         self.arbre_voyages.voyage_double_clique.connect(self.creer_voyage_ui)
         self.arbre_voyages.crayon_clique.connect(self.creer_voyage_ui)
         self.arbre_voyages.ajout_clique.connect(lambda: self.creer_voyage_ui(None))
-        liste_voyage_layout.addWidget(self.arbre_voyages)
+        self.liste_voyage_groupbox.accueillir(self.arbre_voyages)
 
         # Destinations visitées
-        self.liste_destinations_groupbox = QGroupBox()
-        self.liste_destinations_groupbox.setStyleSheet(style_QGroupBox_ajustements())
-        layout_liste_destinations = QHBoxLayout(self.liste_destinations_groupbox)
+        self.liste_destinations_groupbox = Panneau(
+            self.couleurs, icone=dessiner_epingle
+        )
         self.arbre_destinations = ArbreDestinations(
             traduire_depuis_id=self.fonction_traduire,
             constantes=constantes,
             parent=self,
         )
-        layout_liste_destinations.addWidget(self.arbre_destinations)
+        self.liste_destinations_groupbox.accueillir(self.arbre_destinations)
 
         # Layout des voyages et destinations
         layout_temp = QHBoxLayout()
@@ -232,9 +225,19 @@ class OngletSelectionnerDestinations(QWidget):
         layout_temp.addWidget(self.liste_destinations_groupbox, stretch=1)
 
         # Layout complet
-        layout.addWidget(toolbar_temp)
-        layout.addLayout(layout_temp)
-        layout.addLayout(layout_avertissement)
+        layout.addWidget(bloc_outils)
+        layout.addLayout(layout_temp, stretch=1)
+        layout.addWidget(bloc_avertissement)
+
+        # Éléments dont les couleurs suivent le style de l'application
+        self.elements_colores = [
+            bloc_outils,
+            self.liste_voyage_groupbox,
+            self.arbre_voyages,
+            self.liste_destinations_groupbox,
+            self.arbre_destinations,
+            bloc_avertissement,
+        ]
 
         self.setLayout(layout)
 
@@ -272,7 +275,9 @@ class OngletSelectionnerDestinations(QWidget):
                             date_fin=None,
                             compagnons=None,
                             regions={clef: valeur} if type_yaml == "granu_1" else {},
-                            departements=({clef: valeur} if type_yaml == "granu_2" else {}),
+                            departements=(
+                                {clef: valeur} if type_yaml == "granu_2" else {}
+                            ),
                             langue=self.langue,
                         ),
                         clef=None,
@@ -427,14 +432,13 @@ class OngletSelectionnerDestinations(QWidget):
         self.afficher_voyages()
 
     def set_style(self, style, teinte, nuances):
-        """Applique le style graphique aux deux arbres."""
+        """Applique le style graphique aux arbres et à leur cadre."""
 
         self.style = style
         self.couleurs = couleurs_onglet(style=style, teinte=teinte, nuances=nuances)
 
-        # Arbres des voyages et des destinations
-        self.arbre_voyages.set_couleurs(self.couleurs)
-        self.arbre_destinations.set_couleurs(self.couleurs)
+        for element in self.elements_colores:
+            element.set_couleurs(self.couleurs)
 
     def initialiser_onglet(self, nom: str | None):
         """Initialise les informations propres au profil sélectionné."""

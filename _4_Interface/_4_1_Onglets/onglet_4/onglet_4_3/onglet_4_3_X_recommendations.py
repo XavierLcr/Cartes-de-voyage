@@ -45,7 +45,6 @@ from _4_Interface._4_1_Onglets.onglet_4.onglet_4_3.onglet_4_3_7_scroll_area impo
 )
 from _4_Interface._4_4_Icones_pays._4_4_000_charger_icone_pays import charger_icone_pays
 
-
 # 1 -- Classe de recommandations ----------------------------------------------
 
 
@@ -102,7 +101,9 @@ class PaysAVisiter(QWidget):
     def _creer_interface(self):
         """Crée le bouton, la zone de résultat et le sélecteur de taille."""
 
+        # Le décor va jusqu'aux bords, pour être aligné avec le menu.
         layout_principal = QVBoxLayout(self)
+        layout_principal.setContentsMargins(0, 0, 0, 0)
 
         # Bouton de lancement
         self.bouton_recommandations = BoutonRecommandation(

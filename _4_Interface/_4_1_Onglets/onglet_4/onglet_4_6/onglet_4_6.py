@@ -43,7 +43,10 @@ class OngletTableauDeBord(QWidget):
     ):
         super().__init__(parent=parent)
 
+        # Les cartes sont alignées avec le haut du menu. Leur ombre, qui part vers le
+        # bas, a besoin d'un peu de place pour ne pas être coupée net.
         layout = QVBoxLayout()
+        layout.setContentsMargins(3, 1, 9, 9)
 
         # Nom de chaque langue dans cette langue
         self.langues = constantes.dict_langues_dispo

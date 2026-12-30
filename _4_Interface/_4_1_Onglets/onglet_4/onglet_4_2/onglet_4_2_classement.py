@@ -30,7 +30,6 @@ from _4_Interface._4_1_Onglets.onglet_4.onglet_4_2.onglet_4_2_6_scroll_area impo
 )
 from _4_Interface._4_4_Icones_pays._4_4_000_charger_icone_pays import charger_icone_pays
 
-
 # 1 -- Fonctions ---------------------------------------------------------------
 
 
@@ -146,7 +145,9 @@ class ClassementPays(QWidget):
         self.masquer_partie_non_visitee = True
 
         # === Layout principal === #
+        # Les cadres vont jusqu'aux bords, pour être alignés avec le menu.
         self.layout = QHBoxLayout(self)
+        self.layout.setContentsMargins(0, 0, 0, 0)
 
     def creer_layout_classement(self, df: pd.DataFrame, vbox: QVBoxLayout):
         """

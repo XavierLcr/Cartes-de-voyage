@@ -496,7 +496,10 @@ class MesVoyagesApplication(QWidget):
 
         # Onglet de statistiques
         self.onglet_statistiques.set_style(
-            style=style_temp, teinte=teinte_temp, nuances=theme_temp
+            style=style_temp,
+            teinte=teinte_temp,
+            nuances=theme_temp,
+            sombre=not self.theme_application,
         )
 
         # Onglet des paramètres de profil

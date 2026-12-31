@@ -8,9 +8,12 @@
 # 0 -- Initialisation ----------------------------------------------------------
 
 
+from PyQt6.QtCore import QRectF
+from PyQt6.QtGui import QPainter
 from PyQt6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout
 
 from _0_Utilitaires._0_1_fonctions_utiles_gen import voyages_vers_destinations
+from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import image_ombre_onglet_4_6
 from _0_Utilitaires._0_19_lieux_de_vie import garder_voyages
 
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_1.onglet_4_6_1_X_nb_pays_visites import (
@@ -22,9 +25,10 @@ from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_2.onglet_4_6_2_X_n
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_3.onglet_4_6_3_X_jours_par_mois import (
     JoursVoyagesParMoisWidget,
 )
-from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_4_continent_favori import (
-    ContinentFavoriWidget,
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_4.onglet_4_6_4_X_souvenir_du_jour import (
+    SouvenirDuJourWidget,
 )
+
 
 # 1 -- Onglet du portrait client -----------------------------------------------
 
@@ -69,8 +73,10 @@ class OngletTableauDeBord(QWidget):
             fonction_traduction=fct_traduction, duree_animation=duree_animation
         )
 
-        # Continent favori
-        self.continent_favori = ContinentFavoriWidget(
+        # Souvenir du jour, et son ombre gardée en image
+        self._style = 1
+        self._ombre = (None, None)
+        self.souvenir_du_jour = SouvenirDuJourWidget(
             constantes=constantes,
             fonction_traduction=fct_traduction,
             duree_animation=duree_animation,
@@ -84,7 +90,7 @@ class OngletTableauDeBord(QWidget):
 
         layout_temp = QHBoxLayout()
         layout_temp.addWidget(self.compteur_pays, stretch=1)
-        layout_temp.addWidget(self.continent_favori, stretch=1)
+        layout_temp.addWidget(self.souvenir_du_jour, stretch=1)
         layout_temp.addStretch()
         layout.addLayout(layout_temp, stretch=1)
 
@@ -96,7 +102,7 @@ class OngletTableauDeBord(QWidget):
         self.compteur_pays.set_langue()
         self.n_voyages_histo.set_langue()
         self.n_jours_voyages.set_langue(langue, self.langues.get(langue, ""))
-        self.continent_favori.set_langue(langue=langue)
+        self.souvenir_du_jour.set_langue(langue=langue)
 
     def set_voyages(self, voyages):
 
@@ -106,8 +112,7 @@ class OngletTableauDeBord(QWidget):
         sans_lieux_de_vie = garder_voyages(voyages)
         self.n_voyages_histo.set_voyages(voyages=sans_lieux_de_vie)
         self.n_jours_voyages.set_voyages(voyages=sans_lieux_de_vie)
-
-        self.continent_favori.set_voyages(voyages=voyages)
+        self.souvenir_du_jour.set_voyages(voyages=sans_lieux_de_vie)
 
         destinations_temp = voyages_vers_destinations(dict_voyages=voyages)
         destinations_temp = set(
@@ -121,10 +126,36 @@ class OngletTableauDeBord(QWidget):
         self.compteur_pays.set_style(style=style)
         self.n_voyages_histo.set_style(style=style, nuances=nuances, teintes=teintes)
         self.n_jours_voyages.set_style(style=style, nuances=nuances, teintes=teintes)
-        self.continent_favori.set_style(style=style, nuances=nuances, teintes=teintes)
+        self.souvenir_du_jour.set_style(style=style, nuances=nuances, teintes=teintes)
+        self._style = style
+        self.update()
 
     def update_widgets(self):
         self.compteur_pays.relancer_animation()
         self.n_voyages_histo.relancer_animation()
         self.n_jours_voyages.relancer_animation()
-        self.continent_favori.relancer_animation()
+        self.souvenir_du_jour.relancer_animation()
+
+    def paintEvent(self, event):
+        """
+        Pose sous le souvenir du jour la même ombre que celle des cartes voisines.
+
+        Un effet d'ombre serait recalculé à chaque flocon qui tombe : ici, l'image
+        est gardée tant que la taille et le thème ne changent pas.
+        """
+
+        carte = self.souvenir_du_jour
+        reglages = (carte.size(), self.devicePixelRatioF(), self._style)
+        if self._ombre[0] != reglages:
+            image = image_ombre_onglet_4_6(
+                *reglages, rayon=carte.rayon_des_coins(carte.size())
+            )
+            self._ombre = (reglages, image)
+
+        marge, image = self._ombre[1]
+        painter = QPainter(self)
+        painter.drawPixmap(
+            QRectF(carte.geometry()).adjusted(-marge, -marge, marge, marge),
+            image,
+            QRectF(image.rect()),
+        )

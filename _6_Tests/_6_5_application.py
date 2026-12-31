@@ -9,9 +9,12 @@
 
 
 import copy
+from datetime import date
+from itertools import combinations
 
 import pytest
 from PyQt6.QtCore import Qt
+from PyQt6.QtGui import QPixmap
 from PyQt6.QtTest import QTest
 
 from _4_Interface._4_1_Onglets.onglet_2.onglet_2_ajout_voyage import CreerVoyage
@@ -110,6 +113,52 @@ def test_statistiques(camille, qtbot, bouton):
     assert billet.isChecked()
     qtbot.wait(150)
     assert not camille.grab().isNull()
+
+
+def test_souvenir_du_jour(camille):
+    """La boule à neige montre un voyage du profil, et suit la langue."""
+
+    camille.liste_onglets.setCurrentWidget(camille.onglet_statistiques)
+    cliquer(camille.onglet_statistiques.btn_tableau_de_bord)
+    carte = camille.onglet_statistiques.tableau_de_bord.souvenir_du_jour
+    noms = {voyage["nom"] for voyage in carte.voyages.values()}
+    assert carte.souvenir.nom in noms
+    assert "Maison de Nantes" not in noms  # un lieu de vie n'est pas un souvenir
+
+    # La carte est seule modifiée, puis remise en état pour les autres tests.
+    textes, voyages = carte.textes, carte.voyages
+    carte.set_langue("japonais")
+    assert carte.textes[0] != textes[0]
+    carte.set_langue("français")
+    assert carte.textes == textes
+
+    # Sans voyage, l'ancien pays disparaît derrière la neige soulevée.
+    for nouveaux, attendu in (({}, ""), (voyages, textes[0])):
+        carte.set_voyages(nouveaux)
+        carte._anim.setCurrentTime(carte._anim.duration())
+        assert carte.textes[0] == attendu
+        assert not carte.grab().isNull()
+
+
+def test_decor_du_souvenir(camille):
+    """Le décor de la boule à neige change avec la saison et avec l'heure."""
+
+    carte = camille.onglet_statistiques.tableau_de_bord.souvenir_du_jour
+    jour, palette = carte.jour, carte._PALETTE
+    moments = dict.fromkeys(palette, 0.0)
+
+    vues = []
+    for mois, moment in ((1, "jour"), (4, "aube"), (7, "nuit"), (10, "crepuscule")):
+        carte.jour = date(2026, mois, 15)
+        carte._PALETTE = moments | {moment: 1.0}
+        carte._images.clear()
+        image = QPixmap(carte.size())
+        carte.render(image)
+        vues.append(image.toImage())
+    carte.jour, carte._PALETTE = jour, palette
+    carte._images.clear()
+
+    assert not any(a == b for a, b in combinations(vues, 2))
 
 
 # 3 -- Barre du haut -----------------------------------------------------------

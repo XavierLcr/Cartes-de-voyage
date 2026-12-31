@@ -17,8 +17,9 @@ from PyQt6.QtWidgets import (
     QLayout,
     QScrollArea,
     QGraphicsDropShadowEffect,
+    QGraphicsScene,
 )
-from PyQt6.QtCore import Qt, QPointF, QRect
+from PyQt6.QtCore import Qt, QPointF, QRect, QRectF, QSize, QSizeF
 from PyQt6.QtGui import (
     QFontInfo,
     QFont,
@@ -31,6 +32,7 @@ from PyQt6.QtGui import (
     QBrush,
     QRadialGradient,
 )
+
 
 # 1 -- Fonctions sur les combos ------------------------------------------------
 
@@ -380,6 +382,48 @@ def ombre_onglet_4_6(style: int, parent=None):
         couleur=_QColor_avec_alpha("#707070", alpha=60 if style == 1 else 120),
         parent=parent,
     )
+
+
+## 10.3 -- Ombre gardée en image -----------------------------------------------
+
+
+def image_ombre_onglet_4_6(
+    taille: QSize, ratio: float, style: int, rayon: float
+) -> tuple[int, QPixmap]:
+    """
+    Dessine une seule fois l'ombre d'une carte de l'onglet 4.6, sans la carte.
+
+    taille : celle du widget ; ratio : pixels de l'écran par pixel de Qt ; rayon :
+    arrondi des coins. Renvoie la marge autour du widget, et l'image.
+    """
+
+    marge = 40
+    carte = QPainterPath()
+    carte.addRoundedRect(
+        QRectF(QPointF(0, 0), QSizeF(taille)).adjusted(2, 2, -2, -2), rayon, rayon
+    )
+    cadre = QRectF(QPointF(0, 0), QSizeF(taille)).adjusted(-marge, -marge, marge, marge)
+
+    scene = QGraphicsScene(cadre)
+    forme = scene.addPath(carte, QPen(Qt.PenStyle.NoPen), QBrush(Qt.GlobalColor.black))
+    ombre = ombre_onglet_4_6(style=style)
+    ombre.setOffset(ombre.offset() * ratio)  # Qt ne l'agrandit pas de lui-même ici
+    forme.setGraphicsEffect(ombre)
+
+    image = QPixmap((cadre.size() * ratio).toSize())
+    image.fill(Qt.GlobalColor.transparent)
+    painter = QPainter(image)
+    painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+    scene.render(painter, QRectF(image.rect()), cadre)
+
+    # Seule l'ombre reste, sinon les coins de la carte seraient cernés de noir
+    painter.resetTransform()
+    painter.scale(ratio, ratio)
+    painter.translate(marge, marge)
+    painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_DestinationOut)
+    painter.fillPath(carte, QBrush(Qt.GlobalColor.black))
+    painter.end()
+    return marge, image
 
 
 # 11 -- QHBoxLayout centré -----------------------------------------------------

@@ -13,10 +13,12 @@ import glob
 import importlib
 import os
 import re
+from datetime import date
 
 import pytest
 
 import constantes
+from _0_Utilitaires._0_15_dates import il_y_a, periode_en_lettres
 
 # Parties du projet utilisées par l'application
 DOSSIERS = ("_0_Utilitaires", "_3_Calculs", "_4_Interface", "_5_Application")
@@ -31,7 +33,7 @@ SCRIPTS_A_PART = (
 
 # Fonctions qui traduisent une phrase à partir de sa clef
 TRADUCTEURS = ("traduire_depuis_id", "fct_traduire", "fct_traduction")
-TRADUCTEURS += ("fonction_traduire", "traducteur")
+TRADUCTEURS += ("fonction_traduire", "fonction_traduction", "traducteur")
 
 # Fichier de secrets, réservé aux scripts de préparation
 MODULE_SECRETS = "clefs_et_mots_de_passe"
@@ -241,3 +243,53 @@ def test_drapeaux():
 
     drapeaux = os.listdir(constantes.direction_donnees_drapeaux)
     assert len(drapeaux) > 200
+
+
+def test_ecriture_des_dates():
+    """Durées écoulées et périodes s'écrivent dans toutes les langues."""
+
+    jour = date(2026, 12, 31)
+    debuts = [date(2026, 12, 30), date(2026, 10, 1)] + [
+        date(annee, 1, 1) for annee in range(1930, 2026)
+    ]
+    for langue, nom_natif in constantes.dict_langues_dispo.items():
+        reglages = (constantes.ecriture_des_dates[langue], langue, nom_natif)
+        durees = [il_y_a(debut, jour, *reglages) for debut in debuts]
+        assert all(durees) and not any("{" in duree for duree in durees), langue
+        assert len(set(durees)) == len(durees), langue
+
+        periodes = {
+            periode_en_lettres(date(2024, 7, 16), fin, *reglages)
+            for fin in (
+                date(2024, 7, 16),
+                date(2024, 7, 20),
+                date(2024, 8, 6),
+                date(2025, 1, 1),
+            )
+        }
+        assert len(periodes) == 4, langue
+
+
+@pytest.mark.parametrize(
+    "langue, debut, attendu",
+    [
+        ("français", date(2024, 12, 24), "Il y a 2 ans"),
+        ("français", date(2025, 12, 31), "Il y a 1 an"),
+        ("français", date(2026, 1, 1), "Il y a 11 mois"),
+        ("français", date(2026, 12, 1), "Il y a 30 jours"),
+        ("russe", date(2024, 1, 1), "2 года назад"),
+        ("russe", date(2021, 1, 1), "5 лет назад"),
+        ("russe", date(2005, 1, 1), "21 год назад"),
+    ],
+)
+def test_accord_des_durees(langue, debut, attendu):
+    """Le nom s'accorde avec le nombre, selon les règles de la langue."""
+
+    texte = il_y_a(
+        debut,
+        date(2026, 12, 31),
+        constantes.ecriture_des_dates[langue],
+        langue,
+        constantes.dict_langues_dispo[langue],
+    )
+    assert texte == attendu

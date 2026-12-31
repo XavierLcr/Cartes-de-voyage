@@ -14,6 +14,7 @@ from functools import lru_cache
 
 from PyQt6.QtCore import QDate, QLocale
 
+
 # 1 -- Fonction de formatage de l'heure et de la date actuelles ----------------
 
 
@@ -331,3 +332,78 @@ def date_en_lettres(jour: date, langue: str, nom_natif: str = "") -> str:
     return locale.toString(
         QDate(jour.year, jour.month, jour.day), QLocale.FormatType.LongFormat
     )
+
+
+# 7 -- Périodes et durées écoulées ---------------------------------------------
+
+
+# Les fonctions de cette partie reçoivent l'écriture des dates de la langue, tirée de
+# ``constantes.ecriture_des_dates``.
+
+
+def periode_en_lettres(
+    debut: date, fin: date, ecriture: dict, langue: str, nom_natif: str = ""
+) -> str:
+    """
+    Écrit une période sans répéter ce qui ne change pas : « 3–12 mars 2021 ».
+
+    langue et nom_natif : comme pour ``nom_du_mois``. Dans une langue inconnue, les
+    dates sont écrites en chiffres.
+    """
+
+    locale = _locale_de_la_langue(langue, nom_natif)
+    if locale is None or "periode" not in ecriture:
+        dates = [f"{jour:%d/%m/%Y}" for jour in (debut, fin)]
+        return dates[0] if debut == fin else " – ".join(dates)
+
+    if debut == fin:
+        formats = [ecriture["jour"]]
+    elif debut.year != fin.year:
+        formats = ecriture["periode"]["annee"]
+    elif debut.month != fin.month:
+        formats = ecriture["periode"]["mois"]
+    else:
+        formats = ecriture["periode"]["jour"]
+
+    return "".join(
+        locale.toString(QDate(jour.year, jour.month, jour.day), modele)
+        for jour, modele in zip((debut, fin), formats)
+    )
+
+
+def duree_ecoulee(debut: date, jour: date) -> tuple[str, int]:
+    """
+    Compte le temps passé depuis une date : années entières, sinon mois, sinon jours.
+
+    Renvoie l'unité (« annees », « mois » ou « jours ») et le nombre.
+    """
+
+    mois = 12 * (jour.year - debut.year) + jour.month - debut.month
+    mois -= jour.day < debut.day
+
+    if mois >= 12:
+        return "annees", mois // 12
+    if mois >= 1:
+        return "mois", mois
+    return "jours", (jour - debut).days
+
+
+def il_y_a(
+    debut: date, jour: date, ecriture: dict, langue: str, nom_natif: str = ""
+) -> str:
+    """Écrit le temps passé depuis une date : « Il y a 2 ans »."""
+
+    unite, nombre = duree_ecoulee(debut, jour)
+    formules = ecriture.get("il_y_a", {}).get(unite)
+    if formules is None:
+        return str(debut.year)
+
+    formule = formules["autres"]
+    for exception, nombres in formules.get("exceptions", {}).items():
+        if nombre in nombres:
+            formule = exception
+
+    # Certaines langues ont leurs propres chiffres
+    locale = _locale_de_la_langue(langue, nom_natif)
+    texte = formule.format(n=locale.toString(nombre) if locale else nombre)
+    return texte[:1].title() + texte[1:]

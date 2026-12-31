@@ -30,6 +30,10 @@ from _0_Utilitaires._0_19_lieux_de_vie import (
     lieux_du_voyage,
 )
 from _4_Interface._4_1_Onglets.onglet_2.onglet_2_recherche_lieux import RechercheLieux
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_4.onglet_4_6_4_1_choix import (
+    choisir_souvenir,
+    est_un_anniversaire,
+)
 
 
 @pytest.fixture
@@ -222,4 +226,48 @@ def test_recherche_par_commune():
     ailleurs = recherche.lieux_ailleurs("Angers", pays_exclu="Japan", departements=True)
     assert any(
         (lieu.pays, lieu.lieu) == ("France", "Maine-et-Loire") for lieu in ailleurs
+    )
+
+
+# 5 -- Souvenir du jour --------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "jour", [date(2024, 12, 31), date(2025, 1, 2), date(2026, 12, 27)]
+)
+def test_souvenir_anniversaire(voyages, jour):
+    """Un voyage fait ce même jour une année passée est toujours choisi."""
+
+    souvenir = choisir_souvenir(garder_voyages(voyages), jour)
+    assert (souvenir.nom, souvenir.pays) == ("Tour d'Islande", "Iceland")
+
+
+def test_souvenir_tire_au_sort(voyages):
+    """Le souvenir reste le même toute la journée, et varie d'un jour à l'autre."""
+
+    voyages = garder_voyages(voyages)
+    jours = [date(2026, 9, 1) + timedelta(days=i) for i in range(60)]
+    souvenirs = [choisir_souvenir(voyages, jour) for jour in jours]
+    assert souvenirs == [choisir_souvenir(voyages, jour) for jour in jours]
+    assert len({souvenir.pays for souvenir in souvenirs}) >= 3
+    assert all(souvenir.fin < jour for souvenir, jour in zip(souvenirs, jours))
+
+
+def test_souvenir_sans_voyage_termine(voyages):
+    """Un voyage sans date peut servir, mais pas un voyage à venir."""
+
+    jour = date(2015, 1, 1)
+    assert choisir_souvenir(garder_voyages(voyages), jour).nom == "Sentiers bretons"
+    a_venir = {k: v for k, v in voyages.items() if v["date_debut"] is not None}
+    assert choisir_souvenir(garder_voyages(a_venir), jour) is None
+    assert choisir_souvenir({}, jour) is None
+
+
+def test_anniversaire_du_29_fevrier():
+    """Un 29 février ne se fête que les années bissextiles, sans erreur."""
+
+    debut, fin = date(2023, 2, 20), date(2024, 3, 3)
+    assert est_un_anniversaire(debut, fin, date(2028, 2, 29))
+    assert not est_un_anniversaire(
+        date(2023, 2, 20), date(2023, 3, 3), date(2024, 2, 29)
     )

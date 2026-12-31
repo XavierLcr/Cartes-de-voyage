@@ -349,6 +349,17 @@ dict_langues_dispo = ouvrir_fichier(
 )
 
 
+### Import de l'écriture des dates dans chaque langue ---------------------------
+
+
+ecriture_des_dates = ouvrir_fichier(
+    direction_fichier=direction_donnees_application,
+    nom_fichier="ecriture_des_dates.yaml",
+    defaut={},
+    afficher_erreur="Écriture des dates introuvable.",
+)
+
+
 ### Import des réglages des scripts de traduction ------------------------------
 
 

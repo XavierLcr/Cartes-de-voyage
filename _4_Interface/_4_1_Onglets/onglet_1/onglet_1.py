@@ -12,16 +12,14 @@ import os, multiprocessing, random
 from functools import partial
 from queue import Empty
 
-from PyQt6.QtCore import Qt, QTimer
+from PyQt6.QtCore import QTimer
 from PyQt6.QtWidgets import (
     QWidget,
     QHBoxLayout,
     QVBoxLayout,
-    QGridLayout,
     QLabel,
-    QCheckBox,
-    QSlider,
-    QGroupBox,
+    QLayout,
+    QSizePolicy,
     QStackedLayout,
     QStackedWidget,
 )
@@ -29,37 +27,37 @@ from PyQt6.QtWidgets import (
 from _0_Utilitaires._0_1_fonctions_utiles_gen import (
     obtenir_clef_par_valeur,
 )
-from _0_Utilitaires._0_2_fonctions_graphiques import renvoyer_couleur_widget
 from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import (
     reset_combo,
-    creer_QLabel_centre,
-    creer_ligne_horizontale,
-    creer_ligne_verticale,
     restaurer_valeur_combo,
-    QHBoxLayout_centre,
 )
 from _0_Utilitaires._0_11_classes_pop_up import PopupInfo
 from _0_Utilitaires._0_12_toggle_checkbox import ToggleSwitch
 from _0_Utilitaires._0_16_selecteur_valeurs import SelecteurValeurs
 from _0_Utilitaires._0_17_compte_email import lire_compte_email
 from _0_Utilitaires._0_18_liste_deroulante import ListeDeroulante
+from _0_Utilitaires._0_20_textes import TexteAjuste
+from _4_Interface._4_1_Onglets.onglet_1.onglet_1_01_godets import ChoixFond
+from _4_Interface._4_1_Onglets.onglet_1.onglet_1_02_vignettes import (
+    CADRAGES,
+    Coloriage,
+    VignetteCarte,
+    dessiner_icone_visite,
+)
+from _4_Interface._4_1_Onglets.onglet_1.onglet_1_03_bouton import BoutonCreationCartes
 from _4_Interface._4_1_Onglets.onglet_1.onglet_1_04_publication_cartes import (
     TEINTES_DRAPEAUX,
     CreerCartes,
     executer_creation_cartes,
 )
-from _4_Interface._4_1_Onglets.onglet_1.onglet_1_03_bouton import BoutonCreationCartes
-from _4_Interface._4_1_Onglets.onglet_1.onglet_1_01_combobox_coloree import (
-    FondCarteCombo,
+from _4_Interface._4_1_Onglets.onglet_1.onglet_1_07_progression_locale import (
+    ProgressionCreationLocale,
 )
 from _4_Interface._4_1_Onglets.onglet_1.onglet_1_08_animation_immersive import (
     AnimationTrainPublication,
 )
 from _4_Interface._4_1_Onglets.onglet_1.onglet_1_09_compte_email import (
     FenetreCompteEmail,
-)
-from _4_Interface._4_1_Onglets.onglet_1.onglet_1_07_progression_locale import (
-    ProgressionCreationLocale,
 )
 from _4_Interface._4_1_Onglets.onglet_1.onglet_1_10_nuancier import (
     DRAPEAUX_MAX,
@@ -68,13 +66,61 @@ from _4_Interface._4_1_Onglets.onglet_1.onglet_1_10_nuancier import (
     couleurs_des_drapeaux,
     couleurs_des_teintes,
 )
-from _4_Interface._4_1_Onglets.onglet_2.onglet_2_dessin import charger_drapeau
-from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_30_stylo import (
-    _dessiner_icone_stylo_plume,
+from _4_Interface._4_1_Onglets.onglet_1.onglet_1_11_curseur import (
+    CurseurQualite,
+    dessiner_icone_qualite,
+)
+from _4_Interface._4_1_Onglets.onglet_2.onglet_2_bloc import Bloc, Fiche, Panneau
+from _4_Interface._4_1_Onglets.onglet_2.onglet_2_dessin import (
+    charger_drapeau,
+    couleur_element,
+    couleurs_onglet,
 )
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_29_email import (
     _dessiner_icone_email,
 )
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_30_stylo import (
+    _dessiner_icone_stylo_plume,
+)
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_42_carte_pliee import (
+    _dessiner_icone_carte_pliee,
+)
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_43_loupe import (
+    _dessiner_icone_loupe,
+)
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_44_palette import (
+    _dessiner_icone_palette,
+)
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_45_imprimante import (
+    _dessiner_icone_imprimante,
+)
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_46_teintes import (
+    _dessiner_icone_teintes,
+)
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_47_pinceau import (
+    _dessiner_icone_pinceau,
+)
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_48_pot_de_peinture import (
+    _dessiner_icone_pot_de_peinture,
+)
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_49_fenetre_coloree import (
+    _dessiner_icone_fenetre_coloree,
+)
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_50_image import (
+    _dessiner_icone_image,
+)
+
+# Listes plus basses que les autres, dont elles gardent les couleurs
+STYLE_LISTE = """
+    QComboBox {
+        border-radius: 7px;
+        padding: 2px 8px;
+        padding-right: 24px;
+        min-height: 20px;
+        font-size: 12px;
+    }
+"""
+
 
 # 1 -- Classe de l'onglet des paramètres de cartes -----------------------------
 
@@ -114,7 +160,7 @@ class OngletParametres(QWidget):
         self.page_parametres = QWidget()
 
         layout = QVBoxLayout(self.page_parametres)
-        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setContentsMargins(9, 9, 9, 3)
 
         self.layout_principal.addWidget(self.page_parametres)
 
@@ -140,253 +186,24 @@ class OngletParametres(QWidget):
         self._indice_publication = 0
 
         # --------------------------------------------------------------------------
-        # Granularité
+        # Panneaux
         # --------------------------------------------------------------------------
 
-        self.groupe_granularite = QGroupBox()
-
-        # Granularité des pays visités
-        self.label_granularite_visite = creer_QLabel_centre()
-        self.granularite_visite = SelecteurValeurs(
-            valeurs=["Pays", "Région", "Département", "Amusant"],
-            layout_horizontal=False,
-        )
-        layout_granularite_visite = QVBoxLayout()
-        layout_granularite_visite.addWidget(self.label_granularite_visite)
-        layout_granularite_visite.addWidget(self.granularite_visite)
-
-        # Granularité de fond
-        self.label_granularite_fond = creer_QLabel_centre()
-        self.granularite_fond = SelecteurValeurs(
-            valeurs=["Pays", "Région", "Département"], layout_horizontal=False
-        )
-        layout_granularite_fond = QVBoxLayout()
-        layout_granularite_fond.addWidget(self.label_granularite_fond)
-        layout_granularite_fond.addWidget(self.granularite_fond)
-        layout_granularite_fond.addStretch()
-
-        # Possibilité d'écrire le nom du territoire sur la carte
-        self.labellisation_checkbox = ToggleSwitch(
-            fonction_dessin=_dessiner_icone_stylo_plume, taille_icone=40
-        )
-
-        # Ajouter les layouts horizontaux à la group box
-        layout_granularite_temp = QHBoxLayout()
-        layout_granularite = QVBoxLayout()
-        layout_granularite_temp.addLayout(layout_granularite_visite, stretch=1)
-        layout_granularite_temp.addLayout(layout_granularite_fond, stretch=1)
-        layout_granularite.addLayout(layout_granularite_temp)
-        layout_granularite.addLayout(QHBoxLayout_centre(self.labellisation_checkbox))
-        self.groupe_granularite.setLayout(layout_granularite)
-
-        # --------------------------------------------------------------------------
-        # Cartes à créer
-        # --------------------------------------------------------------------------
-
-        self.groupe_cartes_a_creer = QGroupBox()
-        self.carte_monde = QCheckBox()
-        self.carte_pays = QCheckBox()
-        self.cartes_pays_detail = ListeDeroulante()
-
-        # Plus petite que les autres listes, dont elle garde les couleurs
-        self.cartes_pays_detail.setStyleSheet("""
-        QComboBox {
-            border-radius: 6px;
-            padding: 3px 8px;
-            min-height: 20px;
-            font-size: 11px;
-        }
-
-        QComboBox::drop-down {
-            border: none;
-            width: 20px;
-        }
-        """)
-
-        layout_cartes_pays = QHBoxLayout()
-        layout_cartes_pays.addWidget(self.carte_pays)
-        layout_cartes_pays.addWidget(self.cartes_pays_detail)
-
-        self.europe = QCheckBox()
-        self.asie = QCheckBox()
-        self.amerique = QCheckBox()
-
-        self.afrique = QCheckBox()
-        self.moyen_orient = QCheckBox()
-        self.autres_regions = QCheckBox()
-
-        self.carte_pays.setChecked(True)
-        self.europe.setChecked(True)
-
-        # Layout des cartes à créer
-        layout_cartes_a_creer = QGridLayout()
-        layout_cartes_a_creer.addWidget(
-            self.carte_monde, 0, 0, 1, 3, alignment=Qt.AlignmentFlag.AlignCenter
-        )
-        layout_cartes_a_creer.addLayout(
-            layout_cartes_pays, 0, 3, 1, 3, alignment=Qt.AlignmentFlag.AlignCenter
-        )
-
-        layout_cartes_a_creer.addWidget(
-            creer_ligne_horizontale(lStretch=0, ligne_largeur=1, rStretch=0),
-            1,
-            0,
-            1,
-            6,
-        )
-
-        ligne_regions_1 = 2
-        layout_cartes_a_creer.addWidget(self.afrique, ligne_regions_1, 0, 1, 2)
-        layout_cartes_a_creer.addWidget(self.amerique, ligne_regions_1, 2, 1, 2)
-        layout_cartes_a_creer.addWidget(self.asie, ligne_regions_1, 4, 1, 2)
-
-        ligne_regions_2 = 3
-        layout_cartes_a_creer.addWidget(self.europe, ligne_regions_2, 0, 1, 2)
-        layout_cartes_a_creer.addWidget(self.moyen_orient, ligne_regions_2, 2, 1, 2)
-        layout_cartes_a_creer.addWidget(self.autres_regions, ligne_regions_2, 4, 1, 2)
-
-        self.groupe_cartes_a_creer.setLayout(layout_cartes_a_creer)
-
-        # Colonne de gauche : granularité + cartes à créer
-        layout_granu_cartes_a_creer = QVBoxLayout()
-        layout_granu_cartes_a_creer.addWidget(self.groupe_granularite)
-
-        # --------------------------------------------------------------------------
-        # Couleurs
-        # --------------------------------------------------------------------------
-
-        self.groupe_couleurs = QGroupBox()
-        layout_theme_couleurs = QVBoxLayout(self.groupe_couleurs)
-
-        # La marge du bas laisse sa place au nuancier.
-        layout_theme_couleurs.setContentsMargins(9, 9, 9, 0)
-
-        # Choix du thème
-        self.theme_label = QLabel()
-        self.theme_combo = ListeDeroulante()
-
-        # Choix des couleurs
-        self.color_label = QLabel()
-        self.color_combo = ListeDeroulante()
-
-        # Exemples des couleurs obtenues avec ce thème et ces teintes
-        self.nuancier = Nuancier()
+        self.couleurs = couleurs_onglet(style=1)
+        self.elements = []  # blocs, fiches et vignettes, qui suivent les couleurs
         self.contenu_nuancier = None
         self.pays_visites = []
 
-        # Choix de la couleur de fond
-        self.couleur_fond_label = QLabel()
-        self.combo_couleur_fond = FondCarteCombo(constantes=self.constantes)
+        ligne = QHBoxLayout()
+        ligne.setSpacing(10)
+        ligne.addWidget(self._creer_panneau_granularite(), stretch=34)
+        ligne.addWidget(self._creer_panneau_esthetique(), stretch=35)
+        ligne.addWidget(self._creer_panneau_publication(), stretch=31)
 
-        # Layout général
-        layout_theme_teintes = QGridLayout()
-        layout_theme_teintes.addWidget(
-            self.theme_label, 0, 0, alignment=Qt.AlignmentFlag.AlignLeft
-        )
-        layout_theme_teintes.addWidget(self.theme_combo, 0, 1)
-
-        # Le texte reste à la hauteur de la liste, au-dessus du nuancier.
-        layout_label_teintes = QVBoxLayout()
-        layout_label_teintes.setSpacing(0)
-        layout_label_teintes.addWidget(self.color_label)
-        layout_label_teintes.addSpacing(self.nuancier.height() + 2)
-        layout_theme_teintes.addLayout(layout_label_teintes, 1, 0)
-
-        layout_teintes = QVBoxLayout()
-        layout_teintes.setSpacing(2)
-        layout_teintes.addWidget(self.color_combo)
-        layout_teintes.addWidget(self.nuancier)
-        layout_theme_teintes.addLayout(layout_teintes, 1, 1)
-
-        layout_theme_teintes.addWidget(
-            self.couleur_fond_label, 2, 0, alignment=Qt.AlignmentFlag.AlignLeft
-        )
-        layout_theme_teintes.addWidget(self.combo_couleur_fond, 2, 1)
-
-        # Répartition des colonnes
-        layout_theme_teintes.setColumnStretch(0, 1)
-        layout_theme_teintes.setColumnStretch(1, 2)
-
-        # Utilisation ou non du thème dans l'interface
-        self.utiliser_theme = ToggleSwitch()
-
-        # Ajout des widgets au layout vertical
-        layout_theme_couleurs.addLayout(layout_theme_teintes)
-        layout_theme_couleurs.addWidget(
-            self.utiliser_theme, alignment=Qt.AlignmentFlag.AlignCenter
-        )
-
-        # Ajout des groupbox des cartes et des couleurs
-        layout_cartes_et_couleurs = QHBoxLayout()
-        layout_cartes_et_couleurs.addLayout(layout_granu_cartes_a_creer)
-        layout_cartes_et_couleurs.addWidget(self.groupe_couleurs)
-
-        layout.addLayout(layout_cartes_et_couleurs, stretch=8)
-
-        # --------------------------------------------------------------------------
-        # Paramètres de publication
-        # --------------------------------------------------------------------------
-
-        # Curseur pour la qualité de l’image
-        self.label_qualite = creer_QLabel_centre()
-        self.label_qualite_min = creer_QLabel_centre()
-        self.label_qualite_max = creer_QLabel_centre()
-        self.curseur_qualite = QSlider(Qt.Orientation.Horizontal)
-        self.curseur_qualite_min = self.constantes.parametres_application.get(
-            "qualite_min", 100
-        )
-        self.curseur_qualite_max = self.constantes.parametres_application.get(
-            "qualite_max", 4500
-        )
-        self.curseur_qualite.setMinimum(self.curseur_qualite_min)
-        self.curseur_qualite.setMaximum(self.curseur_qualite_max)
-        self.curseur_qualite.setValue(
-            int((self.curseur_qualite_min + self.curseur_qualite_max) / 2)
-        )
-        layout_qualite = QHBoxLayout()
-        layout_qualite.addWidget(self.label_qualite)
-        layout_qualite.addWidget(self.label_qualite_min)
-        layout_qualite.addWidget(self.curseur_qualite)
-        layout_qualite.addWidget(self.label_qualite_max)
-
-        # Choix du format d'image
-        self.label_format = creer_QLabel_centre()
-        self.format_cartes = ListeDeroulante()
-        self.format_cartes.addItems(
-            ["png", "jpg", "svg", "pdf", "tif", "webp", "raw", "ps"]
-        )
-
-        # Possibilité d'envoi par e-mail
-        self.email_checkbox = ToggleSwitch(
-            fonction_dessin=partial(
-                _dessiner_icone_email,
-                arobase=False,
-                couleur="#B9C6F5",
-                couleur_badge="#000000",
-            ),
-            taille_icone=40,
-        )
-        # `clicked` ne réagit qu'à l'utilisateur, pas au chargement d'un profil
-        self.email_checkbox.clicked.connect(self._cocher_envoi_email)
-
-        layout_param_l1 = QHBoxLayout()
-        layout_param_l1.addWidget(self.label_format, stretch=2)
-        layout_param_l1.addWidget(self.format_cartes, stretch=3)
-        layout_param_l1.addWidget(creer_ligne_verticale(), stretch=1)
-        layout_param_l1.addWidget(self.email_checkbox, stretch=5)
-
-        # Layout vertical des paramètres techniques
-        self.groupe_params_publication = QGroupBox()
-        layout_params_tech = QVBoxLayout(self.groupe_params_publication)
-        layout_params_tech.addLayout(layout_param_l1)
-        layout_params_tech.addLayout(layout_qualite)
-
-        # Ajouter le QGroupBox au layout principal
-        layout_bas = QHBoxLayout()
-        layout_bas.addWidget(self.groupe_cartes_a_creer)
-        layout_bas.addWidget(self.groupe_params_publication)
-
-        layout.addLayout(layout_bas)
+        layout.setSpacing(7)
+        layout.addWidget(self._creer_panneau_cartes(), stretch=40)
+        layout.addLayout(ligne, stretch=60)
+        self._colorier_vignettes()
 
         # --------------------------------------------------------------------------
         # Zone d'action : bouton « Créer cartes » OU progression locale
@@ -411,9 +228,247 @@ class OngletParametres(QWidget):
         # IMPORTANT : le bouton « Créer cartes » n'est PAS ajouté ici. Il
         # appartient déjà à `zone_action` ; l'ajouter une seconde fois au layout
         # l'en retirerait.
-        layout.addWidget(self.zone_action, stretch=2)
+        layout.addWidget(self.zone_action)
 
-    # 2 -- Langue et style -------------------------------------------------------
+    # 2 -- Construction des panneaux -------------------------------------------
+
+    def _creer_bloc(self, icone) -> Bloc:
+        """Crée un bloc qui suivra les couleurs de l'onglet."""
+
+        bloc = Bloc(self.couleurs, icone)
+        bloc.ligne.setContentsMargins(Bloc.LARGEUR_TALON + 8, 3, 8, 3)
+        bloc.setMinimumHeight(30)
+        self.elements.append(bloc)
+        return bloc
+
+    def _creer_panneau(self, icone, contenu: QLayout) -> Panneau:
+        """Crée un panneau autour de réglages déjà disposés."""
+
+        panneau = Panneau(self.couleurs, icone)
+        panneau.accueillir_reglages(contenu)
+        contenu.setContentsMargins(10, Panneau.HAUTEUR_TALON + 7, 10, 10)
+        self.elements.append(panneau)
+        return panneau
+
+    @staticmethod
+    def _creer_liste() -> ListeDeroulante:
+        """Crée une liste assez basse pour tenir dans un bloc."""
+
+        liste = ListeDeroulante()
+        liste.setStyleSheet(STYLE_LISTE)
+        liste.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
+        return liste
+
+    def _creer_panneau_cartes(self) -> Panneau:
+        """Cartes à publier : une vignette par carte, et le choix des pays."""
+
+        self.coloriage = Coloriage(self.constantes.direction_donnees_application)
+        self.coloriage.regions = self.constantes.liste_regions_monde
+
+        ligne = QHBoxLayout()
+        ligne.setSpacing(7)
+        self.vignettes = []
+        for clef in (*CADRAGES, "pays"):
+            vignette = VignetteCarte(clef, self.coloriage, self.couleurs)
+            self.vignettes.append(vignette)
+            ligne.addWidget(vignette, stretch=1)
+        self.elements += self.vignettes
+
+        (
+            self.carte_monde,
+            self.afrique,
+            self.amerique,
+            self.asie,
+            self.europe,
+            self.moyen_orient,
+            self.autres_regions,
+            self.carte_pays,
+        ) = self.vignettes
+
+        # Pays dont les cartes sont publiées, au-dessus de leur vignette
+        self.label_pays_detail = QLabel()
+        self.cartes_pays_detail = self._creer_liste()
+        self.cartes_pays_detail.setSizePolicy(
+            QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed
+        )
+        self.cartes_pays_detail.setFixedWidth(215)
+        self.choix_pays = QWidget(objectName="choix_pays")
+        ligne_pays = QHBoxLayout(self.choix_pays)
+        ligne_pays.setContentsMargins(0, 0, 0, 0)
+        ligne_pays.setSpacing(8)
+        ligne_pays.addWidget(self.label_pays_detail)
+        ligne_pays.addWidget(self.cartes_pays_detail)
+        self.carte_pays.toggled.connect(self.choix_pays.setEnabled)
+
+        self.carte_pays.setChecked(True)
+        self.europe.setChecked(True)
+
+        self.panneau_cartes = self._creer_panneau(_dessiner_icone_carte_pliee, ligne)
+        self.panneau_cartes.placer_sur_talon(self.choix_pays)
+        return self.panneau_cartes
+
+    def _creer_panneau_granularite(self) -> Panneau:
+        """Finesse des cartes, et noms des territoires."""
+
+        # Granularité des pays visités, puis des autres
+        self.granularite_visite = SelecteurValeurs(
+            valeurs=["Pays", "Région", "Département", "Amusant"],
+            layout_horizontal=False,
+        )
+        self.granularite_fond = SelecteurValeurs(
+            valeurs=["Pays", "Région", "Département"], layout_horizontal=False
+        )
+        self.fiches = []
+        ligne = QHBoxLayout()
+        ligne.setSpacing(7)
+        for selecteur, visite in (
+            (self.granularite_visite, True),
+            (self.granularite_fond, False),
+        ):
+            selecteur.setMinimumHeight(92)
+            fiche = Fiche(
+                self.couleurs, partial(dessiner_icone_visite, visite=visite), selecteur
+            )
+            self.fiches.append(fiche)
+            ligne.addWidget(fiche, stretch=1)
+        self.elements += self.fiches
+
+        # Possibilité d'écrire le nom du territoire sur la carte
+        self.labellisation_checkbox = ToggleSwitch()
+        self.label_labellisation = TexteAjuste(self.labellisation_checkbox)
+        self.bloc_labellisation = self._creer_bloc(_dessiner_icone_stylo_plume)
+        self.bloc_labellisation.ajouter(self.label_labellisation, stretch=1)
+        self.bloc_labellisation.ajouter(self.labellisation_checkbox)
+
+        colonne = QVBoxLayout()
+        colonne.setSpacing(6)
+        colonne.addLayout(ligne, stretch=1)
+        colonne.addWidget(self.bloc_labellisation)
+        self.bloc_labellisation.setFixedHeight(34)
+
+        self.panneau_granularite = self._creer_panneau(_dessiner_icone_loupe, colonne)
+        return self.panneau_granularite
+
+    def _creer_panneau_esthetique(self) -> Panneau:
+        """Thème, teintes et arrière-plan des cartes, et leur usage à l'écran."""
+
+        # Choix du thème
+        self.theme_label = TexteAjuste()
+        self.theme_combo = self._creer_liste()
+        bloc_theme = self._creer_bloc(_dessiner_icone_pinceau)
+        bloc_theme.ajouter(self.theme_label, stretch=3)
+        bloc_theme.ajouter(self.theme_combo, stretch=8)
+
+        # Choix des teintes, avec des exemples des couleurs obtenues
+        self.color_label = TexteAjuste()
+        self.color_combo = self._creer_liste()
+        self.nuancier = Nuancier()
+        bloc_teintes = self._creer_bloc(_dessiner_icone_teintes)
+        bloc_teintes.ajouter_rangees(
+            [(self.color_label, 3), (self.color_combo, 8)], [(self.nuancier, 1)]
+        )
+
+        # Choix de la couleur de fond
+        self.couleur_fond_label = TexteAjuste()
+        self.fond = ChoixFond(self.constantes.dictionnaire_arriere_plans, self.couleurs)
+        self.fond.couleur_changee.connect(self._colorier_vignettes)
+        self.elements.append(self.fond)
+        self.bloc_fond = self._creer_bloc(_dessiner_icone_pot_de_peinture)
+        self.bloc_fond.ajouter(self.couleur_fond_label, stretch=1)
+        self.bloc_fond.ajouter(self.fond)
+
+        # Utilisation ou non du thème dans l'interface
+        self.utiliser_theme = ToggleSwitch()
+        self.label_utiliser_theme = TexteAjuste(self.utiliser_theme)
+        self.bloc_utiliser_theme = self._creer_bloc(_dessiner_icone_fenetre_coloree)
+        self.bloc_utiliser_theme.ajouter(self.label_utiliser_theme, stretch=1)
+        self.bloc_utiliser_theme.ajouter(self.utiliser_theme)
+
+        colonne = QVBoxLayout()
+        colonne.setSpacing(5)
+        colonne.addWidget(bloc_theme, stretch=33)
+        colonne.addWidget(bloc_teintes, stretch=53)
+        colonne.addWidget(self.bloc_fond, stretch=34)
+        colonne.addWidget(self.bloc_utiliser_theme, stretch=33)
+
+        self.panneau_esthetique = self._creer_panneau(_dessiner_icone_palette, colonne)
+        return self.panneau_esthetique
+
+    def _creer_panneau_publication(self) -> Panneau:
+        """Format et qualité des images, et envoi par e-mail."""
+
+        # Choix du format d'image
+        self.label_format = TexteAjuste()
+        self.format_cartes = self._creer_liste()
+        self.format_cartes.addItems(
+            ["png", "jpg", "svg", "pdf", "tif", "webp", "raw", "ps"]
+        )
+        bloc_format = self._creer_bloc(_dessiner_icone_image)
+        bloc_format.ajouter(self.label_format, stretch=1)
+        bloc_format.ajouter(self.format_cartes, stretch=1)
+
+        # Curseur pour la qualité de l’image
+        self.curseur_qualite_min = self.constantes.parametres_application.get(
+            "qualite_min", 100
+        )
+        self.curseur_qualite_max = self.constantes.parametres_application.get(
+            "qualite_max", 4500
+        )
+        self.curseur_qualite = CurseurQualite(self.couleurs)
+        self.curseur_qualite.setMinimum(self.curseur_qualite_min)
+        self.curseur_qualite.setMaximum(self.curseur_qualite_max)
+        self.curseur_qualite.setValue(
+            int((self.curseur_qualite_min + self.curseur_qualite_max) / 2)
+        )
+        self.elements.append(self.curseur_qualite)
+
+        self.label_qualite = TexteAjuste()
+        self.label_qualite_min = TexteAjuste()
+        self.label_qualite_max = TexteAjuste()
+        bloc_qualite = self._creer_bloc(
+            lambda painter, centre, taille: dessiner_icone_qualite(
+                painter, centre, taille, part=self.curseur_qualite.part()
+            )
+        )
+        bloc_qualite.ajouter_rangees(
+            [(self.label_qualite, 1)],
+            [
+                (self.label_qualite_min, 0),
+                (self.curseur_qualite, 1),
+                (self.label_qualite_max, 0),
+            ],
+            ecart=7,
+        )
+        self.curseur_qualite.valueChanged.connect(lambda _: bloc_qualite.update())
+
+        # Possibilité d'envoi par e-mail
+        self.email_checkbox = ToggleSwitch()
+        # `clicked` ne réagit qu'à l'utilisateur, pas au chargement d'un profil
+        self.email_checkbox.clicked.connect(self._cocher_envoi_email)
+        self.label_envoi_email = TexteAjuste(self.email_checkbox)
+        self.bloc_envoi_email = self._creer_bloc(
+            partial(
+                _dessiner_icone_email,
+                arobase=False,
+                couleur="#B9C6F5",
+                couleur_badge="#000000",
+            )
+        )
+        self.bloc_envoi_email.ajouter(self.label_envoi_email, stretch=1)
+        self.bloc_envoi_email.ajouter(self.email_checkbox)
+
+        colonne = QVBoxLayout()
+        colonne.setSpacing(6)
+        colonne.addWidget(bloc_format, stretch=40)
+        colonne.addWidget(bloc_qualite, stretch=66)
+        colonne.addWidget(self.bloc_envoi_email, stretch=40)
+
+        self.panneau_publication = self._creer_panneau(
+            _dessiner_icone_imprimante, colonne
+        )
+        return self.panneau_publication
+
+    # 3 -- Langue et style -----------------------------------------------------
 
     def set_langue(self, langue: str | None):
 
@@ -427,29 +482,32 @@ class OngletParametres(QWidget):
         if self.langue is None:
             return
 
+        trad = self.fonction_traduction
+
         # Granularité des cartes
-        self.groupe_granularite.setTitle(self.fonction_traduction("titre_granularite"))
-        self.label_granularite_visite.setText(
-            self.fonction_traduction("granularite_pays_visites")
-        )
-        self.label_granularite_fond.setText(
-            self.fonction_traduction("granularite_pays_non_visites")
-        )
+        self.panneau_granularite.setTitle(trad("titre_granularite"))
+        for fiche, clef in zip(
+            self.fiches, ("granularite_pays_visites", "granularite_pays_non_visites")
+        ):
+            fiche.set_titre(trad(clef))
 
         # Choix des cartes à publier
-        self.groupe_cartes_a_creer.setTitle(
-            self.fonction_traduction("titre_cartes_a_publier")
-        )
-        self.carte_monde.setText(self.fonction_traduction("carte_du_monde"))
-        self.carte_pays.setText(
-            self.fonction_traduction("cartes_pays_visites", suffixe=" :")
-        )
-        self.afrique.setText(self.fonction_traduction("afrique"))
-        self.amerique.setText(self.fonction_traduction("amerique"))
-        self.asie.setText(self.fonction_traduction("asie"))
-        self.europe.setText(self.fonction_traduction("europe"))
-        self.moyen_orient.setText(self.fonction_traduction("moyen_orient"))
-        self.autres_regions.setText(self.fonction_traduction("autres_regions_monde"))
+        self.panneau_cartes.setTitle(trad("titre_cartes_a_publier"))
+        for vignette, clef in zip(
+            self.vignettes,
+            (
+                "carte_du_monde",
+                "afrique",
+                "amerique",
+                "asie",
+                "europe",
+                "moyen_orient",
+                "autres_regions_monde",
+                "cartes_pays_visites",
+            ),
+        ):
+            vignette.setText(trad(clef))
+        self.label_pays_detail.setText(trad("cartes_pays_visites", suffixe=" :"))
 
         liste_clefs = [
             "cartes_pays_visites_tous",
@@ -462,60 +520,47 @@ class OngletParametres(QWidget):
             "oceanie",
             "antarctique",
         ]
-        liste_clefs = [self.fonction_traduction(val_temp) for val_temp in liste_clefs]
         reset_combo(
             combo=self.cartes_pays_detail,
-            items=liste_clefs,
+            items=[trad(clef) for clef in liste_clefs],
         )
 
         # Paramètres visuels
-        self.groupe_couleurs.setTitle(
-            self.fonction_traduction("titre_params_esthetiques")
-        )
-        self.color_label.setText(
-            self.fonction_traduction(clef="cartes_couleurs", suffixe=" :")
-        )
-        self.theme_label.setText(
-            self.fonction_traduction(clef="cartes_theme", suffixe=" :")
-        )
-        self.utiliser_theme.setText(self.fonction_traduction("tick_style_dans_app"))
-        self.utiliser_theme.setToolTip(
-            self.fonction_traduction("description_tick_style_dans_app", suffixe=".")
+        self.panneau_esthetique.setTitle(trad("titre_params_esthetiques"))
+        self.theme_label.setText(trad("cartes_theme"))
+        self.color_label.setText(trad("cartes_couleurs"))
+        self.label_utiliser_theme.setText(trad("tick_style_dans_app"))
+        self.bloc_utiliser_theme.setToolTip(
+            trad("description_tick_style_dans_app", suffixe=".")
         )
 
-        self.couleur_fond_label.setText(
-            self.fonction_traduction("cartes_couleurs_fond", suffixe=" :")
+        self.couleur_fond_label.setText(trad("cartes_couleurs_fond"))
+        self.bloc_fond.setToolTip(trad("cartes_couleurs_fond_tool_tip", suffixe="."))
+        self.fond.set_langue(
+            self.constantes.parametres_traduits.get("arrière_plans", {}).get(
+                self.langue, {}
+            )
         )
-        self.couleur_fond_label.setToolTip(
-            self.fonction_traduction(clef="cartes_couleurs_fond_tool_tip", suffixe=".")
-        )
-        self.combo_couleur_fond.set_langue(langue=self.langue, taille=20)
 
         # Paramètres de format et de qualité
-        self.groupe_params_publication.setTitle(
-            self.fonction_traduction("titre_params_techniques")
-        )
-        self.label_format.setText(
-            self.fonction_traduction("cartes_format", suffixe=" :")
-        )
-        self.label_qualite.setText(
-            self.fonction_traduction("cartes_qualite", suffixe=" :")
-        )
-        self.label_qualite_max.setText(self.fonction_traduction("qualite_elevee"))
-        self.label_qualite_min.setText(self.fonction_traduction("qualite_faible"))
+        self.panneau_publication.setTitle(trad("titre_params_techniques"))
+        self.label_format.setText(trad("cartes_format"))
+        self.label_qualite.setText(trad("cartes_qualite"))
+        for label, clef in (
+            (self.label_qualite_min, "qualite_faible"),
+            (self.label_qualite_max, "qualite_elevee"),
+        ):
+            label.setText(trad(clef))
+            label.serrer(largeur_max=74)
 
         # Envoi par e-mail
-        self.email_checkbox.setText(self.fonction_traduction("email_checkbox"))
-        self.email_checkbox.setToolTip(
-            self.fonction_traduction("email_checkbox_tooltip", suffixe=".")
-        )
+        self.label_envoi_email.setText(trad("email_checkbox"))
+        self.bloc_envoi_email.setToolTip(trad("email_checkbox_tooltip", suffixe="."))
 
         # Nom du territoire écrit
-        self.labellisation_checkbox.setText(
-            self.fonction_traduction("ecrire_nom_checkbox")
-        )
-        self.labellisation_checkbox.setToolTip(
-            self.fonction_traduction("ecrire_nom_checkbox_tooltip", suffixe=".")
+        self.label_labellisation.setText(trad("ecrire_nom_checkbox"))
+        self.bloc_labellisation.setToolTip(
+            trad("ecrire_nom_checkbox_tooltip", suffixe=".")
         )
 
         # Boutons en bas de l'onglet 1
@@ -561,6 +606,17 @@ class OngletParametres(QWidget):
 
         self.pays_visites = pays
         self.maj_nuancier()
+        self._colorier_vignettes()
+
+    def _colorier_vignettes(self):
+        """Montre les cartes avec les pays, les teintes et le fond du moment."""
+
+        self.coloriage.mer = self.fond.couleur()
+        self.coloriage.visites = tuple(self.pays_visites)
+        if self.nuancier.couleurs:
+            self.coloriage.palette = self.nuancier.couleurs
+        for vignette in self.vignettes:
+            vignette.renouveler()
 
     def maj_nuancier(self):
         """Montre des couleurs du thème et des teintes choisis.
@@ -605,6 +661,7 @@ class OngletParametres(QWidget):
             couleurs = []
 
         self.nuancier.afficher(couleurs)
+        self._colorier_vignettes()
 
     def set_style(self, style, preset, teintes, sombre=False):
         """
@@ -614,28 +671,40 @@ class OngletParametres(QWidget):
         """
 
         self.style = style
-        # Bouton de style
-        self.utiliser_theme.set_style(style=style, preset=preset, teintes=teintes)
-
-        # Paramètres de cartes
-        self.email_checkbox.set_style(style=style, preset=preset, teintes=teintes)
-        self.labellisation_checkbox.set_style(
-            style=style, preset=preset, teintes=teintes
+        self.couleurs = couleurs_onglet(
+            style=style, teinte=teintes, nuances=preset, sombre=sombre
         )
+        for element in (*self.elements, self.creation_cartes_bouton):
+            element.set_couleurs(self.couleurs)
 
-        # Granularité
-        for selecteur in (self.granularite_visite, self.granularite_fond):
+        for interrupteur in (
+            self.utiliser_theme,
+            self.email_checkbox,
+            self.labellisation_checkbox,
+        ):
+            interrupteur.set_style(style=style, preset=preset, teintes=teintes)
+
+        # Le choix des pays, posé sur un talon, n'est pas dans un bloc.
+        texte, pale = (self.couleurs[nom].name() for nom in ("texte", "texte_doux"))
+        self.choix_pays.setStyleSheet(f"""
+            #choix_pays, QLabel {{ background: transparent; color: {texte}; }}
+            QComboBox {{ color: {texte}; }}
+            QLabel:disabled, QComboBox:disabled {{ color: {pale}; }}
+        """)
+
+        for selecteur, clef in (
+            (self.granularite_visite, "granularite"),
+            (self.granularite_fond, "granularite_fond"),
+        ):
             selecteur.set_style(
-                style="sombre" if sombre else "clair",
-                accent=renvoyer_couleur_widget(
-                    style=style, teinte=teintes, nuances=preset, clair=None, sombre=None
-                ),
+                style="sombre" if self.couleurs["sombre"] else "clair",
+                accent=couleur_element(self.couleurs, clef),
             )
 
         # Exemples de couleurs
         self.maj_nuancier()
 
-    # 3 -- Progression de la création --------------------------------------------
+    # 4 -- Progression de la création ------------------------------------------
 
     def _afficher_progression(self, n: int) -> None:
         """
@@ -705,7 +774,7 @@ class OngletParametres(QWidget):
             i=self._indice_publication, nom_pays=libelle_pays
         )
 
-    # 4 -- Vérifications ---------------------------------------------------------
+    # 5 -- Vérifications -------------------------------------------------------
 
     def soulever_probleme(self, dict_voyages: dict, dossier_stockage: str):
 
@@ -770,7 +839,7 @@ class OngletParametres(QWidget):
         if coche and not self.verifier_compte_email():
             self.email_checkbox.setChecked(False)
 
-    # 5 -- Processus de création -------------------------------------------------
+    # 6 -- Processus de création -----------------------------------------------
 
     def lancer_creation_cartes_processus(self, settings) -> None:
         """
@@ -909,7 +978,7 @@ class OngletParametres(QWidget):
         self.lancer_creation_cartes_processus(settings=settings)
         self._afficher_progression(n=nb_cartes)
 
-    # 6 -- Initialisation et export des paramètres -------------------------------
+    # 7 -- Initialisation et export des paramètres -----------------------------
 
     def restaurer_listes(self, **kwargs):
         """Sélectionne dans les listes déroulantes les valeurs d'un profil."""
@@ -925,11 +994,6 @@ class OngletParametres(QWidget):
                 "dict_key": "teintes_couleurs",
                 "valeur": kwargs.get("couleur"),
             },
-            # Couleur de la mer
-            self.combo_couleur_fond: {
-                "dict_key": "arrière_plans",
-                "valeur": kwargs.get("couleur_fond_carte"),
-            },
         }
 
         trads = self.constantes.parametres_traduits
@@ -941,6 +1005,9 @@ class OngletParametres(QWidget):
                 valeur=config["valeur"] or None,
                 defaut_index=0,
             )
+
+        # Couleur de la mer
+        self.fond.choisir(kwargs.get("couleur_fond_carte"))
 
         self.cartes_pays_detail.setCurrentIndex(kwargs.get("cartes_pays_detail", 0))
 
@@ -1011,7 +1078,7 @@ class OngletParametres(QWidget):
                 valeur=self.theme_combo.currentText(),
                 dictionnaire=trad_temp["themes_cartes"][langue],
             ),
-            "couleur_fond_carte": self.combo_couleur_fond.valeur_en_francais(),
+            "couleur_fond_carte": self.fond.clef(),
             "qualite": self.curseur_qualite.value(),
             "format": self.format_cartes.currentText(),
             "envoi_email": self.email_checkbox.isChecked(),

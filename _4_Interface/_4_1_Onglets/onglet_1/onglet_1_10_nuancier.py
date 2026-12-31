@@ -91,7 +91,7 @@ class Nuancier(QWidget):
 
         self.couleurs = []
         self.setFixedHeight(19)
-        self.setMinimumWidth(self.NOMBRE * self.LARGEUR_TIMBRE)
+        self.setMinimumWidth(self.NOMBRE * 20)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
 
     def afficher(self, couleurs: list):

@@ -10,7 +10,7 @@
 
 from typing import Callable
 
-from PyQt6.QtCore import QEasingCurve, QElapsedTimer, QRectF, QSize, Qt, QTimer
+from PyQt6.QtCore import QRectF, QSize, Qt
 from PyQt6.QtGui import (
     QBrush,
     QColor,
@@ -19,8 +19,6 @@ from PyQt6.QtGui import (
     QPainter,
     QPainterPath,
     QPen,
-    QTextLayout,
-    QTextOption,
     QTransform,
 )
 from PyQt6.QtWidgets import (
@@ -31,6 +29,8 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
+from _0_Utilitaires._0_20_textes import couper_en_lignes
+from _0_Utilitaires._0_21_mouvement import Mouvement
 from _4_Interface._4_1_Onglets.onglet_2.onglet_2_dessin import (
     contour_billet,
     couleurs_onglet,
@@ -47,98 +47,7 @@ MARGE = 9
 DEPASSEMENT = 7
 
 
-# 1 -- Texte -------------------------------------------------------------------
-
-
-def couper_en_lignes(texte: str, fonte: QFont, largeur: float) -> list[str]:
-    """Répartit un texte sur le moins de lignes possible, de longueurs proches."""
-
-    def couper(place: float) -> list[str]:
-        option = QTextOption()
-        option.setWrapMode(QTextOption.WrapMode.WordWrap)
-        mise_en_page = QTextLayout(texte, fonte)
-        mise_en_page.setTextOption(option)
-        mise_en_page.beginLayout()
-        lignes = []
-        while (ligne := mise_en_page.createLine()).isValid():
-            ligne.setLineWidth(place)
-            debut = ligne.textStart()
-            lignes.append(texte[debut : debut + ligne.textLength()].strip())
-        mise_en_page.endLayout()
-        return lignes
-
-    # Tant que le nombre de lignes ne change pas, un texte plus étroit est mieux
-    # réparti. Aucun mot ne doit être coupé pour autant.
-    lignes = couper(largeur)
-    if len(lignes) > 1:
-        mesure = QFontMetricsF(fonte)
-        place = largeur - 3
-        while place > 20:
-            essai = couper(place)
-            if len(essai) > len(lignes) or any(
-                mesure.horizontalAdvance(ligne) > place for ligne in essai
-            ):
-                break
-            lignes = essai
-            place -= 3
-    return lignes
-
-
-# 2 -- Mouvement ---------------------------------------------------------------
-
-
-class Mouvement(QTimer):
-    """
-    Valeur qui rejoint sa cible en douceur, pour un widget qui la dessine.
-
-    Une page longue à s'ouvrir retarde les images : le mouvement reprend alors là
-    où il en était, au lieu de sauter à la fin.
-    """
-
-    INTERVALLE = 15  # en millisecondes
-    PAS_MAX = 34  # plus grande avancée entre deux images, en millisecondes
-
-    def __init__(self, widget: QWidget, duree: int):
-
-        super().__init__(widget)
-        self.widget = widget
-        self.duree = duree
-        self.valeur = self.depart = self.cible = 0.0
-        self.temps = 0
-
-        self._chrono = QElapsedTimer()
-        self._courbe = QEasingCurve(QEasingCurve.Type.OutCubic)
-        self.setTimerType(Qt.TimerType.PreciseTimer)
-        self.setInterval(self.INTERVALLE)
-        self.timeout.connect(self._avancer)
-
-    def aller(self, cible: float):
-        """Part vers la cible, depuis la position du moment."""
-
-        if cible == self.cible:
-            return
-        self.depart, self.cible, self.temps = self.valeur, float(cible), 0
-
-        # Un widget caché se place tout de suite : il n'y a rien à montrer.
-        if self.widget.isVisible():
-            self._chrono.start()
-            self.start()
-        else:
-            self.stop()
-            self.valeur = self.cible
-
-    def _avancer(self):
-
-        self.temps += min(self._chrono.restart(), self.PAS_MAX)
-        part = self._courbe.valueForProgress(min(1.0, self.temps / self.duree))
-        self.valeur = self.depart + (self.cible - self.depart) * part
-        if self.temps >= self.duree:
-            self.valeur = self.cible
-            self.stop()
-        self.widget.update()
-
-
-# 3 -- Billet ------------------------------------------------------------------
+# 1 -- Billet ------------------------------------------------------------------
 
 
 class BilletNav(QAbstractButton):
@@ -189,7 +98,7 @@ class BilletNav(QAbstractButton):
 
         return QSize(230, 62)
 
-    # 3.1 -- Mouvements --------------------------------------------------------
+    # 1.1 -- Mouvements --------------------------------------------------------
 
     def _commencer_a_sortir(self):
         """Répond tout de suite à la souris, même si la page est longue à ouvrir."""
@@ -209,7 +118,7 @@ class BilletNav(QAbstractButton):
         self._survol.aller(0)
         super().leaveEvent(event)
 
-    # 3.2 -- Clavier -----------------------------------------------------------
+    # 1.2 -- Clavier -----------------------------------------------------------
 
     def focusInEvent(self, event):
         """Le repère du clavier ne s'affiche pas après un simple clic."""
@@ -220,7 +129,7 @@ class BilletNav(QAbstractButton):
         )
         super().focusInEvent(event)
 
-    # 3.3 -- Contenu -----------------------------------------------------------
+    # 1.3 -- Contenu -----------------------------------------------------------
 
     def set_texte(self, texte: str):
         """Change le titre de la page."""
@@ -301,7 +210,7 @@ class BilletNav(QAbstractButton):
         self._image = None
         self._lignes = self._couper_titre(talon, taille)[0]
 
-    # 3.4 -- Dessin ------------------------------------------------------------
+    # 1.4 -- Dessin ------------------------------------------------------------
 
     def _brosse_vignette(self, talon: QRectF) -> QBrush:
         """Remplit le talon avec le décor de la page, agrandi au survol."""
@@ -392,7 +301,7 @@ class BilletNav(QAbstractButton):
         painter.end()
 
 
-# 4 -- Carnet ------------------------------------------------------------------
+# 2 -- Carnet ------------------------------------------------------------------
 
 
 class CarnetNav(QWidget):

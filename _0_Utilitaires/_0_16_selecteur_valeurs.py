@@ -24,6 +24,7 @@ from PyQt6.QtGui import (
     QColor,
     QPen,
     QFont,
+    QFontMetricsF,
     QLinearGradient,
 )
 from PyQt6.QtWidgets import (
@@ -525,6 +526,15 @@ class SelecteurValeurs(QWidget):
 
         font = QFont(self.font())
         font.setPointSizeF(10)
+        font.setWeight(QFont.Weight.DemiBold)
+
+        # La police est réduite, un peu, si un libellé manque de place.
+        place = self._obtenir_rectangle_segment(0).width() - 6
+        while font.pointSizeF() > 8 and any(
+            QFontMetricsF(font).horizontalAdvance(valeur) > place
+            for valeur in self.valeurs
+        ):
+            font.setPointSizeF(font.pointSizeF() - 0.5)
         font.setWeight(QFont.Weight.Medium)
 
         peintre.setFont(font)

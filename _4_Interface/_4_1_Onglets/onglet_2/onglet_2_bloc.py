@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_1_Onglets/onglet_2                                           #
-# Onglet 2 – Blocs et panneaux, dans l'esprit des billets de voyage            #
+# Onglet 2 – Blocs, fiches et panneaux, dans l'esprit des billets de voyage    #
 ################################################################################
 
 
@@ -10,11 +10,18 @@
 
 from typing import Callable
 
-from PyQt6.QtCore import QPointF, QRectF, Qt
-from PyQt6.QtGui import QColor, QFont, QPainter, QPainterPath, QPen
-from PyQt6.QtWidgets import QGroupBox, QHBoxLayout, QLabel, QLayout, QWidget
+from PyQt6.QtCore import QEvent, QPointF, QRectF, Qt
+from PyQt6.QtGui import QColor, QFont, QFontMetricsF, QPainter, QPainterPath, QPen
+from PyQt6.QtWidgets import (
+    QGroupBox,
+    QHBoxLayout,
+    QLabel,
+    QLayout,
+    QVBoxLayout,
+    QWidget,
+)
 
-from _4_Interface._4_1_Onglets.onglet_2.onglet_2_dessin import ecrire, police
+from _0_Utilitaires._0_20_textes import ajuster_texte, ecrire_lignes
 
 # 1 -- Bloc --------------------------------------------------------------------
 
@@ -51,10 +58,38 @@ class Bloc(QWidget):
         style : complément de style pour un texte, comme la taille de sa police.
         """
 
+        self._declarer(widget, style)
+        self.ligne.addWidget(widget, stretch)
+
+    def ajouter_rangees(self, *rangees: list, ecart: int = 2):
+        """
+        Ajoute des réglages sur plusieurs lignes, l'une sous l'autre.
+
+        Chaque rangée est une liste de widgets, avec la part de largeur de chacun.
+        ecart : espace entre deux rangées.
+        """
+
+        colonne = QVBoxLayout()
+        colonne.setSpacing(0)
+        colonne.addStretch(1)
+        for i, rangee in enumerate(rangees):
+            if i:
+                colonne.addSpacing(ecart)
+            ligne = QHBoxLayout()
+            ligne.setSpacing(self.ligne.spacing())
+            for widget, stretch in rangee:
+                self._declarer(widget)
+                ligne.addWidget(widget, stretch)
+            colonne.addLayout(ligne, 1)
+        colonne.addStretch(1)
+        self.ligne.addLayout(colonne, 1)
+
+    def _declarer(self, widget: QWidget, style: str = ""):
+        """Retient un texte, dont la couleur suivra celle du bloc."""
+
         if isinstance(widget, QLabel):
             self.textes.append((widget, style))
             self._colorer_textes()
-        self.ligne.addWidget(widget, stretch)
 
     def _colorer_textes(self):
         """Donne aux textes et aux listes une couleur lisible sur le fond du bloc."""
@@ -102,7 +137,83 @@ class Bloc(QWidget):
         painter.end()
 
 
-# 2 -- Panneau -----------------------------------------------------------------
+# 2 -- Fiche -------------------------------------------------------------------
+
+
+class Fiche(QWidget):
+    """Bloc dont le talon est en haut : son titre, puis un réglage dessous."""
+
+    HAUTEUR_TALON = 26
+    TAILLE_ICONE = 17
+    RAYON = 9
+
+    def __init__(self, couleurs: dict, icone: Callable, reglage: QWidget, parent=None):
+        """
+        icone : même fonction de dessin que pour un bloc.
+        reglage : widget placé sous le titre, sur toute la largeur.
+        """
+
+        super().__init__(parent)
+        self.couleurs = couleurs
+        self.icone = icone
+        self.titre = ""
+
+        colonne = QVBoxLayout(self)
+        colonne.setContentsMargins(4, self.HAUTEUR_TALON + 3, 4, 3)
+        colonne.addWidget(reglage)
+
+    def set_titre(self, titre: str):
+        """Change le titre écrit sur le talon."""
+
+        self.titre = titre
+        self.update()
+
+    def set_couleurs(self, couleurs: dict):
+        """Applique les couleurs renvoyées par ``couleurs_onglet``."""
+
+        self.couleurs = couleurs
+        self.update()
+
+    def paintEvent(self, event):
+        """Dessine le fond, le talon, l'icône et le titre."""
+
+        zone = QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5)
+        contour = QPainterPath()
+        contour.addRoundedRect(zone, self.RAYON, self.RAYON)
+        talon = QPainterPath()
+        talon.addRect(QRectF(0, 0, self.width(), self.HAUTEUR_TALON))
+
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        painter.fillPath(contour, self.couleurs["fond"])
+        painter.fillPath(contour.intersected(talon), self.couleurs["talon_bloc"])
+        painter.setPen(QPen(self.couleurs["bord"], 1))
+        painter.drawPath(contour)
+
+        # L'icône et le titre sont centrés ensemble.
+        ecart = 6
+        place = QRectF(
+            0, 0, self.width() - self.TAILLE_ICONE - ecart - 14, self.HAUTEUR_TALON - 2
+        )
+        fonte, lignes = ajuster_texte(
+            self.titre, self.font(), place, tailles=(13, 12, 11, 10, 9)
+        )
+        mesure = QFontMetricsF(fonte)
+        largeur = max(map(mesure.horizontalAdvance, lignes), default=0)
+        x = (self.width() - self.TAILLE_ICONE - ecart - largeur) / 2
+        y = self.HAUTEUR_TALON / 2 + 0.5
+        self.icone(painter, QPointF(x + self.TAILLE_ICONE / 2, y), self.TAILLE_ICONE)
+        ecrire_lignes(
+            painter,
+            QRectF(x + self.TAILLE_ICONE + ecart, 1, largeur + 1, self.HAUTEUR_TALON),
+            fonte,
+            lignes,
+            self.couleurs["texte"],
+        )
+        painter.end()
+
+
+# 3 -- Panneau -----------------------------------------------------------------
 
 
 class Panneau(QGroupBox):
@@ -123,6 +234,7 @@ class Panneau(QGroupBox):
         super().__init__(parent)
         self.couleurs = couleurs
         self.icone = icone
+        self.sur_talon = None
 
         # Le cadre est dessiné ici : celui du style principal est retiré.
         self.setStyleSheet("QGroupBox { border: none; margin: 0px; padding: 0px; }")
@@ -143,6 +255,39 @@ class Panneau(QGroupBox):
 
         contenu.setContentsMargins(10, self.HAUTEUR_TALON + 9, 10, 12)
         self.setLayout(contenu)
+
+    def placer_sur_talon(self, widget: QWidget):
+        """Pose un réglage à droite du titre."""
+
+        widget.setParent(self)
+        widget.installEventFilter(self)
+        self.sur_talon = widget
+        self._ajuster_talon()
+
+    def _ajuster_talon(self):
+        """Garde le réglage du talon contre le bord droit."""
+
+        if self.sur_talon is not None:
+            taille = self.sur_talon.sizeHint()
+            self.sur_talon.setGeometry(
+                self.width() - taille.width() - 12,
+                1 + (self.HAUTEUR_TALON - taille.height()) // 2,
+                taille.width(),
+                taille.height(),
+            )
+            self.update()
+
+    def eventFilter(self, objet, event) -> bool:
+        """Suit la taille du réglage, qui change avec son texte ou sa police."""
+
+        if event.type() == QEvent.Type.LayoutRequest:
+            self._ajuster_talon()
+        return super().eventFilter(objet, event)
+
+    def resizeEvent(self, event):
+
+        super().resizeEvent(event)
+        self._ajuster_talon()
 
     def set_couleurs(self, couleurs: dict):
         """Applique les couleurs renvoyées par ``couleurs_onglet``."""
@@ -192,11 +337,20 @@ class Panneau(QGroupBox):
         # -- Icône et titre ------------------------------------------------------
         y = zone.top() + self.HAUTEUR_TALON / 2
         self.icone(painter, QPointF(zone.left() + 24, y), self.TAILLE_ICONE)
-        ecrire(
+        droite = zone.right() - 14
+        if self.sur_talon is not None:
+            droite = self.sur_talon.x() - 10
+        place = QRectF(zone.left() + 42, y - 12, droite - zone.left() - 42, 24)
+        ecrire_lignes(
             painter,
-            QRectF(zone.left() + 42, y - 12, zone.width() - 56, 24),
-            self.title(),
-            police(self.font(), 14, QFont.Weight.Bold),
+            place,
+            *ajuster_texte(
+                self.title(),
+                self.font(),
+                QRectF(0, 0, place.width(), 28),
+                tailles=(14, 13, 12, 11),
+                graisse=QFont.Weight.Bold,
+            ),
             self.couleurs["texte"],
         )
         painter.end()

@@ -12,7 +12,6 @@ from PyQt6.QtCore import QPointF, Qt
 from PyQt6.QtGui import QPainter, QPalette, QPen, QPolygonF
 from PyQt6.QtWidgets import QComboBox
 
-
 # 1 -- Liste déroulante --------------------------------------------------------
 
 
@@ -26,6 +25,14 @@ class ListeDeroulante(QComboBox):
     # Demi-largeur de la flèche et distance de son centre au bord droit
     DEMI_LARGEUR = 4.0
     DISTANCE_BORD = 14.0
+
+    def showPopup(self):
+        """Ouvre la liste, assez large pour lire les choix en entier."""
+
+        self.view().setMinimumWidth(
+            max(self.width(), self.view().sizeHintForColumn(0) + 30)
+        )
+        super().showPopup()
 
     def paintEvent(self, event):
         """Dessine la liste, puis la flèche à droite."""

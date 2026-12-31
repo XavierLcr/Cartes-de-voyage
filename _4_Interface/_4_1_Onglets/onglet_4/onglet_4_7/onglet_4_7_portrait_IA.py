@@ -15,6 +15,7 @@ from PyQt6.QtCore import QThread, pyqtSignal
 from PyQt6.QtWidgets import QApplication, QVBoxLayout, QWidget
 
 from _0_Utilitaires._0_13_LLM import LLMClient, tester_ollama
+from _0_Utilitaires._0_19_lieux_de_vie import est_lieu_de_vie, garder_voyages
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_7.onglet_4_7_7_scene import (
     SceneParchemin,
 )
@@ -26,57 +27,63 @@ from _4_Interface._4_1_Onglets.onglet_4.onglet_4_7.onglet_4_7_9_choix_modele imp
 )
 from constantes import modeles_conseilles_ollama
 
+# 1 -- Description des voyages et des lieux de vie -----------------------------
 
-# 1 -- Fonction de simplification des voyages ----------------------------------
+
+def decrire_element(nature: str, clef: str, infos: dict) -> str:
+    """
+    Décrit un voyage ou un lieu de vie en une ligne.
+
+    nature : ce dont il s'agit, rappelé au début de la ligne.
+    """
+
+    elements = [f"- {nature} : {infos.get('nom') or clef}"]
+
+    # Gestion des dates
+    debut = infos.get("date_debut")
+    fin = infos.get("date_fin")
+
+    if debut and fin:
+        elements.append(f"({debut})" if debut == fin else f"({debut}→{fin})")
+    elif debut:
+        elements.append(f"(depuis {debut}, en cours)")
+    elif fin:
+        elements.append(f"(jusqu'à {fin})")
+
+    # Gestion des compagnons
+    compagnons = infos.get("compagnons")
+    if compagnons:
+        elements.append("Avec : " + ", ".join(compagnons))
+
+    # Gestion des lieux
+    lieux = [
+        f"{pays}/{','.join(villes)}" if villes else pays
+        for granularite in ("granu_2", "granu_1")
+        for pays, villes in (infos.get(granularite) or {}).items()
+    ]
+    if lieux:
+        elements.append("Lieux : " + ";".join(lieux))
+
+    return ". ".join(elements)
 
 
 def compacter_voyages(voyages: dict) -> str:
     """
-    Transforme les voyages en texte compact pour un LLM.
+    Transforme les voyages et les lieux de vie en texte compact pour un LLM.
+
+    Ils sont séparés, et chaque ligne rappelle ce qu'elle décrit : un petit modèle
+    perd vite de vue un titre placé loin au-dessus.
     """
 
-    lignes = []
+    effectues = garder_voyages(voyages)
+    habites = {clef: v for clef, v in voyages.items() if est_lieu_de_vie(v)}
 
-    for nom, infos in voyages.items():
-        elements = [infos.get("nom", nom)]
+    lignes = [f"VOYAGES EFFECTUÉS ({len(effectues)}) :"]
+    lignes += [decrire_element("Voyage", clef, v) for clef, v in effectues.items()]
 
-        # Gestion des dates
-        debut = infos.get("date_debut")
-        fin = infos.get("date_fin")
-
-        if debut and fin:
-            if debut == fin:
-                elements.append(f"({debut})")
-            else:
-                elements.append(f"({debut}→{fin})")
-        elif debut:
-            elements.append(f"({debut}→present)")
-        elif fin:
-            elements.append(f"({fin})")
-
-        # Gestion des compagnons
-        compagnons = infos.get("compagnons")
-        if compagnons:
-            elements.append("Traveled with " + ", ".join(compagnons))
-
-        # Gestion des destinations
-        destinations = []
-
-        for pays, villes in infos.get("granu_2", {}).items():
-            if villes:
-                destinations.append(f"{pays}/{','.join(villes)}")
-            else:
-                destinations.append(pays)
-        for pays, villes in infos.get("granu_1", {}).items():
-            if villes:
-                destinations.append(f"{pays}/{','.join(villes)}")
-            else:
-                destinations.append(pays)
-
-        if destinations:
-            elements.append("Destination: " + ";".join(destinations))
-
-        lignes.append(". ".join(elements))
+    if habites:
+        lignes += ["", f"LIEUX HABITÉS ({len(habites)}), qui ne sont pas des voyages :"]
+        lignes += [decrire_element("Lieu habité", k, v) for k, v in habites.items()]
 
     return "\n".join(lignes)
 
@@ -130,6 +137,18 @@ class ProfilLLMWorker(QThread):
                 À partir de l'historique fourni,
                 écris un portrait du voyageur.
 
+                Les données distinguent deux types d'éléments :
+
+                - Les voyages effectués :
+                C'est sur eux que porte ton analyse.
+
+                - Les lieux habités :
+                Le voyageur y vit ou y a vécu. Ce ne sont pas des voyages :
+                ne les compte ni dans la fréquence ou la durée des voyages,
+                ni dans les destinations favorites. Ils indiquent d'où partent
+                ses voyages et quand il a déménagé.
+                Si aucun lieu habité n'est indiqué, n'en parle pas.
+
                 Analyse le profil du voyageur selon les axes suivants :
 
                 - Ses habitudes :
@@ -141,7 +160,8 @@ class ProfilLLMWorker(QThread):
                 - Ses destinations favorites :
                 Identifie les pays, régions ou zones géographiques qui
                 reviennent le plus souvent dans son historique.
-                Distingue les destinations fréquentes des visites ponctuelles.
+                Distingue les destinations fréquentes des visites ponctuelles,
+                et les voyages proches du lieu habité à cette date des lointains.
 
                 - Son style de voyage :
                 Analyse les caractéristiques observables :
@@ -152,7 +172,8 @@ class ProfilLLMWorker(QThread):
                 - Ses évolutions dans le temps :
                 Analyse les changements visibles au fil des années :
                 évolution de la fréquence, nouvelles zones visitées,
-                apparition de nouveaux types de voyages.
+                apparition de nouveaux types de voyages,
+                effet d'un changement de lieu habité.
 
                 Règle d'interprétation :
                 Une tendance doit être appuyée par plusieurs éléments.
@@ -167,7 +188,7 @@ class ProfilLLMWorker(QThread):
                 - Reste factuel et nuancé.
 
                 Ne fabrique aucune information.
-                Ne parle que des voyages effectués.
+                Ne parle que des voyages effectués et des lieux habités.
             """))
 
             profil_LLM.creer_prompt_profil()
@@ -300,7 +321,7 @@ class ProfilVoyageurIA(QWidget):
             self.afficher_probleme()
 
     def set_voyages(self, voyages: dict):
-        """Prépare les voyages à transmettre au modèle."""
+        """Prépare les voyages et les lieux de vie à transmettre au modèle."""
 
         self.voyages = compacter_voyages(voyages)
 

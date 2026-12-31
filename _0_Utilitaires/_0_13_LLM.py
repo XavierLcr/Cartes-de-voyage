@@ -101,11 +101,18 @@ class LLMClient:
         )
 
         if self.data is not None:
+            # Un texte est transmis tel quel : le JSON écrirait ses sauts de ligne
+            # en toutes lettres.
+            donnees = (
+                self.data
+                if isinstance(self.data, str)
+                else json.dumps(self.data, ensure_ascii=False, indent=2)
+            )
             contenu += (
                 "\n\n"
                 "Voici les données du voyageur à analyser :\n"
                 "----- DÉBUT DES DONNÉES -----\n"
-                f"{json.dumps(self.data, ensure_ascii=False, indent=2)}\n"
+                f"{donnees}\n"
                 "----- FIN DES DONNÉES -----\n\n"
                 "Base ton analyse du profil du voyageur uniquement sur ces données."
             )

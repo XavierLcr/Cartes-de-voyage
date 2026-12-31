@@ -187,31 +187,6 @@ def style_dynamique_application(
         **parametres_couleur, clair="#125571", sombre="#1D9BAC"
     )
 
-    # Onglet actuel
-    onglet_actuel = renvoyer_couleur_widget(
-        **parametres_couleur, clair="#C2D4E8", sombre="#1C7A94"
-    )
-    onglet_actuel_texte = renvoyer_couleur_texte(
-        style=style,
-        couleur=onglet_actuel,
-    )
-
-    # Onglets
-    onglet_fond = renvoyer_couleur_widget(
-        **parametres_couleur, clair="#E8EAF1", sombre="#1A1F2B"
-    )
-    onglet_texte = renvoyer_couleur_texte(
-        style=style,
-        couleur=onglet_fond,
-    )
-    onglet_hover = renvoyer_couleur_widget_differente(
-        **parametres_couleur,
-        clair="#CFC4E2",
-        sombre="#2C5A6C",
-        reference=[onglet_actuel, onglet_fond],
-        essais=limite_essais,
-    )
-
     # Checkboxes
     couleur_checkbox_bord = renvoyer_couleur_widget_differente(
         **parametres_couleur,
@@ -373,29 +348,8 @@ def style_dynamique_application(
                 padding: 0px 8px;
 
             }}
-            QTabBar::tab {{
-                background: {onglet_fond};
-                color: {onglet_texte};
-                padding: 8px 15px;
-                margin-right: 4px;
-                border: 1px solid rgba(255,255,255,25);
-                border-bottom: none;
-                border-top-left-radius: 8px;
-                border-top-right-radius: 8px;
-                height: 26px;
-            }}
-
-            QTabBar::tab:selected {{
-                background: {onglet_actuel};
-                color: {onglet_actuel_texte};
-                font-weight: 800;
-
-                border: 1px solid rgba(255,255,255,45);
-                border-bottom: 3px solid {onglet_actuel};
-                margin-bottom: -2px;
-            }}
-            QTabBar::tab:hover {{
-                background: {onglet_hover};
+            QTabWidget::tab-bar {{
+                left: 16px; /* RETRAIT + MARGE de barre_du_haut.py */
             }}
             QTabWidget::pane {{
                 border: 1px solid rgba(255,255,255,0);
@@ -595,27 +549,5 @@ def style_dynamique_application(
                 border: none;
                 spacing: 8px;
                 padding: 6px 8px;
-            }}
-            QComboBox#profilCombo {{
-                background-color: rgba(190, 210, 225, 45);
-                color: {couleur_widget_texte};
-
-                border: 1px solid rgba(150, 175, 195, 65);
-                border-radius: 15px;
-
-                padding: 5px 10px;
-                padding-right: 22px;
-
-                font-weight: 600;
-            }}
-
-            QComboBox#profilCombo:hover {{
-                background-color: rgba(190, 210, 225, 85);
-                border: 1px solid rgba(150, 175, 195, 110);
-            }}
-
-            QComboBox#profilCombo::drop-down {{
-                border: none;
-                width: 22px;
             }}
         """

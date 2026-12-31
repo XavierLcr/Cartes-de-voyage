@@ -115,4 +115,16 @@ Chaque destination raconte une histoire. MesVoyages vous aide à la représenter
 
 ---
 
+## 🧪 Vérifier que tout fonctionne
+
+Des tests automatiques ouvrent l'application avec des profils inventés, la parcourent dans toutes les langues et créent de petites cartes. Ils durent environ une minute :
+
+```
+venv\Scripts\python.exe _6_Tests\_6_0_lancer_les_tests.py
+```
+
+Pour n'en lancer qu'une partie, il suffit d'ajouter son nom, par exemple `sauvegarde` ou `cartes`. Les vrais profils, le journal des erreurs, la boîte mail et Internet ne sont jamais utilisés.
+
+---
+
 > *« Chaque voyage ajoute une nouvelle couleur à votre carte du monde. »* 🌍✈️

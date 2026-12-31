@@ -13,11 +13,7 @@ import os, warnings, copy, textwrap
 # PyQt6
 from PyQt6.QtWidgets import (
     QWidget,
-    QHBoxLayout,
     QVBoxLayout,
-    QTabWidget,
-    QPushButton,
-    QSizePolicy,
 )
 from PyQt6.QtGui import QIcon
 from PyQt6.QtCore import Qt, QTimer, pyqtSignal
@@ -39,22 +35,19 @@ from _0_Utilitaires._0_11_classes_pop_up import (
     PopupOuiNon,
     PopupSaisieTexte,
 )
-from _0_Utilitaires._0_18_liste_deroulante import ListeDeroulante
 from _0_Utilitaires._0_23_journal import (
     brancher_interface,
     lire_erreurs,
     signaler_erreur,
 )
+from _4_Interface._4_1_Onglets.barre_du_haut import PagesApplication
 from _4_Interface._4_1_Onglets.onglet_1 import onglet_1
 from _4_Interface._4_1_Onglets.onglet_2 import onglet_2
+from _4_Interface._4_1_Onglets.onglet_2.onglet_2_dessin import couleurs_onglet
 from _4_Interface._4_1_Onglets.onglet_4 import onglet_4
 from _4_Interface._4_1_Onglets.onglet_info import onglet_info
 from _4_Interface._4_1_Onglets.onglet_param_profil import onglet_param_profil
 from _4_Interface._4_2_Style._4_2_1_style_principal import style_dynamique_application
-from _4_Interface._4_2_Style._4_2_2_styles_complementaires import (
-    style_bouton_ajout_profil,
-    style_bouton_de_suppression,
-)
 from _4_Interface._4_2_Style._4_2_4_pluie_emojis import VuePluieEmojis
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_16_curseurs import (
     _dessiner_icone_curseurs,
@@ -70,12 +63,6 @@ from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_19_bulle_info import (
 )
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_20_statistiques import (
     _dessiner_icone_courbes,
-)
-from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_21_ajout_profil import (
-    _dessiner_icone_ajout_profil,
-)
-from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_23_balai import (
-    _dessiner_icone_balai,
 )
 from _5_Application._5_1_gestion_sauvegarde import Sauvegarde
 
@@ -134,40 +121,21 @@ class MesVoyagesApplication(QWidget):
             chemin_sauvegarde=constantes.direction_donnees_application
         )
 
-        # === Profil sélectionné ===
+        # === Barre du haut : pages et profil sélectionné ===
 
-        profile_container = QWidget()
-        profile_layout = QHBoxLayout(profile_container)
-        profil_modif_layout = QVBoxLayout()
-        profil_modif_layout.setSpacing(2)
-        profile_layout.setContentsMargins(8, 0, 8, 0)
-        self.nom_individu = ListeDeroulante(self)
-        self.nom_individu.setObjectName("profilCombo")
-        self.nom_individu.setSizePolicy(
-            QSizePolicy.Policy.Preferred,
-            QSizePolicy.Policy.Expanding,
-        )
-        self.nom_individu.setEditable(False)
-        self.nom_individu.setPlaceholderText("")
+        self.liste_onglets = PagesApplication()
+        self.nom_individu = self.liste_onglets.etiquette.liste
         self.nom_individu.addItems(self.sauvegarde.renvoyer_liste_profils())
-        profile_layout.addWidget(self.nom_individu)
+
         # Bouton d'ajout d'un profil
-        self.bouton_ajout = QPushButton()
-        self.bouton_ajout.setIcon(
-            creer_icone(_dessiner_icone_ajout_profil, taille_px=40)
-        )
-        self.bouton_ajout.setFixedWidth(40)
+        self.bouton_ajout = self.liste_onglets.etiquette.bouton_ajout
         self.bouton_ajout.clicked.connect(self.ajouter_profil)
-        profil_modif_layout.addWidget(self.bouton_ajout)
+
         # Bouton de réinitialisation
-        self.reinit_parametres = QPushButton()
-        self.reinit_parametres.setFixedWidth(40)
-        self.reinit_parametres.setIcon(creer_icone(_dessiner_icone_balai, taille_px=40))
+        self.reinit_parametres = self.liste_onglets.etiquette.bouton_reinitialisation
         self.reinit_parametres.clicked.connect(
             lambda: self.initialiser_sauvegarde(reinitialiser=True)
         )
-        profil_modif_layout.addWidget(self.reinit_parametres)
-        profile_layout.addLayout(profil_modif_layout)
 
         # === Premier onglet ===
 
@@ -251,31 +219,29 @@ class MesVoyagesApplication(QWidget):
         # === Mise en forme === #
 
         # Création des onglets
-        self.liste_onglets = QTabWidget()
-        self.liste_onglets.setUsesScrollButtons(False)
-        self.liste_onglets.setCornerWidget(
-            profile_container,
-            Qt.Corner.TopRightCorner,
-        )
         self.liste_onglets.addTab(
-            self.onglet_parametres, creer_icone(_dessiner_icone_peinture), "Cartes"
+            self.onglet_parametres,
+            creer_icone(_dessiner_icone_peinture, taille_px=64),
+            "Cartes",
         )
         self.liste_onglets.addTab(
             self.onglet_selection_destinations,
-            creer_icone(_dessiner_icone_valise),
+            creer_icone(_dessiner_icone_valise, taille_px=64),
             "Voyages",
         )
         self.liste_onglets.addTab(
             self.onglet_statistiques,
-            creer_icone(_dessiner_icone_courbes),
+            creer_icone(_dessiner_icone_courbes, taille_px=64),
             "Statistiques",
         )
         self.liste_onglets.addTab(
-            self.onglet_param_profil, creer_icone(_dessiner_icone_curseurs), ""
+            self.onglet_param_profil,
+            creer_icone(_dessiner_icone_curseurs, taille_px=64),
+            "",
         )
         self.liste_onglets.addTab(
             self.onglet_description_application,
-            creer_icone(_dessiner_icone_information),
+            creer_icone(_dessiner_icone_information, taille_px=64),
             "Informations",
         )
 
@@ -364,6 +330,9 @@ class MesVoyagesApplication(QWidget):
             self.traduire_depuis_id("nom_individu_placeholder", suffixe="...")
         )
 
+        self.bouton_ajout.setToolTip(
+            self.traduire_depuis_id("nom_individu_pop_up_titre")
+        )
         self.reinit_parametres.setToolTip(
             self.traduire_depuis_id(
                 "description_bouton_reinitialisation_interface", suffixe="."
@@ -517,14 +486,14 @@ class MesVoyagesApplication(QWidget):
             )
         )
 
-        # Sélection du profil
-        self.bouton_ajout.setStyleSheet(
-            style_bouton_ajout_profil(
-                style=style_temp, teinte=teinte_temp, nuances=theme_temp
+        # Barre du haut
+        self.liste_onglets.set_couleurs(
+            couleurs_onglet(
+                style=style_temp,
+                teinte=teinte_temp,
+                nuances=theme_temp,
+                sombre=not self.theme_application,
             )
-        )
-        self.reinit_parametres.setStyleSheet(
-            style_bouton_de_suppression(sombre=not self.theme_application)
         )
 
         # Onglet 1

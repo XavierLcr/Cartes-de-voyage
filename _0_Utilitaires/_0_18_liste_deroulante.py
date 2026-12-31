@@ -9,8 +9,9 @@
 
 
 from PyQt6.QtCore import QPointF, Qt
-from PyQt6.QtGui import QPainter, QPalette, QPen, QPolygonF
+from PyQt6.QtGui import QColor, QPainter, QPalette, QPen, QPolygonF
 from PyQt6.QtWidgets import QComboBox
+
 
 # 1 -- Liste déroulante --------------------------------------------------------
 
@@ -38,8 +39,12 @@ class ListeDeroulante(QComboBox):
         """Dessine la liste, puis la flèche à droite."""
 
         super().paintEvent(event)
+        self.dessiner_fleche(self.palette().color(QPalette.ColorRole.ButtonText))
 
-        couleur = self.palette().color(QPalette.ColorRole.ButtonText)
+    def dessiner_fleche(self, couleur: QColor):
+        """Dessine la flèche, plus pâle quand la liste est bloquée."""
+
+        couleur = QColor(couleur)
         couleur.setAlphaF(couleur.alphaF() * (0.75 if self.isEnabled() else 0.5))
 
         painter = QPainter(self)

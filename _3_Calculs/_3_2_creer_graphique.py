@@ -186,19 +186,15 @@ def creer_nom_fichier(chemin: str, nom: str, max_cartes: int | None):
 
 
 def renvoyer_metadonnees(nom: str, **kwargs) -> dict | None:
-    """Construit les métadonnées à associer à un fichier image ou PDF.
+    """Construit les métadonnées à associer à un fichier PNG ou PDF.
 
-    Renvoie ``None`` pour les extensions non prises en charge. Les paramètres
-    ``theme``, ``teintes``, ``qualite`` et ``granularite`` sont formatés
-    spécifiquement ; les autres arguments sont ajoutés tels quels.
+    Renvoie ``None`` pour les autres extensions : Matplotlib les refuse, et la carte
+    ne serait pas créée. Les paramètres ``theme``, ``teintes``, ``qualite`` et
+    ``granularite`` sont formatés spécifiquement ; les autres arguments sont ajoutés
+    tels quels.
     """
 
-    if os.path.splitext(nom)[1].strip(". ") not in [
-        "png",
-        "jpg",
-        "tiff",
-        "pdf",
-    ]:
+    if os.path.splitext(nom)[1].strip(". ") not in ["png", "pdf"]:
         return None
 
     # Métadonnées par défaut

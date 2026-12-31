@@ -549,7 +549,80 @@ def dessiner_feuilles(
         painter.restore()
 
 
-# 6 -- Bouton ------------------------------------------------------------------
+# 6 -- Billet à talons ---------------------------------------------------------
+
+
+def decouper_billet(zone: QRectF, plis: list) -> QPainterPath:
+    """Contour d'un billet, avec deux encoches face à face à chaque pli."""
+
+    billet = QPainterPath()
+    billet.addRoundedRect(zone, RAYON, RAYON)
+    encoches = QPainterPath()
+    for x in plis:
+        for y in (zone.top(), zone.bottom()):
+            encoches.addEllipse(QPointF(x, y), ENCOCHE, ENCOCHE)
+    return billet.subtracted(encoches)
+
+
+def dessiner_papier(
+    painter: QPainter, zone: QRectF, plis: list, couleurs: dict, eclat: float = 0.0
+) -> None:
+    """
+    Billet vierge : son ombre, son papier, ses talons et l'établi du premier.
+
+    `eclat`, de 0 à 1, l'éclaircit et renforce son ombre sous la souris.
+    """
+
+    billet = decouper_billet(zone, plis)
+
+    # -- Ombre -------------------------------------------------------------------
+    painter.setPen(Qt.PenStyle.NoPen)
+    for decalage, alpha in ((2.4, 16), (1.3, 26)):
+        painter.setBrush(QColor(30, 35, 70, round(alpha + 14 * eclat)))
+        painter.drawPath(billet.translated(0, decalage))
+
+    # -- Papier et talons --------------------------------------------------------
+    painter.setBrush(melanger(couleurs["accent"], "#FFFFFF", 0.09 * eclat))
+    painter.drawPath(billet)
+    bouts = [zone.left(), *plis, zone.right()]
+    talons = [(bouts[0], bouts[1])] + ([(bouts[2], bouts[3])] if plis[1:] else [])
+    for gauche, droite in talons:
+        talon = QPainterPath()
+        talon.addRect(QRectF(gauche, zone.top(), droite - gauche, zone.height()))
+        painter.setBrush(couleurs["talon_bloc"])
+        painter.drawPath(billet.intersected(talon))
+
+    # -- Établi ------------------------------------------------------------------
+    dessus = QRectF(
+        zone.left(), zone.bottom() - HAUTEUR_ETABLI, plis[0] - zone.left(), 4.5
+    )
+    chant = QRectF(dessus.left(), dessus.bottom(), dessus.width(), 20)
+    for partie, couleur in zip((dessus, chant), BOIS):
+        trace = QPainterPath()
+        trace.addRect(partie)
+        painter.setBrush(QColor(couleur))
+        painter.drawPath(billet.intersected(trace))
+
+
+def dessiner_decoupe(
+    painter: QPainter, zone: QRectF, plis: list, couleurs: dict, eclat: float = 0.0
+) -> None:
+    """Perforation de chaque pli, puis bord du billet."""
+
+    painter.setBrush(Qt.BrushStyle.NoBrush)
+    painter.setPen(
+        QPen(couleurs["fond"], 1.6, Qt.PenStyle.DotLine, Qt.PenCapStyle.RoundCap)
+    )
+    for x in plis:
+        painter.drawLine(
+            QPointF(x, zone.top() + ENCOCHE + 4),
+            QPointF(x, zone.bottom() - ENCOCHE - 3),
+        )
+    painter.setPen(QPen(melanger(couleurs["accent"], ENCRE, 0.22 + 0.2 * eclat), 1.0))
+    painter.drawPath(decouper_billet(zone, plis))
+
+
+# 7 -- Bouton ------------------------------------------------------------------
 
 
 class BoutonCreationCartes(QPushButton):
@@ -592,7 +665,7 @@ class BoutonCreationCartes(QPushButton):
         else:
             self.setText("Créer les cartes")
 
-    # 6.1 -- Langue ------------------------------------------------------------
+    # 7.1 -- Langue ------------------------------------------------------------
 
     def set_langue(self) -> None:
         """Met à jour le libellé et l'infobulle."""
@@ -608,7 +681,7 @@ class BoutonCreationCartes(QPushButton):
         self.couleurs = couleurs
         self.update()
 
-    # 6.2 -- Animation ---------------------------------------------------------
+    # 7.2 -- Animation ---------------------------------------------------------
 
     def _actualiser(self) -> None:
 
@@ -639,7 +712,7 @@ class BoutonCreationCartes(QPushButton):
         t = self._tirage
         return _adoucir((t - 0.04) / 0.36) - _adoucir((t - 0.52) / 0.36)
 
-    # 6.3 -- Événements --------------------------------------------------------
+    # 7.3 -- Événements --------------------------------------------------------
 
     def _survoler(self, actif: bool) -> None:
 
@@ -675,7 +748,7 @@ class BoutonCreationCartes(QPushButton):
         )
         super().focusInEvent(event)
 
-    # 6.4 -- Dessin ------------------------------------------------------------
+    # 7.4 -- Dessin ------------------------------------------------------------
 
     def _police(self, taille: float) -> QFont:
         """Police du libellé, à la taille donnée."""
@@ -684,65 +757,6 @@ class BoutonCreationCartes(QPushButton):
         police.setWeight(QFont.Weight.Bold)
         police.setPointSizeF(taille)
         return police
-
-    def _dessiner_billet(self, painter: QPainter, zone: QRectF, plis: list) -> None:
-        """Papier du billet, ses talons et leurs perforations, à chaque pli."""
-
-        billet = QPainterPath()
-        billet.addRoundedRect(zone, RAYON, RAYON)
-        encoches = QPainterPath()
-        for x in plis:
-            for y in (zone.top(), zone.bottom()):
-                encoches.addEllipse(QPointF(x, y), ENCOCHE, ENCOCHE)
-        billet = billet.subtracted(encoches)
-
-        # -- Ombre, plus marquée sous la souris ----------------------------------
-        painter.setPen(Qt.PenStyle.NoPen)
-        for decalage, alpha in ((2.4, 16), (1.3, 26)):
-            painter.setBrush(QColor(30, 35, 70, round(alpha + 14 * self._eclat)))
-            painter.drawPath(billet.translated(0, decalage))
-
-        # -- Papier et talons ----------------------------------------------------
-        accent = self.couleurs["accent"]
-        papier = melanger(accent, "#FFFFFF", 0.09 * self._eclat)
-        painter.setBrush(papier)
-        painter.drawPath(billet)
-        bouts = [zone.left(), *plis, zone.right()]
-        talons = [(bouts[0], bouts[1])] + ([(bouts[2], bouts[3])] if plis[1:] else [])
-        for gauche, droite in talons:
-            talon = QPainterPath()
-            talon.addRect(QRectF(gauche, zone.top(), droite - gauche, zone.height()))
-            painter.setBrush(self.couleurs["talon_bloc"])
-            painter.drawPath(billet.intersected(talon))
-
-        # -- Établi --------------------------------------------------------------
-        dessus = QRectF(
-            zone.left(), zone.bottom() - HAUTEUR_ETABLI, plis[0] - zone.left(), 4.5
-        )
-        chant = QRectF(dessus.left(), dessus.bottom(), dessus.width(), 20)
-        for partie, couleur in zip((dessus, chant), BOIS):
-            trace = QPainterPath()
-            trace.addRect(partie)
-            painter.setBrush(QColor(couleur))
-            painter.drawPath(billet.intersected(trace))
-
-        # -- Perforations et bord ------------------------------------------------
-        painter.setBrush(Qt.BrushStyle.NoBrush)
-        painter.setPen(
-            QPen(
-                self.couleurs["fond"],
-                1.6,
-                Qt.PenStyle.DotLine,
-                Qt.PenCapStyle.RoundCap,
-            )
-        )
-        for x in plis:
-            painter.drawLine(
-                QPointF(x, zone.top() + ENCOCHE + 4),
-                QPointF(x, zone.bottom() - ENCOCHE - 3),
-            )
-        painter.setPen(QPen(melanger(accent, ENCRE, 0.22 + 0.2 * self._eclat), 1.0))
-        painter.drawPath(billet)
 
     def _dessiner_texte(self, painter: QPainter, zone: QRectF) -> None:
         """Libellé, réduit puis coupé s'il manque vraiment de place."""
@@ -794,7 +808,8 @@ class BoutonCreationCartes(QPushButton):
         plis = [zone.left() + LARGEUR_TALON]
         if nombre:
             plis.append(zone.right() - nombre * PAS_FEUILLES - 2 * MARGE_FEUILLES)
-        self._dessiner_billet(painter, zone, plis)
+        dessiner_papier(painter, zone, plis, self.couleurs, self._eclat)
+        dessiner_decoupe(painter, zone, plis, self.couleurs, self._eclat)
 
         # Presse, posée sur l'établi.
         painter.save()
@@ -837,7 +852,7 @@ class BoutonCreationCartes(QPushButton):
         painter.end()
 
 
-# 7 -- Test autonome -----------------------------------------------------------
+# 8 -- Test autonome -----------------------------------------------------------
 
 
 if __name__ == "__main__":

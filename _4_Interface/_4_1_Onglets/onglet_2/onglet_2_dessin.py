@@ -339,6 +339,25 @@ def dessiner_epingle(painter: QPainter, centre: QPointF, taille: float):
 # 4 -- Cachet postal -----------------------------------------------------------
 
 
+def silhouette_avion(rayon: float) -> QPolygonF:
+    """Donne le contour d'un avion vu de dessus, nez à droite."""
+
+    moitie = [
+        (1.0, 0.0),
+        (0.80, 0.12),
+        (0.28, 0.14),
+        (-0.22, 0.86),
+        (-0.46, 0.86),
+        (-0.20, 0.14),
+        (-0.62, 0.11),
+        (-0.82, 0.38),
+        (-1.0, 0.38),
+        (-0.86, 0.0),
+    ]
+    contour = moitie + [(x, -y) for x, y in reversed(moitie[1:-1])]
+    return QPolygonF([QPointF(x * rayon, y * rayon) for x, y in contour])
+
+
 def dessiner_cachet(
     painter: QPainter,
     centre: QPointF,
@@ -389,21 +408,7 @@ def dessiner_cachet(
         painter.restore()
         return
 
-    # -- Avion vu de dessus, nez à droite --------------------------------------
-    avion = [
-        (1.0, 0.0),
-        (0.80, 0.12),
-        (0.28, 0.14),
-        (-0.22, 0.86),
-        (-0.46, 0.86),
-        (-0.20, 0.14),
-        (-0.62, 0.11),
-        (-0.82, 0.38),
-        (-1.0, 0.38),
-        (-0.86, 0.0),
-    ]
-    contour = avion + [(x, -y) for x, y in reversed(avion[1:-1])]
-    painter.drawPolygon(QPolygonF([QPointF(x * r, y * r) for x, y in contour]))
+    painter.drawPolygon(silhouette_avion(r))
     painter.restore()
 
 

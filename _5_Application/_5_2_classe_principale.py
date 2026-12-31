@@ -224,6 +224,8 @@ class MesVoyagesApplication(QWidget):
             adresse_contact=self.constantes.adresse_contact,
             chemin_licence=self.constantes.chemin_licence,
             chemin_sauvegarde=self.sauvegarde.chemin_fichier,
+            direction_donnees=self.constantes.direction_donnees_application,
+            regions_monde=self.constantes.liste_regions_monde,
         )
         self.onglet_description_application.signal_etape.connect(self.ouvrir_etape)
 
@@ -512,7 +514,10 @@ class MesVoyagesApplication(QWidget):
 
         # Onglet informationnel
         self.onglet_description_application.set_style(
-            style=style_temp, teinte=teinte_temp, nuances=theme_temp
+            style=style_temp,
+            teinte=teinte_temp,
+            nuances=theme_temp,
+            sombre=not self.theme_application,
         )
 
     def creer_liste_parametres(self):

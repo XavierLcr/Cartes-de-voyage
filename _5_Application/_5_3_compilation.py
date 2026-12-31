@@ -50,6 +50,8 @@ MODULES_A_AJOUTER = [
     "numba",
     # Utilisé par Numba pour les normes de l'onglet 4.3
     "scipy.linalg",
+    # Ancien emplacement, demandé par la table des lacs
+    "numpy.core",
 ]
 
 # Fichier de secrets, réservé aux scripts de préparation

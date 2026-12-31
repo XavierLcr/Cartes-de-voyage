@@ -9,18 +9,28 @@
 
 
 from PyQt6.QtCore import QEasingCurve, QPointF, QRectF, Qt, QVariantAnimation
-from PyQt6.QtGui import (
-    QColor,
-    QLinearGradient,
-    QPainter,
-    QPainterPath,
-    QPen,
-    QPixmap,
-    QRadialGradient,
-)
+from PyQt6.QtGui import QColor, QPainter, QPainterPath, QPen, QPixmap
 from PyQt6.QtWidgets import QLabel, QSizePolicy, QVBoxLayout, QWidget
 
-from _4_Interface._4_1_Onglets.onglet_1.onglet_1_03_bouton import _tracer_carte
+from _0_Utilitaires._0_07_fonctions_voyages import table_pays_visites
+from _4_Interface._4_1_Onglets.onglet_1.onglet_1_03_bouton import (
+    HAUTEUR_ETABLI,
+    LARGEUR_TALON,
+    decouper_billet,
+    dessiner_decoupe,
+    dessiner_papier,
+)
+from _4_Interface._4_1_Onglets.onglet_2.onglet_2_dessin import (
+    couleurs_onglet,
+    dessiner_cachet,
+    silhouette_avion,
+)
+from _4_Interface._4_1_Onglets.onglet_info.onglet_info_4_dessins import (
+    dessiner_carte_depliee,
+    dessiner_globe_bureau,
+    dessiner_valise,
+    situer,
+)
 from _4_Interface._4_3_Dessins._4_3_4_Transports._4_3_4_2_avion._4_3_4_2_2_avion_ligne import (
     _dessiner_avion_ligne,
 )
@@ -28,25 +38,35 @@ from _4_Interface._4_3_Dessins._4_3_4_Transports._4_3_4_2_avion._4_3_4_2_2_avion
 # 1 -- Constantes --------------------------------------------------------------
 
 
-HAUTEUR_BANNIERE = 94
-RAYON = 14.0
+HAUTEUR_BANNIERE = 96
 
-# Fond de la bannière, de gauche à droite
-MUR = ("#2A7D99", "#3672B2", "#5A62C6")
+# Talon de droite, entièrement couvert par la carte du monde
+LARGEUR_CARTE = 268.0
 
-# Part de la largeur laissée au texte, à gauche du planisphère.
-PART_TEXTE = 0.50
+# Espace entre les textes et les bords du papier
+MARGE_TEXTE = 20
 
-# Escales, dans le repère du planisphère (100 de haut) : position et couleur.
+# Place à laisser au cachet, à droite des textes
+LARGEUR_CACHET = 120
+
+# Escales du vol : longitude, latitude et hauteur de l'arc qui y mène, rapportée à
+# la distance.
 ESCALES = (
-    (74, 62, "#FFC94A"),
-    (121, 22, "#FF7A6B"),
-    (160, 24, "#7FE0C8"),
-    (214, 78, "#FFC94A"),
+    (-77, -12, 0.0),
+    (2, 47, 0.10),
+    (78, 22, 0.16),
+    (139, 36, 0.14),
+    (134, -23, 0.22),
 )
 
-# Durée du vol complet, en millisecondes.
-DUREE_VOL = 6500
+# Encre de la route et des escales
+ENCRE_ROUTE = "#C23B55"
+
+# Longueur de l'avion, en pixels
+TAILLE_AVION = 29.0
+
+# Durée du vol complet, en millisecondes
+DUREE_VOL = 7500
 
 
 # 2 -- Classe de la bannière ---------------------------------------------------
@@ -54,45 +74,48 @@ DUREE_VOL = 6500
 
 class BanniereInformations(QWidget):
     """
-    Titre de l'application devant un planisphère.
+    Titre de l'application sur un billet, comme le bouton « Publier les cartes ! ».
 
-    À chaque affichage, un avion relie les escales puis reste posé à la dernière.
-    Le dessin ne dépend pas du thème, comme le bouton de publication des cartes.
+    À gauche, une valise et un globe ; à droite, une carte du monde dépliée. À
+    chaque affichage, un avion y trace sa route puis reste posé à la dernière escale.
     """
 
-    def __init__(self, parent=None):
+    def __init__(self, direction: str, regions_monde: dict, parent=None):
+        """
+        direction : dossier des données de l'application, pour les contours des pays.
+        regions_monde : pays de chaque continent.
+        """
+
         super().__init__(parent)
+
+        self.direction = direction
+        self.regions_monde = regions_monde
+        self.couleurs = couleurs_onglet(style=1)
 
         self.setMinimumHeight(HAUTEUR_BANNIERE)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
 
         self._avancee = 1.0
         self._fond = None
+        self._carte = None
 
         # Textes
         self.titre = QLabel("Mes Voyages")
         self.slogan = QLabel(wordWrap=True)
         self.version = QLabel()
-        self.titre.setStyleSheet(
-            "background: transparent; color: #FFFFFF; font-size: 27px;"
-            "font-weight: 800;"
-        )
-        self.slogan.setStyleSheet(
-            "background: transparent; color: #E9F1FF; font-size: 14px;"
-        )
-        self.version.setStyleSheet(
-            "background: rgba(255, 255, 255, 45); color: #FFFFFF; font-size: 11px;"
-            "font-weight: 700; border-radius: 9px; padding: 2px 9px;"
-        )
 
         self.layout_textes = QVBoxLayout(self)
-        self.layout_textes.setSpacing(1)
+        self.layout_textes.setContentsMargins(
+            round(LARGEUR_TALON) + MARGE_TEXTE, 5, round(LARGEUR_CARTE) + 14, 8
+        )
+        self.layout_textes.setSpacing(0)
         self.layout_textes.addStretch()
         self.layout_textes.addWidget(self.titre)
         self.layout_textes.addWidget(self.slogan)
-        self.layout_textes.addSpacing(4)
+        self.layout_textes.addSpacing(5)
         self.layout_textes.addWidget(self.version, alignment=Qt.AlignmentFlag.AlignLeft)
         self.layout_textes.addStretch()
+        self.set_couleurs(self.couleurs)
 
         # Vol de l'avion
         self.vol = QVariantAnimation(self)
@@ -107,12 +130,37 @@ class BanniereInformations(QWidget):
 
         self.slogan.setText(slogan)
         self.version.setText(version)
+        self._fond = None
+        self.update()
+
+    def set_couleurs(self, couleurs: dict):
+        """Applique les couleurs renvoyées par ``couleurs_onglet``."""
+
+        self.couleurs = couleurs
+        self._fond = self._carte = None
+
+        self.titre.setStyleSheet(
+            "background: transparent; color: #FFFFFF; font-size: 27px;"
+            "font-weight: 800;"
+        )
+        self.slogan.setStyleSheet(
+            "background: transparent; color: #FFFFFF; font-size: 14px;"
+            "font-weight: 600;"
+        )
+        self.version.setStyleSheet(
+            f"background: {couleurs['talon_bloc'].name()};"
+            f"color: {couleurs['texte'].name()}; font-size: 11px; font-weight: 700;"
+            "border-radius: 5px; padding: 2px 9px;"
+        )
+        self.update()
 
     # 2.1 -- Animation ---------------------------------------------------------
 
     def _avancer(self, avancee: float):
+        """Seule la carte change pendant le vol."""
+
         self._avancee = avancee
-        self.update()
+        self.update(self._zone_carte().toAlignedRect())
 
     def showEvent(self, event):
         """L'avion repart de la première escale."""
@@ -128,106 +176,104 @@ class BanniereInformations(QWidget):
     def resizeEvent(self, event):
         super().resizeEvent(event)
         self._fond = None
-        self.layout_textes.setContentsMargins(
-            22, 6, round(self.width() * (1 - PART_TEXTE)), 6
-        )
 
-    # 2.2 -- Dessin ------------------------------------------------------------
+    # 2.2 -- Mise en place -----------------------------------------------------
 
-    def _placer_carte(self) -> tuple:
-        """Échelle et origine du planisphère, calé à droite."""
+    def _zone_billet(self) -> QRectF:
+        """Le billet laisse sous lui la place de son ombre."""
 
-        largeur_carte = _tracer_carte("Monde")[0]
-        echelle = min(
-            (self.height() - 14) / 100,
-            (self.width() * (1 - PART_TEXTE) - 24) / largeur_carte,
-        )
-        origine = QPointF(
-            self.width() - largeur_carte * echelle - 24,
-            (self.height() - 100 * echelle) / 2,
-        )
-        return echelle, origine
+        return QRectF(self.rect()).adjusted(1, 1, -1, -4)
 
-    def _tracer_route(self) -> tuple:
-        """Points des escales et route en arcs qui les relie."""
+    def _zone_carte(self) -> QRectF:
+        zone = self._zone_billet()
+        zone.setLeft(zone.right() - LARGEUR_CARTE)
+        return zone
 
-        echelle, origine = self._placer_carte()
-        points = [origine + QPointF(x, y) * echelle for x, y, _ in ESCALES]
+    def _tracer_route(self) -> tuple[list, QPainterPath]:
+        """Escales sur la carte, et route en arcs qui les relie."""
 
-        route = QPainterPath(points[0])
-        for depart, arrivee in zip(points, points[1:]):
+        carte = self._zone_carte()
+        escales = [situer(carte, *escale[:2]) for escale in ESCALES]
+
+        route = QPainterPath(escales[0])
+        for depart, arrivee, (_, _, hauteur) in zip(escales, escales[1:], ESCALES[1:]):
+            # Le sommet de l'arc s'écarte à angle droit de la ligne directe.
             ecart = arrivee - depart
-            # Le sommet de l'arc est décalé vers le haut, sans quitter la bannière.
-            sommet = (depart + arrivee) / 2 - QPointF(0, 0.22 * abs(ecart.x()))
-            sommet.setY(max(sommet.y(), 4.0))
+            sommet = (depart + arrivee) / 2 + QPointF(ecart.y(), -ecart.x()) * hauteur
             route.quadTo(sommet, arrivee)
 
-        return points, route
+        return escales, route
+
+    # 2.3 -- Dessin ------------------------------------------------------------
+
+    def _creer_image(self, largeur: float, hauteur: float) -> QPixmap:
+        """Image transparente, à la finesse de l'écran."""
+
+        ratio = self.devicePixelRatioF()
+        image = QPixmap(round(largeur * ratio), round(hauteur * ratio))
+        image.setDevicePixelRatio(ratio)
+        image.fill(Qt.GlobalColor.transparent)
+        return image
+
+    def _peindre_carte(self, zone: QRectF) -> QPixmap:
+        """Carte du monde, qui ne change pas avec la largeur de la fenêtre."""
+
+        table = table_pays_visites(
+            dict_granu={}, continents=self.regions_monde, palette={}
+        )
+        image = self._creer_image(zone.width(), zone.height())
+        painter = QPainter(image)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+        dessiner_carte_depliee(
+            painter,
+            QRectF(0, 0, zone.width(), zone.height()),
+            direction=self.direction,
+            continents=dict(zip(table["pays"], table["continent"], strict=True)),
+            couleurs=self.couleurs,
+        )
+        painter.end()
+        return image
 
     def _peindre_fond(self) -> QPixmap:
         """Tout ce qui ne bouge pas, peint une seule fois par taille."""
 
-        ratio = self.devicePixelRatioF()
-        image = QPixmap(self.size() * ratio)
-        image.setDevicePixelRatio(ratio)
-        image.fill(Qt.GlobalColor.transparent)
-
+        image = self._creer_image(self.width(), self.height())
         painter = QPainter(image)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
 
-        cadre = QRectF(self.rect())
-        forme = QPainterPath()
-        forme.addRoundedRect(cadre, RAYON, RAYON)
-        painter.setClipPath(forme)
+        zone, carte = self._zone_billet(), self._zone_carte()
+        plis = [zone.left() + LARGEUR_TALON, carte.left()]
+        dessiner_papier(painter, zone, plis, self.couleurs)
 
-        # Ciel, aux couleurs du bouton de publication
-        ciel = QLinearGradient(cadre.topLeft(), cadre.bottomRight())
-        for k, couleur in enumerate(MUR):
-            ciel.setColorAt(k / (len(MUR) - 1), QColor(couleur))
-        painter.fillRect(cadre, ciel)
+        # -- Bagages, sur l'étagère du premier talon ----------------------------
+        etagere = zone.bottom() - HAUTEUR_ETABLI + 2.5
+        dessiner_globe_bureau(painter, QPointF(zone.left() + 97, etagere - 0.5), 19)
+        dessiner_valise(painter, QPointF(zone.left() + 41, etagere))
 
-        lueur = QRadialGradient(
-            QPointF(cadre.width() * 0.74, cadre.height() * 0.4), cadre.width() * 0.34
+        # -- Cachet, à l'encre pâle, si les textes lui laissent la place ---------
+        textes = max(
+            label.fontMetrics().horizontalAdvance(label.text())
+            for label in (self.titre, self.slogan)
         )
-        lueur.setColorAt(0.0, QColor(255, 255, 255, 46))
-        lueur.setColorAt(1.0, QColor(255, 255, 255, 0))
-        painter.fillRect(cadre, lueur)
+        if plis[0] + MARGE_TEXTE + textes + LARGEUR_CACHET < plis[1]:
+            dessiner_cachet(
+                painter,
+                QPointF(plis[1] - 50, zone.center().y() + 2),
+                rayon=25,
+                angle=-12,
+                couleur=QColor("#FFFFFF"),
+                alpha=70,
+            )
 
-        echelle, origine = self._placer_carte()
-        _, ensemble, _ = _tracer_carte("Monde")
-
-        # Méridiens et parallèles, qui s'effacent derrière le texte
-        voile = QLinearGradient(cadre.topLeft(), cadre.topRight())
-        voile.setColorAt(0.25, QColor(255, 255, 255, 0))
-        voile.setColorAt(0.70, QColor(255, 255, 255, 34))
-        painter.setPen(QPen(voile, 0.7))
-        pas = 28 * echelle
-        x = origine.x() % pas
-        while x < cadre.width():
-            painter.drawLine(QPointF(x, 0), QPointF(x, cadre.height()))
-            x += pas
-        y = (origine.y() - 6 * echelle) % pas
-        while y < cadre.height():
-            painter.drawLine(QPointF(0, y), QPointF(cadre.width(), y))
-            y += pas
-
-        # Continents
+        # -- Carte, découpée comme le billet -------------------------------------
+        if self._carte is None or self._carte.deviceIndependentSize() != carte.size():
+            self._carte = self._peindre_carte(carte)
         painter.save()
-        painter.translate(origine)
-        painter.scale(echelle, echelle)
-        painter.setPen(QPen(QColor(255, 255, 255, 105), 0.8 / echelle))
-        painter.setBrush(QColor(255, 255, 255, 62))
-        painter.drawPath(ensemble.simplified())
+        painter.setClipPath(decouper_billet(zone, plis))
+        painter.drawPixmap(carte.topLeft(), self._carte)
         painter.restore()
 
-        # Route prévue
-        _, route = self._tracer_route()
-        trait = QPen(QColor(255, 255, 255, 120), 1.5)
-        trait.setDashPattern([2.5, 3.0])
-        painter.setPen(trait)
-        painter.setBrush(Qt.BrushStyle.NoBrush)
-        painter.drawPath(route)
-
+        dessiner_decoupe(painter, zone, plis, self.couleurs)
         painter.end()
         return image
 
@@ -241,14 +287,25 @@ class BanniereInformations(QWidget):
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
         painter.drawPixmap(0, 0, self._fond)
+        painter.setClipRect(self._zone_carte())
 
-        points, route = self._tracer_route()
+        escales, route = self._tracer_route()
         longueur = route.length()
+        encre = QColor(ENCRE_ROUTE)
+
+        # Route prévue, en pointillés pâles
+        pale = QColor(encre)
+        pale.setAlpha(120)
+        trait = QPen(pale, 1.2)
+        trait.setDashPattern([1.6, 2.6])
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        painter.setPen(trait)
+        painter.drawPath(route)
 
         # Route parcourue : un seul tiret, long comme la distance volée.
-        epaisseur = 2.0
+        epaisseur = 1.9
         if self._avancee > 0.002:
-            trait = QPen(QColor("#FFFFFF"), epaisseur)
+            trait = QPen(encre, epaisseur)
             trait.setCapStyle(Qt.PenCapStyle.FlatCap)
             trait.setDashPattern(
                 [self._avancee * longueur / epaisseur, 2 * longueur / epaisseur]
@@ -257,15 +314,28 @@ class BanniereInformations(QWidget):
             painter.drawPath(route)
 
         # Escales
-        for point, (_, _, couleur) in zip(points, ESCALES):
-            painter.setPen(QPen(QColor("#FFFFFF"), 1.6))
-            painter.setBrush(QColor(couleur))
-            painter.drawEllipse(point, 4.6, 4.6)
+        painter.setPen(QPen(encre, 1.6))
+        painter.setBrush(QColor("#FFFFFF"))
+        for escale in escales:
+            painter.drawEllipse(escale, 2.9, 2.9)
 
-        # Les angles de Qt tournent à l'inverse du sens d'affichage.
+        # Avion et son ombre. Les angles de Qt tournent à l'inverse de l'affichage.
+        avion = route.pointAtPercent(self._avancee)
+        rotation = -route.angleAtPercent(min(self._avancee, 0.999))
+        painter.save()
+        painter.translate(avion + QPointF(2.5, 4))
+        painter.rotate(rotation)
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(QColor(20, 30, 70, 70))
+        painter.drawPolygon(silhouette_avion(TAILLE_AVION / 2))
+        painter.restore()
         _dessiner_avion_ligne(
             painter,
-            route.pointAtPercent(self._avancee),
-            30.0,
-            rotation=-route.angleAtPercent(min(self._avancee, 0.999)),
+            avion,
+            TAILLE_AVION,
+            rotation=rotation,
+            couleur="#FFFFFF",
+            couleur_secondaire="#AEBAD2",
+            couleur_moteur="#DDE3EE",
+            couleur_livree="#3F5FB0",
         )

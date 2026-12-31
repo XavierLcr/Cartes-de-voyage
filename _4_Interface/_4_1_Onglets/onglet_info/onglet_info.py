@@ -26,6 +26,7 @@ from _0_Utilitaires._0_1_fonctions_utiles_gen import (
     ouvrir_lien,
 )
 from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import _QLabelIcone
+from _4_Interface._4_1_Onglets.onglet_2.onglet_2_dessin import couleurs_onglet
 from _4_Interface._4_1_Onglets.onglet_info.onglet_info_1_banniere import (
     BanniereInformations,
 )
@@ -69,7 +70,6 @@ from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_34_cadenas import (
     _dessiner_icone_cadenas,
 )
 
-
 # 1 -- Contenu -----------------------------------------------------------------
 
 
@@ -108,8 +108,15 @@ class OngletInformations(QWidget):
         adresse_contact,
         chemin_licence,
         chemin_sauvegarde,
+        direction_donnees,
+        regions_monde,
         parent=None,
     ):
+        """
+        direction_donnees : dossier des données de l'application.
+        regions_monde : pays de chaque continent.
+        """
+
         super().__init__(parent)
 
         self.fonction_traduire = fct_traduire
@@ -125,7 +132,9 @@ class OngletInformations(QWidget):
         layout.setContentsMargins(4, 2, 8, 2)
         layout.setSpacing(8)
 
-        self.banniere = BanniereInformations()
+        self.banniere = BanniereInformations(
+            direction=direction_donnees, regions_monde=regions_monde
+        )
         layout.addWidget(self.banniere)
         layout.addWidget(self._creer_titre_etapes())
         layout.addLayout(self._creer_etapes())
@@ -342,7 +351,14 @@ class OngletInformations(QWidget):
         )
         self.bouton_donnees.setText(self.fonction_traduire("info_donnees_ouvrir"))
 
-    def set_style(self, style, teinte, nuances):
-        """Applique le thème de l'application."""
+    def set_style(self, style, teinte, nuances, sombre=False):
+        """
+        Applique le thème de l'application.
 
+        sombre : indique si l'application est sombre, sous le thème des cartes.
+        """
+
+        self.banniere.set_couleurs(
+            couleurs_onglet(style=style, teinte=teinte, nuances=nuances, sombre=sombre)
+        )
         self.setStyleSheet(style_cartes(style=style, teinte=teinte, nuances=nuances))

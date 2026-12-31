@@ -20,6 +20,7 @@ from random import Random
 from PyQt6.QtCore import Qt, QRectF, QPointF
 from PyQt6.QtGui import QPainter, QColor, QPainterPath, QPen, QImage
 
+from _0_Utilitaires._0_23_journal import journal
 from _4_Interface import _4_4_Icones_pays
 
 # Dossier contenant les icônes
@@ -228,7 +229,7 @@ def dessiner_icone_pays(
             carre.moveCenter(zone.center())
             painter.drawImage(carre, image)
     except Exception:
-        pass
+        journal.exception("Icône de pays impossible à dessiner")
     finally:
         painter.restore()
 

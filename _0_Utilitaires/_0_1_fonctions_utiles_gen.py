@@ -22,6 +22,8 @@ import geopandas as gpd
 import numpy as np
 from shapely.wkb import loads
 
+from _0_Utilitaires._0_23_journal import journal, signaler_erreur
+
 # Lecteur YAML écrit en C, environ huit fois plus rapide pour le même résultat
 LECTEUR_YAML = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
 
@@ -148,9 +150,7 @@ def construire_dictionnaire_imbrique(df, niveaux, colonne_valeur):
 
         # Dernier niveau : stockage des valeurs dans une liste
         derniere_cle = ligne[niveaux[-1]]
-        niveau_courant.setdefault(derniere_cle, []).append(
-            ligne[colonne_valeur]
-        )
+        niveau_courant.setdefault(derniere_cle, []).append(ligne[colonne_valeur])
 
     return resultat
 
@@ -230,9 +230,11 @@ def ouvrir_fichier(
 ):
     """Ouvre un fichier YAML, pickle, Parquet ou GeoJSON.
 
-    Retourne `defaut` si une erreur est interceptée.
+    Retourne `defaut` si une erreur est interceptée. Avec `afficher_erreur`, elle
+    est aussi notée dans le journal et signalée à l'utilisateur.
     """
 
+    nom_court = nom_fichier
     nom_fichier = os.path.join(direction_fichier, nom_fichier)
     _, extention = os.path.splitext(nom_fichier)
 
@@ -272,11 +274,11 @@ def ouvrir_fichier(
             with open(nom_fichier, "r", encoding="utf-8") as f:
                 return json.load(f)
 
-    except Exception as e:
+    except Exception:
 
         if afficher_erreur is not None:
-            print(afficher_erreur)
-            print(f"Détail de l'erreur : {e}")
+            journal.exception(afficher_erreur)
+            signaler_erreur("erreur_donnees", precision=nom_court)
 
         return defaut
 
@@ -464,8 +466,12 @@ def ouvrir_lien(lien: str):
 
     try:
         ouvrir_dossier(lien)
-    except OSError as erreur:
-        print(f"Impossible d'ouvrir {lien} : {erreur}")
+    except OSError:
+        journal.exception("Aucune application pour ouvrir un lien")
+        # Adresse seule, à copier : sans « mailto: » ni objet de l'e-mail
+        signaler_erreur(
+            "erreur_lien", precision=lien.removeprefix("mailto:").split("?")[0]
+        )
 
 
 def montrer_fichier(chemin: str):

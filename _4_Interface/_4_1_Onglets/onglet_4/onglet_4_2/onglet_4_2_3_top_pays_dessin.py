@@ -11,6 +11,7 @@
 from PyQt6.QtCore import Qt, QRectF, QPointF
 from PyQt6.QtGui import QColor, QPainterPath, QPen, QPixmap, QPolygonF, QRadialGradient
 
+from _0_Utilitaires._0_23_journal import journal
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_2.onglet_4_2_5_decor import (
     BLEU,
     IVOIRE_BAS,
@@ -104,6 +105,7 @@ class TableauPays:
         try:
             self.fonction_icone = charger_icone_pays(self.pays.get("pays", ""))
         except Exception:
+            journal.exception("Icône de pays impossible à charger")
             self.fonction_icone = None
 
         drapeau_temp = drapeau or self.pays.get("drapeau", None)

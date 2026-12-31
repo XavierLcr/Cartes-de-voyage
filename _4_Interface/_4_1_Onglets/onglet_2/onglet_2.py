@@ -8,6 +8,7 @@
 # 0 -- Initialisation ----------------------------------------------------------
 
 
+import os
 import yaml
 from functools import partial
 
@@ -40,6 +41,7 @@ from _0_Utilitaires._0_14_QPushButton_QIcon import (
 )
 from _0_Utilitaires._0_15_dates import formater_temps_actuel
 from _0_Utilitaires._0_18_liste_deroulante import ListeDeroulante
+from _0_Utilitaires._0_23_journal import journal, signaler_erreur
 from _4_Interface._4_1_Onglets.onglet_2.onglet_2_ajout_voyage import CreerVoyage
 from _4_Interface._4_1_Onglets.onglet_2.onglet_2_arbre_voyages import ArbreVoyages
 from _4_Interface._4_1_Onglets.onglet_2.onglet_2_arbre_destinations import (
@@ -256,10 +258,19 @@ class OngletSelectionnerDestinations(QWidget):
 
         if chemin_yaml:
 
-            with open(chemin_yaml, "r", encoding="utf-8") as file:
-                data = yaml.safe_load(file)
+            try:
+                with open(chemin_yaml, "r", encoding="utf-8") as file:
+                    data = yaml.safe_load(file)
+                type_yaml = detecter_type_yaml(dictionnaire=data)
+                if not type_yaml:
+                    raise ValueError("Aucun voyage dans le fichier")
+            except Exception:
+                journal.exception("Import de voyages impossible")
+                signaler_erreur(
+                    "erreur_import", precision=os.path.basename(chemin_yaml)
+                )
+                return
 
-            type_yaml = detecter_type_yaml(dictionnaire=data)
             # Ce sont des voyages
             if type_yaml is True:
                 for clef in data.keys():
@@ -316,7 +327,7 @@ class OngletSelectionnerDestinations(QWidget):
         """Exporte les voyages dans le dossier de stockage du profil.
 
         Un nom de fichier basé sur la date est utilisé si le profil n'a pas de
-        nom. Les erreurs d'export sont affichées sans interrompre l'application.
+        nom. Les erreurs d'export sont signalées sans interrompre l'application.
         """
 
         if self.dossier_stockage is None:
@@ -353,16 +364,10 @@ class OngletSelectionnerDestinations(QWidget):
 
                 self.telecharger_lieux_visites.valider_temporairement(temps_ms=3000)
 
-            except Exception as e:
+            except Exception:
 
-                PopupInfo(parent=self).montrer(
-                    titre=self.fonction_traduire("pop_up_probleme_titre", suffixe="."),
-                    contenu=self.fonction_traduire(
-                        "export_pas_fonctionnel",
-                        suffixe=f".\n[{e}]",
-                    ),
-                    temps_max=10000,
-                )
+                journal.exception("Export des voyages impossible")
+                signaler_erreur("export_pas_fonctionnel", "erreur_dossier")
 
     def set_dossier(self, dossier):
         """Définit le dossier utilisé pour les exports YAML."""

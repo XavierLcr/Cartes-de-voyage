@@ -78,7 +78,10 @@ def charger_contours(direction: str) -> dict[str, list[np.ndarray]]:
     """Charge les contours légers, la première fois qu'une vignette est montrée."""
 
     return ouvrir_fichier(
-        direction_fichier=direction, nom_fichier="contours_pays.pkl", defaut={}
+        direction_fichier=direction,
+        nom_fichier="contours_pays.pkl",
+        defaut={},
+        afficher_erreur="Contours des pays introuvables.",
     )
 
 

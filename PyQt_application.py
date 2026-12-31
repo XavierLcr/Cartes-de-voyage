@@ -17,6 +17,12 @@ from PyQt6.QtCore import Qt
 # Scripts et fonctions du projet
 import constantes
 from _0_Utilitaires import _0_1_fonctions_utiles_gen
+from _0_Utilitaires._0_11_classes_pop_up import PopupErreur
+from _0_Utilitaires._0_23_journal import (
+    journal,
+    lire_erreurs,
+    noter_erreur_imprevue,
+)
 from _5_Application._5_2_classe_principale import MesVoyagesApplication
 
 # Suppression d'alertes, d'avis et de messages additionnels
@@ -38,7 +44,29 @@ df_superficie = _0_1_fonctions_utiles_gen.ouvrir_fichier(
 )
 
 
-# 2 -- Lancement de la classe principale ---------------------------------------
+# 2 -- Échec de l'ouverture ----------------------------------------------------
+
+
+def phrase_ouverture(clef: str, suffixe: str = "") -> str:
+    """Donne une phrase en français : la langue du profil n'est pas encore connue."""
+
+    # Les phrases peuvent elles-mêmes être le fichier introuvable
+    secours = {"erreur_ouverture": "L'application n'a pas pu s'ouvrir"}
+    return constantes.phrases_interface.get(clef, secours.get(clef, clef)) + suffixe
+
+
+def expliquer_echec_ouverture() -> None:
+    """Affiche une fenêtre, sans laquelle l'application semblerait ne rien faire."""
+
+    # Des fichiers absents ou illisibles sont la cause la plus probable
+    fichiers = [nom for noms in lire_erreurs().values() for nom in noms]
+
+    PopupErreur(traducteur=phrase_ouverture).montrer(
+        clef="erreur_ouverture", precisions=fichiers
+    )
+
+
+# 3 -- Lancement de la classe principale ---------------------------------------
 
 
 if __name__ == "__main__":
@@ -46,6 +74,9 @@ if __name__ == "__main__":
     # Dans le .exe, la publication des cartes relance ce même programme : il crée
     # alors les cartes puis s'arrête ici, sans ouvrir de deuxième fenêtre.
     multiprocessing.freeze_support()
+
+    # Une erreur imprévue est notée et signalée, sans fermer l'application
+    sys.excepthook = noter_erreur_imprevue
 
     app = QApplication(sys.argv)
 
@@ -62,7 +93,16 @@ if __name__ == "__main__":
     app.processEvents()  # Force l'affichage
 
     # Lancement de la fenêtre principale
-    window = MesVoyagesApplication(constantes=constantes, df_superficie=df_superficie)
+    try:
+        window = MesVoyagesApplication(
+            constantes=constantes, df_superficie=df_superficie
+        )
+    except Exception:
+        journal.exception("L'application n'a pas pu s'ouvrir")
+        splash.close()
+        expliquer_echec_ouverture()
+        sys.exit(1)
+
     window.show()
 
     # Fermeture du splash

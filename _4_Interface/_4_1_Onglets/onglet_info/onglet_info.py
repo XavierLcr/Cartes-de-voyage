@@ -26,6 +26,7 @@ from _0_Utilitaires._0_1_fonctions_utiles_gen import (
     ouvrir_lien,
 )
 from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import _QLabelIcone
+from _0_Utilitaires._0_23_journal import chemin_du_journal
 from _4_Interface._4_1_Onglets.onglet_2.onglet_2_dessin import couleurs_onglet
 from _4_Interface._4_1_Onglets.onglet_info.onglet_info_1_banniere import (
     BanniereInformations,
@@ -69,6 +70,7 @@ from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_33_copies_secours import (
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_34_cadenas import (
     _dessiner_icone_cadenas,
 )
+
 
 # 1 -- Contenu -----------------------------------------------------------------
 
@@ -252,7 +254,10 @@ class OngletInformations(QWidget):
         return carte
 
     def _creer_bandeau_donnees(self) -> QFrame:
-        """Confidentialité et droits en une ligne, détaillés dans une fenêtre."""
+        """Confidentialité et droits en une ligne, détaillés dans une fenêtre.
+
+        Après une erreur, un bouton donne aussi accès au journal des erreurs.
+        """
 
         carte = QFrame()
         carte.setObjectName("carte")
@@ -260,10 +265,15 @@ class OngletInformations(QWidget):
         self.ligne_donnees = LigneIcone(fonction_dessin=_dessiner_icone_cadenas)
         self.bouton_donnees = self._creer_petit_bouton()
         self.bouton_donnees.clicked.connect(self.ouvrir_a_propos)
+        self.bouton_journal = self._creer_petit_bouton()
+        self.bouton_journal.clicked.connect(
+            lambda: montrer_fichier(chemin_du_journal())
+        )
 
         layout = QHBoxLayout(carte)
         layout.setContentsMargins(14, 3, 14, 3)
         layout.addLayout(self.ligne_donnees, stretch=1)
+        layout.addWidget(self.bouton_journal)
         layout.addWidget(self.bouton_donnees)
 
         return carte
@@ -275,6 +285,12 @@ class OngletInformations(QWidget):
         return bouton
 
     # 2.2 -- Actions -----------------------------------------------------------
+
+    def showEvent(self, event):
+        """Le journal n'est proposé que s'il contient une erreur."""
+
+        self.bouton_journal.setVisible(chemin_du_journal() is not None)
+        super().showEvent(event)
 
     def ecrire_message(self):
         """Ouvre la messagerie avec l'adresse et la version déjà remplies."""
@@ -350,6 +366,10 @@ class OngletInformations(QWidget):
             self.fonction_traduire("info_donnees_resume", suffixe=".")
         )
         self.bouton_donnees.setText(self.fonction_traduire("info_donnees_ouvrir"))
+        self.bouton_journal.setText(self.fonction_traduire("erreur_journal_ouvrir"))
+        self.bouton_journal.setToolTip(
+            self.fonction_traduire("erreur_journal", suffixe=".")
+        )
 
     def set_style(self, style, teinte, nuances, sombre=False):
         """

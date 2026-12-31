@@ -8,11 +8,11 @@
 # 0 -- Initialisation ----------------------------------------------------------
 
 
-import traceback
 import importlib
 from PyQt6.QtCore import pyqtSignal, QObject
 
 from _0_Utilitaires._0_19_lieux_de_vie import garder_voyages
+from _3_Calculs._3_3_envoyer_email import solution_echec_email
 from _3_Calculs._3_4_carte_main import (
     creer_multiples_cartes,
     lister_cartes_a_publier,
@@ -26,6 +26,7 @@ from _0_Utilitaires._0_07_fonctions_voyages import (
     creer_liste_destinations,
     trier_voyages,
 )
+from _0_Utilitaires._0_23_journal import journal
 
 # Teintes tirées des drapeaux : leur couleur exacte (1), ou leur seule teinte (2)
 TEINTES_DRAPEAUX = {
@@ -56,7 +57,8 @@ class CreerCartes(QObject):
     géographiques, se fait dans `run`.
     """
 
-    finished = pyqtSignal()
+    # Cartes non envoyées par e-mail, et clef de la phrase qui aide à y remédier
+    finished = pyqtSignal(dict)
     tracker_signal = pyqtSignal(str)
 
     def __init__(self, params, constantes):
@@ -196,6 +198,7 @@ class CreerCartes(QObject):
             direction_fichier=direction,
             nom_fichier="carte_monde_lacs.pkl",
             defaut=None,
+            afficher_erreur="Lacs introuvables.",
         )
 
         return liste_dfs, gdf_eau
@@ -223,7 +226,7 @@ class CreerCartes(QObject):
         tracker = TrackerPays()
         tracker.tracker_pays_en_cours.connect(self.tracker_signal.emit)
 
-        creer_multiples_cartes(
+        cartes_non_envoyees = creer_multiples_cartes(
             # Données de création de la table
             liste_dfs=liste_dfs,
             gdf_eau=gdf_eau,
@@ -270,10 +273,28 @@ class CreerCartes(QObject):
             couleur_pays=self.couleur_pays,
         )
 
-        self.finished.emit()
+        self.finished.emit(
+            {
+                nom: solution_echec_email(erreur)
+                for nom, erreur in cartes_non_envoyees.items()
+            }
+        )
 
 
 # 3 -- Processus ---------------------------------------------------------------
+
+
+def solution_echec_creation(erreur: Exception) -> str | None:
+    """Renvoie la clef de la phrase qui aide à résoudre l'échec, s'il y en a une."""
+
+    if isinstance(erreur, MemoryError):
+        return "erreur_memoire"
+
+    # Avec un numéro, l'erreur vient de Windows : disque plein, dossier protégé...
+    if isinstance(erreur, OSError) and erreur.errno is not None:
+        return "erreur_dossier"
+
+    return None
 
 
 def executer_creation_cartes(
@@ -310,21 +331,22 @@ def executer_creation_cartes(
 
         # Fin
         creation_cartes.finished.connect(
-            lambda: file_messages.put(
+            lambda cartes_non_envoyees: file_messages.put(
                 (
                     "finished",
-                    None,
+                    cartes_non_envoyees,
                 )
             )
         )
 
         creation_cartes.run()
 
-    except Exception:
+    except Exception as erreur:
 
+        journal.exception("Création des cartes impossible")
         file_messages.put(
             (
                 "erreur",
-                traceback.format_exc(),
+                solution_echec_creation(erreur),
             )
         )

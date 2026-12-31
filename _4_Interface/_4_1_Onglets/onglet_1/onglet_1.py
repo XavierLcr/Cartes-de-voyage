@@ -37,6 +37,7 @@ from _0_Utilitaires._0_16_selecteur_valeurs import SelecteurValeurs
 from _0_Utilitaires._0_17_compte_email import lire_compte_email
 from _0_Utilitaires._0_18_liste_deroulante import ListeDeroulante
 from _0_Utilitaires._0_20_textes import TexteAjuste
+from _0_Utilitaires._0_23_journal import journal, signaler_erreur
 from _4_Interface._4_1_Onglets.onglet_1.onglet_1_01_godets import ChoixFond
 from _4_Interface._4_1_Onglets.onglet_1.onglet_1_02_vignettes import (
     CADRAGES,
@@ -896,12 +897,11 @@ class OngletParametres(QWidget):
                 # `fini` rendra le bouton : après un instant pour la barre, une fois
                 # l'avion posé, ou au clic sur le bouton de retour pour le train.
                 self.progression.terminer()
+                self._signaler_cartes_non_envoyees(cartes=valeur)
                 return True
 
             elif type_message == "erreur":
-                print(f"Erreur pendant la création des cartes : {valeur}")
-                self._terminer_processus_creation()
-                self._nettoyer_progression()
+                self._interrompre_creation(solution=valeur)
                 return True
 
         return True
@@ -925,9 +925,36 @@ class OngletParametres(QWidget):
             if self._vider_file_messages():
                 return
 
-            print("Le processus de création des cartes s'est arrêté prématurément.")
-            self._terminer_processus_creation()
-            self._nettoyer_progression()
+            journal.error(
+                "Le processus de création des cartes s'est arrêté avec le code %s",
+                self.processus_creation.exitcode,
+            )
+            self._interrompre_creation()
+
+    def _interrompre_creation(self, solution: str | None = None) -> None:
+        """Rend l'onglet utilisable après un échec, qui est expliqué."""
+
+        self._terminer_processus_creation()
+        self._nettoyer_progression()
+
+        # La carte en cours a échoué, mais pas celles qui la précèdent
+        suites = ["erreur_cartes_pretes"] if self._indice_publication > 1 else []
+        if solution is not None:
+            suites.append(solution)
+        signaler_erreur("erreur_creation_cartes", *suites)
+
+    @staticmethod
+    def _signaler_cartes_non_envoyees(cartes: dict) -> None:
+        """Liste les cartes créées dont l'envoi par e-mail a échoué."""
+
+        # La première carte donne la cause : les suivantes en découlent souvent.
+        solution = next(iter(cartes.values()), None)
+        for nom in cartes:
+            signaler_erreur(
+                "erreur_envoi_email",
+                *([] if solution is None else [solution]),
+                precision=nom,
+            )
 
     def _terminer_processus_creation(self) -> None:
         """Nettoie le processus lorsque le calcul est terminé."""

@@ -10,6 +10,7 @@
 
 import os
 import smtplib
+from email.mime.application import MIMEApplication
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from email.mime.image import MIMEImage
@@ -19,6 +20,7 @@ from _0_Utilitaires._0_17_compte_email import (
     oublier_compte_email,
     ouvrir_connexion_smtp,
 )
+from _0_Utilitaires._0_23_journal import journal
 
 
 # 1 -- Fonction d'envoi d'un e-mail --------------------------------------------
@@ -52,6 +54,7 @@ def envoyer_email_avec_piece_jointe_smtp(
     # Compte de l'utilisateur, conservé par Windows
     compte = lire_compte_email()
     if compte is None:
+        journal.error("Envoi par e-mail impossible : aucun compte enregistré")
         return LookupError("Aucun compte d'envoi enregistré")
     adresse_envoi, mot_de_passe = compte
 
@@ -71,12 +74,18 @@ def envoyer_email_avec_piece_jointe_smtp(
         with open(
             os.path.join(chemin_fichier, nom_fichier_destinataire), "rb"
         ) as attachment:
-            # Utilise MIMEImage pour les images
-            png = MIMEImage(attachment.read(), name=nom_fichier_destinataire)
-        png.add_header(
+            contenu_fichier = attachment.read()
+
+        try:
+            carte = MIMEImage(contenu_fichier, name=nom_fichier_destinataire)
+        except TypeError:
+            # Formats que Python ne reconnaît pas comme des images : PDF, SVG...
+            carte = MIMEApplication(contenu_fichier, name=nom_fichier_destinataire)
+
+        carte.add_header(
             "Content-Disposition", "attachment", filename=nom_fichier_destinataire
         )
-        message.attach(png)
+        message.attach(carte)
 
     # Envoie l'e-mail
     try:
@@ -86,9 +95,31 @@ def envoyer_email_avec_piece_jointe_smtp(
     except smtplib.SMTPAuthenticationError as e:
         # Mot de passe révoqué : il sera redemandé à la prochaine publication.
         # Les autres codes sont des refus temporaires de Gmail.
+        journal.exception("Envoi par e-mail refusé")
         if e.smtp_code == 535:
             oublier_compte_email()
         return e
     except Exception as e:
         # Renvoie l'exception au lieu de la propager à l'appelant.
+        journal.exception("Envoi par e-mail impossible")
         return e
+
+
+# 2 -- Explication d'un échec --------------------------------------------------
+
+
+def solution_echec_email(erreur: Exception) -> str | None:
+    """Renvoie la clef de la phrase qui aide à résoudre l'échec, s'il y en a une."""
+
+    # Un compte refusé est oublié : l'absence de compte a donc la même cause.
+    if isinstance(erreur, (smtplib.SMTPAuthenticationError, LookupError)):
+        return "compte_email_refuse"
+
+    if isinstance(erreur, (smtplib.SMTPServerDisconnected, smtplib.SMTPConnectError)):
+        return "erreur_connexion"
+
+    # Les autres refus de Gmail, comme une image trop lourde, sont aussi des OSError
+    if isinstance(erreur, OSError) and not isinstance(erreur, smtplib.SMTPException):
+        return "erreur_connexion"
+
+    return None

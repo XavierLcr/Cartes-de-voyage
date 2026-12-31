@@ -16,6 +16,7 @@ from PyQt6.QtWidgets import QApplication, QVBoxLayout, QWidget
 
 from _0_Utilitaires._0_13_LLM import LLMClient, tester_ollama
 from _0_Utilitaires._0_19_lieux_de_vie import est_lieu_de_vie, garder_voyages
+from _0_Utilitaires._0_23_journal import journal
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_7.onglet_4_7_7_scene import (
     SceneParchemin,
 )
@@ -26,6 +27,7 @@ from _4_Interface._4_1_Onglets.onglet_4.onglet_4_7.onglet_4_7_9_choix_modele imp
     ChoixModele,
 )
 from constantes import modeles_conseilles_ollama
+
 
 # 1 -- Description des voyages et des lieux de vie -----------------------------
 
@@ -198,6 +200,7 @@ class ProfilLLMWorker(QThread):
             self.resultat.emit(resultat_temp)
 
         except Exception as e:
+            journal.exception("Création du portrait impossible")
             self.erreur.emit(str(e))
 
 

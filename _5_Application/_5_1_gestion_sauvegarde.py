@@ -19,6 +19,7 @@ import yaml
 
 from _0_Utilitaires._0_1_fonctions_utiles_gen import exporter_fichier
 from _0_Utilitaires._0_15_dates import formater_temps_actuel
+from _0_Utilitaires._0_23_journal import journal, signaler_erreur
 
 
 # 1 -- Fonctions utiles --------------------------------------------------------
@@ -40,6 +41,7 @@ def lire_sauvegarde(chemin: str) -> dict | None:
         with open(chemin, "r", encoding="utf-8") as file:
             contenu = yaml.safe_load(file)
     except (yaml.YAMLError, UnicodeDecodeError):
+        journal.exception("Sauvegarde illisible : %s", os.path.basename(chemin))
         return None
 
     return contenu if isinstance(contenu, dict) else None
@@ -69,6 +71,7 @@ class CopiesSecours:
     def __init__(self, dossier: str, n_jours: int = 10):
         self.dossier = dossier
         self.n_jours = n_jours
+        self.echec_signale = False
 
     def lister(self) -> list:
         """Renvoie les noms des copies, de la plus ancienne à la plus récente."""
@@ -90,9 +93,17 @@ class CopiesSecours:
         try:
             os.makedirs(self.dossier, exist_ok=True)
             shutil.copyfile(chemin, os.path.join(self.dossier, nom))
+        except OSError:
+            journal.exception("Copie de secours impossible")
+            if not self.echec_signale:
+                self.echec_signale = True
+                signaler_erreur("erreur_copie_secours")
+            return
+
+        try:
             self.supprimer_anciennes()
-        except OSError as e:
-            print(f"Copie de secours impossible : {e}")
+        except OSError:
+            journal.exception("Ancienne copie de secours impossible à supprimer")
 
     def creer_si_different(self, chemin: str):
         """Copie le fichier s'il n'est pas identique à la dernière copie."""
@@ -153,6 +164,9 @@ class Sauvegarde(dict):
         self.copies = CopiesSecours(
             dossier=os.path.join(chemin_sauvegarde, "Sauvegardes")
         )
+
+        # Vrai tant que le dernier enregistrement n'a pas pu être écrit
+        self.en_attente = False
 
         # Problème rencontré à l'ouverture : (clef de la phrase, précision)
         self.probleme_ouverture = None
@@ -222,14 +236,29 @@ class Sauvegarde(dict):
         self.copies.creer_si_different(chemin=self.chemin_fichier)
 
     def exporter_sauvegarde(self):
-        """Enregistre les profils, avec une copie si un voyage ou un profil change."""
+        """
+        Enregistre les profils, avec une copie si un voyage ou un profil change.
 
-        exporter_fichier(
-            objet=self.sauvegarde,
-            direction_fichier=self.chemin_sauvegarde,
-            nom_fichier=self.nom_fichier,
-            sort_keys=True,
-        )
+        En cas d'échec, rien n'est perdu : les profils restent en mémoire et
+        `en_attente` indique qu'il faut essayer à nouveau.
+        """
+
+        try:
+            exporter_fichier(
+                objet=self.sauvegarde,
+                direction_fichier=self.chemin_sauvegarde,
+                nom_fichier=self.nom_fichier,
+                sort_keys=True,
+            )
+        except OSError:
+            if not self.en_attente:
+                journal.exception("Enregistrement impossible")
+            self.en_attente = True
+            return
+
+        if self.en_attente:
+            journal.info("Enregistrement de nouveau possible")
+        self.en_attente = False
 
         # Les simples changements de paramètres ne sont pas copiés.
         voyages = extraire_voyages(self.sauvegarde)

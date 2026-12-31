@@ -8,8 +8,6 @@
 # 0 -- Initialisation ----------------------------------------------------------
 
 
-import traceback
-
 import numba
 import numpy as np
 import pandas as pd
@@ -19,6 +17,7 @@ from PyQt6.QtCore import pyqtSignal, QObject
 from _0_Utilitaires._0_1_fonctions_utiles_gen import (
     distance_haversine,
 )
+from _0_Utilitaires._0_23_journal import journal, signaler_erreur
 from _0_Utilitaires._0_05_isid import isid
 from _0_Utilitaires._0_07_fonctions_voyages import (
     compter_occurences_destinations_une_granu,
@@ -290,7 +289,8 @@ class WorkerRecommandation(QObject):
         """Calcule le résultat et l'émet via ``finished``.
 
         Sans voyage enregistré, ``None`` est émis pour vider l'affichage. Il
-        l'est aussi en cas d'erreur : sans signal, le bouton resterait bloqué.
+        l'est aussi en cas d'erreur, qui est signalée à l'utilisateur : sans
+        signal, le bouton resterait bloqué.
         """
         resultat = None
 
@@ -298,6 +298,7 @@ class WorkerRecommandation(QObject):
             if self.dict_voyages:
                 resultat = self.creer_df_recommandations()
         except Exception:
-            traceback.print_exc()
+            journal.exception("Calcul des recommandations impossible")
+            signaler_erreur("erreur_suggestions")
 
         self.finished.emit(resultat)

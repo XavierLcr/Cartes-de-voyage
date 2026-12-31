@@ -11,6 +11,8 @@ import os, sys
 
 from _0_Utilitaires._0_1_fonctions_utiles_gen import ouvrir_fichier
 from _0_Utilitaires._0_15_dates import periode_particuliere
+from _0_Utilitaires._0_23_journal import configurer_journal
+
 
 # 1 -- Gestion des directions --------------------------------------------------
 
@@ -27,6 +29,7 @@ if getattr(sys, "frozen", False):
     )
     direction_donnees_drapeaux = os.path.join(direction_donnees_application, "Drapeaux")
     direction_donnees_traductions = os.path.join(direction_donnees, "3 – Traductions")
+    direction_journal = os.path.join(direction_donnees, "4 – Journal")
     chemin_licence = os.path.join(direction_base, "LICENSE – MesVoyages.md")
     compilation = True
 else:
@@ -44,6 +47,7 @@ else:
     )
     direction_donnees_drapeaux = os.path.join(direction_donnees_application, "Drapeaux")
     direction_donnees_traductions = os.path.join(direction_donnees, "_1_5_Traductions")
+    direction_journal = os.path.join(direction_donnees, "_1_6_Journal")
     direction_donnees_autres = os.path.join(direction_donnees, "_1_X_Autres")
     chemin_licence = os.path.join(direction_donnees_autres, "LICENSE – MesVoyages.md")
     # Applications compilées, rangées à côté du dossier Code
@@ -60,6 +64,13 @@ version_logiciel = "3.0"
 
 # Adresse affichée dans l'application pour contacter l'auteur
 adresse_contact = "mes.voyages.app@gmail.com"
+
+# Journal des erreurs, prêt avant la lecture des données
+configurer_journal(
+    chemin=os.path.join(direction_journal, "erreurs.log"),
+    version=version_logiciel,
+    console=not compilation,
+)
 
 
 # 3 -- Import des données ------------------------------------------------------
@@ -323,6 +334,7 @@ dictionnaire_arriere_plans = ouvrir_fichier(
     direction_fichier=direction_donnees_application,
     nom_fichier="cartes_arriere_plans.yaml",
     defaut={},
+    afficher_erreur="Arrière-plans introuvables.",
 )
 
 

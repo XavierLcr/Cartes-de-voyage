@@ -20,6 +20,8 @@ from _0_Utilitaires._0_1_fonctions_utiles_gen import (
     voyages_vers_destinations_une_granu,
 )
 from _0_Utilitaires._0_06_fonctions_utiles_traductions import traduire_pays
+from _0_Utilitaires._0_23_journal import journal
+
 
 # 1 -- Fonction de création d'un dictionnaire des cartes à sortir --------------
 
@@ -192,6 +194,9 @@ def creer_une_carte(
         direction_dossier (str): Dossier de destination de l’image.
         **kwargs: Options de nommage, de style, d’affichage, de reprojection
             et d’envoi transmises à la création graphique.
+
+    Returns:
+        Exception | None: Erreur rencontrée lors de l’envoi par e-mail.
     """
 
     # Périmètre de la carte
@@ -267,7 +272,7 @@ def creer_une_carte(
     carte_nom = f"{carte_nom}.{format}"
 
     # Création du graphique
-    _3_2_creer_graphique.creer_image_carte(
+    return _3_2_creer_graphique.creer_image_carte(
         gdf=gdf,
         gdf_monde=gdf_0,
         gdf_regions=gdf_1,
@@ -325,6 +330,9 @@ def creer_multiples_cartes(
             ``tracker`` (avec une méthode ``notify``) et
             ``ouvrir_dossier_stockage`` pilotent respectivement les notifications
             et l’ouverture du dossier de résultats.
+
+    Returns:
+        dict: Cartes créées mais non envoyées par e-mail, avec l'exception.
     """
 
     # Table des visites
@@ -342,6 +350,8 @@ def creer_multiples_cartes(
     # Pays pour lesquels la reprojection est activée automatiquement.
     pays_reprojection = ["Russia", "United States"]
 
+    cartes_non_envoyees = {}
+
     # Itération sur les cartes à publier, dans l’ordre du dictionnaire.
     for nom, liste_pays in dict_cartes.items():
 
@@ -349,7 +359,7 @@ def creer_multiples_cartes(
         if tracker:
             tracker.notify(f"{nom}")
 
-        creer_une_carte(
+        erreur_email = creer_une_carte(
             gdf=df_temp,
             gdf_0=liste_dfs[0],
             gdf_1=liste_dfs[1],
@@ -367,10 +377,18 @@ def creer_multiples_cartes(
             reprojeter=not set(liste_pays or []).isdisjoint(pays_reprojection),
             **kwargs,
         )
+        if erreur_email is not None:
+            cartes_non_envoyees[nom] = erreur_email
 
         # Force le ramasse-miettes après chaque carte.
         gc.collect()
 
     # Ouverture du dossier des résultats
     if ouvrir_dossier_stockage:
-        ouvrir_dossier(chemin=direction_dossier)
+        try:
+            ouvrir_dossier(chemin=direction_dossier)
+        except OSError:
+            # Les cartes, elles, sont bien créées
+            journal.exception("Dossier de stockage impossible à ouvrir")
+
+    return cartes_non_envoyees

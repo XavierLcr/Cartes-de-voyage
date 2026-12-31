@@ -29,6 +29,7 @@ from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import (
     _QColor_avec_alpha,
     _trouver_police_disponible,
 )
+from _0_Utilitaires._0_23_journal import journal
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_11_rose_des_vents import (
     _dessiner_icone_rose_vents,
 )
@@ -238,8 +239,8 @@ def image_icone_pays(
     )
     try:
         fonction_icone(rendu, QPointF(cote / 2, cote / 2), cote * 0.98)
-    except Exception as erreur:
-        print(f"Icône de pays impossible à dessiner : {erreur!r}")
+    except Exception:
+        journal.exception("Icône de pays impossible à dessiner")
         return None
     finally:
         rendu.end()

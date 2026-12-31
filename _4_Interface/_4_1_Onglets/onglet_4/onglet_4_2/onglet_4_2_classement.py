@@ -12,6 +12,7 @@ import pandas as pd
 from PyQt6.QtWidgets import QWidget, QHBoxLayout, QVBoxLayout
 
 from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import vider_layout
+from _0_Utilitaires._0_23_journal import journal
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_2.onglet_4_2_4_podium import (
     Podium,
     GaleriePaysTermines,
@@ -29,6 +30,7 @@ from _4_Interface._4_1_Onglets.onglet_4.onglet_4_2.onglet_4_2_6_scroll_area impo
     ZonePalais,
 )
 from _4_Interface._4_4_Icones_pays._4_4_000_charger_icone_pays import charger_icone_pays
+
 
 # 1 -- Fonctions ---------------------------------------------------------------
 
@@ -273,7 +275,8 @@ class ClassementPays(QWidget):
                 vbox=layout_final,
             )
 
-        except Exception as e:
+        except Exception:
+            journal.exception("Classement des pays impossible")
             return None
 
         layout_final.addStretch()

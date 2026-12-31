@@ -8,8 +8,14 @@
 # 0 -- Introduction ------------------------------------------------------------
 
 
+from html import escape
+
 from PyQt6.QtWidgets import QMessageBox, QLineEdit, QWidget, QVBoxLayout
 from PyQt6.QtCore import QTimer, Qt
+
+from _0_Utilitaires._0_1_fonctions_utiles_gen import montrer_fichier
+from _0_Utilitaires._0_23_journal import chemin_du_journal
+
 
 # 1 -- Pop-up informatif -------------------------------------------------------
 
@@ -177,3 +183,70 @@ class PopupSaisieTexte:
         if msg_box.clickedButton() == bouton_valider:
             return line_edit.text().strip()
         return None
+
+
+# 4 -- Pop-up d'erreur ---------------------------------------------------------
+
+
+class PopupErreur:
+    """Pop-up modale qui explique un problème et donne accès au journal."""
+
+    def __init__(self, traducteur, parent=None):
+        """
+        Args:
+            parent: Widget parent (ex: self dans ta classe principale).
+            traducteur: Fonction de traduction (ex: self.traduire_depuis_id).
+        """
+
+        self.parent = parent
+        self.traducteur = traducteur
+
+    def montrer(self, clef: str, suites: tuple = (), precisions: tuple = ()) -> None:
+        """
+        Affiche le problème, jusqu'à ce que l'utilisateur ferme la pop-up.
+
+        Args:
+            clef: Clef de la phrase qui explique le problème.
+            suites: Clefs des phrases suivantes, par exemple une solution.
+            precisions: Éléments en cause, comme des noms de fichiers.
+        """
+
+        # Au-delà de dix éléments, la pop-up sortirait de l'écran. Pas de point à la
+        # fin : il serait copié avec une adresse.
+        liste = escape(", ".join(precisions[:10]))
+        if len(precisions) > 10:
+            liste += "…"
+        phrases = [
+            self.traducteur(
+                clef, suffixe=f" :<br><b>{liste}</b>" if precisions else "."
+            )
+        ]
+        phrases += [self.traducteur(suite, suffixe=".") for suite in suites]
+
+        msg = QMessageBox(self.parent)
+        msg.setWindowTitle(self.traducteur("pop_up_probleme_titre"))
+        msg.setTextFormat(Qt.TextFormat.RichText)
+        msg.setText("<br><br>".join(phrases))
+        msg.setIcon(QMessageBox.Icon.Warning)
+
+        # Un lien ou un nom de fichier doit pouvoir être copié
+        msg.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+
+        bouton_ok = msg.addButton(QMessageBox.StandardButton.Ok)
+        msg.setDefaultButton(bouton_ok)
+        msg.setEscapeButton(bouton_ok)
+
+        # Le journal n'existe pas s'il est impossible d'écrire dans son dossier
+        chemin = chemin_du_journal()
+        bouton_journal = None
+        if chemin is not None:
+            msg.setInformativeText(self.traducteur("erreur_journal", suffixe="."))
+            bouton_journal = msg.addButton(
+                self.traducteur("erreur_journal_ouvrir"),
+                QMessageBox.ButtonRole.ActionRole,
+            )
+
+        msg.exec()  # Affiche la pop-up
+
+        if bouton_journal is not None and msg.clickedButton() == bouton_journal:
+            montrer_fichier(chemin)

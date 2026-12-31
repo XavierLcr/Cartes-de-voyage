@@ -20,7 +20,7 @@ from PyQt6.QtWidgets import (
     QSizePolicy,
 )
 from PyQt6.QtGui import QIcon
-from PyQt6.QtCore import Qt, QTimer
+from PyQt6.QtCore import Qt, QTimer, pyqtSignal
 
 # Scripts et fonctions du projet
 from _0_Utilitaires._0_1_fonctions_utiles_gen import (
@@ -33,8 +33,18 @@ from _0_Utilitaires._0_19_lieux_de_vie import (
     actualiser_references,
     references_manquantes,
 )
-from _0_Utilitaires._0_11_classes_pop_up import PopupInfo, PopupOuiNon, PopupSaisieTexte
+from _0_Utilitaires._0_11_classes_pop_up import (
+    PopupErreur,
+    PopupInfo,
+    PopupOuiNon,
+    PopupSaisieTexte,
+)
 from _0_Utilitaires._0_18_liste_deroulante import ListeDeroulante
+from _0_Utilitaires._0_23_journal import (
+    brancher_interface,
+    lire_erreurs,
+    signaler_erreur,
+)
 from _4_Interface._4_1_Onglets.onglet_1 import onglet_1
 from _4_Interface._4_1_Onglets.onglet_2 import onglet_2
 from _4_Interface._4_1_Onglets.onglet_4 import onglet_4
@@ -74,10 +84,18 @@ warnings.filterwarnings("ignore")
 os.environ["QT_LOGGING_RULES"] = "qt.text.font.db=false"
 
 
+# Nombre d'enregistrements manqués à la suite avant de prévenir l'utilisateur : un
+# antivirus peut bloquer le fichier un court instant.
+ECHECS_AVANT_MESSAGE = 3
+
+
 # 1 -- Classe principale -------------------------------------------------------
 
 
 class MesVoyagesApplication(QWidget):
+
+    # Une erreur est à montrer. Le signal peut venir d'un autre fil.
+    signal_erreur = pyqtSignal()
 
     def __init__(self, constantes, df_superficie=None):
 
@@ -109,6 +127,7 @@ class MesVoyagesApplication(QWidget):
         self.profil_actif = None
         self.etat_enregistre = None
         self.chargement_en_cours = False
+        self.echecs_enregistrement = 0
 
         # Sauvegarde
         self.sauvegarde = Sauvegarde(
@@ -288,20 +307,48 @@ class MesVoyagesApplication(QWidget):
         self.timer_enregistrement.timeout.connect(self.enregistrer_si_modifie)
         self.timer_enregistrement.start()
 
-        # Une fois la fenêtre affichée, signale une sauvegarde illisible.
-        if self.sauvegarde.probleme_ouverture is not None:
-            QTimer.singleShot(500, self.signaler_probleme_sauvegarde)
-
-    def signaler_probleme_sauvegarde(self):
-        """Prévient que la sauvegarde n'a pas pu être ouverte normalement."""
-
-        clef, precision = self.sauvegarde.probleme_ouverture
-
-        PopupInfo(parent=self).montrer(
-            titre=self.traduire_depuis_id("pop_up_attention_titre"),
-            contenu=self.traduire_depuis_id(clef, suffixe=f" : {precision}."),
-            temps_max=None,
+        # Affichage des erreurs, une fois rendue la main à l'interface : une fenêtre
+        # ne peut pas s'ouvrir pendant un dessin.
+        self.erreur_affichee = False
+        self.signal_erreur.connect(
+            self.montrer_erreurs, Qt.ConnectionType.QueuedConnection
         )
+        brancher_interface(self.signal_erreur.emit)
+
+        # Une fois la fenêtre affichée, signale les problèmes de l'ouverture.
+        QTimer.singleShot(500, self.signaler_problemes_ouverture)
+
+    def signaler_problemes_ouverture(self):
+        """Prévient des problèmes rencontrés avant l'affichage de la fenêtre."""
+
+        if self.sauvegarde.probleme_ouverture is not None:
+
+            clef, precision = self.sauvegarde.probleme_ouverture
+
+            PopupInfo(parent=self).montrer(
+                titre=self.traduire_depuis_id("pop_up_attention_titre"),
+                contenu=self.traduire_depuis_id(clef, suffixe=f" : {precision}."),
+                temps_max=None,
+            )
+
+        self.montrer_erreurs()
+
+    def montrer_erreurs(self):
+        """Montre, l'une après l'autre, les erreurs signalées dans l'application."""
+
+        # Une erreur survenue pendant l'affichage d'une autre attend son tour.
+        if self.erreur_affichee:
+            return
+
+        self.erreur_affichee = True
+        try:
+            while erreurs := lire_erreurs():
+                for (clef, suites), precisions in erreurs.items():
+                    PopupErreur(
+                        traducteur=self.traduire_depuis_id, parent=self
+                    ).montrer(clef=clef, suites=suites, precisions=precisions)
+        finally:
+            self.erreur_affichee = False
 
     def set_langue_interface(self, langue: str | None = None):
         """Met à jour les textes des widgets selon la langue sélectionnée."""
@@ -583,23 +630,28 @@ class MesVoyagesApplication(QWidget):
         return etat
 
     def enregistrer_si_modifie(self):
-        """Enregistre le profil affiché s'il a changé depuis la dernière fois."""
+        """Enregistre le profil affiché s'il a changé depuis la dernière fois.
 
-        if self.profil_actif is None or self.chargement_en_cours:
+        Un enregistrement qui avait échoué est tenté à nouveau.
+        """
+
+        if self.chargement_en_cours:
             return
 
-        etat = self.lire_etat()
-        if etat == self.etat_enregistre:
-            return
-
-        # En cas d'échec, l'état reste « modifié » : un nouvel essai suivra.
-        try:
+        etat = None if self.profil_actif is None else self.lire_etat()
+        if etat is not None and etat != self.etat_enregistre:
             self.sauvegarde.actualiser_profil(parametres=etat, date_publication=False)
-        except OSError as e:
-            print(f"Enregistrement impossible : {e}")
+            self.etat_enregistre = etat
+        elif self.sauvegarde.en_attente:
+            self.sauvegarde.exporter_sauvegarde()
+
+        if not self.sauvegarde.en_attente:
+            self.echecs_enregistrement = 0
             return
 
-        self.etat_enregistre = etat
+        self.echecs_enregistrement += 1
+        if self.echecs_enregistrement == ECHECS_AVANT_MESSAGE:
+            signaler_erreur("erreur_enregistrement")
 
     def actualiser_modele_IA(self):
         """Prend en compte les modèles d'Ollama, connus après l'ouverture.
@@ -627,6 +679,18 @@ class MesVoyagesApplication(QWidget):
 
         self.timer_enregistrement.stop()
         self.enregistrer_si_modifie()
+
+        # Fermer maintenant ferait perdre les dernières modifications.
+        if self.sauvegarde.en_attente and not PopupOuiNon(
+            traducteur=self.traduire_depuis_id, parent=self
+        ).montrer(
+            titre=self.traduire_depuis_id("pop_up_attention_titre"),
+            contenu=self.traduire_depuis_id("erreur_fermeture"),
+        ):
+            self.timer_enregistrement.start()
+            event.ignore()
+            return
+
         super().closeEvent(event)
 
     def set_dictionnaire_destinations(self, dictionnaire: dict):

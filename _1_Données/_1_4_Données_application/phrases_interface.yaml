@@ -258,6 +258,23 @@ pop_up_aucun_lieu_coche : Aucun voyage n'a été enregistré. Essayez de créer 
 pop_up_aucun_lieu_coche_2 : Aucun lieu n'a été coché. Veuillez cocher au minimum une destination afin que votre voyage puisse être enregistré
 pop_up_pas_de_dossier_de_stockage : Il est nécessaire de choisir un dossier de stockage des cartes
 pop_up_dossier_de_stockage_faux : Il est nécessaire de choisir un dossier de stockage des cartes valide
+erreur_inattendue : Un problème inattendu est survenu. Vous pouvez continuer à utiliser l'application, mais votre dernière action n'a peut-être pas abouti
+erreur_ouverture : L'application n'a pas pu s'ouvrir
+erreur_donnees : Certaines fonctions peuvent ne plus marcher, car des fichiers de l'application sont absents ou illisibles
+erreur_enregistrement : Vos dernières modifications n'ont pas pu être enregistrées. L'application continue d'essayer. Vérifiez que le disque de votre ordinateur n'est pas plein
+erreur_fermeture : Vos dernières modifications n'ont pas pu être enregistrées et seront perdues. Souhaitez-vous fermer l'application quand même ?
+erreur_copie_secours : La copie de secours de vos voyages n'a pas pu être créée. Vos voyages restent bien enregistrés
+erreur_creation_cartes : La création des cartes s'est arrêtée avant la fin
+erreur_cartes_pretes : Les cartes déjà créées se trouvent dans votre dossier de stockage
+erreur_dossier : Vérifiez que votre dossier de stockage est toujours accessible et que le disque n'est pas plein
+erreur_memoire : Votre ordinateur manque de mémoire. Fermez d'autres programmes ou réduisez la qualité des cartes
+erreur_envoi_email : Vos cartes sont créées, mais les suivantes n'ont pas pu être envoyées par e-mail
+erreur_connexion : Vérifiez votre connexion Internet, puis réessayez
+erreur_lien : Cette adresse n'a pas pu être ouverte, mais vous pouvez la copier
+erreur_import : Ce fichier est illisible ou ne contient pas de voyages
+erreur_suggestions : Les suggestions de destinations n'ont pas pu être calculées
+erreur_journal : Les détails du problème sont notés dans le journal des erreurs
+erreur_journal_ouvrir : Ouvrir le journal des erreurs
 
 # Mots clefs
 oui : Oui

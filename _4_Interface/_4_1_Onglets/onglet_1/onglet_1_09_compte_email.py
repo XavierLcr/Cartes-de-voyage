@@ -26,6 +26,7 @@ from _0_Utilitaires._0_17_compte_email import (
     ouvrir_connexion_smtp,
 )
 from _0_Utilitaires._0_1_fonctions_utiles_gen import ouvrir_lien
+from _0_Utilitaires._0_23_journal import journal
 
 
 LIEN_MOT_DE_PASSE = "https://myaccount.google.com/apppasswords"
@@ -53,8 +54,8 @@ class VerificationCompte(QThread):
             erreur = ""
         except smtplib.SMTPAuthenticationError:
             erreur = "compte_email_refuse"
-        except Exception as probleme:
-            print(f"Vérification du compte impossible : {type(probleme).__name__}")
+        except Exception:
+            journal.exception("Vérification du compte d'envoi impossible")
             erreur = "compte_email_injoignable"
 
         self.verifie.emit(erreur)

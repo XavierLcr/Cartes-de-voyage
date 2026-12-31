@@ -30,6 +30,7 @@ from _0_Utilitaires._0_2_fonctions_graphiques import (
 from _0_Utilitaires._0_06_fonctions_utiles_traductions import traduire_pays
 from _3_Calculs._3_3_envoyer_email import envoyer_email_avec_piece_jointe_smtp
 
+
 # 1 -- Renvoyer les marges les limites de la carte -----------------------------
 
 
@@ -586,7 +587,7 @@ def creer_image_carte(
     – limite_n_cartes (int, optionnel) : Le nombre maximum de cartes additionnelles à générer. Par défaut, `10`.
 
     Retourne :
-    – Aucune valeur retournée, mais l'image est enregistrée à l'emplacement spécifié dans chemin_impression.
+    – L'exception rencontrée si l'envoi par e-mail a échoué, sinon None. L'image est enregistrée à l'emplacement spécifié dans chemin_impression.
     """
 
     # Pays présents
@@ -730,6 +731,7 @@ def creer_image_carte(
         image = image.rotate(90 * (2 * (centre[0] < 0) - 1), expand=True)
         image.save(nom_fig)
 
+    erreur_email = None
     if adresse_email is not None:
 
         if blabla:
@@ -743,7 +745,9 @@ def creer_image_carte(
             nom_fichier_destinataire=os.path.basename(nom_fig),
         )
         if resultat is not True:
-            print(f"Envoi par e-mail impossible : {type(resultat).__name__}")
+            erreur_email = resultat
 
     if blabla == True:
         print("Terminé.")
+
+    return erreur_email

@@ -33,8 +33,8 @@ from _4_Interface._4_1_Onglets.onglet_2.onglet_2_dessin import (
 )
 
 NUIT = "#141B3A"  # ombres
-METAL = "#EEF1F9"  # plaque d'une page fermée
-METAL_SOMBRE = "#4A5980"
+METAL = "#C8D2EA"  # plaque d'une page fermée
+METAL_SOMBRE = "#56679A"
 
 # Plaque de la page ouverte : reflet du haut, corps du métal, puis ombre du bas
 HAUTEURS_REFLETS = (0, 0.12, 0.5, 0.9, 1)
@@ -72,7 +72,7 @@ def couleurs_plaque(couleurs: dict, clef: str, ouverture: float, survol: float) 
 
     sombre = couleurs["sombre"]
     metal = QColor(METAL_SOMBRE if sombre else METAL)
-    metal = melanger(metal, couleurs["accent"], (0.30 if sombre else 0.14) * survol)
+    metal = melanger(metal, couleurs["accent"], (0.30 if sombre else 0.24) * survol)
     reflets = (
         melanger(metal, "#FFFFFF", 0.25 if sombre else 0.8),
         metal,

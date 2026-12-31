@@ -34,15 +34,26 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
+from _0_Utilitaires._0_2_fonctions_graphiques import ENCRE
+from _4_Interface._4_1_Onglets.onglet_2.onglet_2_dessin import (
+    couleurs_onglet,
+    dessiner_cachet,
+    melanger,
+)
 
 # 1 -- Constantes --------------------------------------------------------------
 
 
-# Bouton : face en relief, posée sur une tranche plus sombre.
+# Billet : un talon pour la presse à gauche, un autre pour les cartes à droite.
 HAUTEUR_BOUTON = 76
-RAYON = 13.0
-EPAISSEUR = 4.0
-HAUTEUR_PLAN = 9.0  # plan de travail, au bas de la face
+RAYON = 11.0
+ENCOCHE = 5.0
+LARGEUR_TALON = 126.0
+MARGE_FEUILLES = 20.0  # de chaque côté du fil
+
+# Établi de bois sous la presse : son dessus, puis son chant.
+HAUTEUR_ETABLI = 10.0
+BOIS = ("#E0B27A", "#C08D55")
 
 # Presse, dans son propre repère ; ses pieds sont à y = HAUTEUR_PRESSE.
 LARGEUR_PRESSE = 96.0
@@ -54,11 +65,6 @@ PAS_FEUILLES = 52.0
 
 # Durée d'un tirage complet de la presse, en secondes.
 DUREE_TIRAGE = 3.4
-
-# Mur et plan de travail, de gauche à droite.
-MUR = ("#2A7D99", "#3672B2", "#5A62C6")
-PLAN = ("#1E5E78", "#28558F", "#4549A2")
-TRANCHE = ("#17495F", "#1F4274", "#363985")
 
 FONTE_SOMBRE = "#171D2B"
 FONTE = "#2B3550"
@@ -461,10 +467,10 @@ def dessiner_presse(painter: QPainter, rotation: float, pression: float) -> None
 
     descente = COURSE_PLATINE * pression
 
-    # Ombres sur le mur et sur le plan de travail.
-    painter.fillPath(_tracer_bati().translated(3.0, 2.4), QColor(8, 20, 48, 60))
+    # Ombres sur le mur et sur l'établi.
+    painter.fillPath(_tracer_bati().translated(1.8, 1.6), QColor(8, 20, 48, 30))
     painter.setPen(Qt.PenStyle.NoPen)
-    painter.setBrush(QColor(6, 12, 34, 95))
+    painter.setBrush(QColor(50, 25, 10, 85))
     painter.drawEllipse(QRectF(6, HAUTEUR_PRESSE - 2.6, 88, 5.2))
 
     _dessiner_socle(painter)
@@ -487,7 +493,12 @@ FEUILLES = (
 
 
 def dessiner_feuilles(
-    painter: QPainter, largeur: float, nombre: int, temps: float, souffle: float
+    painter: QPainter,
+    largeur: float,
+    nombre: int,
+    temps: float,
+    souffle: float,
+    ficelle: QColor,
 ) -> None:
     """
     Cartes pendues à un fil de `largeur` pixels, dont l'origine est le crochet de
@@ -503,9 +514,9 @@ def dessiner_feuilles(
     trace = QPainterPath(QPointF(0, 0))
     trace.quadTo(QPointF(largeur / 2, 2 * creux), QPointF(largeur, 0))
     painter.setBrush(Qt.BrushStyle.NoBrush)
-    painter.setPen(QPen(QColor(8, 20, 48, 60), 1.0))
-    painter.drawPath(trace.translated(1.6, 2.2))
-    painter.setPen(QPen(QColor("#E6EEFA"), 1.0))
+    painter.setPen(QPen(QColor(8, 20, 48, 28), 1.0))
+    painter.drawPath(trace.translated(1.2, 1.8))
+    painter.setPen(QPen(ficelle, 1.1))
     painter.drawPath(trace)
 
     # Crochets de laiton.
@@ -523,9 +534,9 @@ def dessiner_feuilles(
 
         feuille = QRectF(-l / 2, 1.5, l, h)
         painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(QColor(8, 20, 48, 62))
-        painter.drawRoundedRect(feuille.translated(2.0, 2.6), 1.2, 1.2)
-        painter.setBrush(_vertical(feuille, "#FFFFFF", PAPIER, "#E8EEF8"))
+        painter.setBrush(QColor(8, 20, 48, 40))
+        painter.drawRoundedRect(feuille.translated(1.2, 1.8), 1.2, 1.2)
+        painter.setBrush(QColor(PAPIER))
         painter.drawRoundedRect(feuille, 1.2, 1.2)
 
         _dessiner_carte(painter, nom, feuille.adjusted(2.6, 3.6, -2.6, -2.6))
@@ -543,7 +554,7 @@ def dessiner_feuilles(
 
 class BoutonCreationCartes(QPushButton):
     """
-    Bouton de création des cartes : un petit atelier d'imprimerie.
+    Bouton de création des cartes : un billet, avec un atelier sur ses talons.
 
     À gauche, une presse à vis imprime une carte du monde ; à droite, des cartes de
     pays sèchent sur un fil. Leur nombre s'adapte à la place disponible.
@@ -557,6 +568,7 @@ class BoutonCreationCartes(QPushButton):
         super().__init__(parent)
 
         self.fonction_traduction = fonction_traduction
+        self.couleurs = couleurs_onglet(style=1)
 
         self.setMinimumWidth(280)
         self.setFixedHeight(HAUTEUR_BOUTON)
@@ -589,6 +601,12 @@ class BoutonCreationCartes(QPushButton):
         self.setText(texte)
         self.setAccessibleName(texte)
         self.setToolTip(self.fonction_traduction("description_bouton_publier_cartes"))
+
+    def set_couleurs(self, couleurs: dict) -> None:
+        """Applique les couleurs renvoyées par ``couleurs_onglet``."""
+
+        self.couleurs = couleurs
+        self.update()
 
     # 6.2 -- Animation ---------------------------------------------------------
 
@@ -659,57 +677,103 @@ class BoutonCreationCartes(QPushButton):
 
     # 6.4 -- Dessin ------------------------------------------------------------
 
-    def _dessiner_face(self, painter: QPainter, face: QRectF) -> None:
-        """Mur, quadrillage de carte et plan de travail, dans la face découpée."""
+    def _police(self, taille: float) -> QFont:
+        """Police du libellé, à la taille donnée."""
 
-        painter.fillRect(face, _horizontal(face, *MUR))
+        police = QFont(self.font())
+        police.setWeight(QFont.Weight.Bold)
+        police.setPointSizeF(taille)
+        return police
 
-        # Méridiens et parallèles, à peine visibles.
-        centre = QPointF(face.center().x(), face.top() + 150)
+    def _dessiner_billet(self, painter: QPainter, zone: QRectF, plis: list) -> None:
+        """Papier du billet, ses talons et leurs perforations, à chaque pli."""
+
+        billet = QPainterPath()
+        billet.addRoundedRect(zone, RAYON, RAYON)
+        encoches = QPainterPath()
+        for x in plis:
+            for y in (zone.top(), zone.bottom()):
+                encoches.addEllipse(QPointF(x, y), ENCOCHE, ENCOCHE)
+        billet = billet.subtracted(encoches)
+
+        # -- Ombre, plus marquée sous la souris ----------------------------------
+        painter.setPen(Qt.PenStyle.NoPen)
+        for decalage, alpha in ((2.4, 16), (1.3, 26)):
+            painter.setBrush(QColor(30, 35, 70, round(alpha + 14 * self._eclat)))
+            painter.drawPath(billet.translated(0, decalage))
+
+        # -- Papier et talons ----------------------------------------------------
+        accent = self.couleurs["accent"]
+        papier = melanger(accent, "#FFFFFF", 0.09 * self._eclat)
+        painter.setBrush(papier)
+        painter.drawPath(billet)
+        bouts = [zone.left(), *plis, zone.right()]
+        talons = [(bouts[0], bouts[1])] + ([(bouts[2], bouts[3])] if plis[1:] else [])
+        for gauche, droite in talons:
+            talon = QPainterPath()
+            talon.addRect(QRectF(gauche, zone.top(), droite - gauche, zone.height()))
+            painter.setBrush(self.couleurs["talon_bloc"])
+            painter.drawPath(billet.intersected(talon))
+
+        # -- Établi --------------------------------------------------------------
+        dessus = QRectF(
+            zone.left(), zone.bottom() - HAUTEUR_ETABLI, plis[0] - zone.left(), 4.5
+        )
+        chant = QRectF(dessus.left(), dessus.bottom(), dessus.width(), 20)
+        for partie, couleur in zip((dessus, chant), BOIS):
+            trace = QPainterPath()
+            trace.addRect(partie)
+            painter.setBrush(QColor(couleur))
+            painter.drawPath(billet.intersected(trace))
+
+        # -- Perforations et bord ------------------------------------------------
         painter.setBrush(Qt.BrushStyle.NoBrush)
-        painter.setPen(QPen(QColor(255, 255, 255, 20), 1.0))
-        for k in range(1, 12):
-            painter.drawEllipse(centre, 62.0 * k, 175.0)
-        for k in range(4):
-            painter.drawEllipse(centre, face.width() * 0.75, 96.0 + 18 * k)
-
-        lumiere = QLinearGradient(0, face.top(), 0, face.bottom())
-        eclat = self._eclat
-        lumiere.setColorAt(0.0, QColor(255, 255, 255, round(46 + 26 * eclat)))
-        lumiere.setColorAt(0.5, QColor(255, 255, 255, round(8 + 22 * eclat)))
-        lumiere.setColorAt(1.0, QColor(255, 255, 255, round(14 * eclat)))
-        painter.fillRect(face, lumiere)
-
-        plan = QRectF(
-            face.left(), face.bottom() - HAUTEUR_PLAN, face.width(), HAUTEUR_PLAN
+        painter.setPen(
+            QPen(
+                self.couleurs["fond"],
+                1.6,
+                Qt.PenStyle.DotLine,
+                Qt.PenCapStyle.RoundCap,
+            )
         )
-        painter.fillRect(plan, _horizontal(plan, *PLAN))
-        painter.fillRect(
-            QRectF(plan.left(), plan.top(), plan.width(), 1), QColor(255, 255, 255, 60)
-        )
+        for x in plis:
+            painter.drawLine(
+                QPointF(x, zone.top() + ENCOCHE + 4),
+                QPointF(x, zone.bottom() - ENCOCHE - 3),
+            )
+        painter.setPen(QPen(melanger(accent, ENCRE, 0.22 + 0.2 * self._eclat), 1.0))
+        painter.drawPath(billet)
 
     def _dessiner_texte(self, painter: QPainter, zone: QRectF) -> None:
         """Libellé, réduit puis coupé s'il manque vraiment de place."""
 
-        police = QFont(self.font())
-        police.setWeight(QFont.Weight.Bold)
         taille = 16.0
-        police.setPointSizeF(taille)
         while taille > 10 and (
-            QFontMetricsF(police).horizontalAdvance(self.text()) > zone.width()
+            QFontMetricsF(self._police(taille)).horizontalAdvance(self.text())
+            > zone.width() - 24
         ):
             taille -= 0.5
-            police.setPointSizeF(taille)
+        police = self._police(taille)
+        mesure = QFontMetricsF(police)
+
+        # Cachets de voyage, à l'encre pâle, quand le libellé leur laisse la place.
+        libre = (zone.width() - mesure.horizontalAdvance(self.text())) / 2
+        if libre > 90:
+            for sens, angle in ((-1, -12), (1, 10)):
+                centre = zone.center() + QPointF(
+                    sens * (zone.width() / 2 - min(72.0, libre / 2)), 3 * sens
+                )
+                dessiner_cachet(painter, centre, 21, angle, QColor("#FFFFFF"), alpha=62)
 
         painter.setFont(police)
-        texte = QFontMetricsF(police).elidedText(
-            self.text(), Qt.TextElideMode.ElideRight, zone.width()
+        painter.setPen(QColor("#FFFFFF"))
+        painter.drawText(
+            zone,
+            Qt.AlignmentFlag.AlignCenter,
+            mesure.elidedText(
+                self.text(), Qt.TextElideMode.ElideRight, zone.width() - 24
+            ),
         )
-        for decalage, couleur in ((1.2, QColor(8, 20, 60, 90)), (0, QColor("white"))):
-            painter.setPen(couleur)
-            painter.drawText(
-                zone.translated(0, decalage), Qt.AlignmentFlag.AlignCenter, texte
-            )
 
     def paintEvent(self, event) -> None:
 
@@ -719,67 +783,57 @@ class BoutonCreationCartes(QPushButton):
         if not self.isEnabled():
             painter.setOpacity(0.55)
 
-        hauteur = self.height() - EPAISSEUR - 3
-        face = QRectF(1, 1, self.width() - 2, hauteur)
-
-        # Tranche et ombre ; enfoncée, la face descend sur sa tranche.
-        painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(QColor(20, 26, 60, 40))
-        painter.drawRoundedRect(face.translated(0, EPAISSEUR + 1.6), RAYON, RAYON)
-        painter.setBrush(_horizontal(face, *TRANCHE))
-        painter.drawRoundedRect(face.translated(0, EPAISSEUR), RAYON, RAYON)
+        zone = QRectF(self.rect()).adjusted(1, 1, -1, -4)
         if self.isDown():
-            face.translate(0, EPAISSEUR - 1)
+            zone.translate(0, 1.5)
 
-        contour = QPainterPath()
-        contour.addRoundedRect(face, RAYON, RAYON)
-        painter.save()
-        painter.setClipPath(contour)
-        self._dessiner_face(painter, face)
+        # Feuilles : autant que possible, sans gêner le libellé.
+        libelle = QFontMetricsF(self._police(16.0)).horizontalAdvance(self.text())
+        libre = zone.width() - LARGEUR_TALON - libelle - 2 * MARGE_FEUILLES - 32
+        nombre = max(0, min(len(FEUILLES), int(libre // PAS_FEUILLES)))
+        plis = [zone.left() + LARGEUR_TALON]
+        if nombre:
+            plis.append(zone.right() - nombre * PAS_FEUILLES - 2 * MARGE_FEUILLES)
+        self._dessiner_billet(painter, zone, plis)
 
-        # Presse, posée au milieu du plan de travail.
-        sol = face.bottom() - HAUTEUR_PLAN / 2
+        # Presse, posée sur l'établi.
         painter.save()
-        painter.translate(face.left() + 14, sol - HAUTEUR_PRESSE)
+        painter.translate(
+            zone.left() + (LARGEUR_TALON - LARGEUR_PRESSE) / 2,
+            zone.bottom() - HAUTEUR_ETABLI + 3 - HAUTEUR_PRESSE,
+        )
         pression = self._pression()
         dessiner_presse(painter, rotation=pression, pression=pression)
         painter.restore()
-        gauche = face.left() + 14 + LARGEUR_PRESSE + 12
 
-        # Feuilles : autant que possible, sans gêner le libellé.
-        police = QFont(self.font())
-        police.setWeight(QFont.Weight.Bold)
-        police.setPointSizeF(16.0)
-        libelle = QFontMetricsF(police).horizontalAdvance(self.text())
-        libre = face.right() - 18 - gauche - libelle - 24
-        nombre = max(0, min(len(FEUILLES), int(libre // PAS_FEUILLES)))
-        droite = face.right() - 18
         if nombre:
-            fil = nombre * PAS_FEUILLES
             painter.save()
-            painter.translate(droite - fil, face.top() + 9)
-            dessiner_feuilles(painter, fil, nombre, self._temps, self._eclat)
+            painter.translate(plis[1] + MARGE_FEUILLES, zone.top() + 11)
+            dessiner_feuilles(
+                painter,
+                nombre * PAS_FEUILLES,
+                nombre,
+                self._temps,
+                self._eclat,
+                ficelle=self.couleurs["texte_doux"],
+            )
             painter.restore()
-            droite -= fil + 12
 
-        zone = QRectF(gauche, face.top(), droite - gauche, hauteur - HAUTEUR_PLAN)
-        self._dessiner_texte(painter, zone)
-        painter.restore()
-
-        # Arête éclairée de la face, et cadre de focus au clavier.
-        painter.setBrush(Qt.BrushStyle.NoBrush)
-        arete = QLinearGradient(0, face.top(), 0, face.bottom())
-        arete.setColorAt(0.0, QColor(255, 255, 255, 130))
-        arete.setColorAt(0.5, QColor(255, 255, 255, 30))
-        arete.setColorAt(1.0, QColor(255, 255, 255, 12))
-        painter.setPen(QPen(arete, 1.0))
-        painter.drawRoundedRect(
-            face.adjusted(0.5, 0.5, -0.5, -0.5), RAYON - 0.5, RAYON - 0.5
+        droite = plis[1] if nombre else zone.right()
+        self._dessiner_texte(
+            painter, QRectF(plis[0], zone.top(), droite - plis[0], zone.height())
         )
-        if self.hasFocus() and self._focus_clavier:
-            painter.setPen(QPen(QColor(255, 255, 255, 210), 1.6))
-            painter.drawRoundedRect(face.adjusted(3, 3, -3, -3), RAYON - 3, RAYON - 3)
 
+        if self.hasFocus() and self._focus_clavier:
+            painter.setBrush(Qt.BrushStyle.NoBrush)
+            painter.setPen(QPen(QColor("#FFFFFF"), 1.4, Qt.PenStyle.DotLine))
+            painter.drawRoundedRect(
+                QRectF(plis[0], zone.top(), droite - plis[0], zone.height()).adjusted(
+                    8, 6, -8, -6
+                ),
+                7,
+                7,
+            )
         painter.end()
 
 

@@ -1,0 +1,132 @@
+# Profils inventés pour les tests. Les vrais profils ne sont jamais utilisés.
+
+# Profil complet : voyages avec et sans dates, à plusieurs pays, et lieux de vie
+Camille:
+  nom: Camille
+  langue: français
+  adresse_email: camille@exemple.fr
+  granularite: 1
+  granularite_fond: 0
+  couleur: Montagne
+  theme: Douceur
+  couleur_fond_carte: Bleu ciel
+  format: png
+  qualite: 400
+  europe: true
+  asie: false
+  amerique: false
+  afrique: false
+  moyen_orient: false
+  autres_regions: false
+  carte_du_monde: false
+  cartes_des_pays: false
+  cartes_pays_detail: 0
+  labelliser_territoires: false
+  envoi_email: false
+  ouvrir_dossier_stockage: false
+  sortir_cartes_granu_inf: false
+  limite_n_cartes: 10
+  recommandations_nb: 20
+  theme_application: true
+  type_animation: 0
+  date_publication: []
+  dictionnaire_voyages:
+    voyage_0000000001:
+      nom: Études à Rennes
+      lieu_de_vie: true
+      compagnons: []
+      date_debut: '2014-09-01'
+      date_fin: '2018-06-30'
+      granu_1: {}
+      granu_2:
+        France: [Ille-et-Vilaine]
+    voyage_0000000002:
+      nom: Maison de Nantes
+      lieu_de_vie: true
+      compagnons: [Dominique]
+      date_debut: '2018-07-01'
+      date_fin: null
+      granu_1: {}
+      granu_2:
+        France: [Loire-Atlantique]
+    voyage_0000000003:
+      nom: Printemps au Japon
+      lieu_de_vie: false
+      compagnons: [Dominique]
+      date_debut: '2018-04-02'
+      date_fin: '2018-04-20'
+      granu_1:
+        Japan: [Tokyo, Kyoto, Hiroshima]
+      granu_2: {}
+    voyage_0000000004:
+      nom: Bruxelles et Luxembourg
+      lieu_de_vie: false
+      compagnons: []
+      date_debut: '2021-08-01'
+      date_fin: '2021-08-09'
+      granu_1:
+        Belgium: [Bruxelles, Wallonie]
+        Luxembourg: [Luxembourg]
+      granu_2: {}
+    voyage_0000000005:
+      nom: Tour d'Islande
+      lieu_de_vie: false
+      compagnons: [Dominique, Alix]
+      date_debut: '2023-12-27'
+      date_fin: '2024-01-05'
+      granu_1:
+        Iceland: [Austurland, Suðurland, Vesturland]
+      granu_2: {}
+    voyage_0000000006:
+      nom: Sentiers bretons
+      lieu_de_vie: false
+      compagnons: null
+      date_debut: null
+      date_fin: null
+      granu_1: {}
+      granu_2:
+        France: [Finistère, Morbihan]
+    voyage_0000000007:
+      nom: Pérou
+      lieu_de_vie: false
+      compagnons: []
+      date_debut: '2022-05-10'
+      date_fin: '2022-05-28'
+      granu_1:
+        Peru: [Cusco, Arequipa]
+      granu_2: {}
+
+# Profil d'une ancienne version : ni voyages, ni dates, réglages écrits en toutes
+# lettres
+Dominique:
+  nom: Dominique
+  langue: anglais
+  granularite: Région
+  granularite_fond: Pays
+  couleur: Multicolore
+  theme: Douceur
+  couleur_fond_carte: Blanc
+  format: png
+  format_onglet_3: false
+  max_cartes_additionnelles: 10
+  qualite: 2100
+  europe: true
+  asie: false
+  amerique: false
+  afrique: false
+  moyen_orient: false
+  autres_regions: false
+  carte_du_monde: false
+  cartes_des_pays: true
+  sortir_cartes_granu_inf: false
+  dictionnaire_regions:
+    Portugal: [Lisboa, Madeira]
+    Norway: [Oslo]
+  dictionnaire_departements:
+    France: [Paris, Finistère]
+
+# Profil tout juste créé : aucun voyage
+Zoé:
+  nom: Zoé
+  langue: français
+  dictionnaire_voyages: {}

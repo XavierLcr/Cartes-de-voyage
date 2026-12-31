@@ -1,0 +1,216 @@
+################################################################################
+# Projet de cartes de voyage                                                   #
+# _6_Tests                                                                     #
+# 6.1 – La sauvegarde ne perd jamais un voyage                                 #
+################################################################################
+
+
+# 0 -- Initialisation ----------------------------------------------------------
+
+
+import os
+from datetime import datetime, timedelta
+
+import pytest
+import yaml
+
+from _5_Application import _5_1_gestion_sauvegarde
+from _5_Application._5_1_gestion_sauvegarde import CopiesSecours, Sauvegarde
+
+NOM_FICHIER = "sauvegarde_utilisateurs.yaml"
+
+
+@pytest.fixture
+def dossier(tmp_path, profils) -> str:
+    """Dossier qui contient déjà la sauvegarde des profils fictifs."""
+
+    with open(tmp_path / NOM_FICHIER, "w", encoding="utf-8") as fichier:
+        yaml.safe_dump(profils, fichier, allow_unicode=True)
+    return str(tmp_path)
+
+
+def lire(dossier: str) -> dict:
+    """Relit le fichier de sauvegarde, sans passer par l'application."""
+
+    with open(os.path.join(dossier, NOM_FICHIER), encoding="utf-8") as fichier:
+        return yaml.safe_load(fichier)
+
+
+# 1 -- Lecture et écriture -----------------------------------------------------
+
+
+def test_premiere_utilisation(tmp_path):
+    """Sans fichier, la sauvegarde est vide et rien n'est signalé."""
+
+    sauvegarde = Sauvegarde(str(tmp_path))
+    assert sauvegarde.sauvegarde_vide()
+    assert sauvegarde.probleme_ouverture is None
+
+
+def test_profils_retrouves(dossier, profils):
+    """Les profils enregistrés sont relus à l'identique."""
+
+    sauvegarde = Sauvegarde(dossier)
+    assert sauvegarde.renvoyer_liste_profils() == sorted(profils)
+    assert sauvegarde.renvoyer_profil("Camille") == profils["Camille"]
+
+
+def test_enregistrement(dossier, profils):
+    """Un profil modifié est écrit ; les autres ne bougent pas."""
+
+    camille = profils["Camille"]
+    camille["dictionnaire_voyages"]["voyage_0000000004"]["nom"] = "Été 2021"
+    Sauvegarde(dossier).actualiser_profil(parametres=camille, date_publication=False)
+
+    contenu = lire(dossier)
+    assert contenu["Camille"]["dictionnaire_voyages"]["voyage_0000000004"]["nom"] == (
+        "Été 2021"
+    )
+    assert contenu["Dominique"] == profils["Dominique"]
+    assert not [nom for nom in os.listdir(dossier) if nom.endswith(".tmp")]
+
+
+def test_profil_renvoye_independant(dossier, profils):
+    """Modifier le profil affiché ne change pas la sauvegarde en mémoire."""
+
+    sauvegarde = Sauvegarde(dossier)
+    sauvegarde.renvoyer_profil("Camille")["dictionnaire_voyages"].clear()
+    assert sauvegarde.renvoyer_profil("Camille") == profils["Camille"]
+
+
+def test_date_de_publication(dossier, profils):
+    """Chaque publication ajoute une date, sans effacer les précédentes."""
+
+    sauvegarde = Sauvegarde(dossier)
+    for _ in range(2):
+        sauvegarde.actualiser_profil(profils["Camille"], date_publication=True)
+    assert len(lire(dossier)["Camille"]["date_publication"]) == 2
+
+
+def test_suppression(dossier):
+    """Un profil supprimé disparaît du fichier, mais reste dans les copies."""
+
+    sauvegarde = Sauvegarde(dossier)
+    assert sauvegarde.supprimer_profil("Dominique")
+    assert not sauvegarde.supprimer_profil("Inconnu")
+    assert "Dominique" not in lire(dossier)
+
+    copies = sauvegarde.copies
+    with open(
+        os.path.join(copies.dossier, copies.lister()[0]), encoding="utf-8"
+    ) as fichier:
+        assert "Dominique" in yaml.safe_load(fichier)
+
+
+# 2 -- Écriture impossible -----------------------------------------------------
+
+
+def test_ecriture_impossible(dossier, profils, monkeypatch):
+    """Si le fichier est bloqué, rien n'est perdu et l'essai suivant réussit."""
+
+    sauvegarde = Sauvegarde(dossier)
+    profils["Camille"]["qualite"] = 777
+
+    def refuser(**kwargs):
+        raise PermissionError("Fichier bloqué")
+
+    with monkeypatch.context() as remplacement:
+        remplacement.setattr(_5_1_gestion_sauvegarde, "exporter_fichier", refuser)
+        sauvegarde.actualiser_profil(profils["Camille"], date_publication=False)
+        assert sauvegarde.en_attente
+        assert lire(dossier)["Camille"]["qualite"] == 400
+
+    sauvegarde.exporter_sauvegarde()
+    assert not sauvegarde.en_attente
+    assert lire(dossier)["Camille"]["qualite"] == 777
+
+
+def test_ecriture_interrompue(dossier, profils, monkeypatch):
+    """Une coupure au milieu de l'écriture laisse l'ancien fichier intact."""
+
+    sauvegarde = Sauvegarde(dossier)
+    avant = lire(dossier)
+    profils["Camille"]["dictionnaire_voyages"] = {}
+
+    def couper(objet, fichier, **kwargs):
+        fichier.write("Camille:\n  nom: Cam")
+        raise OSError("Disque plein")
+
+    with monkeypatch.context() as remplacement:
+        remplacement.setattr(yaml, "dump", couper)
+        sauvegarde.actualiser_profil(profils["Camille"], date_publication=False)
+
+    assert lire(dossier) == avant
+    assert not [nom for nom in os.listdir(dossier) if nom.endswith(".tmp")]
+
+
+# 3 -- Copies de secours -------------------------------------------------------
+
+
+def test_copie_si_voyage_modifie(dossier, profils):
+    """Un voyage modifié crée une copie ; un simple réglage n'en crée pas."""
+
+    sauvegarde = Sauvegarde(dossier)
+    assert len(sauvegarde.copies.lister()) == 1  # celle de l'ouverture
+
+    profils["Camille"]["qualite"] = 900
+    sauvegarde.actualiser_profil(profils["Camille"], date_publication=False)
+    assert len(sauvegarde.copies.lister()) == 1
+
+    del profils["Camille"]["dictionnaire_voyages"]["voyage_0000000007"]
+    sauvegarde.actualiser_profil(profils["Camille"], date_publication=False)
+    assert len(sauvegarde.copies.lister()) == 2
+
+
+def test_copies_gardees(tmp_path):
+    """Toutes celles du jour, puis la dernière des dix jours précédents."""
+
+    aujourdhui = datetime.now()
+    for jour in range(15):
+        for heure in ("08-00-00-000000", "20-00-00-000000"):
+            date = aujourdhui - timedelta(days=jour)
+            (tmp_path / f"sauvegarde_{date:%Y-%m-%d}_{heure}.yaml").touch()
+    (tmp_path / "notes personnelles.txt").touch()
+
+    copies = CopiesSecours(dossier=str(tmp_path), n_jours=10)
+    copies.supprimer_anciennes()
+
+    noms = copies.lister()
+    du_jour = [nom for nom in noms if nom[11:21] == f"{aujourdhui:%Y-%m-%d}"]
+    assert len(du_jour) == 2 and len(noms) == 12
+    assert all("20-00-00" in nom for nom in noms if nom not in du_jour)
+    assert (tmp_path / "notes personnelles.txt").exists()
+
+
+def test_fichier_illisible(dossier, profils):
+    """Un fichier abîmé est mis de côté, et la dernière copie prend sa place."""
+
+    Sauvegarde(dossier)
+    with open(os.path.join(dossier, NOM_FICHIER), "w", encoding="utf-8") as fichier:
+        fichier.write("Camille: {nom: [")
+
+    sauvegarde = Sauvegarde(dossier)
+    assert sauvegarde.probleme_ouverture[0] == "sauvegarde_recuperee"
+    assert sauvegarde.renvoyer_profil("Camille") == profils["Camille"]
+    assert lire(dossier) == profils
+    assert [nom for nom in os.listdir(dossier) if "illisible" in nom]
+
+
+def test_fichier_supprime(dossier, profils):
+    """Sans le fichier principal, les profils reviennent de la dernière copie."""
+
+    Sauvegarde(dossier)
+    os.remove(os.path.join(dossier, NOM_FICHIER))
+    assert Sauvegarde(dossier).renvoyer_profil("Camille") == profils["Camille"]
+
+
+def test_fichier_illisible_sans_copie(tmp_path):
+    """Sans copie, l'application s'ouvre et le fichier abîmé est conservé."""
+
+    (tmp_path / NOM_FICHIER).write_text("Camille: {nom: [", encoding="utf-8")
+    sauvegarde = Sauvegarde(str(tmp_path))
+    assert sauvegarde.sauvegarde_vide()
+
+    clef, nom = sauvegarde.probleme_ouverture
+    assert clef == "sauvegarde_non_recuperee"
+    assert (tmp_path / nom).read_text(encoding="utf-8") == "Camille: {nom: ["

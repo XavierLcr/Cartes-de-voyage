@@ -1,0 +1,243 @@
+################################################################################
+# Projet de cartes de voyage                                                   #
+# _6_Tests                                                                     #
+# 6.4 – Données, traductions et règles du code                                 #
+################################################################################
+
+
+# 0 -- Initialisation ----------------------------------------------------------
+
+
+import ast
+import glob
+import importlib
+import os
+import re
+
+import pytest
+
+import constantes
+
+# Parties du projet utilisées par l'application
+DOSSIERS = ("_0_Utilitaires", "_3_Calculs", "_4_Interface", "_5_Application")
+
+# Fichiers dont l'application ne se sert pas : scripts lancés à la main, et musique,
+# qui demande une bibliothèque non installée
+SCRIPTS_A_PART = (
+    "_0_22_traduction_gemini.py",
+    "_4_2_3_musique.py",
+    "_5_3_compilation.py",
+)
+
+# Fonctions qui traduisent une phrase à partir de sa clef
+TRADUCTEURS = ("traduire_depuis_id", "fct_traduire", "fct_traduction")
+TRADUCTEURS += ("fonction_traduire", "traducteur")
+
+# Fichier de secrets, réservé aux scripts de préparation
+MODULE_SECRETS = "clefs_et_mots_de_passe"
+
+
+def lister_modules() -> list[str]:
+    """Chemins des fichiers Python de l'application."""
+
+    chemins = ["constantes.py", "PyQt_application.py"]
+    for dossier in DOSSIERS:
+        chemins += glob.glob(
+            os.path.join(dossier, "**", "*.py"),
+            root_dir=constantes.direction_base,
+            recursive=True,
+        )
+    return sorted(
+        chemin for chemin in chemins if os.path.basename(chemin) not in SCRIPTS_A_PART
+    )
+
+
+def lire_code(chemin: str) -> list:
+    """
+    Donne les appels, les textes et les imports d'un fichier, sans l'exécuter.
+
+    Les centaines de dessins qui ne contiennent aucun mot recherché sont passés,
+    car l'analyse est lente.
+    """
+
+    with open(
+        os.path.join(constantes.direction_base, chemin), encoding="utf-8"
+    ) as fichier:
+        texte = fichier.read()
+    if not any(mot in texte for mot in (*TRADUCTEURS, "erreur_", MODULE_SECRETS)):
+        return []
+
+    return [
+        noeud
+        for noeud in ast.walk(ast.parse(texte, filename=chemin))
+        if isinstance(noeud, (ast.Call, ast.Import, ast.ImportFrom))
+        or (isinstance(noeud, ast.Constant) and isinstance(noeud.value, str))
+    ]
+
+
+@pytest.fixture(scope="module")
+def codes() -> dict:
+    """Tous les fichiers de l'application, analysés une seule fois."""
+
+    return {chemin: lire_code(chemin) for chemin in lister_modules()}
+
+
+# 1 -- Code --------------------------------------------------------------------
+
+
+def test_modules_importables():
+    """Chaque fichier de l'application peut être chargé."""
+
+    echecs = {}
+    for chemin in lister_modules():
+        nom = os.path.splitext(chemin)[0].replace(os.sep, ".")
+        try:
+            importlib.import_module(nom)
+        except Exception as erreur:
+            echecs[chemin] = repr(erreur)
+    assert not echecs
+
+
+def test_secrets_jamais_importes(codes):
+    """L'application ne lit pas le fichier des clefs et des mots de passe."""
+
+    fautifs = []
+    for chemin, code in codes.items():
+        for noeud in code:
+            noms = []
+            if isinstance(noeud, ast.Import):
+                noms = [alias.name for alias in noeud.names]
+            elif isinstance(noeud, ast.ImportFrom):
+                noms = [noeud.module or ""]
+            if any(MODULE_SECRETS in nom for nom in noms):
+                fautifs.append(chemin)
+    assert not fautifs
+
+
+# 2 -- Phrases de l'interface --------------------------------------------------
+
+
+def test_phrases_existantes(codes):
+    """Chaque phrase demandée par le code existe dans phrases_interface.yaml."""
+
+    absentes = {}
+    for chemin, code in codes.items():
+        for appel in code:
+            if not isinstance(appel, ast.Call):
+                continue
+            fonction = getattr(appel.func, "attr", getattr(appel.func, "id", ""))
+            if fonction not in TRADUCTEURS:
+                continue
+
+            options = {option.arg: option.value for option in appel.keywords}
+            depuis_id = options.get("depuis_id")
+            clef = appel.args[0] if appel.args else options.get("clef")
+            if (
+                isinstance(clef, ast.Constant)
+                and not (isinstance(depuis_id, ast.Constant) and not depuis_id.value)
+                and clef.value not in constantes.phrases_interface
+            ):
+                absentes.setdefault(chemin, []).append(clef.value)
+    assert not absentes
+
+
+def test_messages_erreur_existants(codes):
+    """Les erreurs signalées par le code ont toutes leur phrase."""
+
+    clefs = {
+        noeud.value
+        for code in codes.values()
+        for noeud in code
+        if isinstance(noeud, ast.Constant)
+        and re.fullmatch(r"erreur_[a-z_]+", noeud.value)
+    }
+    assert len(clefs) > 10
+    absentes = {
+        clef
+        for clef in clefs
+        if clef not in constantes.phrases_interface
+        # Noms de variables ou d'attributs, écrits entre guillemets
+        and clef not in ("erreur_email", "erreur_affichee")
+    }
+    assert not absentes
+
+
+def test_traductions_completes():
+    """Chaque phrase déjà traduite l'est dans toutes les langues, sans vide."""
+
+    langues = set(constantes.liste_langues)
+    problemes = {
+        phrase: sorted(langues - {k for k, v in textes.items() if str(v).strip()})
+        for phrase, textes in constantes.outil_differentes_langues.items()
+    }
+    assert not {phrase: manque for phrase, manque in problemes.items() if manque}
+
+
+def test_phrases_restant_a_traduire():
+    """Rappelle les phrases ajoutées depuis le dernier passage du traducteur."""
+
+    restantes = [
+        clef
+        for clef, phrase in constantes.phrases_interface.items()
+        if phrase not in constantes.outil_differentes_langues
+    ]
+    if restantes:
+        pytest.xfail(
+            f"{len(restantes)} phrase(s) à traduire avec 2_2_1_2_pays_interface.py : "
+            + ", ".join(restantes)
+        )
+
+
+def test_reperes_conserves():
+    """Les parties à remplacer, comme {n}, sont gardées par les traductions."""
+
+    def reperes(texte):
+        return sorted(re.findall(r"\{\w*\}|</?\w+>", str(texte)))
+
+    fautives = {
+        (phrase, langue)
+        for phrase, textes in constantes.outil_differentes_langues.items()
+        for langue, texte in textes.items()
+        if reperes(texte) != reperes(phrase)
+    }
+    assert not fautives
+
+
+def test_pays_traduits():
+    """Tous les pays des données ont un nom dans chaque langue."""
+
+    langues = set(constantes.liste_langues)
+    manques = {
+        pays: langues - set(constantes.pays_differentes_langues.get(pays, {}))
+        for pays in constantes.hierarchie_par_pays
+    }
+    assert not {pays: len(manque) for pays, manque in manques.items() if manque}
+
+
+# 3 -- Fichiers de données -----------------------------------------------------
+
+
+def test_reglages_des_cartes():
+    """Ambiances, teintes et fonds sont utilisables, et traduits."""
+
+    for ambiance in constantes.liste_ambiances.values():
+        for mesure in ("luminosite", "saturation"):
+            assert (
+                0
+                <= ambiance.get(f"min_{mesure}", 0)
+                <= ambiance.get(f"max_{mesure}", 1)
+                <= 1
+            )
+
+    traduits = constantes.parametres_traduits
+    assert set(constantes.liste_ambiances) <= set(traduits["themes_cartes"]["français"])
+    assert set(constantes.liste_couleurs) <= set(
+        traduits["teintes_couleurs"]["français"]
+    )
+
+
+def test_drapeaux():
+    """Chaque pays a son drapeau, ou celui de l'ONU à défaut."""
+
+    drapeaux = os.listdir(constantes.direction_donnees_drapeaux)
+    assert len(drapeaux) > 200

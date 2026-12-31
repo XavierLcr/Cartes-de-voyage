@@ -1,0 +1,293 @@
+################################################################################
+# Projet de cartes de voyage                                                   #
+# _6_Tests                                                                     #
+# 6.5 – L'application, utilisée comme à la souris                              #
+################################################################################
+
+
+# 0 -- Initialisation ----------------------------------------------------------
+
+
+import copy
+
+import pytest
+from PyQt6.QtCore import Qt
+from PyQt6.QtTest import QTest
+
+from _4_Interface._4_1_Onglets.onglet_2.onglet_2_ajout_voyage import CreerVoyage
+from _5_Application._5_1_gestion_sauvegarde import lire_sauvegarde
+from conftest import choisir_profil
+
+# Aucun de ces tests ne doit noter ou montrer une erreur
+pytestmark = pytest.mark.usefixtures("sans_erreur")
+
+PAGES = (
+    "onglet_parametres",
+    "onglet_selection_destinations",
+    "onglet_statistiques",
+    "onglet_param_profil",
+    "onglet_description_application",
+)
+STATISTIQUES = (
+    "btn_tableau_de_bord",
+    "btn_hemicycle",
+    "btn_top_pays",
+    "btn_recommandations",
+    "btn_pays_souvent_visites",
+    "btn_calendrier",
+    "btn_portrait_IA",
+)
+
+
+def cliquer(widget, position=None):
+    """Clique avec le bouton gauche, au centre par défaut."""
+
+    QTest.mouseClick(
+        widget, Qt.MouseButton.LeftButton, pos=position or widget.rect().center()
+    )
+
+
+def lire_disque(application) -> dict:
+    """Profils réellement enregistrés dans le fichier."""
+
+    return lire_sauvegarde(application.sauvegarde.chemin_fichier)
+
+
+# 1 -- Ouverture ---------------------------------------------------------------
+
+
+def test_ouverture(application, profils):
+    """L'application s'ouvre sur les cartes, sans profil choisi."""
+
+    noms = [
+        application.nom_individu.itemText(i)
+        for i in range(application.nom_individu.count())
+    ]
+    assert noms == sorted(profils)
+    assert application.nom_individu.currentText() == ""
+    assert application.liste_onglets.currentWidget() is application.onglet_parametres
+
+
+def test_premiere_utilisation(ouvrir_application):
+    """Sans aucun profil, l'application s'ouvre sur le mode d'emploi."""
+
+    neuve = ouvrir_application({})
+    pages = neuve.liste_onglets
+    assert pages.currentWidget() is neuve.onglet_description_application
+    assert not pages.isTabVisible(pages.indexOf(neuve.onglet_statistiques))
+
+
+# 2 -- Affichage ---------------------------------------------------------------
+
+
+@pytest.mark.parametrize("apparence", ["clair", "sombre", "thème des cartes"])
+@pytest.mark.parametrize("page", PAGES)
+def test_pages(camille, qtbot, page, apparence):
+    """Chaque page se dessine sans erreur, dans chaque apparence."""
+
+    camille.onglet_parametres.utiliser_theme.setChecked(apparence.startswith("thème"))
+    camille.set_style(theme_application=apparence != "sombre")
+    camille.liste_onglets.setCurrentWidget(getattr(camille, page))
+    qtbot.wait(60)
+
+    image = camille.grab().toImage()
+    points = {
+        image.pixel(x, y)
+        for x in range(0, image.width(), 25)
+        for y in range(0, image.height(), 25)
+    }
+    assert len(points) > 5, "La page est vide"
+
+
+@pytest.mark.parametrize("bouton", STATISTIQUES)
+def test_statistiques(camille, qtbot, bouton):
+    """Chaque page de statistiques s'ouvre avec son billet et se dessine."""
+
+    camille.liste_onglets.setCurrentWidget(camille.onglet_statistiques)
+    billet = getattr(camille.onglet_statistiques, bouton)
+    cliquer(billet)
+    assert billet.isChecked()
+    qtbot.wait(150)
+    assert not camille.grab().isNull()
+
+
+# 3 -- Barre du haut -----------------------------------------------------------
+
+
+def test_billets_des_pages(camille, qtbot):
+    """Un clic sur un billet ouvre sa page, et le billet sort de la pochette."""
+
+    pages = camille.liste_onglets
+    for i in (3, 1, 4, 2, 0):
+        cliquer(pages.billets, pages.billets.tabRect(i).center())
+        assert pages.currentIndex() == i
+    qtbot.waitUntil(
+        lambda: [m.valeur for m in pages.billets._glisses] == [1, 0, 0, 0, 0]
+    )
+
+
+def test_pages_au_clavier(camille):
+    """Les flèches passent d'une page à l'autre."""
+
+    pages = camille.liste_onglets
+    pages.setCurrentIndex(0)
+    QTest.keyClick(pages.billets, Qt.Key.Key_Right)
+    assert pages.currentIndex() == 1
+    QTest.keyClick(pages.billets, Qt.Key.Key_Left)
+    assert pages.currentIndex() == 0
+
+
+# 4 -- Profils -----------------------------------------------------------------
+
+
+def test_changer_de_profil(application, profils):
+    """Passer d'un profil à l'autre ne mélange rien."""
+
+    choisir_profil(application, "Camille")
+    assert len(application.voyages) == 7
+    assert application.onglet_parametres.format_cartes.currentText() == "png"
+    assert application.langue == "français"
+
+    choisir_profil(application, "Dominique")
+    assert application.langue == "anglais"
+    assert len(application.voyages) == 3  # un voyage par pays de l'ancienne version
+
+    choisir_profil(application, "Zoé")
+    pages = application.liste_onglets
+    assert application.voyages == {}
+    assert not pages.isTabVisible(pages.indexOf(application.onglet_statistiques))
+
+    choisir_profil(application, "Camille")
+    assert pages.isTabVisible(pages.indexOf(application.onglet_statistiques))
+    enregistres = lire_disque(application)["Camille"]["dictionnaire_voyages"]
+    attendus = profils["Camille"]["dictionnaire_voyages"]
+    assert {clef: v["granu_1"] for clef, v in enregistres.items()} == {
+        clef: v["granu_1"] for clef, v in attendus.items()
+    }
+
+
+def test_creer_puis_supprimer_un_profil(application, fenetres):
+    """Les boutons de l'étiquette et de la page du profil fonctionnent."""
+
+    fenetres.texte = "Éloïse"
+    cliquer(application.bouton_ajout)
+    assert application.nom_individu.currentText() == "Éloïse"
+    assert "Éloïse" in lire_disque(application)
+
+    # Sans confirmation, rien n'est supprimé.
+    application.onglet_param_profil.suppression_profil.click()
+    assert "Éloïse" in lire_disque(application)
+
+    fenetres.oui = True
+    application.onglet_param_profil.suppression_profil.click()
+    assert "Éloïse" not in lire_disque(application)
+    assert application.nom_individu.findText("Éloïse") == -1
+    assert set(lire_disque(application)) == {"Camille", "Dominique", "Zoé"}
+
+
+def test_bouton_de_reinitialisation(camille):
+    """Le balai vide l'interface, mais ne touche pas aux profils."""
+
+    avant = lire_disque(camille)["Camille"]["dictionnaire_voyages"]
+    cliquer(camille.reinit_parametres)
+    assert camille.nom_individu.currentText() == ""
+    assert camille.voyages == {}
+    assert lire_disque(camille)["Camille"]["dictionnaire_voyages"].keys() == (
+        avant.keys()
+    )
+
+
+# 5 -- Voyages et enregistrement automatique -----------------------------------
+
+
+def test_ajouter_modifier_supprimer_un_voyage(camille, fenetres, monkeypatch):
+    """Un voyage passe de la fenêtre d'ajout au fichier, sans autre bouton."""
+
+    onglet = camille.onglet_selection_destinations
+    gestes = {}
+    monkeypatch.setattr(
+        CreerVoyage, "exec", lambda self: gestes["a_faire"](self) or self.result()
+    )
+
+    def voyages():
+        return lire_disque(camille)["Camille"]["dictionnaire_voyages"]
+
+    # -- Ajout -----------------------------------------------------------------
+    def remplir(fenetre):
+        fenetre.nom_voyage.setText("Week-end à Oslo")
+        fenetre.liste_des_pays.setCurrentIndex(
+            fenetre.liste_des_pays.findData("Norway")
+        )
+        fenetre.changer_lieu("Norway", "granu_1", "Oslo", True)
+        fenetre.valider()
+
+    copies = len(camille.sauvegarde.copies.lister())
+    gestes["a_faire"] = remplir
+    onglet.creer_voyage_ui(clef=None)
+    clef = max(voyages())
+    assert len(voyages()) == 8
+    assert voyages()[clef]["nom"] == "Week-end à Oslo"
+    assert voyages()[clef]["granu_1"] == {"Norway": ["Oslo"]}
+    assert voyages()[clef]["reference"]["distance"] > 1_000
+    assert len(camille.sauvegarde.copies.lister()) == copies + 1
+
+    # -- Fenêtre refermée sans valider -----------------------------------------
+    gestes["a_faire"] = lambda fenetre: fenetre.nom_voyage.setText("Autre nom")
+    onglet.creer_voyage_ui(clef=clef)
+    assert voyages()[clef]["nom"] == "Week-end à Oslo"
+
+    # -- Modification ----------------------------------------------------------
+    def renommer(fenetre):
+        fenetre.nom_voyage.setText("Oslo sous la neige")
+        fenetre.valider()
+
+    gestes["a_faire"] = renommer
+    onglet.creer_voyage_ui(clef=clef)
+    assert voyages()[clef]["nom"] == "Oslo sous la neige"
+
+    # -- Suppression, refusée puis confirmée -----------------------------------
+    gestes["a_faire"] = lambda fenetre: fenetre.supprimer_voyage()
+    onglet.creer_voyage_ui(clef=clef)
+    assert clef in voyages()
+    fenetres.oui = True
+    onglet.creer_voyage_ui(clef=clef)
+    assert clef not in voyages() and len(voyages()) == 7
+
+
+def test_reglage_enregistre_tout_seul(camille, qtbot):
+    """Un réglage changé est écrit au bout de deux secondes."""
+
+    case = camille.onglet_parametres.utiliser_theme
+    case.setChecked(False)
+    couleurs = camille.onglet_parametres.color_combo
+    avant = lire_disque(camille)["Camille"]["couleur"]
+    couleurs.setCurrentIndex((couleurs.currentIndex() + 1) % couleurs.count())
+    qtbot.waitUntil(
+        lambda: lire_disque(camille)["Camille"]["couleur"] != avant, timeout=4000
+    )
+
+
+def test_rien_ecrit_sans_changement(camille, qtbot):
+    """Regarder ses pages ne réécrit pas la sauvegarde."""
+
+    camille.enregistrer_si_modifie()
+    avant = copy.deepcopy(lire_disque(camille))
+    copies = camille.sauvegarde.copies.lister()
+    for i in range(camille.liste_onglets.count()):
+        camille.liste_onglets.setCurrentIndex(i)
+        qtbot.wait(20)
+    camille.enregistrer_si_modifie()
+    assert lire_disque(camille) == avant
+    assert camille.sauvegarde.copies.lister() == copies
+
+
+def test_fermeture(ouvrir_application, profils):
+    """Un réglage changé juste avant de fermer est enregistré."""
+
+    autre = ouvrir_application(profils)
+    choisir_profil(autre, "Camille")
+    case = autre.onglet_parametres.creer_dict_parametres()["format"]
+    assert case == "png"
+    autre.onglet_parametres.format_cartes.setCurrentText("pdf")
+    autre.close()
+    assert lire_disque(autre)["Camille"]["format"] == "pdf"

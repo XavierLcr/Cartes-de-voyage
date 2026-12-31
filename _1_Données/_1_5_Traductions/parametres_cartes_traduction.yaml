@@ -42,9 +42,9 @@ arrière_plans:
   arménien:
     Blanc: Սպիտակ
     Bleu ciel: Երկնագույն
-    Bleu clair: Բաց երկնագույն
+    Bleu clair: Բաց կապույտ
     Bleu foncé: Մուգ կապույտ
-    Bleu marine: Կապույտ ծովային
+    Bleu marine: Ծովային կապույտ
     Bleu moyen: Միջին կապույտ
     Transparent: Թափանցիկ
   basque:
@@ -67,7 +67,7 @@ arrière_plans:
     Blanc: အဖြူရောင်
     Bleu ciel: မိုးပြာရောင်
     Bleu clair: အပြာနုရောင်
-    Bleu foncé: ပြာညို
+    Bleu foncé: အပြာရင့်
     Bleu marine: ရေတပ်ပြာ
     Bleu moyen: အပြာလတ်
     Transparent: ပွင့်လင်းမြင်သာသော
@@ -76,9 +76,9 @@ arrière_plans:
     Bleu ciel: Glas oabl
     Bleu clair: Glas sklaer
     Bleu foncé: Glas teñval
-    Bleu marine: Glas-mor
-    Bleu moyen: Glas kreiz
-    Transparent: Treuzlucent
+    Bleu marine: Glas mor
+    Bleu moyen: Glas etre
+    Transparent: Treuzwelus
   bulgare:
     Blanc: Бял
     Bleu ciel: Небесносин
@@ -100,11 +100,11 @@ arrière_plans:
     Bleu ciel: Turchinu celu
     Bleu clair: Turchinu chjaru
     Bleu foncé: Turchinu scuru
-    Bleu marine: Turchinu
+    Bleu marine: Turchinu marinu
     Bleu moyen: Turchinu mediu
     Transparent: Trasparente
   coréen:
-    Blanc: 하얀색
+    Blanc: 흰색
     Bleu ciel: 하늘색
     Bleu clair: 연한 파란색
     Bleu foncé: 짙은 파랑
@@ -139,13 +139,13 @@ arrière_plans:
     Blanc: Valge
     Bleu ciel: Taevasinine
     Bleu clair: Helesinine
-    Bleu foncé: Sügavsinine
-    Bleu marine: Tumesinine
+    Bleu foncé: Tumesinine
+    Bleu marine: Mereväesinine
     Bleu moyen: Keskmine sinine
     Transparent: Läbipaistev
   finnois:
     Blanc: Valkoinen
-    Bleu ciel: Sinitaivas
+    Bleu ciel: Taivaansininen
     Bleu clair: Vaaleansininen
     Bleu foncé: Tummansininen
     Bleu marine: Laivastonsininen
@@ -168,27 +168,27 @@ arrière_plans:
     Bleu moyen: Glas canolig
     Transparent: Tryloyw
   grec:
-    Blanc: Λευκός
+    Blanc: Λευκό
     Bleu ciel: Γαλάζιος
     Bleu clair: Ανοιχτό μπλε
-    Bleu foncé: Μπλε σκούρο
-    Bleu marine: Μπλε ναυτικό
-    Bleu moyen: Μπλε μεσαίο
-    Transparent: Διαφανής
+    Bleu foncé: Σκούρο μπλε
+    Bleu marine: Μπλε μαρέν
+    Bleu moyen: Μεσαίο μπλε
+    Transparent: Διαφανές
   grec ancien:
     Blanc: Λευκός
-    Bleu ciel: Κυανός οὐρανός
+    Bleu ciel: Οὐράνιος
     Bleu clair: Γλαυκός
     Bleu foncé: κυανοῦς βαθύς
     Bleu marine: Κυανός θαλάσσιος
-    Bleu moyen: μεσογάλανος
+    Bleu moyen: Κυανοῦς μέσος
     Transparent: Διαφανής
   géorgien:
     Blanc: თეთრი
     Bleu ciel: ცისფერი
     Bleu clair: ღია ცისფერი
-    Bleu foncé: ლურჯი მუქი
-    Bleu marine: მუქი ლურჯი
+    Bleu foncé: მუქი ლურჯი
+    Bleu marine: საზღვაო ლურჯი
     Bleu moyen: საშუალო ლურჯი
     Transparent: გამჭვირვალე
   hindi:
@@ -212,14 +212,14 @@ arrière_plans:
     Bleu ciel: Biru langit
     Bleu clair: Biru muda
     Bleu foncé: Biru tua
-    Bleu marine: Biru laut
+    Bleu marine: Biru dongker
     Bleu moyen: Biru sedang
     Transparent: Transparan
   irlandais:
     Blanc: Bán
     Bleu ciel: Gorm na spéire
     Bleu clair: Gorm éadrom
-    Bleu foncé: Gormdorcha
+    Bleu foncé: Dúghorm
     Bleu marine: Gorm na Mara
     Bleu moyen: Gorm meánach
     Transparent: Trédhearcach
@@ -236,7 +236,7 @@ arrière_plans:
     Bleu ciel: Azzurro cielo
     Bleu clair: Azzurro chiaro
     Bleu foncé: Blu scuro
-    Bleu marine: Blu marino
+    Bleu marine: Blu navy
     Bleu moyen: Blu medio
     Transparent: Trasparente
   japonais:
@@ -252,30 +252,30 @@ arrière_plans:
     Bleu ciel: Аспан көк
     Bleu clair: Ашық көк
     Bleu foncé: Қою көк
-    Bleu marine: Қара көк
+    Bleu marine: Теңіз көгі
     Bleu moyen: Орташа көк
     Transparent: Мөлдір
   kirghize:
     Blanc: Ак
     Bleu ciel: Асман көк
     Bleu clair: Ачык көк
-    Bleu foncé: Терең көк
-    Bleu marine: Кочкул көк
+    Bleu foncé: Кочкул көк
+    Bleu marine: Деңиз көгү
     Bleu moyen: Орто көк
     Transparent: Тунук
   kurde:
     Blanc: Spî
     Bleu ciel: Şîna asman
-    Bleu clair: شین کاڵ
-    Bleu foncé: شینی تۆخ
-    Bleu marine: Şînî behrî
-    Bleu moyen: شینی مامناوەند
+    Bleu clair: Şîna vekirî
+    Bleu foncé: Şîna tarî
+    Bleu marine: Şîna behrî
+    Bleu moyen: Şîna navîn
     Transparent: Şefaf
   latin:
     Blanc: Albus
     Bleu ciel: Caeruleus
     Bleu clair: Caeruleus pallidus
-    Bleu foncé: Profundus caeruleus
+    Bleu foncé: Caeruleus obscurus
     Bleu marine: Caeruleus marinus
     Bleu moyen: Caeruleus Medius
     Transparent: Translucidus
@@ -283,8 +283,8 @@ arrière_plans:
     Blanc: Balts
     Bleu ciel: Debesu zils
     Bleu clair: Gaiši zils
-    Bleu foncé: Tumšzils
-    Bleu marine: Tumši zils
+    Bleu foncé: Tumši zils
+    Bleu marine: Jūras zils
     Bleu moyen: Vidēji zils
     Transparent: Caurspīdīgs
   lituanien:
@@ -304,11 +304,11 @@ arrière_plans:
     Bleu moyen: Mëttelblo
     Transparent: Transparent
   macédonien:
-    Blanc: Бел
+    Blanc: Бела
     Bleu ciel: Небесно сина
     Bleu clair: Светло сина
-    Bleu foncé: Длабоко сина
-    Bleu marine: Темно сина
+    Bleu foncé: Темно сина
+    Bleu marine: Морнарско сина
     Bleu moyen: Средно сина
     Transparent: Транспарентен
   malais:
@@ -347,8 +347,8 @@ arrière_plans:
     Blanc: Цагаан
     Bleu ciel: Тэнгэрийн цэнхэр
     Bleu clair: Цайвар хөх
-    Bleu foncé: Хар цэнхэр
-    Bleu marine: Тэнгисийн цэнхэр
+    Bleu foncé: Хар хөх
+    Bleu marine: Далайн хөх
     Bleu moyen: Дунд хөх
     Transparent: Тунгалаг
   norvégien:
@@ -369,10 +369,10 @@ arrière_plans:
     Transparent: Transparant
   népalais:
     Blanc: सेतो
-    Bleu ciel: आकाशे निलो
+    Bleu ciel: आकाशे नीलो
     Bleu clair: फिक्का निलो
     Bleu foncé: गाढा नीलो
-    Bleu marine: नेभी ब्लू
+    Bleu marine: नौसेना नीलो
     Bleu moyen: मध्यम नीलो
     Transparent: पारदर्शी
   ourdou:
@@ -387,24 +387,24 @@ arrière_plans:
     Blanc: Oq
     Bleu ciel: Osmon koʻk
     Bleu clair: Och koʻk
-    Bleu foncé: Chuqur koʻk
-    Bleu marine: Toʻq koʻk
+    Bleu foncé: Toʻq koʻk
+    Bleu marine: Dengiz koʻki
     Bleu moyen: Oʻrtacha koʻk
     Transparent: Shafof
   pachto:
     Blanc: سپین
     Bleu ciel: اسماني
     Bleu clair: لږ شین
-    Bleu foncé: تیار ابی
-    Bleu marine: تورو شين
-    Bleu moyen: منځنی نیلي
-    Transparent: روڼ
+    Bleu foncé: تياره شين
+    Bleu marine: سمندري شين
+    Bleu moyen: منځنی شين
+    Transparent: رڼ
   persan:
     Blanc: سفید
     Bleu ciel: آبی آسمانی
     Bleu clair: آبی روشن
     Bleu foncé: آبی تیره
-    Bleu marine: آبی سرمه‌ای
+    Bleu marine: سرمه‌ای
     Bleu moyen: آبی میانه
     Transparent: شفاف
   polonais:
@@ -436,28 +436,28 @@ arrière_plans:
     Bleu ciel: Небесно-голубой
     Bleu clair: Голубой
     Bleu foncé: Темно-синий
-    Bleu marine: Морской синий
+    Bleu marine: Тёмно-синий морской
     Bleu moyen: Средний синий
     Transparent: Прозрачный
   serbo-croate:
-    Blanc: Belo
-    Bleu ciel: Nebesko plavo
+    Blanc: Bijela
+    Bleu ciel: Nebesko plava
     Bleu clair: Svetlo plava
     Bleu foncé: Tamnoplava
     Bleu marine: Mornarsko plava
     Bleu moyen: Srednje plava
-    Transparent: Transparentan
+    Transparent: Prozirna
   slovaque:
-    Blanc: Biely
+    Blanc: Biela
     Bleu ciel: Nebeská modrá
     Bleu clair: Svetlomodrá
-    Bleu foncé: Tmavomodrý
+    Bleu foncé: Tmavomodrá
     Bleu marine: Námornícka modrá
     Bleu moyen: Stredne modrá
-    Transparent: Priehľadný
+    Transparent: Priehľadná
   slovène:
-    Blanc: Bel
-    Bleu ciel: Nebesno moder
+    Blanc: Bela
+    Bleu ciel: Nebesno modra
     Bleu clair: Svetlo modra
     Bleu foncé: Temno modra
     Bleu marine: Mornarsko modra
@@ -473,10 +473,10 @@ arrière_plans:
     Transparent: Transparent
   swahili:
     Blanc: Nyeupe
-    Bleu ciel: Samawati
+    Bleu ciel: Bluu ya anga
     Bleu clair: Bluu nyepesi
-    Bleu foncé: Bluu nzito
-    Bleu marine: Bluu nyeusi
+    Bleu foncé: Bluu iliyokolea
+    Bleu marine: Bluu ya bahari
     Bleu moyen: Bluu ya wastani
     Transparent: Wazi
   tadjik:
@@ -494,7 +494,7 @@ arrière_plans:
     Bleu foncé: அடர் நீலம்
     Bleu marine: கருநீலம்
     Bleu moyen: நடுத்தர நீலம்
-    Transparent: தெளிவான
+    Transparent: ஒளிபுகும்
   tchèque:
     Blanc: Bílá
     Bleu ciel: Nebeská modř
@@ -502,7 +502,7 @@ arrière_plans:
     Bleu foncé: Tmavě modrá
     Bleu marine: Námořnická modř
     Bleu moyen: Středně modrá
-    Transparent: Průhledný
+    Transparent: Průhledná
   thaï:
     Blanc: ขาว
     Bleu ciel: สีฟ้า
@@ -518,7 +518,7 @@ arrière_plans:
     Bleu foncé: སྔོ་ནག་
     Bleu marine: མུན་སྔོན
     Bleu moyen: སྔོན་པོ་འབྲིང་
-    Transparent: གསལ་པོ
+    Transparent: དྭངས་གསལ།
   turc:
     Blanc: Beyaz
     Bleu ciel: Gök mavisi
@@ -529,12 +529,12 @@ arrière_plans:
     Transparent: Şeffaf
   turkmène:
     Blanc: Ak
-    Bleu ciel: Gök reňk
+    Bleu ciel: Asman gök
     Bleu clair: Açyk gök
-    Bleu foncé: Gök reňkli
-    Bleu marine: Deňiz güni
+    Bleu foncé: Goýy gök
+    Bleu marine: Deňiz göki
     Bleu moyen: Orta gök
-    Transparent: Açyk
+    Transparent: Dury
   ukrainien:
     Blanc: Білий
     Bleu ciel: Небесно-блакитний
@@ -556,9 +556,9 @@ arrière_plans:
     Bleu ciel: Luhlaza lwezulu
     Bleu clair: Luhlaza olukhanyayo
     Bleu foncé: Luhlaza olumnyama
-    Bleu marine: Okhalayo oluhlaza okwesibhakabhaka
-    Bleu moyen: Okuluhlaza okwesilinganiselo
-    Transparent: Obonakalayo
+    Bleu marine: Luhlaza wasolwandle
+    Bleu moyen: Luhlaza omaphakathi
+    Transparent: Okubonisa ngale
 granularite:
   afrikaans:
     Amusant: Prettig
@@ -571,13 +571,13 @@ granularite:
     Amusant: Argëtues
     Département: Departament
     Départements: Departamente
-    Pays: Vendi
+    Pays: Vend
     Région: Rajon
     Régions: Rajone
   allemand:
     Amusant: Lustig
-    Département: Landkreis
-    Départements: Landkreise
+    Département: Departement
+    Départements: Departements
     Pays: Land
     Région: Region
     Régions: Regionen
@@ -590,39 +590,39 @@ granularite:
     Régions: Regions
   arabe:
     Amusant: ممتع
-    Département: قسم
-    Départements: أقسام
+    Département: مقاطعة
+    Départements: مقاطعات
     Pays: دولة
     Région: منطقة
     Régions: مناطق
   arménien:
     Amusant: Զվարճալի
-    Département: Բաժին
-    Départements: Բաժիններ
+    Département: Դեպարտամենտ
+    Départements: Դեպարտամենտներ
     Pays: Երկիր
     Région: Մարզ
     Régions: Մարզեր
   basque:
     Amusant: Dibertigarria
-    Département: Departamentua
+    Département: Departamendua
     Départements: Departamenduak
     Pays: Herrialde
     Région: Eskualde
     Régions: Eskualdeak
   bengali:
     Amusant: মজার
-    Département: বিভাগ
-    Départements: বিভাগসমূহ
+    Département: জেলা
+    Départements: জেলাসমূহ
     Pays: দেশ
     Région: অঞ্চল
     Régions: অঞ্চলগুলো
   birman:
     Amusant: ပျော်စရာ
-    Département: ဌာန
-    Départements: ဌာနများ
+    Département: ခရိုင်
+    Départements: ခရိုင်များ
     Pays: နိုင်ငံ
     Région: ဒေသ
-    Régions: တိုင်းဒေသကြီးများ
+    Régions: ဒေသများ
   breton:
     Amusant: Dudius
     Département: Departamant
@@ -632,8 +632,8 @@ granularite:
     Régions: Rannvroioù
   bulgare:
     Amusant: Забавно
-    Département: Отдел
-    Départements: Отдели
+    Département: Департамент
+    Départements: Департаменти
     Pays: Страна
     Région: Област
     Régions: Области
@@ -652,16 +652,16 @@ granularite:
     Région: Regione
     Régions: Regioni
   coréen:
-    Amusant: 재미있는
-    Département: 학과
-    Départements: 학과들
+    Amusant: 재미
+    Département: 구역
+    Départements: 구역 목록
     Pays: 나라
     Région: 지역
-    Régions: 지역들
+    Régions: 지역 목록
   danois:
     Amusant: Sjov
-    Département: Afdeling
-    Départements: Afdelinger
+    Département: Departement
+    Départements: Departementer
     Pays: Land
     Région: Region
     Régions: Regioner
@@ -681,15 +681,15 @@ granularite:
     Régions: Regionoj
   estonien:
     Amusant: Lõbus
-    Département: Osakond
-    Départements: Osakonnad
+    Département: Departemang
+    Départements: Departemangud
     Pays: Riik
     Région: Piirkond
-    Régions: Regioonid
+    Régions: Piirkonnad
   finnois:
     Amusant: Hauska
-    Département: Osasto
-    Départements: Osastot
+    Département: Departementti
+    Départements: Departementit
     Pays: Maa
     Région: Alue
     Régions: Alueet
@@ -702,25 +702,25 @@ granularite:
     Régions: Régions
   gallois:
     Amusant: Hwyliog
-    Département: Adran
-    Départements: Adrannau
+    Département: Département
+    Départements: Départements
     Pays: Gwlad
     Région: Rhanbarth
     Régions: Rhanbarthau
   grec:
-    Amusant: Διασκεδαστικός
+    Amusant: Διασκεδαστικό
     Département: Νομός
     Départements: Νομοί
     Pays: Χώρα
     Région: Περιοχή
     Régions: Περιοχές
   grec ancien:
-    Amusant: Γελωτοποιός
-    Département: Τμῆμα
-    Départements: Τμήματα
-    Pays: Ἔθνος
-    Région: Χώρα
-    Régions: Χώραι
+    Amusant: Παιγνιῶδες
+    Département: Νομός
+    Départements: Νομοί
+    Pays: Χώρα
+    Région: Περιφέρεια
+    Régions: Περιφέρειαι
   géorgien:
     Amusant: სახალისო
     Département: დეპარტამენტი
@@ -730,15 +730,15 @@ granularite:
     Régions: რეგიონები
   hindi:
     Amusant: मजेदार
-    Département: विभाग
-    Départements: विभागों
+    Département: ज़िला
+    Départements: ज़िले
     Pays: देश
     Région: क्षेत्र
-    Régions: क्षेत्रों
+    Régions: सभी क्षेत्र
   hongrois:
     Amusant: Szórakoztató
-    Département: Osztály
-    Départements: Osztályok
+    Département: Megye
+    Départements: Megyék
     Pays: Ország
     Région: Régió
     Régions: Régiók
@@ -751,18 +751,18 @@ granularite:
     Régions: Daerah-daerah
   irlandais:
     Amusant: Spraíúil
-    Département: Roinn
-    Départements: Ranna
+    Département: Département
+    Départements: Départements
     Pays: Tír
     Région: Réigiún
     Régions: Réigiúin
   islandais:
     Amusant: Skemmtilegt
-    Département: Deild
-    Départements: Deildir
+    Département: Sýsla
+    Départements: Sýslur
     Pays: Land
-    Région: Svæði
-    Régions: Svæðin
+    Région: Hérað
+    Régions: Héruð
   italien:
     Amusant: Divertente
     Département: Dipartimento
@@ -771,38 +771,38 @@ granularite:
     Région: Regione
     Régions: Regioni
   japonais:
-    Amusant: 面白い
-    Département: 学科
-    Départements: 部署
+    Amusant: お楽しみ
+    Département: 県
+    Départements: 県一覧
     Pays: 国
     Région: 地域
-    Régions: 地方
+    Régions: 地域一覧
   kazakh:
     Amusant: Күлкілі
-    Département: Бөлім
-    Départements: Бөлімшелер
+    Département: Департамент
+    Départements: Департаменттер
     Pays: Ел
     Région: Облыс
     Régions: Облыстар
   kirghize:
     Amusant: Күлкүлүү
-    Département: Бөлүм
-    Départements: Бөлүмдөр
+    Département: Департамент
+    Départements: Департаменттер
     Pays: Өлкө
     Région: Облус
     Régions: Облустар
   kurde:
-    Amusant: Pêkene
-    Département: Liq
-    Départements: Liqan
+    Amusant: Kêfxweş
+    Département: Departman
+    Départements: Departmanên wê
     Pays: Welat
     Région: Herêm
-    Régions: Pir Herêm
+    Régions: Herêmên wê
   latin:
     Amusant: Iucundus
-    Département: Provincia
-    Départements: Provinciae
-    Pays: Patria
+    Département: Praefectura
+    Départements: Praefecturae
+    Pays: Terra
     Région: Regio
     Régions: Regiones
   letton:
@@ -828,22 +828,22 @@ granularite:
     Régions: Regiounen
   macédonien:
     Amusant: Забавно
-    Département: Одделение
-    Départements: Одделенија
+    Département: Департман
+    Départements: Департмани
     Pays: Држава
     Région: Регион
     Régions: Региони
   malais:
     Amusant: Seronok
-    Département: Jabatan
-    Départements: Jabatan-jabatan
+    Département: Daerah
+    Départements: Daerah-daerah
     Pays: Negara
     Région: Wilayah
     Régions: Wilayah-wilayah
   malgache:
     Amusant: Mampihomehy
-    Département: Faritany
-    Départements: Faritany maro
+    Département: Departemanta
+    Départements: Ireo departemanta
     Pays: Firenena
     Région: Faritra
     Régions: Ireo faritra
@@ -856,64 +856,64 @@ granularite:
     Régions: Reġjuni
   mandarin standard:
     Amusant: 好玩
-    Département: 部
-    Départements: 部门
+    Département: 省
+    Départements: 各省
     Pays: 国家
     Région: 地区
-    Régions: 多个地区
+    Régions: 各地区
   mongol:
     Amusant: Хөгжилтэй
-    Département: Хэлтэс
-    Départements: Хэлтэсүүд
+    Département: Департамент
+    Départements: Департаментууд
     Pays: Улс
     Région: Бүс
-    Régions: Бүс нутаг
+    Régions: Бүсүүд
   norvégien:
     Amusant: Morsomt
-    Département: Avdeling
-    Départements: Avdelinger
+    Département: Departement
+    Départements: Departementer
     Pays: Land
     Région: Region
     Régions: Regioner
   néerlandais:
     Amusant: Leuk
-    Département: Afdeling
-    Départements: Afdelingen
+    Département: Departement
+    Départements: Departementen
     Pays: Land
     Région: Regio
     Régions: Regio's
   népalais:
     Amusant: रमाइलो
-    Département: विभाग
-    Départements: विभागहरु
+    Département: जिल्ला
+    Départements: जिल्लाहरू
     Pays: देश
     Région: क्षेत्र
     Régions: क्षेत्रहरू
   ourdou:
-    Amusant: مزاحیہ
-    Département: شعبہ
-    Départements: شعبہ جات
+    Amusant: دلچسپ
+    Département: ضلع
+    Départements: اضلاع
     Pays: ملک
     Région: علاقہ
     Régions: علاقے
   ouzbek:
     Amusant: Qiziq
-    Département: Bo'lim
-    Départements: Bo'limlar
+    Département: Departament
+    Départements: Departamentlar
     Pays: Davlat
     Région: Viloyat
-    Régions: Hududlar
+    Régions: Viloyatlar
   pachto:
-    Amusant: خانداره
-    Département: څانګه
-    Départements: څانګې
+    Amusant: ساتېری
+    Département: ولسوالۍ
+    Départements: ټولې ولسوالۍ
     Pays: هېواد
     Région: سيمه
     Régions: سيمې
   persan:
     Amusant: جالب
-    Département: بخش
-    Départements: بخش‌ها
+    Département: شهرستان
+    Départements: شهرستان‌ها
     Pays: کشور
     Région: منطقه
     Régions: مناطق
@@ -922,8 +922,8 @@ granularite:
     Département: Departament
     Départements: Departamenty
     Pays: Kraj
-    Région: Województwo
-    Régions: Województwa
+    Région: Region
+    Régions: Regiony
   portugais:
     Amusant: Divertido
     Département: Departamento
@@ -943,89 +943,89 @@ granularite:
     Département: Департамент
     Départements: Департаменты
     Pays: Страна
-    Région: Область
-    Régions: Области
+    Région: Регион
+    Régions: Регионы
   serbo-croate:
     Amusant: Zabavan
-    Département: Odeljenje
-    Départements: Odeljenja
+    Département: Departman
+    Départements: Departmani
     Pays: Zemlja
     Région: Regija
     Régions: Regije
   slovaque:
     Amusant: Zábavný
-    Département: Oddelenie
-    Départements: Oddelenia
+    Département: Departement
+    Départements: Departementy
     Pays: Krajina
     Région: Región
     Régions: Regióny
   slovène:
     Amusant: Zabaven
-    Département: Oddelek
-    Départements: Oddelki
+    Département: Departma
+    Départements: Departmaji
     Pays: Država
     Région: Regija
     Régions: Regije
   suédois:
     Amusant: Rolig
-    Département: Avdelning
-    Départements: Avdelningar
+    Département: Departement
+    Départements: Departement (flera)
     Pays: Land
     Région: Region
     Régions: Regioner
   swahili:
-    Amusant: Furaha
-    Département: Idara
-    Départements: Idara mbalimbali
+    Amusant: Ya kufurahisha
+    Département: Wilaya
+    Départements: Wilaya zote
     Pays: Nchi
     Région: Mkoa
     Régions: Mikoa
   tadjik:
-    Amusant: Хандовар
-    Département: Бахш
-    Départements: Шӯъбаҳо
+    Amusant: Шавқовар
+    Département: Департамент
+    Départements: Департаментҳо
     Pays: Кишвар
     Région: Вилоят
-    Régions: Минтақаҳо
+    Régions: Вилоятҳо
   tamoul:
     Amusant: வேடிக்கையானது
-    Département: துறை
-    Départements: துறைகள்
+    Département: மாவட்டம்
+    Départements: மாவட்டங்கள்
     Pays: நாடு
     Région: பகுதி
     Régions: பகுதிகள்
   tchèque:
     Amusant: Zábavný
-    Département: Oddělení
-    Départements: Různá oddělení
+    Département: Departement
+    Départements: Departementy
     Pays: Země
     Région: Kraj
     Régions: Kraje
   thaï:
     Amusant: สนุก
-    Département: กรม
-    Départements: กรมหลายแห่ง
+    Département: จังหวัด
+    Départements: จังหวัดต่าง ๆ
     Pays: ประเทศ
     Région: ภูมิภาค
-    Régions: หลายภูมิภาค
+    Régions: ภูมิภาคต่าง ๆ
   tibétain:
     Amusant: དགའ་སྤྲོ།
-    Département: ལས་ཁུངས་
-    Départements: ཆེད་སྤྱིའི་ཚན་ཁག
-    Pays: ཡུལ
-    Région: ཡུལ་ཁམས
-    Régions: ས་ཁུལ་
+    Département: རྫོང་།
+    Départements: རྫོང་ཁག
+    Pays: རྒྱལ་ཁབ།
+    Région: ས་ཁུལ།
+    Régions: ས་ཁུལ་ཁག
   turc:
     Amusant: Eğlenceli
-    Département: Bölüm
-    Départements: Bölümler
+    Département: Departman
+    Départements: Departmanlar
     Pays: Ülke
     Région: Bölge
     Régions: Bölgeler
   turkmène:
     Amusant: Gyzykly
-    Département: Bölüm
-    Départements: Bölümler
+    Département: Departament
+    Départements: Departamentler
     Pays: Ýurt
     Région: Welaýat
     Régions: Welaýatlar
@@ -1034,19 +1034,19 @@ granularite:
     Département: Департамент
     Départements: Департаменти
     Pays: Країна
-    Région: Область
-    Régions: Області
+    Région: Регіон
+    Régions: Регіони
   vietnamien:
     Amusant: Vui vẻ
-    Département: Phòng ban
-    Départements: Các phòng ban
-    Pays: Đất nước
+    Département: Tỉnh
+    Départements: Các tỉnh
+    Pays: Quốc gia
     Région: Vùng
     Régions: Các vùng
   zoulou:
     Amusant: Okujabulisayo
-    Département: Umnyango
-    Départements: Iminyango
+    Département: Isifundazwana
+    Départements: Izifundazwana
     Pays: Izwe
     Région: Isifunda
     Régions: Izifunda
@@ -1076,14 +1076,14 @@ teintes_couleurs:
     Terre: Aarde
     Écailles de sirène: Meermintjieskille
   albanais:
-    Arc en ciel: Ylber
+    Arc en ciel: Ylberi
     Arcadie: Arkadi
     Aurore boréale: Dritat e Veriut
     Baroque: Barok
     Champ de lavande: Fusha e lavandës
     Couleurs du drapeau: Ngjyrat e flamurit
     Couleurs du drapeau (nuances): Ngjyrat e flamurit (nuancat)
-    Crépuscule: Perëndim
+    Crépuscule: Muzg
     Fantaisie: Fantazi
     Jungle: Xhungël
     Mer: Deti
@@ -1098,7 +1098,7 @@ teintes_couleurs:
     Teintes florales: Ngjyra lulesh
     Teintes hivernales: Ngjyra dimërore
     Terre: Tokë
-    Écailles de sirène: Peshore sirene
+    Écailles de sirène: Luspa sirene
   allemand:
     Arc en ciel: Regenbogen
     Arcadie: Arkadien
@@ -1117,7 +1117,7 @@ teintes_couleurs:
     Plage: Strand
     Printemps: Frühling
     Teintes automnales: Herbstfarben
-    Teintes bohèmes: Bohème-Töne
+    Teintes bohèmes: Boho-Töne
     Teintes estivales: Sommertöne
     Teintes florales: Florale Farbtöne
     Teintes hivernales: Winterliche Farbtöne
@@ -1169,7 +1169,7 @@ teintes_couleurs:
     Teintes estivales: ألوان صيفية
     Teintes florales: ألوان الأزهار
     Teintes hivernales: ألوان شتوية
-    Terre: أرض
+    Terre: تراب
     Écailles de sirène: حراشف حورية البحر
   arménien:
     Arc en ciel: Ծիածան
@@ -1185,7 +1185,7 @@ teintes_couleurs:
     Mer: Ծով
     Montagne: Սար
     Multicolore: Բազմագույն
-    Nuit d’encre: Մեգի գիշեր
+    Nuit d’encre: Թանաքագույն գիշեր
     Plage: Լողափ
     Printemps: Գարուն
     Teintes automnales: Աշնանային երանգներ
@@ -1193,7 +1193,7 @@ teintes_couleurs:
     Teintes estivales: Ամառային երանգներ
     Teintes florales: Ծաղկային երանգներ
     Teintes hivernales: Ձմեռային երանգներ
-    Terre: Երկիր
+    Terre: Հող
     Écailles de sirène: Ջրահարսի թեփուկներ
   basque:
     Arc en ciel: Ortzadarra
@@ -1222,18 +1222,18 @@ teintes_couleurs:
   bengali:
     Arc en ciel: রামধনু
     Arcadie: আর্কেডিয়া
-    Aurore boréale: উত্তর মেরু আলো
+    Aurore boréale: মেরুজ্যোতি
     Baroque: বারোক
-    Champ de lavande: ল্যাভেন্ডার ক্ষেত্র
+    Champ de lavande: ল্যাভেন্ডার খেত
     Couleurs du drapeau: পতাকার রং
-    Couleurs du drapeau (nuances): পতাকার রঙের শেড
+    Couleurs du drapeau (nuances): পতাকার রং (আভা)
     Crépuscule: গোধূলি
     Fantaisie: কল্পনা
     Jungle: জঙ্গল
     Mer: সাগর
     Montagne: পাহাড়
     Multicolore: বহুরঙা
-    Nuit d’encre: কালি-রাত্রি
+    Nuit d’encre: ঘোর কালো রাত
     Plage: সৈকত
     Printemps: বসন্ত
     Teintes automnales: শরতের রং
@@ -1241,7 +1241,7 @@ teintes_couleurs:
     Teintes estivales: গরমের রঙ
     Teintes florales: ফুলের আভা
     Teintes hivernales: শীতের আভা
-    Terre: পৃথিবী
+    Terre: মাটি
     Écailles de sirène: মৎস্যকন্যার আঁশ
   birman:
     Arc en ciel: သက်တံ့
@@ -1250,14 +1250,14 @@ teintes_couleurs:
     Baroque: ဘာရော့ခ်
     Champ de lavande: ပန်းခရမ်းပြာခင်း
     Couleurs du drapeau: အလံအရောင်များ
-    Couleurs du drapeau (nuances): အလံအရောင် အနုအရင့်
-    Crépuscule: နေဝင်ချိန်
+    Couleurs du drapeau (nuances): အလံအရောင်များ (အနုအရင့်)
+    Crépuscule: ဆည်းဆာ
     Fantaisie: စိတ်ကူးယဉ်
     Jungle: တော
     Mer: ပင်လယ်
     Montagne: တောင်
     Multicolore: အရောင်စုံ
-    Nuit d’encre: မှင်ည
+    Nuit d’encre: မှင်ရောင်ည
     Plage: ကမ်းခြေ
     Printemps: နွေဦး
     Teintes automnales: ဆောင်းဦးအရောင်များ
@@ -1266,31 +1266,31 @@ teintes_couleurs:
     Teintes florales: ပန်းရောင်အဆင်း
     Teintes hivernales: ဆောင်းရာသီအရောင်
     Terre: မြေကြီး
-    Écailles de sirène: ငါးပိန်းရွက်
+    Écailles de sirène: ရေသူမအကြေးခွံ
   breton:
-    Arc en ciel: Gwaskal c'hoantus
-    Arcadie: Arc'hadia
-    Aurore boréale: Gouloù-hanternoz
+    Arc en ciel: Kanevedenn
+    Arcadie: Arkadia
+    Aurore boréale: Gouloù an hanternoz
     Baroque: Barok
-    Champ de lavande: Park eoul-bleuñv
-    Couleurs du drapeau: Liivioù ar vaner
-    Couleurs du drapeau (nuances): Nuansaoù kouleuroù ar vanderiz
-    Crépuscule: Tarzh-an-noz
+    Champ de lavande: Park lavand
+    Couleurs du drapeau: Livioù ar banniel
+    Couleurs du drapeau (nuances): Livioù ar banniel (arlivioù)
+    Crépuscule: Serr-noz
     Fantaisie: Faltazi
-    Jungle: Jondrez
+    Jungle: Jungl
     Mer: Mor
     Montagne: Menez
-    Multicolore: Livioù lies
-    Nuit d’encre: Noz du e vez
-    Plage: Traezh
-    Printemps: Nevezamzer
+    Multicolore: Liesliv
+    Nuit d’encre: Noz du-pod
+    Plage: Traezhenn
+    Printemps: Nevez-amzer
     Teintes automnales: Livioù an diskar-amzer
-    Teintes bohèmes: Livrioù bohem
-    Teintes estivales: Livioù hañv
-    Teintes florales: Livou bleuniek
-    Teintes hivernales: Livioù goañv
+    Teintes bohèmes: Livioù bohem
+    Teintes estivales: Livioù an hañv
+    Teintes florales: Livioù bleunioù
+    Teintes hivernales: Livioù ar goañv
     Terre: Douar
-    Écailles de sirène: Skant sir রাখা
+    Écailles de sirène: Skant morganez
   bulgare:
     Arc en ciel: Дъга
     Arcadie: Аркадия
@@ -1305,7 +1305,7 @@ teintes_couleurs:
     Mer: Море
     Montagne: Планина
     Multicolore: Многоцветен
-    Nuit d’encre: Тъмна нощ
+    Nuit d’encre: Мастилена нощ
     Plage: Плаж
     Printemps: Пролет
     Teintes automnales: Есенни багри
@@ -1314,7 +1314,7 @@ teintes_couleurs:
     Teintes florales: Флорални нюанси
     Teintes hivernales: Зимни нюанси
     Terre: Земя
-    Écailles de sirène: Русалки люспи
+    Écailles de sirène: Люспи на русалка
   catalan:
     Arc en ciel: Arc de Sant Martí
     Arcadie: Arcàdia
@@ -1333,36 +1333,36 @@ teintes_couleurs:
     Plage: Platja
     Printemps: Primavera
     Teintes automnales: Tons de tardor
-    Teintes bohèmes: Tonalitats bohèmies
-    Teintes estivales: Tints estivals
+    Teintes bohèmes: Tons bohemis
+    Teintes estivales: Tons estivals
     Teintes florales: Tons florals
-    Teintes hivernales: Tintes hivernals
+    Teintes hivernales: Tons hivernals
     Terre: Terra
     Écailles de sirène: Escates de sirena
   corse:
-    Arc en ciel: Arcu in celu
+    Arc en ciel: Arcu balenu
     Arcadie: Arcadia
     Aurore boréale: Alba boreale
     Baroque: Baroccu
-    Champ de lavande: Cunfinu di lavanda
-    Couleurs du drapeau: Culori di a bandiera
-    Couleurs du drapeau (nuances): Colori di a bandiera (sfumature)
+    Champ de lavande: Campu di lavanda
+    Couleurs du drapeau: Culori di a bandera
+    Couleurs du drapeau (nuances): Culori di a bandera (sfumature)
     Crépuscule: Crepusculu
     Fantaisie: Fantasia
-    Jungle: Macchia
-    Mer: Mar
+    Jungle: Ghjungla
+    Mer: Mare
     Montagne: Muntagna
-    Multicolore: Multicòre
+    Multicolore: Multicolore
     Nuit d’encre: Nottu d'inchiostru
     Plage: Spiaghja
     Printemps: Primavera
     Teintes automnales: Tinte d'autunnu
-    Teintes bohèmes: Tinte boemie
-    Teintes estivales: Tonalità estivale
+    Teintes bohèmes: Tinte bohème
+    Teintes estivales: Tinte statinche
     Teintes florales: Tinte fiurali
-    Teintes hivernales: Culori invernali
+    Teintes hivernales: Tinte invernale
     Terre: Terra
-    Écailles de sirène: Scurglie di sirena
+    Écailles de sirène: Scaglie di sirena
   coréen:
     Arc en ciel: 무지개
     Arcadie: 아르카디아
@@ -1377,15 +1377,15 @@ teintes_couleurs:
     Mer: 바다
     Montagne: 산
     Multicolore: 다채로운
-    Nuit d’encre: 먹물 밤
+    Nuit d’encre: 칠흑 같은 밤
     Plage: 해변
     Printemps: 봄
     Teintes automnales: 가을빛
     Teintes bohèmes: 보헤미안 색조
     Teintes estivales: 여름 색조
-    Teintes florales: 꽃무늬 색상
+    Teintes florales: 꽃 색조
     Teintes hivernales: 겨울 색조
-    Terre: 지구
+    Terre: 흙
     Écailles de sirène: 인어 비늘
   danois:
     Arc en ciel: Regnbue
@@ -1405,7 +1405,7 @@ teintes_couleurs:
     Plage: Strand
     Printemps: Forår
     Teintes automnales: Efterårsfarver
-    Teintes bohèmes: Bohème Farver
+    Teintes bohèmes: Bohemefarver
     Teintes estivales: Sommerfarver
     Teintes florales: Blomsterfarver
     Teintes hivernales: Vinterfarver
@@ -1441,7 +1441,7 @@ teintes_couleurs:
     Aurore boréale: Aŭroro Boreala
     Baroque: Baroko
     Champ de lavande: Lavendocampo
-    Couleurs du drapeau: Flagokoloroj
+    Couleurs du drapeau: Flagkoloroj
     Couleurs du drapeau (nuances): Flagkoloroj (nuancoj)
     Crépuscule: Krepusko
     Fantaisie: Fantazio
@@ -1449,7 +1449,7 @@ teintes_couleurs:
     Mer: Maro
     Montagne: Monto
     Multicolore: Multkolora
-    Nuit d’encre: Inka Nokto
+    Nuit d’encre: Inka nokto
     Plage: Strando
     Printemps: Printempo
     Teintes automnales: Aŭtunaj Koloroj
@@ -1466,13 +1466,13 @@ teintes_couleurs:
     Baroque: Barokk
     Champ de lavande: Lavendlipõld
     Couleurs du drapeau: Lipu värvid
-    Couleurs du drapeau (nuances): Lipu värvitoonid
+    Couleurs du drapeau (nuances): Lipu värvid (toonid)
     Crépuscule: Videvik
     Fantaisie: Fantaasia
     Jungle: Džungel
     Mer: Meri
     Montagne: Mägi
-    Multicolore: Värviline
+    Multicolore: Mitmevärviline
     Nuit d’encre: Tindimust öö
     Plage: Rand
     Printemps: Kevad
@@ -1490,7 +1490,7 @@ teintes_couleurs:
     Baroque: Barokki
     Champ de lavande: Laventelipelto
     Couleurs du drapeau: Lippuvärit
-    Couleurs du drapeau (nuances): Lipun värisävyt
+    Couleurs du drapeau (nuances): Lippuvärit (sävyt)
     Crépuscule: Hämärä
     Fantaisie: Fantasia
     Jungle: Viidakko
@@ -1534,18 +1534,18 @@ teintes_couleurs:
   gallois:
     Arc en ciel: Yr Enfys
     Arcadie: Arcadia
-    Aurore boréale: Goleuadau Gogledd
+    Aurore boréale: Goleuni'r Gogledd
     Baroque: Baróc
-    Champ de lavande: Maes lafant
+    Champ de lavande: Cae lafant
     Couleurs du drapeau: Lliwiau'r faner
-    Couleurs du drapeau (nuances): Lliwiau'r baner (nwyadau)
+    Couleurs du drapeau (nuances): Lliwiau'r faner (arlliwiau)
     Crépuscule: Cyfnos
     Fantaisie: Dychymyg
     Jungle: Jyngl
     Mer: Môr
     Montagne: Mynydd
-    Multicolore: Lliwgar
-    Nuit d’encre: Nos Dywyll
+    Multicolore: Amryliw
+    Nuit d’encre: Noson inc
     Plage: Traeth
     Printemps: Gwanwyn
     Teintes automnales: Lliwiau'r Hydref
@@ -1554,55 +1554,55 @@ teintes_couleurs:
     Teintes florales: Lliwiau blodau
     Teintes hivernales: Lliwiau Gaeafol
     Terre: Daear
-    Écailles de sirène: Cenhedloedd môr-forynion
+    Écailles de sirène: Cen môr-forwyn
   grec:
     Arc en ciel: Ουράνιο τόξο
     Arcadie: Αρκαδία
     Aurore boréale: Βόρειο Σέλας
     Baroque: Μπαρόκ
-    Champ de lavande: Πεδίο λεβάντας
+    Champ de lavande: Λιβάδι λεβάντας
     Couleurs du drapeau: Χρώματα της σημαίας
     Couleurs du drapeau (nuances): Χρώματα σημαίας (αποχρώσεις)
-    Crépuscule: Δειλινό
+    Crépuscule: Λυκόφως
     Fantaisie: Φαντασία
     Jungle: Ζούγκλα
     Mer: Θάλασσα
     Montagne: Βουνό
-    Multicolore: Πολύχρωμος
+    Multicolore: Πολύχρωμο
     Nuit d’encre: Νύχτα μελάνι
     Plage: Παραλία
     Printemps: Άνοιξη
     Teintes automnales: Φθινοπωρινές αποχρώσεις
     Teintes bohèmes: Μποέμ Χρώματα
     Teintes estivales: Θερινές αποχρώσεις
-    Teintes florales: Ανθικά χρώματα
+    Teintes florales: Λουλουδένιες αποχρώσεις
     Teintes hivernales: Χειμωνιάτικες αποχρώσεις
-    Terre: Γη
-    Écailles de sirène: Λεπίδες γοργόνας
+    Terre: Χώμα
+    Écailles de sirène: Λέπια γοργόνας
   grec ancien:
-    Arc en ciel: Ουράνιο Τόξο
+    Arc en ciel: Ἶρις
     Arcadie: Ἀρκαδία
-    Aurore boréale: Βόρειον Σέλας
-    Baroque: Βαρόκ
-    Champ de lavande: Λεβάντου χωρίον
-    Couleurs du drapeau: Χρώματα σήματος
-    Couleurs du drapeau (nuances): Χρώματα τῆς σημαίας ἀποχρώσεις
-    Crépuscule: Ἑσπέρα
+    Aurore boréale: Βόρειον σέλας
+    Baroque: Μπαρόκ
+    Champ de lavande: Λεβάντης λειμών
+    Couleurs du drapeau: Χρώματα σημαίας
+    Couleurs du drapeau (nuances): Χρώματα σημαίας (ἀποχρώσεις)
+    Crépuscule: Λυκόφως
     Fantaisie: Φαντασία
-    Jungle: ὕλη
+    Jungle: Ὕλη
     Mer: Θάλασσα
-    Montagne: Όρος
-    Multicolore: Πολύχρως
-    Nuit d’encre: μελαίνης νυκτός
-    Plage: Παραλία
-    Printemps: ἔαρ
-    Teintes automnales: Φθινοπωριναί χρῶς
-    Teintes bohèmes: Βοημικαί χροιαι
-    Teintes estivales: Θέρους Χρώματα
-    Teintes florales: Ἄνθεων χρῶμα
-    Teintes hivernales: Χειμεριναὶ Χροιὰ
+    Montagne: Ὄρος
+    Multicolore: Πολύχρωμον
+    Nuit d’encre: Μέλαινα νύξ
+    Plage: Αἰγιαλός
+    Printemps: Ἔαρ
+    Teintes automnales: Χρώματα φθινοπωρινά
+    Teintes bohèmes: Χρώματα βοημικά
+    Teintes estivales: Χρώματα θερινά
+    Teintes florales: Χρώματα ἀνθέων
+    Teintes hivernales: Χρώματα χειμερινά
     Terre: Γῆ
-    Écailles de sirène: Λεπίδες Σειρήνων
+    Écailles de sirène: Λεπίδες Σειρῆνος
   géorgien:
     Arc en ciel: ცისარტყელა
     Arcadie: არკადია
@@ -1610,13 +1610,13 @@ teintes_couleurs:
     Baroque: ბაროკო
     Champ de lavande: ლავანდის ველი
     Couleurs du drapeau: დროშის ფერები
-    Couleurs du drapeau (nuances): დროშის ფერების ტონები
+    Couleurs du drapeau (nuances): დროშის ფერები (ელფერები)
     Crépuscule: ბინდი
     Fantaisie: ფანტაზია
     Jungle: ჯუნგლები
     Mer: ზღვა
     Montagne: მთა
-    Multicolore: ფერადი
+    Multicolore: მრავალფერი
     Nuit d’encre: მელნის ღამე
     Plage: პლაჟი
     Printemps: გაზაფხული
@@ -1630,11 +1630,11 @@ teintes_couleurs:
   hindi:
     Arc en ciel: इंद्रधनुष
     Arcadie: आर्केडिया
-    Aurore boréale: उत्तरी ध्रुवीय ज्योति
+    Aurore boréale: ध्रुवीय ज्योति
     Baroque: बरोक
     Champ de lavande: लैवेंडर का खेत
     Couleurs du drapeau: झंडे के रंग
-    Couleurs du drapeau (nuances): झंडे के रंगों के शेड्स
+    Couleurs du drapeau (nuances): झंडे के रंग (शेड्स)
     Crépuscule: गोधूलि
     Fantaisie: कल्पना
     Jungle: जंगल
@@ -1649,7 +1649,7 @@ teintes_couleurs:
     Teintes estivales: गर्मियों के रंग
     Teintes florales: पुष्प रंग
     Teintes hivernales: सर्दी के रंग
-    Terre: पृथ्वी
+    Terre: मिट्टी
     Écailles de sirène: जलपरी के शल्क
   hongrois:
     Arc en ciel: Szivárvány
@@ -1685,10 +1685,10 @@ teintes_couleurs:
     Couleurs du drapeau (nuances): Warna bendera (nuansa)
     Crépuscule: Senja
     Fantaisie: Fantasi
-    Jungle: Hutan
+    Jungle: Rimba
     Mer: Laut
     Montagne: Gunung
-    Multicolore: Warna-warni
+    Multicolore: Aneka warna
     Nuit d’encre: Malam Pekat
     Plage: Pantai
     Printemps: Musim semi
@@ -1697,40 +1697,40 @@ teintes_couleurs:
     Teintes estivales: Nuansa musim panas
     Teintes florales: Warna Bunga
     Teintes hivernales: Warna musim dingin
-    Terre: Bumi
+    Terre: Tanah
     Écailles de sirène: Sisik putri duyung
   irlandais:
     Arc en ciel: Bogha Báistí
     Arcadie: Arcaidia
     Aurore boréale: Soilse Thuaiscirt
     Baroque: Barócach
-    Champ de lavande: Réimse lavender
+    Champ de lavande: Gort labhandair
     Couleurs du drapeau: Dathanna an bhrata
-    Couleurs du drapeau (nuances): Scáileanna dathanna an bhratach
-    Crépuscule: An Tráthnóna
+    Couleurs du drapeau (nuances): Dathanna an bhrata (scáileanna)
+    Crépuscule: Clapsholas
     Fantaisie: Samhailteachas
-    Jungle: Féithleog
+    Jungle: Dufair
     Mer: An Mhuir
     Montagne: Sliabh
     Multicolore: Ilbhréitheach
-    Nuit d’encre: Oíche Dúch
+    Nuit d’encre: Oíche dhubh
     Plage: Trá
     Printemps: An tEarrach
     Teintes automnales: Dathanna an fhómhair
-    Teintes bohèmes: Dathanna Bóithéimeacha
+    Teintes bohèmes: Dathanna boihéimeacha
     Teintes estivales: Dathanna Samhraidh
     Teintes florales: Dathanna bláthanna
     Teintes hivernales: Dathanna geimhridh
     Terre: Talamh
-    Écailles de sirène: Rúscaí maighdeanna mara
+    Écailles de sirène: Gainní maighdine mara
   islandais:
     Arc en ciel: Regnbogi
     Arcadie: Arkadía
     Aurore boréale: Norðurljós
-    Baroque: Barokkstíll
+    Baroque: Barokk
     Champ de lavande: Lavendelakur
     Couleurs du drapeau: Fánalitir
-    Couleurs du drapeau (nuances): Tónar fánalita
+    Couleurs du drapeau (nuances): Fánalitir (blæbrigði)
     Crépuscule: Rökkur
     Fantaisie: Fantasía
     Jungle: Frumskógur
@@ -1746,7 +1746,7 @@ teintes_couleurs:
     Teintes florales: Blómalitir
     Teintes hivernales: Vetrarlitir
     Terre: Jörð
-    Écailles de sirène: Hafmeyjarskeljar
+    Écailles de sirène: Hafmeyjarhreistur
   italien:
     Arc en ciel: Arcobaleno
     Arcadie: Arcadia
@@ -1765,7 +1765,7 @@ teintes_couleurs:
     Plage: Spiaggia
     Printemps: Primavera
     Teintes automnales: Tinte autunnali
-    Teintes bohèmes: Tinte bohémiennes
+    Teintes bohèmes: Tinte bohémien
     Teintes estivales: Tonalità estive
     Teintes florales: Tonalità floreali
     Teintes hivernales: Tonalità invernali
@@ -1778,7 +1778,7 @@ teintes_couleurs:
     Baroque: バロック
     Champ de lavande: ラベンダー畑
     Couleurs du drapeau: 国旗の色
-    Couleurs du drapeau (nuances): 国旗の色合い
+    Couleurs du drapeau (nuances): 国旗の色（濃淡）
     Crépuscule: 夕暮れ
     Fantaisie: ファンタジー
     Jungle: ジャングル
@@ -1788,24 +1788,24 @@ teintes_couleurs:
     Nuit d’encre: 墨夜
     Plage: 浜辺
     Printemps: 春
-    Teintes automnales: 紅葉
-    Teintes bohèmes: ボヘミアンテイスト
+    Teintes automnales: 秋の色合い
+    Teintes bohèmes: ボヘミアンカラー
     Teintes estivales: 夏の色彩
     Teintes florales: フローラルカラー
     Teintes hivernales: 冬の色合い
-    Terre: 地球
+    Terre: 大地
     Écailles de sirène: 人魚の鱗
   kazakh:
     Arc en ciel: Кемпірқосақ
     Arcadie: Аркадия
-    Aurore boréale: Солтүстік алауы
+    Aurore boréale: Солтүстік шұғыласы
     Baroque: Барокко
     Champ de lavande: Лаванда алаңы
     Couleurs du drapeau: Ту түстері
     Couleurs du drapeau (nuances): Ту түстері (реңктері)
-    Crépuscule: Күн батар
-    Fantaisie: қиял
-    Jungle: Орман
+    Crépuscule: Ымырт
+    Fantaisie: Қиял
+    Jungle: Джунгли
     Mer: Теңіз
     Montagne: Тау
     Multicolore: Көптүсті
@@ -1814,91 +1814,91 @@ teintes_couleurs:
     Printemps: Көктем
     Teintes automnales: Күзгі реңктер
     Teintes bohèmes: Богемдік реңктер
-    Teintes estivales: Жазғы реңдер
+    Teintes estivales: Жазғы реңктер
     Teintes florales: Гүл реңктері
     Teintes hivernales: Қысқы реңктер
-    Terre: Жер
+    Terre: Топырақ
     Écailles de sirène: Су перісінің қабыршақтары
   kirghize:
-    Arc en ciel: Көк желе
+    Arc en ciel: Асан-Үсөн
     Arcadie: Аркадия
-    Aurore boréale: Түндүк жарык
+    Aurore boréale: Түндүк жаркыроосу
     Baroque: Барокко
     Champ de lavande: Лаванда талаасы
     Couleurs du drapeau: Желектин түстөрү
-    Couleurs du drapeau (nuances): Желектин түстөрүнүн оттенктери
+    Couleurs du drapeau (nuances): Желектин түстөрү (реңктери)
     Crépuscule: Күүгүм
-    Fantaisie: Элестөө
-    Jungle: Токой
+    Fantaisie: Кыял
+    Jungle: Джунгли
     Mer: Деңиз
     Montagne: Тоо
     Multicolore: Көп түстүү
-    Nuit d’encre: Көгүлтүр түн
+    Nuit d’encre: Капкараңгы түн
     Plage: Жээк
-    Printemps: Жаз
+    Printemps: Жаз мезгили
     Teintes automnales: Күзгү түстөр
-    Teintes bohèmes: Богемалык тондор
+    Teintes bohèmes: Богемалык түстөр
     Teintes estivales: Жайкы түстөр
     Teintes florales: Гүл түстөрү
     Teintes hivernales: Кышкы түстөр
-    Terre: Жер
+    Terre: Топурак
     Écailles de sirène: Деңиз перисинин кабырчыктары
   kurde:
-    Arc en ciel: Kewanî
+    Arc en ciel: Keskesor
     Arcadie: Arkadya
-    Aurore boréale: Rojhilata bakur
+    Aurore boréale: Ronahiya bakur
     Baroque: Barok
     Champ de lavande: Zeviya lavendê
     Couleurs du drapeau: Rengên alayê
-    Couleurs du drapeau (nuances): Rengên alayê (derceje)
-    Crépuscule: Êvar
+    Couleurs du drapeau (nuances): Rengên alayê (tonên wan)
+    Crépuscule: Tarîgewrik
     Fantaisie: Xeyal
     Jungle: Daristan
     Mer: Derya
     Montagne: Çiya
     Multicolore: Pirrengî
-    Nuit d’encre: Şeva reş
-    Plage: Perav
+    Nuit d’encre: Şeva tarî
+    Plage: Peravê
     Printemps: Bihar
     Teintes automnales: Rengên payîzê
     Teintes bohèmes: Rengên bohemî
     Teintes estivales: Rengên havînê
     Teintes florales: Rengên kulîlkan
     Teintes hivernales: Rengên zivistanê
-    Terre: Erd
-    Écailles de sirène: Pullekê periyanî masîyan
+    Terre: Ax
+    Écailles de sirène: Pûlên periya deryayê
   latin:
-    Arc en ciel: Arcus caelestis
+    Arc en ciel: Arcus pluvius
     Arcadie: Arcadia
     Aurore boréale: Aurora Borealis
-    Baroque: Barocus
+    Baroque: Ars barocca
     Champ de lavande: Campus lavandulae
     Couleurs du drapeau: Colores vexilli
-    Couleurs du drapeau (nuances): Colores vexilli varietates
+    Couleurs du drapeau (nuances): Colores vexilli (varietates)
     Crépuscule: Crepusculum
     Fantaisie: Phantasia
-    Jungle: Silva obscura
+    Jungle: Silva densa
     Mer: Mare
     Montagne: Mons
     Multicolore: Multicolor
-    Nuit d’encre: Nox Atramentaria
+    Nuit d’encre: Nox atra
     Plage: Litus
     Printemps: Ver
-    Teintes automnales: Autumnales Colorationes
-    Teintes bohèmes: Tincturae Bohemicae
-    Teintes estivales: Aestivae coloris
-    Teintes florales: Flores colorum
+    Teintes automnales: Colores autumnales
+    Teintes bohèmes: Colores bohemici
+    Teintes estivales: Colores aestivi
+    Teintes florales: Colores florales
     Teintes hivernales: Colores hiemales
     Terre: Terra
-    Écailles de sirène: Squamae Sirenae
+    Écailles de sirène: Squamae sirenis
   letton:
     Arc en ciel: Varavīksne
     Arcadie: Arkādija
     Aurore boréale: Ziemeļblāzma
     Baroque: Baroks
     Champ de lavande: Lavandas lauks
-    Couleurs du drapeau: Karogas krāsas
-    Couleurs du drapeau (nuances): Karoga krāsu toņi
+    Couleurs du drapeau: Karoga krāsas
+    Couleurs du drapeau (nuances): Karoga krāsas (toņi)
     Crépuscule: Krēsla
     Fantaisie: Fantāzija
     Jungle: Džungļi
@@ -1914,7 +1914,7 @@ teintes_couleurs:
     Teintes florales: Ziedu toņi
     Teintes hivernales: Ziemas toņi
     Terre: Zeme
-    Écailles de sirène: Nāra skutiņas
+    Écailles de sirène: Nāras zvīņas
   lituanien:
     Arc en ciel: Vaivorykštė
     Arcadie: Arkadija
@@ -1923,7 +1923,7 @@ teintes_couleurs:
     Champ de lavande: Levandų laukas
     Couleurs du drapeau: Vėliavos spalvos
     Couleurs du drapeau (nuances): Vėliavos spalvos (atspalviai)
-    Crépuscule: Saulėlydis
+    Crépuscule: Prieblanda
     Fantaisie: Fantazija
     Jungle: Džiunglės
     Mer: Jūra
@@ -1942,27 +1942,27 @@ teintes_couleurs:
   luxembourgeois:
     Arc en ciel: Reebou
     Arcadie: Arkadien
-    Aurore boréale: Polarluucht
+    Aurore boréale: Nordliicht
     Baroque: Barock
-    Champ de lavande: Lavendelsfeld
+    Champ de lavande: Lavendelfeld
     Couleurs du drapeau: Flaggfaarwen
-    Couleurs du drapeau (nuances): Flaggefaarwen Nuancen
+    Couleurs du drapeau (nuances): Flaggefaarwen (Nuancen)
     Crépuscule: Dämmerung
-    Fantaisie: Fantasi
+    Fantaisie: Fantasie
     Jungle: Dschungel
     Mer: Mier
     Montagne: Bierg
     Multicolore: Villfaarweg
-    Nuit d’encre: Inkesch Nuet
-    Plage: Plage
+    Nuit d’encre: Déifschwaarz Nuecht
+    Plage: Strand
     Printemps: Fréijoer
     Teintes automnales: Hierschtfaarwen
-    Teintes bohèmes: Bohème Faarwen
+    Teintes bohèmes: Bohème-Faarwen
     Teintes estivales: Summerfaarwen
-    Teintes florales: Blummenuancen
+    Teintes florales: Blummefaarwen
     Teintes hivernales: Wanterfaarwen
     Terre: Äerd
-    Écailles de sirène: Mëschschuppen
+    Écailles de sirène: Mierjongferschuppen
   macédonien:
     Arc en ciel: Дуга
     Arcadie: Аркадија
@@ -1977,7 +1977,7 @@ teintes_couleurs:
     Mer: Море
     Montagne: Планина
     Multicolore: Мултиколор
-    Nuit d’encre: Мрачна ноќ
+    Nuit d’encre: Мастилена ноќ
     Plage: Плажа
     Printemps: Пролет
     Teintes automnales: Есенски нијанси
@@ -1986,18 +1986,18 @@ teintes_couleurs:
     Teintes florales: Цветни нијанси
     Teintes hivernales: Зимски нијанси
     Terre: Земја
-    Écailles de sirène: Сиренски лушпи
+    Écailles de sirène: Лушпи од сирена
   malais:
     Arc en ciel: Pelangi
     Arcadie: Arkadia
-    Aurore boréale: Cahaya Aurora
+    Aurore boréale: Aurora borealis
     Baroque: Barok
     Champ de lavande: Ladang Lavender
     Couleurs du drapeau: Warna bendera
     Couleurs du drapeau (nuances): Warna bendera (rona)
     Crépuscule: Senja
     Fantaisie: Fantasi
-    Jungle: Hutan
+    Jungle: Rimba
     Mer: Laut
     Montagne: Gunung
     Multicolore: Berwarna-warni
@@ -2005,36 +2005,36 @@ teintes_couleurs:
     Plage: Pantai
     Printemps: Musim bunga
     Teintes automnales: Warna Musim Luruh
-    Teintes bohèmes: Warna Bohemia
+    Teintes bohèmes: Warna bohemia
     Teintes estivales: Warna-warna musim panas
     Teintes florales: Warna Bunga
     Teintes hivernales: Warna Musim Sejuk
-    Terre: Bumi
+    Terre: Tanah
     Écailles de sirène: Sisik duyung
   malgache:
     Arc en ciel: Avana
-    Arcadie: Arikadia
-    Aurore boréale: Tara-pahazavana avaratra
+    Arcadie: Arkadia
+    Aurore boréale: Jiro avaratra
     Baroque: Baroka
     Champ de lavande: Sahan'ny lavandrà
     Couleurs du drapeau: Lokon'ny saina
-    Couleurs du drapeau (nuances): Alon'ny lokon'ny sainam-pirenena
-    Crépuscule: Hariva
-    Fantaisie: Sitrana
-    Jungle: Ala
+    Couleurs du drapeau (nuances): Lokon'ny saina (karazany)
+    Crépuscule: Fisosorana
+    Fantaisie: Nofinofy
+    Jungle: Ala mikitroka
     Mer: Ranomasina
     Montagne: Tendrombohitra
     Multicolore: Loko maro
     Nuit d’encre: Alina mainty
-    Plage: Tora-pasika
+    Plage: Torapasika
     Printemps: Lohataona
-    Teintes automnales: Loko fahalavo
+    Teintes automnales: Loko fararano
     Teintes bohèmes: Loko bohemiàna
     Teintes estivales: Loko fahavaratra
     Teintes florales: Loko voninkazo
     Teintes hivernales: Loko ririnina
     Terre: Tany
-    Écailles de sirène: Sikinan'ny trandrahara
+    Écailles de sirène: Kirana zazavavindrano
   maltais:
     Arc en ciel: Qawsalla
     Arcadie: Arkadija
@@ -2042,14 +2042,14 @@ teintes_couleurs:
     Baroque: Barokk
     Champ de lavande: Għalqa tal-lavanda
     Couleurs du drapeau: Kuluri tal-bandiera
-    Couleurs du drapeau (nuances): Kuluri tal-bandiera (tonijiet)
+    Couleurs du drapeau (nuances): Kuluri tal-bandiera (sfumaturi)
     Crépuscule: Għabex
     Fantaisie: Fantasija
     Jungle: Ġungla
     Mer: Baħar
     Montagne: Muntanja
     Multicolore: Multikolor
-    Nuit d’encre: Lejl tal-inkwina
+    Nuit d’encre: Lejl iswed linka
     Plage: Bajja
     Printemps: Rebbiegħa
     Teintes automnales: Kuluri tal-Ħarifa
@@ -2066,11 +2066,11 @@ teintes_couleurs:
     Baroque: 巴洛克
     Champ de lavande: 薰衣草田
     Couleurs du drapeau: 国旗颜色
-    Couleurs du drapeau (nuances): 国旗颜色 (色调)
-    Crépuscule: 暮色
+    Couleurs du drapeau (nuances): 国旗颜色（深浅）
+    Crépuscule: 暮光
     Fantaisie: 幻想
     Jungle: 丛林
-    Mer: 海
+    Mer: 大海
     Montagne: 山
     Multicolore: 五彩缤纷
     Nuit d’encre: 墨夜
@@ -2079,18 +2079,18 @@ teintes_couleurs:
     Teintes automnales: 秋色
     Teintes bohèmes: 波西米亚风情
     Teintes estivales: 夏日色调
-    Teintes florales: 花色
+    Teintes florales: 花卉色调
     Teintes hivernales: 冬日色调
-    Terre: 地球
-    Écailles de sirène: 美人鱼的鳞片
+    Terre: 泥土
+    Écailles de sirène: 美人鱼鳞片
   mongol:
     Arc en ciel: Солонго
     Arcadie: Аркадиа
     Aurore boréale: Хойд туйлын туяа
     Baroque: Барокко
-    Champ de lavande: Лаванда цэцгийн тал
+    Champ de lavande: Лаванда талбай
     Couleurs du drapeau: Тугийн өнгө
-    Couleurs du drapeau (nuances): Тугны өнгөний ялгаа
+    Couleurs du drapeau (nuances): Тугийн өнгө (өнгөний ялгаа)
     Crépuscule: Үдшийн бүрий
     Fantaisie: Уран зөгнөл
     Jungle: Ширэнгэн ой
@@ -2098,20 +2098,20 @@ teintes_couleurs:
     Montagne: Уул
     Multicolore: Олон өнгөтэй
     Nuit d’encre: Бэхэн шөнө
-    Plage: Эрэг
+    Plage: Далайн эрэг
     Printemps: Хавар
     Teintes automnales: Намрын өнгө
     Teintes bohèmes: Бохемийн өнгө
     Teintes estivales: Зуны өнгө
     Teintes florales: Цэцгийн өнгө
     Teintes hivernales: Өвлийн өнгө
-    Terre: Газар
-    Écailles de sirène: Лусын хайрс
+    Terre: Шороо
+    Écailles de sirène: Лусын дагинын хайрс
   norvégien:
     Arc en ciel: Regnbue
     Arcadie: Arkadia
     Aurore boréale: Nordlys
-    Baroque: Barok
+    Baroque: Barokk
     Champ de lavande: Lavendelmark
     Couleurs du drapeau: Flaggfarger
     Couleurs du drapeau (nuances): Flaggfarger (nyanser)
@@ -2121,11 +2121,11 @@ teintes_couleurs:
     Mer: Hav
     Montagne: Fjell
     Multicolore: Flerfarget
-    Nuit d’encre: Blekknatta
+    Nuit d’encre: Blekksvart natt
     Plage: Strand
     Printemps: Vår
     Teintes automnales: Høstfarger
-    Teintes bohèmes: Bohême farger
+    Teintes bohèmes: Bohemfarger
     Teintes estivales: Sommerfarger
     Teintes florales: Blomsterfarger
     Teintes hivernales: Vintertoner
@@ -2138,7 +2138,7 @@ teintes_couleurs:
     Baroque: Barok
     Champ de lavande: Lavendelveld
     Couleurs du drapeau: Vlagkleuren
-    Couleurs du drapeau (nuances): Vlagkleuren (nuancer)
+    Couleurs du drapeau (nuances): Vlagkleuren (nuances)
     Crépuscule: Schemering
     Fantaisie: Fantasie
     Jungle: Jungle
@@ -2163,7 +2163,7 @@ teintes_couleurs:
     Champ de lavande: लभेन्डरको खेत
     Couleurs du drapeau: झण्डाको रङ
     Couleurs du drapeau (nuances): झण्डाका रङ्गहरू (शेड्स)
-    Crépuscule: अस्ताउँदो घाम
+    Crépuscule: गोधुली
     Fantaisie: कल्पना
     Jungle: जङ्गल
     Mer: समुद्र
@@ -2177,7 +2177,7 @@ teintes_couleurs:
     Teintes estivales: गर्मीको रंगहरू
     Teintes florales: फूल रंग
     Teintes hivernales: हिउँदे रंगहरु
-    Terre: पृथ्वी
+    Terre: माटो
     Écailles de sirène: जलपरीको कत्ले
   ourdou:
     Arc en ciel: قوس قزح
@@ -2186,8 +2186,8 @@ teintes_couleurs:
     Baroque: باروک
     Champ de lavande: لیوینڈر کا میدان
     Couleurs du drapeau: جھنڈے کے رنگ
-    Couleurs du drapeau (nuances): جھنڈے کے رنگوں کے شیڈز
-    Crépuscule: غروب آفتاب
+    Couleurs du drapeau (nuances): جھنڈے کے رنگ (شیڈز)
+    Crépuscule: شفق شام
     Fantaisie: خیال
     Jungle: جنگل
     Mer: سمندر
@@ -2197,51 +2197,51 @@ teintes_couleurs:
     Plage: ساحل
     Printemps: بہار
     Teintes automnales: خزاں کے رنگ
-    Teintes bohèmes: بوهیمیائی رنگ
+    Teintes bohèmes: بوہیمین رنگ
     Teintes estivales: گرمیوں کے رنگ
     Teintes florales: پھولوں کے رنگ
     Teintes hivernales: سرد موسم کے رنگ
-    Terre: زمین
+    Terre: مٹی
     Écailles de sirène: جل پری کے چھلکے
   ouzbek:
     Arc en ciel: Kamalak
     Arcadie: Arkadiya
-    Aurore boréale: Shimoliy nur
+    Aurore boréale: Shimol yogʻdusi
     Baroque: Barokko
     Champ de lavande: Lavanda dalasi
     Couleurs du drapeau: Bayroq ranglari
     Couleurs du drapeau (nuances): Bayroq ranglari (tonlari)
-    Crépuscule: Quyosh botishi
-    Fantaisie: Hayol
-    Jungle: O'rmon
+    Crépuscule: Shom
+    Fantaisie: Xayol
+    Jungle: Jungli
     Mer: Dengiz
-    Montagne: Tog
-    Multicolore: Rangbarang
+    Montagne: Togʻ
+    Multicolore: Rang-barang
     Nuit d’encre: Qora tun
-    Plage: Plyaj
+    Plage: Sohil
     Printemps: Bahor
-    Teintes automnales: Kuzgi ranglar
-    Teintes bohèmes: Bohemcha ranglar
+    Teintes automnales: Kuz ranglari
+    Teintes bohèmes: Bohem ranglari
     Teintes estivales: Yozgi ranglar
     Teintes florales: Gullar ranglari
     Teintes hivernales: Qish ranglari
-    Terre: Yer
+    Terre: Tuproq
     Écailles de sirène: Dengiz parisi tangalari
   pachto:
-    Arc en ciel: رنگين کمان
+    Arc en ciel: شنه زرغونه
     Arcadie: آرکادیا
-    Aurore boréale: د شمالي رڼا
+    Aurore boréale: شمالي رڼا
     Baroque: باروک
-    Champ de lavande: د لېونډو ګیاه کروندې
+    Champ de lavande: د لیوینډر کروندې
     Couleurs du drapeau: د بیرغ رنګونه
-    Couleurs du drapeau (nuances): د بیرغ رنګونه (ډولونه)
+    Couleurs du drapeau (nuances): د بیرغ رنګونه (سیوري)
     Crépuscule: ماښام
     Fantaisie: خیال
     Jungle: ځنګل
     Mer: سمندر
     Montagne: غر
     Multicolore: رنګارنګ
-    Nuit d’encre: تورې شپه
+    Nuit d’encre: توره شپه
     Plage: ساحل
     Printemps: پسرلی
     Teintes automnales: د مني رنګونه
@@ -2249,17 +2249,17 @@ teintes_couleurs:
     Teintes estivales: د اوړي رنګونه
     Teintes florales: د ګلونو رنګونه
     Teintes hivernales: ژمني رنګونه
-    Terre: ځمکه
-    Écailles de sirène: دریایي ورېښم
+    Terre: خاوره
+    Écailles de sirène: د سمندري پرۍ پوستکي
   persan:
     Arc en ciel: رنگین کمان
-    Arcadie: آرْکادیا
+    Arcadie: آرکادیا
     Aurore boréale: شفق قطبی
     Baroque: باروک
     Champ de lavande: مزرعه اسطوخودوس
     Couleurs du drapeau: رنگ‌های پرچم
     Couleurs du drapeau (nuances): رنگ‌های پرچم (طیف‌ها)
-    Crépuscule: غروب
+    Crépuscule: گرگ‌ومیش
     Fantaisie: خیال‌پردازی
     Jungle: جنگل
     Mer: دریا
@@ -2273,14 +2273,14 @@ teintes_couleurs:
     Teintes estivales: رنگ های تابستانی
     Teintes florales: رنگ های گلی
     Teintes hivernales: رنگ‌های زمستانی
-    Terre: زمین
+    Terre: خاک
     Écailles de sirène: پولک پری دریایی
   polonais:
     Arc en ciel: Tęcza
-    Arcadie: Arkadii
+    Arcadie: Arkadia
     Aurore boréale: Zorza polarna
     Baroque: Barok
-    Champ de lavande: Pole lawendy
+    Champ de lavande: Lawendowe pole
     Couleurs du drapeau: Kolory flagi
     Couleurs du drapeau (nuances): Kolory flagi (odcienie)
     Crépuscule: Zmierzch
@@ -2289,11 +2289,11 @@ teintes_couleurs:
     Mer: Morze
     Montagne: Góra
     Multicolore: Wielokolorowy
-    Nuit d’encre: Noc atramentu
+    Nuit d’encre: Atramentowa noc
     Plage: Plaża
     Printemps: Wiosna
     Teintes automnales: Jesienne barwy
-    Teintes bohèmes: Bohemskie odcienie
+    Teintes bohèmes: Artystyczne odcienie
     Teintes estivales: Letnie barwy
     Teintes florales: Kwiatowe odcienie
     Teintes hivernales: Zimowe odcienie
@@ -2341,10 +2341,10 @@ teintes_couleurs:
     Plage: Plajă
     Printemps: Primăvară
     Teintes automnales: Culori de toamnă
-    Teintes bohèmes: Nuante boeme
+    Teintes bohèmes: Nuanțe boeme
     Teintes estivales: Nuanțe estivale
     Teintes florales: Nuanțe florale
-    Teintes hivernales: Tonuri hibernale
+    Teintes hivernales: Nuanțe de iarnă
     Terre: Pământ
     Écailles de sirène: Solzi de sirenă
   russe:
@@ -2354,7 +2354,7 @@ teintes_couleurs:
     Baroque: Барокко
     Champ de lavande: Лавандовое поле
     Couleurs du drapeau: Цвета флага
-    Couleurs du drapeau (nuances): Оттенки цветов флага
+    Couleurs du drapeau (nuances): Цвета флага (оттенки)
     Crépuscule: Сумерки
     Fantaisie: Фантазия
     Jungle: Джунгли
@@ -2370,7 +2370,7 @@ teintes_couleurs:
     Teintes florales: Цветочные оттенки
     Teintes hivernales: Зимние тона
     Terre: Земля
-    Écailles de sirène: Русалочьи чешуйки
+    Écailles de sirène: Чешуя русалки
   serbo-croate:
     Arc en ciel: Duga
     Arcadie: Arkadija
@@ -2394,7 +2394,7 @@ teintes_couleurs:
     Teintes florales: Cvetni tonovi
     Teintes hivernales: Zimske nijanse
     Terre: Zemlja
-    Écailles de sirène: Sirenin ljuske
+    Écailles de sirène: Sirenine ljuske
   slovaque:
     Arc en ciel: Dúha
     Arcadie: Arkadia
@@ -2408,8 +2408,8 @@ teintes_couleurs:
     Jungle: Džungľa
     Mer: More
     Montagne: Hora
-    Multicolore: Farebný
-    Nuit d’encre: Čierna noc
+    Multicolore: Viacfarebný
+    Nuit d’encre: Atramentová noc
     Plage: Pláž
     Printemps: Jar
     Teintes automnales: Jesenné farby
@@ -2418,7 +2418,7 @@ teintes_couleurs:
     Teintes florales: Kvetinové tóny
     Teintes hivernales: Zimné tóny
     Terre: Zem
-    Écailles de sirène: Morské šupiny
+    Écailles de sirène: Šupiny morskej panny
   slovène:
     Arc en ciel: Mavrica
     Arcadie: Arkadija
@@ -2433,7 +2433,7 @@ teintes_couleurs:
     Mer: Morje
     Montagne: Gora
     Multicolore: Večbarven
-    Nuit d’encre: Črna noč
+    Nuit d’encre: Črnilna noč
     Plage: Plaža
     Printemps: Pomlad
     Teintes automnales: Jesenski odtenki
@@ -2457,7 +2457,7 @@ teintes_couleurs:
     Mer: Hav
     Montagne: Berg
     Multicolore: Flerfärgad
-    Nuit d’encre: Bläcknatt
+    Nuit d’encre: Bläcksvart natt
     Plage: Strand
     Printemps: Vår
     Teintes automnales: Höstfärger
@@ -2465,7 +2465,7 @@ teintes_couleurs:
     Teintes estivales: Sommarfärger
     Teintes florales: Blommiga nyanser
     Teintes hivernales: Vintertoner
-    Terre: Jorden
+    Terre: Jord
     Écailles de sirène: Sjöjungfrufjäll
   swahili:
     Arc en ciel: Upinde wa mvua
@@ -2474,38 +2474,38 @@ teintes_couleurs:
     Baroque: Baroki
     Champ de lavande: Shamba la lavanda
     Couleurs du drapeau: Rangi za bendera
-    Couleurs du drapeau (nuances): Vivuli vya rangi za bendera
-    Crépuscule: Jioni
-    Fantaisie: Ndoto
+    Couleurs du drapeau (nuances): Rangi za bendera (vivuli)
+    Crépuscule: Machweo
+    Fantaisie: Ubunifu
     Jungle: Msitu
     Mer: Bahari
     Montagne: Mlima
     Multicolore: Rangi nyingi
     Nuit d’encre: Usiku wa Wino
-    Plage: Pwani
-    Printemps: Masika
+    Plage: Ufukwe
+    Printemps: Majira ya kuchipua
     Teintes automnales: Rangi za vuli
-    Teintes bohèmes: Rangi za kibohémien
+    Teintes bohèmes: Rangi za kibohemia
     Teintes estivales: Rangi za kiangazi
     Teintes florales: Rangi za maua
     Teintes hivernales: Rangi za majira ya baridi
-    Terre: Ardhi
-    Écailles de sirène: Magamba ya sireni
+    Terre: Udongo
+    Écailles de sirène: Magamba ya nguva
   tadjik:
-    Arc en ciel: Камони рангин
+    Arc en ciel: Рангинкамон
     Arcadie: Аркадия
-    Aurore boréale: Гӯшпоракҳои Шимолӣ
-    Baroque: Барок
-    Champ de lavande: Лавандаи замин
+    Aurore boréale: Дурахши шимолӣ
+    Baroque: Барокко
+    Champ de lavande: Майдони лаванда
     Couleurs du drapeau: Рангҳои парчам
-    Couleurs du drapeau (nuances): Рангҳои парчам (нуансҳо)
+    Couleurs du drapeau (nuances): Рангҳои парчам (тобишҳо)
     Crépuscule: Шом
     Fantaisie: Хайёл
     Jungle: Ҷангал
-    Mer: Дарё
+    Mer: Баҳр
     Montagne: Кӯҳ
     Multicolore: Рангоранг
-    Nuit d’encre: Сиехшаб
+    Nuit d’encre: Шаби сиёҳ
     Plage: Соҳил
     Printemps: Баҳор
     Teintes automnales: Рангҳои тирамоҳӣ
@@ -2513,16 +2513,16 @@ teintes_couleurs:
     Teintes estivales: Рангҳои тобистона
     Teintes florales: Рангҳои гул
     Teintes hivernales: Рангҳои зимистонӣ
-    Terre: Замин
-    Écailles de sirène: Пулакчаҳои парии обӣ
+    Terre: Хок
+    Écailles de sirène: Пулакчаҳои парии баҳрӣ
   tamoul:
     Arc en ciel: வானவில்
     Arcadie: ஆர்கேடியா
     Aurore boréale: வடதுருவ ஒளி
-    Baroque: பரொக்
+    Baroque: பரோக்
     Champ de lavande: லாவெண்டர் வயல்
     Couleurs du drapeau: கொடி நிறங்கள்
-    Couleurs du drapeau (nuances): கொடி வண்ண நிழல்கள்
+    Couleurs du drapeau (nuances): கொடி நிறங்கள் (சாயல்கள்)
     Crépuscule: அந்திவேளை
     Fantaisie: கற்பனை
     Jungle: காடு
@@ -2537,10 +2537,10 @@ teintes_couleurs:
     Teintes estivales: கோடை நிறங்கள்
     Teintes florales: மலர்களின் நிறங்கள்
     Teintes hivernales: குளிர்கால வண்ணங்கள்
-    Terre: பூமி
+    Terre: மண்
     Écailles de sirène: கடற்பெண்ணின் செதில்கள்
   tchèque:
-    Arc en ciel: Duhový oblouk
+    Arc en ciel: Duha
     Arcadie: Arkadie
     Aurore boréale: Polární záře
     Baroque: Baroko
@@ -2553,7 +2553,7 @@ teintes_couleurs:
     Mer: Moře
     Montagne: Hora
     Multicolore: Vícebarevný
-    Nuit d’encre: Černá noc
+    Nuit d’encre: Inkoustová noc
     Plage: Pláž
     Printemps: Jaro
     Teintes automnales: Podzimní barvy
@@ -2570,7 +2570,7 @@ teintes_couleurs:
     Baroque: บาโรก
     Champ de lavande: ทุ่งลาเวนเดอร์
     Couleurs du drapeau: สีธง
-    Couleurs du drapeau (nuances): เฉดสีธง
+    Couleurs du drapeau (nuances): สีธง (เฉดสี)
     Crépuscule: สนธยา
     Fantaisie: แฟนตาซี
     Jungle: ป่า
@@ -2585,32 +2585,32 @@ teintes_couleurs:
     Teintes estivales: สีสันฤดูร้อน
     Teintes florales: เฉดสีดอกไม้
     Teintes hivernales: สีสันฤดูหนาว
-    Terre: แผ่นดิน
+    Terre: ดิน
     Écailles de sirène: เกล็ดเงือก
   tibétain:
-    Arc en ciel: འཇའ་ཚོན་
-    Arcadie: གནས་མཆོག་
-    Aurore boréale: བྱང་ཕྱོགས་ཀྱི་འོད་ཟེར
-    Baroque: གཞན་དགའ་པོ།
-    Champ de lavande: ལ་ཝན་དའི་ཞིང་ཁམས
-    Couleurs du drapeau: རྟེན་གྱི་ཚོན་རག
-    Couleurs du drapeau (nuances): རྒྱལ་རྟེན་གྱི་ཚོན་རིགས་ཁྱད་པར་
-    Crépuscule: ཕྱི་དྲོ་
-    Fantaisie: སེམས་འཆར་
-    Jungle: དབེན་གནས་
-    Mer: མཚོ
-    Montagne: རི
-    Multicolore: Tshon kha mang po
+    Arc en ciel: འཇའ།
+    Arcadie: ཨར་ཀ་ཌི་ཡ།
+    Aurore boréale: བྱང་ཕྱོགས་ཀྱི་འོད་ཟེར།
+    Baroque: བ་རོག
+    Champ de lavande: ལ་ཝན་ཌར་གྱི་ཞིང་།
+    Couleurs du drapeau: དར་ལྕོག་གི་ཚོན་མདོག
+    Couleurs du drapeau (nuances): དར་ལྕོག་གི་ཚོན་མདོག (རིམ་པ།)
+    Crépuscule: ས་སྲོས།
+    Fantaisie: ཡིད་འཆར།
+    Jungle: ནགས་ཚལ།
+    Mer: རྒྱ་མཚོ།
+    Montagne: རི་བོ།
+    Multicolore: ཁྲ་ཆེམ་ཆེམ།
     Nuit d’encre: མཚན་མོ་ནག་པོ།
-    Plage: Gya mtsho'i zhing
+    Plage: མཚོ་འགྲམ་བྱེ་ཐང་།
     Printemps: དཔྱིད་ཀ
-    Teintes automnales: དབྱིད་ཀྱི་མདངས་
-    Teintes bohèmes: བོ་ཧེམ་གྱི་ཁ་དོག
-    Teintes estivales: དབྱར་གྱི་མདངས་
-    Teintes florales: མེ་ཏོག་གི་ཁ་དོག
-    Teintes hivernales: དགུན་གྱི་ཁ་དོག
-    Terre: ས
-    Écailles de sirène: རྒྱ་མཚོའི་མཚན་ལྟ་
+    Teintes automnales: སྟོན་ཀའི་ཚོན་མདོག
+    Teintes bohèmes: བོ་ཧེ་མི་ཡན་ཚོན་མདོག
+    Teintes estivales: དབྱར་ཁའི་ཚོན་མདོག
+    Teintes florales: མེ་ཏོག་གི་ཚོན་མདོག
+    Teintes hivernales: དགུན་ཁའི་ཚོན་མདོག
+    Terre: ས།
+    Écailles de sirène: མཚོ་སྨན་མའི་ཉ་ཁྲབ།
   turc:
     Arc en ciel: Gökkuşağı
     Arcadie: Arkadi
@@ -2621,44 +2621,44 @@ teintes_couleurs:
     Couleurs du drapeau (nuances): Bayrak renkleri (tonlar)
     Crépuscule: Alacakaranlık
     Fantaisie: Fantezi
-    Jungle: Orman
+    Jungle: Cangıl
     Mer: Deniz
     Montagne: Dağ
     Multicolore: Çok renkli
-    Nuit d’encre: Mürekkep Gece
+    Nuit d’encre: Mürekkep gecesi
     Plage: Plaj
     Printemps: İlkbahar
     Teintes automnales: Sonbahar Renkleri
-    Teintes bohèmes: Bohem Tarzı
+    Teintes bohèmes: Bohem tonlar
     Teintes estivales: Yaz renkleri
     Teintes florales: Çiçeksi Tonlar
     Teintes hivernales: Kış Tonları
     Terre: Toprak
     Écailles de sirène: Denizkızı pulları
   turkmène:
-    Arc en ciel: Gök guşak
+    Arc en ciel: Älemgoşar
     Arcadie: Arkadiya
-    Aurore boréale: Demirgazyk şöhleleri
+    Aurore boréale: Demirgazyk şapagy
     Baroque: Barokko
     Champ de lavande: Lawanda meýdany
-    Couleurs du drapeau: Baýragyň reňkleri
-    Couleurs du drapeau (nuances): Baýdagyň reňk öwüşginleri
-    Crépuscule: Garaňkylyk
+    Couleurs du drapeau: Baýdagyň reňkleri
+    Couleurs du drapeau (nuances): Baýdagyň reňkleri (öwüşginler)
+    Crépuscule: Iňrik
     Fantaisie: Hyýal
     Jungle: Jeňňel
     Mer: Deňiz
     Montagne: Dag
-    Multicolore: Reňkli
+    Multicolore: Köpreňkli
     Nuit d’encre: Gara Gije
     Plage: Kenarýaka
     Printemps: Ýaz
     Teintes automnales: Güz reňkleri
-    Teintes bohèmes: Bohemçilik reňkleri
-    Teintes estivales: Yaz reňkleri
+    Teintes bohèmes: Bohem reňkleri
+    Teintes estivales: Tomus reňkleri
     Teintes florales: Gül reňkleri
     Teintes hivernales: Gyş reňkleri
-    Terre: Ýer
-    Écailles de sirène: Suw peri balygyň puljyklary
+    Terre: Toprak
+    Écailles de sirène: Suw perisiniň teňňeleri
   ukrainien:
     Arc en ciel: Веселка
     Arcadie: Аркадія
@@ -2673,7 +2673,7 @@ teintes_couleurs:
     Mer: Море
     Montagne: Гора
     Multicolore: Багатобарвний
-    Nuit d’encre: Чорна ніч
+    Nuit d’encre: Чорнильна ніч
     Plage: Пляж
     Printemps: Весна
     Teintes automnales: Осінні барви
@@ -2685,19 +2685,19 @@ teintes_couleurs:
     Écailles de sirène: Луска русалки
   vietnamien:
     Arc en ciel: Cầu vồng
-    Arcadie: Vùng Arcadia
+    Arcadie: Arcadia
     Aurore boréale: Bắc Cực quang
     Baroque: Baroque
     Champ de lavande: Cánh đồng oải hương
     Couleurs du drapeau: Màu sắc lá cờ
-    Couleurs du drapeau (nuances): Màu cờ (sắc độ)
+    Couleurs du drapeau (nuances): Màu sắc lá cờ (sắc độ)
     Crépuscule: Hoàng hôn
-    Fantaisie: Ảo mộng
+    Fantaisie: Ngẫu hứng
     Jungle: Rừng rậm
     Mer: Biển
     Montagne: Núi
     Multicolore: Đa sắc màu
-    Nuit d’encre: Đêm mực
+    Nuit d’encre: Đêm đen như mực
     Plage: Bãi biển
     Printemps: Mùa Xuân
     Teintes automnales: Màu sắc mùa thu
@@ -2706,7 +2706,7 @@ teintes_couleurs:
     Teintes florales: Màu hoa
     Teintes hivernales: Màu sắc mùa đông
     Terre: Đất
-    Écailles de sirène: Vảy nàng tiên cá
+    Écailles de sirène: Vảy tiên cá
   zoulou:
     Arc en ciel: Uthingo lwenkosazana
     Arcadie: I-Arcadia
@@ -2714,9 +2714,9 @@ teintes_couleurs:
     Baroque: I-Baroque
     Champ de lavande: Insimu lelavenda
     Couleurs du drapeau: Imibala yefulegi
-    Couleurs du drapeau (nuances): Imibala yefulegi izinhlobo
-    Crépuscule: Ukushona kwelanga
-    Fantaisie: Iphupho
+    Couleurs du drapeau (nuances): Imibala yefulegi (imithunzi)
+    Crépuscule: Ukuhwalala
+    Fantaisie: Umcabango
     Jungle: Ihlathi
     Mer: Ulwandle
     Montagne: Intaba
@@ -2729,8 +2729,8 @@ teintes_couleurs:
     Teintes estivales: Izithunzi zasehlobo
     Teintes florales: Izithunzi zezimbali
     Teintes hivernales: Imithunzi yasebusika
-    Terre: Umhlaba
-    Écailles de sirène: Izikali zikampompo
+    Terre: Umhlabathi
+    Écailles de sirène: Amazegece entombazane yasolwandle
 themes_cartes:
   afrikaans:
     Douceur: Sagtheid
@@ -2745,9 +2745,9 @@ themes_cartes:
     Pastel: Pastel
     Sans restrictions: Pa kufizime
   allemand:
-    Douceur: Sanftmut
+    Douceur: Sanft
     Fluorescent: Fluoreszierend
-    Noir et blanc: Schwarz und Weiß
+    Noir et blanc: Schwarz-Weiß
     Pastel: Pastell
     Sans restrictions: Uneingeschränkt
   anglais:
@@ -2758,7 +2758,7 @@ themes_cartes:
     Sans restrictions: Without restrictions
   arabe:
     Douceur: النعومة
-    Fluorescent: مُتَألِّق
+    Fluorescent: فلوري
     Noir et blanc: أبيض وأسود
     Pastel: باستيل
     Sans restrictions: بلا قيود
@@ -2784,42 +2784,42 @@ themes_cartes:
     Douceur: ပျော့ပျောင်းမှု
     Fluorescent: ဖလိုးရက်စင့်
     Noir et blanc: နက်နှင့်ဖြူ
-    Pastel: ဖျော့ရောင်
+    Pastel: ပါစတယ်အရောင်
     Sans restrictions: ကန့်သတ်ချက်မရှိ
   breton:
     Douceur: Dousder
-    Fluorescent: Fluoresañ
+    Fluorescent: Fluskedus
     Noir et blanc: Du ha gwenn
-    Pastel: Pastell
-    Sans restrictions: Hep goustader
+    Pastel: Pastel
+    Sans restrictions: Hep bevenn
   bulgare:
     Douceur: Нежност
     Fluorescent: Флуоресцентен
-    Noir et blanc: Черно и бяло
+    Noir et blanc: Черно-бяло
     Pastel: Пастел
     Sans restrictions: Без ограничения
   catalan:
-    Douceur: Dolçor
-    Fluorescent: Fluoroscent
+    Douceur: Suavitat
+    Fluorescent: Fluorescent
     Noir et blanc: Negre i blanc
     Pastel: Pastel
     Sans restrictions: Sense restriccions
   corse:
-    Douceur: Dolcezza
-    Fluorescent: Fluorescent
+    Douceur: Dulcezza
+    Fluorescent: Fluorescente
     Noir et blanc: Neru è biancu
     Pastel: Pastellu
-    Sans restrictions: Senza restrictzione
+    Sans restrictions: Senza restrizzione
   coréen:
     Douceur: 부드러움
     Fluorescent: 형광
     Noir et blanc: 흑백
     Pastel: 파스텔
-    Sans restrictions: 제한 없이
+    Sans restrictions: 제한 없음
   danois:
-    Douceur: Blidhed
+    Douceur: Blødhed
     Fluorescent: Fluoriserende
-    Noir et blanc: Sort Og Hvid
+    Noir et blanc: Sort og hvid
     Pastel: Pastel
     Sans restrictions: Ubegrænset
   espagnol:
@@ -2841,7 +2841,7 @@ themes_cartes:
     Pastel: Pastell
     Sans restrictions: Piiranguteta
   finnois:
-    Douceur: Hellyys
+    Douceur: Pehmeys
     Fluorescent: Fluoresoiva
     Noir et blanc: Mustavalkoinen
     Pastel: Pastelli
@@ -2859,16 +2859,16 @@ themes_cartes:
     Pastel: Pastel
     Sans restrictions: Heb gyfyngiadau
   grec:
-    Douceur: Γλυκύτητα
+    Douceur: Απαλότητα
     Fluorescent: Φθορίζων
     Noir et blanc: Άσπρο και μαύρο
     Pastel: Παστέλ
     Sans restrictions: Χωρίς περιορισμούς
   grec ancien:
     Douceur: Ἁπαλότης
-    Fluorescent: Φωσφορίζων
-    Noir et blanc: Ἄσπρος καὶ μέλας
-    Pastel: Χρωστῆρες
+    Fluorescent: Λαμπρός
+    Noir et blanc: Μέλαν καὶ λευκόν
+    Pastel: Ὠχρά
     Sans restrictions: χωρὶς περιορισμῶν
   géorgien:
     Douceur: სინაზე
@@ -2881,11 +2881,11 @@ themes_cartes:
     Fluorescent: प्रतिदीप्तिमान
     Noir et blanc: काला और सफेद
     Pastel: पेस्टल
-    Sans restrictions: बिना रोकटोक
+    Sans restrictions: बिना प्रतिबंध
   hongrois:
-    Douceur: Puhaság
+    Douceur: Lágyság
     Fluorescent: Fluoreszkáló
-    Noir et blanc: Fekete És Fehér
+    Noir et blanc: Fekete-fehér
     Pastel: Pasztell
     Sans restrictions: Korlátozás nélkül
   indonésien:
@@ -2903,21 +2903,21 @@ themes_cartes:
   islandais:
     Douceur: Mjúkleiki
     Fluorescent: Flúrljómandi
-    Noir et blanc: Svartur og hvítur
+    Noir et blanc: Svarthvítt
     Pastel: Pastell
     Sans restrictions: Án takmarkana
   italien:
-    Douceur: Dolcezza
+    Douceur: Delicatezza
     Fluorescent: Fluorescente
     Noir et blanc: Bianco e nero
     Pastel: Pastello
     Sans restrictions: Senza restrizioni
   japonais:
-    Douceur: 優しさ
+    Douceur: やわらかい
     Fluorescent: 蛍光
     Noir et blanc: 白黒
     Pastel: パステル
-    Sans restrictions: 無制限で
+    Sans restrictions: 制限なし
   kazakh:
     Douceur: Жұмсақтық
     Fluorescent: Флуоресцентті
@@ -2929,13 +2929,13 @@ themes_cartes:
     Fluorescent: Флуоресценттүү
     Noir et blanc: Кара жана ак
     Pastel: Пастел
-    Sans restrictions: Чектелбестен
+    Sans restrictions: Чектөөсүз
   kurde:
     Douceur: Nermî
-    Fluorescent: Fêrbikar
+    Fluorescent: Fluoresan
     Noir et blanc: Reş û Spî
-    Pastel: Rengê pastel
-    Sans restrictions: Bê sînorkirin
+    Pastel: Pastel
+    Sans restrictions: Bê sînor
   latin:
     Douceur: Lenitas
     Fluorescent: Fluorescens
@@ -2946,14 +2946,14 @@ themes_cartes:
     Douceur: Maigums
     Fluorescent: Fluorescentais
     Noir et blanc: Melns un balts
-    Pastel: Pasteļkrīts
+    Pastel: Pasteļtoņi
     Sans restrictions: Bez ierobežojumiem
   lituanien:
     Douceur: Švelnumas
     Fluorescent: Fluorescencinis
     Noir et blanc: Juoda ir balta
     Pastel: Pastelinis
-    Sans restrictions: Neribojant
+    Sans restrictions: Be apribojimų
   luxembourgeois:
     Douceur: Weechheet
     Fluorescent: Fluoreszent
@@ -2973,8 +2973,8 @@ themes_cartes:
     Pastel: Pastel
     Sans restrictions: Tanpa batasan
   malgache:
-    Douceur: Hafaliana
-    Fluorescent: Fanjelatra
+    Douceur: Halemena
+    Fluorescent: Mamirapiratra
     Noir et blanc: Mainty sy Fotsy
     Pastel: Loko pastel
     Sans restrictions: Tsy misy fameperana
@@ -2985,11 +2985,11 @@ themes_cartes:
     Pastel: Pastell
     Sans restrictions: Mingħajr restrizzjonijiet
   mandarin standard:
-    Douceur: 温柔
+    Douceur: 柔和
     Fluorescent: 荧光
     Noir et blanc: 黑白
     Pastel: 粉彩
-    Sans restrictions: 毫无限制
+    Sans restrictions: 无限制
   mongol:
     Douceur: Зөөлөн байдал
     Fluorescent: Флюресцент
@@ -2999,7 +2999,7 @@ themes_cartes:
   norvégien:
     Douceur: Mykhet
     Fluorescent: Fluorescerende
-    Noir et blanc: Svart Og Hvit
+    Noir et blanc: Svart-hvitt
     Pastel: Pastell
     Sans restrictions: Ubegrenset
   néerlandais:
@@ -3011,27 +3011,27 @@ themes_cartes:
   népalais:
     Douceur: कोमलता
     Fluorescent: प्रतिदीप्तिमान
-    Noir et blanc: सेतो र कालो
+    Noir et blanc: कालो र सेतो
     Pastel: पेस्टल
-    Sans restrictions: कुनै पनि प्रतिबन्ध बिना
+    Sans restrictions: प्रतिबन्ध बिना
   ourdou:
     Douceur: نرمی
     Fluorescent: فلوریسنٹ
-    Noir et blanc: سیاہ اور سفید
+    Noir et blanc: سیاہ و سفید
     Pastel: پاستیل
     Sans restrictions: بلا روک ٹوک
   ouzbek:
     Douceur: Yumshoqlik
     Fluorescent: Lyuminestsent
     Noir et blanc: Qora va oq
-    Pastel: Pastel rangli
-    Sans restrictions: Cheklanmagan holda
+    Pastel: Pastel
+    Sans restrictions: Cheklovsiz
   pachto:
     Douceur: نرمښت
     Fluorescent: فلورېسنټ
     Noir et blanc: تور او سپين
     Pastel: پاستیل
-    Sans restrictions: د محدودیتونو پرته
+    Sans restrictions: بې محدودیته
   persan:
     Douceur: لطافت
     Fluorescent: فلورسنت
@@ -3039,37 +3039,37 @@ themes_cartes:
     Pastel: پاستل
     Sans restrictions: بدون محدودیت
   polonais:
-    Douceur: Miękkość
+    Douceur: Delikatność
     Fluorescent: Fluorescencyjny
-    Noir et blanc: Czarno-biały
+    Noir et blanc: Czarno-białe
     Pastel: Pastel
     Sans restrictions: Bez ograniczeń
   portugais:
-    Douceur: Doçura
+    Douceur: Suavidade
     Fluorescent: Fluorescente
     Noir et blanc: Preto e Branco
     Pastel: Pastel
     Sans restrictions: Sem restrições
   roumain:
-    Douceur: Dulceata
+    Douceur: Blândețe
     Fluorescent: Fluorescent
     Noir et blanc: Alb Și Negru
     Pastel: Pastel
     Sans restrictions: Fără restricții
   russe:
-    Douceur: Нежность
+    Douceur: Мягкость
     Fluorescent: Флуоресцентный
-    Noir et blanc: Чёрный и белый
+    Noir et blanc: Чёрно-белый
     Pastel: Пастель
     Sans restrictions: Без ограничений
   serbo-croate:
-    Douceur: Nježnost
-    Fluorescent: Fluorescentan
+    Douceur: Mekoća
+    Fluorescent: Fluorescentno
     Noir et blanc: Crno i bijelo
     Pastel: Pastel
     Sans restrictions: Bez ograničenja
   slovaque:
-    Douceur: Mäkkosť
+    Douceur: Jemnosť
     Fluorescent: Fluorescenčný
     Noir et blanc: Čierno a bielo
     Pastel: Pastel
@@ -3083,29 +3083,29 @@ themes_cartes:
   suédois:
     Douceur: Mjukhet
     Fluorescent: Fluorescerande
-    Noir et blanc: Svart och vit
+    Noir et blanc: Svartvitt
     Pastel: Pastell
     Sans restrictions: Utan begränsningar
   swahili:
     Douceur: Ulaini
-    Fluorescent: Mwangaza wa fluaresheni
-    Noir et blanc: Nyeusi na Nyeupe
+    Fluorescent: Rangi ya kung'aa
+    Noir et blanc: Nyeusi na nyeupe
     Pastel: Pasteli
     Sans restrictions: Bila Vizuizi
   tadjik:
     Douceur: Нармӣ
     Fluorescent: Флуоресцент
     Noir et blanc: Сиёҳ ва сафед
-    Pastel: Ранги нарм
+    Pastel: Пастел
     Sans restrictions: Бемаҳдуд
   tamoul:
     Douceur: மென்மை
-    Fluorescent: ஒளிர்விளக்கு
+    Fluorescent: ஒளிரும்
     Noir et blanc: கருப்பு வெள்ளை
     Pastel: பாஸ்டல்
     Sans restrictions: தடையில்லாமல்
   tchèque:
-    Douceur: Měkkost
+    Douceur: Jemnost
     Fluorescent: Fluorescentní
     Noir et blanc: Černobílá
     Pastel: Pastel
@@ -3117,23 +3117,23 @@ themes_cartes:
     Pastel: พาสเทล
     Sans restrictions: ไม่มีข้อจำกัด
   tibétain:
-    Douceur: བརྩེ་བ།
+    Douceur: འཇམ་པོ།
     Fluorescent: གློག་འོད་འཚེར་བ།
-    Noir et blanc: མཐོ་སྨིན་དཀར་ནག
+    Noir et blanc: དཀར་ནག
     Pastel: པཱ་སི་ཏེལ
-    Sans restrictions: དབང་མེད་
+    Sans restrictions: ཚད་བཀག་མེད་པ།
   turc:
     Douceur: Yumuşaklık
     Fluorescent: Floresan
     Noir et blanc: Siyah Beyaz
     Pastel: Pastel
-    Sans restrictions: Sınırsızca
+    Sans restrictions: Sınırsız
   turkmène:
     Douceur: Ýumşaklyk
     Fluorescent: Fluoressent
     Noir et blanc: Gara we ak
     Pastel: Pastel
-    Sans restrictions: Çäklendsiz
+    Sans restrictions: Çäklendirmesiz
   ukrainien:
     Douceur: М'якість
     Fluorescent: Флуоресцентний
@@ -3141,14 +3141,14 @@ themes_cartes:
     Pastel: Пастель
     Sans restrictions: Без обмежень
   vietnamien:
-    Douceur: Sự dịu dàng
+    Douceur: Sự dịu nhẹ
     Fluorescent: Huỳnh quang
     Noir et blanc: Đen Trắng
     Pastel: Màu pastel
     Sans restrictions: Không hạn chế
   zoulou:
     Douceur: Umnene
-    Fluorescent: Okukhanya kakhulu
-    Noir et blanc: Mnyama Nomhlophe
-    Pastel: Iphasti
-    Sans restrictions: Ngakhawulelwanga
+    Fluorescent: Okukhazimulayo
+    Noir et blanc: Okumnyama nokumhlophe
+    Pastel: I-pastel
+    Sans restrictions: Akunamkhawulo

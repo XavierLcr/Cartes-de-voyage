@@ -17,13 +17,11 @@ from _0_Utilitaires._0_2_fonctions_graphiques import Drapeaux
 from _4_Interface._4_1_Onglets.onglet_2.onglet_2_dessin import couleurs_onglet
 from _4_Interface._4_1_Onglets.onglet_4 import onglet_4_0_vignettes as vignettes
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_0_menu import CarnetNav
-from _4_Interface._4_1_Onglets.onglet_4 import (
-    onglet_4_5_derniere_periode,
-)
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_1.onglet_4_1 import OngletHemicycle
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_2 import onglet_4_2_classement
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_3 import onglet_4_3_X_recommendations
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_4 import onglet_4_4_X
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_5 import onglet_4_5_X_calendrier
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6 import onglet_4_6
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_7.onglet_4_7_portrait_IA import (
     ProfilVoyageurIA,
@@ -83,8 +81,8 @@ class OngletTopPays(QWidget):
         )
 
         # Calendrier des visites
-        self.calendrier_visites = onglet_4_5_derniere_periode.CalendrierVisite(
-            fct_traduction=fct_traduction, parent=None
+        self.calendrier_visites = onglet_4_5_X_calendrier.CalendrierVisite(
+            constantes=constantes, fct_traduction=fct_traduction, parent=None
         )
 
         # Tableau de bord
@@ -197,7 +195,9 @@ class OngletTopPays(QWidget):
 
         # Graphiques
         self.pays_souvent_visites.set_style(style=style, teinte=teinte, nuances=nuances)
-        self.calendrier_visites.set_style(style=style, teinte=teinte, nuances=nuances)
+        self.calendrier_visites.set_style(
+            style=style, teinte=teinte, nuances=nuances, sombre=sombre
+        )
 
         # Onglet de tableau de bord
         self.tableau_de_bord.set_style(style=style, teintes=teinte, nuances=nuances)

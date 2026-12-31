@@ -8,8 +8,7 @@
 # 0 -- Initialisation ----------------------------------------------------------
 
 
-import os, sys, time, json
-import google.genai
+import os, sys
 
 sys.path.append(os.getcwd())
 
@@ -23,157 +22,110 @@ from constantes import (
     modeles_google,
 )
 from _0_Utilitaires._0_1_fonctions_utiles_gen import ouvrir_fichier, exporter_fichier
-from _0_Utilitaires._0_15_dates import formater_temps_actuel, sleep_n_fois
+from _0_Utilitaires._0_15_dates import formater_temps_actuel
+from _0_Utilitaires._0_22_traduction_gemini import (
+    anomalies_traduction,
+    doublons_traductions,
+    garder_traductions_saines,
+    traduire_textes,
+)
 
 from clefs_et_mots_de_passe import clef_api_gemini
+
+# « --tout » retraduit aussi ce qui l'est déjà, par exemple avec un meilleur modèle
+TOUT_REFAIRE = "--tout" in sys.argv
+
+# Paramètres à traduire, et sens de chaque libellé quand il peut être mal compris
+PARAMETRES = {
+    "granularite": (
+        ["Pays", "Région", "Département", "Amusant", "Régions", "Départements"],
+        "niveau de découpage des cartes",
+        {
+            "Région": "subdivision administrative d'un pays",
+            "Régions": "subdivisions administratives d'un pays",
+            "Département": "subdivision administrative d'une région, comme les "
+            "départements français ; jamais un service d'entreprise ou d'université. "
+            "Le mot doit être différent de celui de « Région »",
+            "Départements": "pluriel de « Département », même mot",
+            "Amusant": "niveau choisi au hasard, pour s'amuser",
+        },
+    ),
+    "themes_cartes": (
+        list(liste_ambiances),
+        "ambiance des couleurs d'une carte",
+        {
+            "Douceur": "couleurs douces ; ni gentillesse, ni goût sucré",
+            "Fluorescent": "couleurs fluo",
+            "Pastel": "couleurs pastel",
+            "Sans restrictions": "toutes les couleurs sont permises",
+        },
+    ),
+    "teintes_couleurs": (
+        list(liste_couleurs),
+        "nom poétique d'une palette de couleurs",
+        {
+            "Arc en ciel": "le phénomène météorologique",
+            "Arcadie": "l'Arcadie de la Grèce antique",
+            "Champ de lavande": "la plante",
+            "Couleurs du drapeau": "drapeau du pays représenté par la carte",
+            "Couleurs du drapeau (nuances)": "dégradés des couleurs du drapeau ; "
+            "garder les parenthèses",
+            "Crépuscule": "la tombée du jour",
+            "Fantaisie": "imagination, originalité",
+            "Nuit d’encre": "nuit très noire, noire comme l'encre",
+            "Printemps": "la saison",
+            "Teintes bohèmes": "style bohème, pas la région de Bohême",
+            "Terre": "le sol, la terre que l'on cultive ; pas la planète",
+            "Écailles de sirène": "écailles de la queue d'une sirène, créature "
+            "marine ; ni balance, ni alarme",
+        },
+    ),
+    "arrière_plans": (
+        list(dictionnaire_arriere_plans),
+        "couleur du fond d'une carte ; les bleus doivent tous avoir un nom différent",
+        {},
+    ),
+}
+
 
 # 1 -- Fonctions ---------------------------------------------------------------
 
 
-## 1.1 -- Fonction de création du prompt ---------------------------------------
+## 1.1 -- Passage d'un classement par langue à un classement par texte ---------
 
 
-def prompt(
-    langue: str | list[str],
-    texte: str,
-) -> str:
+def inverser(dictionnaire: dict) -> dict:
+    """Transforme {a: {b: valeur}} en {b: {a: valeur}}."""
 
-    # Normalisation en liste
-    langues = [langue] if isinstance(langue, str) else langue
+    resultat = {}
+    for a, sous_dictionnaire in dictionnaire.items():
+        for b, valeur in sous_dictionnaire.items():
+            resultat.setdefault(b, {})[a] = valeur
 
-    # Affichage propre des langues dans le prompt
-    langues_str = ", ".join(langues)
-
-    return f"""
-    Traduis ce libellé d'interface utilisateur du français vers toutes les
-    langues suivantes :
-
-    Langues : {langues_str}
-    Texte : "{texte}"
-
-    Règles impératives :
-    - Le texte source est toujours en français.
-    - Utilise une formulation naturelle et idiomatique pour une interface logicielle.
-    - Privilégie une traduction courte et concise, adaptée à un menu déroulant,
-      un paramètre ou une statistique.
-    - Conserve exactement le sens du libellé.
-    - N'ajoute aucune ponctuation qui n'est pas nécessaire au libellé.
-    - Commence par une majuscule lorsque cela est naturel dans la langue cible.
-    - Si plusieurs traductions sont possibles, choisis celle qui est la plus
-      naturelle dans une application de voyages.
-    - Lorsqu'un terme possède un sens spécifique dans le contexte de l'application,
-      privilégie ce sens plutôt qu'une traduction littérale.
-    - Pour le vocabulaire ferroviaire, utilise le sens employé dans une gare
-      (train, quai, voie, départ, arrivée, correspondance, etc.).
-
-    Format de sortie :
-    - Retourne uniquement un dictionnaire JSON valide.
-    - Une entrée doit être présente pour chaque langue demandée.
-    - Les clés doivent être exactement les noms de langues fournis.
-    - Les valeurs doivent contenir uniquement la traduction.
-    - Ne modifie, ne traduis et ne normalise jamais les clés.
-    - N'ajoute aucun commentaire, aucune explication ni aucun bloc Markdown.
-
-    Exemple de format attendu :
-    {{
-        "anglais": "Track",
-        "allemand": "Gleis",
-        "néerlandais": "Spoor"
-    }}
-    """
+    return resultat
 
 
-## 1.2 -- Fonction de traduction d'un lot de paramètres ------------------------
+## 1.2 -- Export des deux fichiers ---------------------------------------------
 
 
-def creer_liste_parametres_multilangue(
-    liste_parametres: list,
-    nom_bouton: str,
-    modele_dict: dict,
-    liste_deja_existante: dict,
-    liste_langues: list,
-    blabla: int,
-):
+def exporter():
+    """Enregistre les traductions et le nombre d'appels du jour."""
 
-    global api_jour_modele
-    modele = modele_dict.get("modèle", "gemini-2.5-flash-lite")
-    limite_api = modele_dict.get("limite_appels_jour", 200)
-    limite_api_minute = modele_dict.get("limite_appels_minute", 30)
-    resultat = (liste_deja_existante or {}).get(nom_bouton, {})
-
-    if blabla >= 1:
-        print(nom_bouton)
-
-    for i in sorted(liste_langues):
-
-        client = google.genai.Client(vertexai=False, api_key=clef_api_gemini)
-
-        if blabla >= 2:
-            print("    ", i)
-
-        resultat[i] = resultat.get(i, {})
-        for j in liste_parametres:
-
-            temps_debut = time.time()
-            if j not in list(resultat[i].keys()) and api_jour_modele < limite_api:
-
-                if blabla >= 3:
-                    print("    • ", j)
-
-                if i == "français":
-                    resultat[i][j] = j
-                    continue
-
-                try:
-                    resultat[i] = resultat[i] | client.models.generate_content(
-                        model=modele, contents=prompt(langue=i, texte=j)
-                    ).text.strip(" .'\n")
-                except Exception as e:
-                    print(f"Erreur : {e}")
-                    pass
-
-                # Attente si nécessaire
-                sleep_n_fois(n=limite_api_minute, time_ref=temps_debut)
-
-                # Mise à jour du nombre d'appels
-                api_jour_modele = api_jour_modele + 1
-
-            elif j not in list(resultat[i].keys()):
-                continue
-            else:
-                try:
-                    resultat[i][j] = resultat[i][j].strip(" .'\n")
-                except:
-                    pass
-
-    if blabla >= 1:
-        print("")
-
-    liste_deja_existante[nom_bouton] = resultat
-    return liste_deja_existante
-
-
-## 1.2 -- Fonction de vérification de l'existance de doublons de paramètres ----
-
-
-def verifier_doublons(data):
-
-    for parametre, sous_dico in data.items():
-        for pays, valeurs in sous_dico.items():
-            seen = set()
-            doublons = set()
-            for cle, val in valeurs.items():
-                doublons.add(val) if val in seen else seen.add(val)
-            if doublons:
-                print(
-                    f"❌ Doublons détectés dans '{parametre}' > '{pays}' : {doublons}"
-                )
+    exporter_fichier(
+        objet=param_traduits,
+        direction_fichier=direction_donnees_traductions,
+        nom_fichier="parametres_cartes_traduction.yaml",
+        sort_keys=True,
+    )
+    exporter_fichier(
+        objet=api_dict,
+        direction_fichier=direction_donnees_autres,
+        nom_fichier="appels_api_par_jour.yaml",
+        sort_keys=True,
+    )
 
 
 # 2 -- Lecture des données -----------------------------------------------------
-
-
-date_jour = formater_temps_actuel(n=2)
 
 
 ## 2.1 -- Appels API déjà effectués --------------------------------------------
@@ -185,6 +137,7 @@ api_dict = ouvrir_fichier(
     defaut={},
     afficher_erreur="Fichier YAML des appels API non trouvé.",
 )
+appels_du_jour = api_dict.setdefault(formater_temps_actuel(n=2), {})
 
 
 ## 2.2 -- Fichier de paramètres déjà traduits ----------------------------------
@@ -201,88 +154,56 @@ param_traduits = ouvrir_fichier(
 # 3 -- Traductions -------------------------------------------------------------
 
 
-for modele in modeles_google:
+for nom_bouton, (textes, contexte, precisions) in PARAMETRES.items():
 
-    # Appel API
-    api_jour_modele = int(api_dict.get(date_jour, {}).get(modele["modèle"], 0))
+    print(nom_bouton)
 
-    # Granularité
-    param_traduits = creer_liste_parametres_multilangue(
-        liste_parametres=[
-            "Pays",
-            "Région",
-            "Département",
-            "Amusant",
-            "Régions",
-            "Départements",
-        ],
-        ## Traduction déjà existante des paramètres
-        liste_deja_existante=param_traduits,
-        nom_bouton="granularite",
-        modele_dict=modele,
-        liste_langues=liste_langues,
-        blabla=1,
+    # Les textes et les langues retirés de l'application ne sont pas gardés ; les
+    # traductions anormales non plus, pour être redemandées
+    traductions = {
+        texte: garder_traductions_saines(
+            texte=texte, traductions=par_langue, langues=liste_langues
+        )
+        for texte, par_langue in inverser(param_traduits.get(nom_bouton, {})).items()
+        if texte in textes
+    }
+
+    # Le français est la langue d'origine
+    for texte in textes:
+        traductions.setdefault(texte, {})["français"] = texte
+
+    traductions = traduire_textes(
+        textes=textes,
+        traductions=traductions,
+        langues=liste_langues,
+        modeles=modeles_google,
+        clef_api=clef_api_gemini,
+        appels_du_jour=appels_du_jour,
+        consigne="Ces textes sont de courts libellés de menus.",
+        contextes={
+            texte: (
+                f"{contexte} : {precisions[texte]}" if texte in precisions else contexte
+            )
+            for texte in textes
+        },
+        tout_refaire=TOUT_REFAIRE,
     )
 
-    # Ambiances
-    param_traduits = creer_liste_parametres_multilangue(
-        liste_parametres=list(liste_ambiances.keys()),
-        liste_deja_existante=param_traduits,
-        nom_bouton="themes_cartes",
-        modele_dict=modele,
-        liste_langues=liste_langues,
-        blabla=2,
-    )
-
-    # Teintes
-    param_traduits = creer_liste_parametres_multilangue(
-        liste_parametres=list(liste_couleurs.keys()),
-        liste_deja_existante=param_traduits,
-        nom_bouton="teintes_couleurs",
-        modele_dict=modele,
-        liste_langues=liste_langues,
-        blabla=2,
-    )
-
-    # Arrière-plans
-    param_traduits = creer_liste_parametres_multilangue(
-        liste_parametres=list(dictionnaire_arriere_plans.keys()),
-        liste_deja_existante=param_traduits,
-        nom_bouton="arrière_plans",
-        modele_dict=modele,
-        liste_langues=liste_langues,
-        blabla=1,
-    )
-
-    # Appels API
-    if not date_jour in list(api_dict.keys()):
-        api_dict[date_jour] = {}
-    api_dict[date_jour][modele["modèle"]] = api_jour_modele
+    param_traduits[nom_bouton] = inverser(traductions)
+    exporter()
 
 
-# 4 -- Export ------------------------------------------------------------------
+# 4 -- Contrôles ---------------------------------------------------------------
 
 
-## 4.1 -- Traductions ----------------------------------------------------------
+for nom_bouton, par_langue in param_traduits.items():
+    for langue, traductions in par_langue.items():
 
-# Vérification des doublons
-verifier_doublons(param_traduits)
+        # L'application retrouve un paramètre par sa traduction : deux libellés
+        # identiques dans une même liste enregistreraient le mauvais choix
+        for traduction, textes in doublons_traductions(traductions).items():
+            print(f"❌ {nom_bouton} > {langue} : {textes} donnent « {traduction} »")
 
-# Export
-exporter_fichier(
-    objet=param_traduits,
-    direction_fichier=direction_donnees_traductions,
-    nom_fichier="parametres_cartes_traduction.yaml",
-    sort_keys=True,
-)
-
-
-## 4.2 -- Appels API effectués -------------------------------------------------
-
-
-exporter_fichier(
-    objet=api_dict,
-    direction_fichier=direction_donnees_autres,
-    nom_fichier="appels_api_par_jour.yaml",
-    sort_keys=True,
-)
+        for texte, traduction in traductions.items():
+            for anomalie in anomalies_traduction(texte, traduction, langue):
+                print(f"❌ {nom_bouton} > {langue} > {texte} : {anomalie}")

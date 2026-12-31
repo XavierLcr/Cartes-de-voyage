@@ -23,6 +23,14 @@ from PyQt6.QtGui import (
 )
 
 from _0_Utilitaires._0_2_fonctions_graphiques import COULEURS_CONTINENTS
+from _4_Interface._4_3_Dessins._4_3_4_Transports._4_3_4_6_montgolfiere import (
+    Montgolfiere,
+)
+from _4_Interface._4_3_Dessins._4_3_4_Transports._4_3_4_8_cerf_volant import (
+    dessiner_cerf_volant,
+    dessiner_queue,
+)
+from _4_Interface._4_3_Dessins._4_3_4_Transports._4_3_4_9_ballon import dessiner_ballon
 
 # Taille dans laquelle les décors sont dessinés. Les bords gauche et droit peuvent
 # être un peu rognés : le sujet reste donc au milieu.
@@ -114,13 +122,13 @@ def vignette_tableau_de_bord(painter: QPainter):
     nuage.addRect(QRectF(16, 25, 16, 5.5))
     remplir(painter, nuage, "#FBFDFF")
 
-    # -- Côte au loin, puis mer --------------------------------------------------
+    # -- Côte au loin, puis mer ------------------------------------------------
     cote = courbe((0, 62), (0, 55), (14, 49, 30, 55), (44, 60, 60, 62))
     remplir(painter, cote, "#7FA9A0")
     mer = QRectF(0, 61, LARGEUR, 39)
     remplir(painter, mer, degrade(mer, "#4C9FD6", "#1F5F9E"))
 
-    # -- Voilier -----------------------------------------------------------------
+    # -- Voilier ---------------------------------------------------------------
     trait(painter, "#7A5230", 1.8, (57, 12), (57, 72))
     voile = courbe((60, 14), (84, 34, 85, 65), (60, 65))
     remplir(painter, voile, "#FFFFFF")
@@ -131,7 +139,7 @@ def vignette_tableau_de_bord(painter: QPainter):
     remplir(painter, coque, "#23457F")
     remplir(painter, [(29, 70), (92, 70), (91, 73.5), (30, 73.5)], "#F4F7FC")
 
-    # -- Vagues, devant la coque -------------------------------------------------
+    # -- Vagues, devant la coque -----------------------------------------------
     for y, couleur in ((86, "#2F76B6"), (94, "#1C568F")):
         vague = QPainterPath(QPointF(-4, y))
         for i in range(8):
@@ -230,7 +238,7 @@ def vignette_podium(painter: QPainter):
     remplir(painter, sol, degrade(sol, "#A96F42", "#6F4224"))
     remplir(painter, [(43, 84), (73, 84), (82, 100), (34, 100)], "#B3243F")
 
-    # -- Marches : argent, or et bronze ------------------------------------------
+    # -- Marches : argent, or et bronze ----------------------------------------
     for x, haut, couleurs in (
         (20, 55, ("#F2F5FA", "#C3CCDA", "#8E9AAE")),
         (72, 63, ("#F8D8C2", "#D99A73", "#A5633F")),
@@ -242,7 +250,7 @@ def vignette_podium(painter: QPainter):
         remplir(painter, corniche, degrade(corniche, *couleurs[:2]))
         remplir(painter, QRectF(x, 84, 28, 3.5), couleurs[2])
 
-    # -- Étoile, au-dessus de la première place ----------------------------------
+    # -- Étoile, au-dessus de la première place --------------------------------
     etoile = []
     for i in range(10):
         rayon = 10.5 if i % 2 == 0 else 4.6
@@ -250,7 +258,7 @@ def vignette_podium(painter: QPainter):
         etoile.append((58 + rayon * math.sin(angle), 23 - rayon * math.cos(angle)))
     remplir(painter, etoile, degrade(QRectF(47, 12, 22, 21), "#FFE9A0", "#E9AE34"))
 
-    # -- Rideaux et frise dorée --------------------------------------------------
+    # -- Rideaux et frise dorée ------------------------------------------------
     for sens, bord in ((1, 0), (-1, LARGEUR)):
         rideau = courbe(
             (bord, 0),
@@ -280,7 +288,7 @@ def vignette_podium(painter: QPainter):
 def vignette_quai(painter: QPainter):
     """L'horloge sous la marquise, et le train à quai."""
 
-    # -- Carrelage crème, puis soubassement vert ---------------------------------
+    # -- Carrelage crème, puis soubassement vert -------------------------------
     remplir(painter, SCENE, "#F3EBD5")
     for i, y in enumerate((20, 32, 44, 56)):
         trait(painter, "#DACFB3", 0.9, (0, y), (LARGEUR, y))
@@ -289,7 +297,7 @@ def vignette_quai(painter: QPainter):
     remplir(painter, QRectF(0, 66, LARGEUR, 34), "#2F6B59")
     remplir(painter, QRectF(0, 64, LARGEUR, 3), OR[1])
 
-    # -- Train -------------------------------------------------------------------
+    # -- Train -----------------------------------------------------------------
     caisse = QRectF(-2, 71, 88, 20)
     remplir(painter, caisse, degrade(caisse, "#B23A4C", "#7E2032"))
     remplir(painter, QRectF(-2, 68, 90, 4.5), "#5C6470")
@@ -302,7 +310,7 @@ def vignette_quai(painter: QPainter):
         disque(painter, x, 91, 4, "#2B2E35")
         disque(painter, x, 91, 1.6, "#A9B0BC")
 
-    # -- Marquise de fonte verte -------------------------------------------------
+    # -- Marquise de fonte verte -----------------------------------------------
     for i in range(9):
         disque(painter, 2 + 14 * i, 10, 7, "#235645")
     remplir(
@@ -312,7 +320,7 @@ def vignette_quai(painter: QPainter):
     )
     remplir(painter, QRectF(0, 8.5, LARGEUR, 1.6), OR[1])
 
-    # -- Horloge -----------------------------------------------------------------
+    # -- Horloge ---------------------------------------------------------------
     remplir(painter, QRectF(56, 10, 4, 12), "#235645")
     disque(painter, 58, 43, 22.5, QColor(40, 40, 30, 50))
     disque(painter, 58, 41, 22, "#235645")
@@ -350,7 +358,7 @@ def vignette_temple(painter: QPainter):
         )
         remplir(painter, cypres, "#3F6E58")
 
-    # -- Fronton et architrave ---------------------------------------------------
+    # -- Fronton et architrave -------------------------------------------------
     remplir(painter, QRectF(28, 40, 60, 40), "#7D86A8")
     remplir(painter, QRectF(50, 46, 16, 34), "#4A4F78")
     remplir(painter, [(58, 12), (97, 33), (19, 33)], "#F7F8FC")
@@ -359,7 +367,7 @@ def vignette_temple(painter: QPainter):
     remplir(painter, QRectF(21, 33, 74, 7), "#E4E8F2")
     remplir(painter, QRectF(21, 39, 74, 1.6), "#B4BCD2")
 
-    # -- Colonnes et marches -----------------------------------------------------
+    # -- Colonnes et marches ---------------------------------------------------
     for x in (25, 40, 68, 83):
         fut = QRectF(x, 42, 8, 38)
         remplir(painter, fut, degrade(fut, "#FFFFFF", "#D3DAE9", horizontal=True))
@@ -372,7 +380,7 @@ def vignette_temple(painter: QPainter):
         remplir(painter, QRectF(retrait, y, LARGEUR - 2 * retrait, 5.2), couleur)
     remplir(painter, QRectF(0, 95, LARGEUR, 5), "#9CA6BE")
 
-    # -- Drapeaux ----------------------------------------------------------------
+    # -- Drapeaux --------------------------------------------------------------
     for x, haut, couleur, ombre in (
         (24, 50, "#3E7BD6", "#2D62B5"),
         (50, 42, "#E9554F", "#C63E3D"),
@@ -397,48 +405,72 @@ def vignette_temple(painter: QPainter):
         disque(painter, x, haut - 1, 2.4, OR[1])
 
 
-# 7 -- Calendrier des visites --------------------------------------------------
+# 7 -- Calendrier des visites : la montgolfière au-dessus des champs -----------
 
 
 def vignette_calendrier(painter: QPainter):
-    """Une page de calendrier, avec ses séjours en couleur."""
+    """Une montgolfière, un cerf-volant et un ballon, au-dessus des champs."""
 
-    remplir(painter, SCENE, degrade(SCENE, "#B9C6F2", "#DCD3F4"))
+    remplir(painter, SCENE, degrade(SCENE, "#5C9FDC", "#A5D8F3", "#E4F4F8"))
+    nuage = QPainterPath()
+    nuage.setFillRule(Qt.FillRule.WindingFill)
+    for x, y, rayon in ((14, 21, 4), (21, 17, 6), (28, 20.5, 4.5)):
+        nuage.addEllipse(QPointF(x, y), rayon, rayon)
+    nuage.addRect(QRectF(14, 20, 14, 5))
+    remplir(painter, nuage, "#FBFDFF")
 
-    painter.save()
-    painter.translate(58, 53)
-    painter.rotate(-4)
-    page = QRectF(-37, -38, 74, 78)
-    contour = QPainterPath()
-    contour.addRoundedRect(page, 6, 6)
-    remplir(painter, contour.translated(1.5, 3), QColor(50, 50, 110, 60))
-    remplir(painter, contour, "#FFFFFF")
-    entete = QPainterPath()
-    entete.addRect(QRectF(-37, -38, 74, 19))
-    remplir(painter, contour.intersected(entete), "#E4637A")
-    for x in (-20, 20):
-        painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(QColor("#5B6482"))
-        painter.drawRoundedRect(QRectF(x - 2.4, -45, 4.8, 15), 2.4, 2.4)
-
-    # -- Jours et séjours --------------------------------------------------------
-    for ligne in range(4):
-        for colonne in range(7):
-            disque(painter, -27 + 9 * colonne, -9 + 13 * ligne, 1.9, "#C9CFE2")
-    for debut, fin, ligne, couleur in (
-        (1, 3, 0, "#4E9BE0"),
-        (4, 6, 1, "#9A63C4"),
-        (0, 1, 2, "#F0A63C"),
-        (3, 5, 3, "#35B09A"),
+    # -- Collines et champs ----------------------------------------------------
+    colline = courbe((0, 74), (0, 63), (28, 55, 60, 64), (90, 71, 116, 60), (116, 74))
+    remplir(painter, colline, "#8DBE86")
+    champs = QRectF(0, 72, LARGEUR, 14)
+    remplir(painter, champs, degrade(champs, "#F0D47C", "#DDB352"))
+    pre = courbe((0, 72), (67, 72), (61, 86), (0, 86))
+    remplir(painter, pre, degrade(champs, "#9BCB6B", "#74B150"))
+    for x, y, rayon in (
+        (67, 72, 1.9),
+        (65.5, 75.5, 2.4),
+        (63.5, 79.5, 2.9),
+        (61.5, 84, 3.4),
     ):
-        painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(QColor(couleur))
-        painter.drawRoundedRect(
-            QRectF(-31.5 + 9 * debut, -13.5 + 13 * ligne, 9 * (fin - debut + 1), 9),
-            4.5,
-            4.5,
-        )
+        disque(painter, x, y, rayon, "#3E7A41")
+
+    # -- Poutre du temps -------------------------------------------------------
+    poutre = QRectF(0, 86, LARGEUR, 14)
+    remplir(painter, poutre, degrade(poutre, "#E3B981", "#CF9C62", "#B57F49"))
+    trait(painter, "#F2D29C", 1, (0, 86.5), (LARGEUR, 86.5))
+    for x in range(10, LARGEUR, 16):
+        trait(painter, "#5A3318", 1.4, (x, 88), (x, 93))
+
+    # -- Engins ----------------------------------------------------------------
+    trait(painter, "#4B5B7E", 0.8, (28, 56), (30, 70), (26, 85))
+    dessiner_ballon(painter, QPointF(28, 45), 21, COULEURS_CONTINENTS["Asia"])
+    trait(painter, "#4B5B7E", 0.8, (91, 44), (93, 64), (90, 85))
+    dessiner_queue(
+        painter,
+        QPointF(94, 51),
+        21,
+        1.2,
+        (COULEURS_CONTINENTS["Oceania"], "#F6CB5A"),
+        0.3,
+    )
+    painter.save()
+    painter.translate(90, 35)
+    painter.rotate(-13)
+    dessiner_cerf_volant(
+        painter, QPointF(0, 0), 27, COULEURS_CONTINENTS["Oceania"], "#F6CB5A", 0
+    )
     painter.restore()
+    Montgolfiere(
+        taille=64,
+        epaisseur_contour=0.9,
+        epaisseur_cordes=0.9,
+        couleur_ballon=COULEURS_CONTINENTS["Europe"],
+        couleur_ballon_secondaire="#F6CB5A",
+        couleur_ballon_centre="#9A6BC4",
+        couleur_nacelle="#B98A55",
+        couleur_nacelle_claire="#E2BE8A",
+        afficher_tressage=False,
+    ).dessiner(painter, QPointF(57, 5), phase_flamme=0)
 
 
 # 8 -- Portrait : le parchemin de l'explorateur --------------------------------
@@ -452,7 +484,7 @@ def vignette_portrait(painter: QPainter):
     painter.setPen(QPen(QColor("#B48AD0"), 1.2, Qt.PenStyle.DashLine))
     painter.drawRoundedRect(SCENE.adjusted(6, 6, -6, -6), 5, 5)
 
-    # -- Parchemin et ses rouleaux -----------------------------------------------
+    # -- Parchemin et ses rouleaux ---------------------------------------------
     remplir(painter, QRectF(22, 20, 68, 66), QColor(30, 10, 45, 80))
     papier = QRectF(22, 17, 66, 66)
     remplir(
@@ -468,7 +500,7 @@ def vignette_portrait(painter: QPainter):
         for x in (14.5, 95.5):
             disque(painter, x, y + 5, 4, degrade(QRectF(0, y, 1, 10), *OR))
 
-    # -- Mappemonde --------------------------------------------------------------
+    # -- Mappemonde ------------------------------------------------------------
     disque(painter, 53, 50, 24, "#8A6432")
     disque(painter, 53, 50, 22, "#D3E1DC")
     globe = QPainterPath()
@@ -492,7 +524,7 @@ def vignette_portrait(painter: QPainter):
     painter.drawEllipse(QPointF(53, 50), 10, 22)
     painter.drawLine(QPointF(31, 50), QPointF(75, 50))
 
-    # -- Plume -------------------------------------------------------------------
+    # -- Plume -----------------------------------------------------------------
     remplir(
         painter,
         courbe((72, 78), (69, 50, 84, 28, 103, 17), (106, 40, 96, 64, 76, 77)),

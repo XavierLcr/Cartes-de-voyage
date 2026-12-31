@@ -12,7 +12,7 @@ import time, math
 from datetime import date, datetime, timezone
 from functools import lru_cache
 
-from PyQt6.QtCore import QLocale
+from PyQt6.QtCore import QDate, QLocale
 
 # 1 -- Fonction de formatage de l'heure et de la date actuelles ----------------
 
@@ -255,7 +255,7 @@ def poids_moments(
     }
 
 
-# 6 -- Nom des mois ------------------------------------------------------------
+# 6 -- Dates dans la langue de l'application -----------------------------------
 
 
 # Langues que Qt n'écrit pas comme l'application
@@ -286,21 +286,48 @@ def _langues_connues() -> dict[str, QLocale]:
     return langues
 
 
-def nom_du_mois(mois: int, langue: str, nom_natif: str = "") -> str:
+def _locale_de_la_langue(langue: str, nom_natif: str) -> QLocale | None:
+    """
+    Donne les règles d'écriture d'une langue, ou None si Qt ne la connaît pas.
+
+    langue : nom français de la langue ; nom_natif : son nom dans cette langue.
+    """
+
+    if langue in CODES_LANGUES:
+        return QLocale(CODES_LANGUES[langue])
+    if langue == "français":
+        return QLocale("fr")
+    return _langues_connues().get(nom_natif.casefold())
+
+
+def nom_du_mois(
+    mois: int, langue: str, nom_natif: str = "", abrege: bool = False
+) -> str:
     """
     Donne le nom d'un mois dans une langue, avec sa majuscule.
 
     mois : de 1 à 12 ; langue : nom français de la langue ; nom_natif : nom de
-    la langue dans cette langue. Un mois dont le nom n'est pas connu, en latin
-    par exemple, est donné par son numéro.
+    la langue dans cette langue ; abrege : pour son nom court. Un mois dont le
+    nom n'est pas connu, en latin par exemple, est donné par son numéro.
     """
 
-    if langue in CODES_LANGUES:
-        locale = QLocale(CODES_LANGUES[langue])
-    elif langue == "français":
-        locale = QLocale("fr")
-    else:
-        locale = _langues_connues().get(nom_natif.casefold())
-
-    nom = locale.standaloneMonthName(mois) if locale else ""
+    forme = QLocale.FormatType.ShortFormat if abrege else QLocale.FormatType.LongFormat
+    locale = _locale_de_la_langue(langue, nom_natif)
+    nom = locale.standaloneMonthName(mois, forme) if locale else ""
     return nom[:1].title() + nom[1:] if nom else f"{mois:02d}"
+
+
+def date_en_lettres(jour: date, langue: str, nom_natif: str = "") -> str:
+    """
+    Écrit une date dans une langue, avec le jour de la semaine et le mois.
+
+    langue et nom_natif : comme pour ``nom_du_mois``. Dans une langue inconnue, la
+    date est écrite en chiffres.
+    """
+
+    locale = _locale_de_la_langue(langue, nom_natif)
+    if locale is None:
+        return f"{jour:%d/%m/%Y}"
+    return locale.toString(
+        QDate(jour.year, jour.month, jour.day), QLocale.FormatType.LongFormat
+    )

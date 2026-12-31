@@ -36,5 +36,5 @@ def test_langue(camille, qtbot, langue):
     assert all(titres) and len(set(titres)) == len(titres)
 
     assert camille.minimumSizeHint().width() <= 1000
-    assert pages.billets.geometry().right() <= pages.etiquette.geometry().left()
-    assert pages.billets.mesures()[0] >= 9  # police, en pixels
+    assert pages.plaques.geometry().right() <= pages.etiquette.geometry().left()
+    assert pages.plaques.mesures()[0] >= 9  # police, en pixels

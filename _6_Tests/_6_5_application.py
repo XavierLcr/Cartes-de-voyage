@@ -15,6 +15,7 @@ from PyQt6.QtCore import Qt
 from PyQt6.QtTest import QTest
 
 from _4_Interface._4_1_Onglets.onglet_2.onglet_2_ajout_voyage import CreerVoyage
+from _4_Interface._4_1_Onglets.onglet_2.onglet_2_dessin import couleurs_onglet
 from _5_Application._5_1_gestion_sauvegarde import lire_sauvegarde
 from conftest import choisir_profil
 
@@ -114,16 +115,52 @@ def test_statistiques(camille, qtbot, bouton):
 # 3 -- Barre du haut -----------------------------------------------------------
 
 
-def test_billets_des_pages(camille, qtbot):
-    """Un clic sur un billet ouvre sa page, et le billet sort de la pochette."""
+def dorure(plaques, index):
+    """Écart entre le rouge et le bleu en haut d'une plaque : grand pour le laiton."""
+
+    image = plaques.grab().toImage()
+    echelle = image.devicePixelRatio()
+    haut = plaques.tabRect(index).center().x(), 9
+    couleur = image.pixelColor(*(round(valeur * echelle) for valeur in haut))
+    return couleur.red() - couleur.blue()
+
+
+def test_plaques_des_pages(camille, qtbot):
+    """Un clic sur une plaque ouvre sa page, et la plaque se change en laiton."""
 
     pages = camille.liste_onglets
     for i in (3, 1, 4, 2, 0):
-        cliquer(pages.billets, pages.billets.tabRect(i).center())
+        cliquer(pages.plaques, pages.plaques.tabRect(i).center())
         assert pages.currentIndex() == i
     qtbot.waitUntil(
-        lambda: [m.valeur for m in pages.billets._glisses] == [1, 0, 0, 0, 0]
+        lambda: [m.valeur for m in pages.plaques._ouvertures] == [1, 0, 0, 0, 0]
     )
+
+    # Avec le thème des cartes, la plaque ouverte prendrait une couleur du thème.
+    pages.set_couleurs(couleurs_onglet(style=1))
+    assert dorure(pages.plaques, 0) > 60
+    assert all(dorure(pages.plaques, i) < 20 for i in range(1, 5))
+
+
+def test_clef_de_la_barre(camille, qtbot):
+    """La clef pend entre les plaques et l'étiquette, et se balance un instant."""
+
+    pages, clef = camille.liste_onglets, camille.liste_onglets.clef
+    camille.resize(1280, 640)
+    qtbot.waitUntil(clef.isVisible)
+    assert clef.width() >= clef.LARGEUR_CROCHETS
+    assert clef.geometry().left() > pages.plaques.geometry().right()
+    assert clef.geometry().right() < pages.etiquette.geometry().left()
+
+    qtbot.waitUntil(lambda: not clef.balancement.isActive())
+    pages.setCurrentIndex((pages.currentIndex() + 1) % 2)
+    qtbot.waitUntil(lambda: abs(clef.balancement.angle) > 2)
+    qtbot.waitUntil(lambda: not clef.balancement.isActive())
+    assert clef.balancement.angle == 0
+
+    # Dans une fenêtre étroite, toute la place revient aux plaques.
+    camille.resize(1000, 640)
+    qtbot.waitUntil(lambda: not clef.isVisible())
 
 
 def test_pages_au_clavier(camille):
@@ -131,9 +168,9 @@ def test_pages_au_clavier(camille):
 
     pages = camille.liste_onglets
     pages.setCurrentIndex(0)
-    QTest.keyClick(pages.billets, Qt.Key.Key_Right)
+    QTest.keyClick(pages.plaques, Qt.Key.Key_Right)
     assert pages.currentIndex() == 1
-    QTest.keyClick(pages.billets, Qt.Key.Key_Left)
+    QTest.keyClick(pages.plaques, Qt.Key.Key_Left)
     assert pages.currentIndex() == 0
 
 

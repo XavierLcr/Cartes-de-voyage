@@ -46,13 +46,17 @@ else:
     direction_donnees_traductions = os.path.join(direction_donnees, "_1_5_Traductions")
     direction_donnees_autres = os.path.join(direction_donnees, "_1_X_Autres")
     chemin_licence = os.path.join(direction_donnees_autres, "LICENSE – MesVoyages.md")
+    # Applications compilées, rangées à côté du dossier Code
+    direction_compilation = os.path.join(
+        os.path.dirname(os.path.dirname(direction_base)), "Application"
+    )
     compilation = False
 
 
 # 2 -- Version du logiciel -----------------------------------------------------
 
 
-version_logiciel = "2.4"
+version_logiciel = "3.0"
 
 # Adresse affichée dans l'application pour contacter l'auteur
 adresse_contact = "mes.voyages.app@gmail.com"

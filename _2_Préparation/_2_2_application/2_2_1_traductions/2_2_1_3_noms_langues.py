@@ -18,6 +18,7 @@ from _0_Utilitaires._0_1_fonctions_utiles_gen import (
     exporter_fichier,
 )
 from _0_Utilitaires._0_13_LLM import LLMClient
+from _0_Utilitaires._0_22_traduction_gemini import anomalies_traduction
 
 # 1 -- Fonctions ---------------------------------------------------------------
 
@@ -124,12 +125,19 @@ langues_trad = creer_dictionnaire_langues(
     blabla=True,
 )
 
+# Langues retirées de l'application
+langues_trad = {k: v for k, v in langues_trad.items() if k in liste_langues}
+
+for langue, nom in langues_trad.items():
+    for anomalie in anomalies_traduction(langue, nom, langue):
+        print(f"❌ {langue} : {anomalie}")
+
 
 # 4 -- Export ------------------------------------------------------------------
 
 
-langues = exporter_fichier(
-    objet=langues,
+exporter_fichier(
+    objet=langues_trad,
     direction_fichier=direction_donnees_traductions,
     nom_fichier="noms_langues_traduction.yaml",
     sort_keys=True,

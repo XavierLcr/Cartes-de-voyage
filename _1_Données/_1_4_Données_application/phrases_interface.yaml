@@ -258,6 +258,8 @@ pop_up_aucun_lieu_coche : Aucun voyage n'a été enregistré. Essayez de créer 
 pop_up_aucun_lieu_coche_2 : Aucun lieu n'a été coché. Veuillez cocher au minimum une destination afin que votre voyage puisse être enregistré
 pop_up_pas_de_dossier_de_stockage : Il est nécessaire de choisir un dossier de stockage des cartes
 pop_up_dossier_de_stockage_faux : Il est nécessaire de choisir un dossier de stockage des cartes valide
+pop_up_aucune_carte_cochee : Aucune carte à publier n'est cochée. Choisissez au moins une zone ou les cartes des pays
+pop_up_aucune_carte_possible : Aucun de vos voyages ne correspond aux cartes cochées. Choisissez d'autres zones ou un autre niveau de détail
 erreur_inattendue : Un problème inattendu est survenu. Vous pouvez continuer à utiliser l'application, mais votre dernière action n'a peut-être pas abouti
 erreur_ouverture : L'application n'a pas pu s'ouvrir
 erreur_donnees : Certaines fonctions peuvent ne plus marcher, car des fichiers de l'application sont absents ou illisibles

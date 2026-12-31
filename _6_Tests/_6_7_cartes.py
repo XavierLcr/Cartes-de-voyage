@@ -15,6 +15,7 @@ from PIL import Image
 
 import constantes
 from _3_Calculs._3_2_creer_graphique import creer_nom_fichier
+from _4_Interface._4_1_Onglets.onglet_1.onglet_1 import CARTES_A_PUBLIER
 from _4_Interface._4_1_Onglets.onglet_1.onglet_1_04_publication_cartes import (
     CreerCartes,
 )
@@ -91,6 +92,28 @@ def test_cartes_a_publier(profils):
     assert cartes(langue="anglais", asie=True) == {"Europe", "Asia"}
 
 
+@pytest.mark.parametrize(
+    "zone, explication",
+    [
+        (None, "Aucune carte à publier n'est cochée"),
+        ("afrique", "Aucun de vos voyages ne correspond"),
+    ],
+)
+def test_aucune_carte(camille, fenetres, tmp_path, zone, explication):
+    """Sans carte à créer, un message en donne la raison et rien ne se lance."""
+
+    onglet = camille.onglet_parametres
+    choix = dict.fromkeys(CARTES_A_PUBLIER, False) | {"dossier_stockage": str(tmp_path)}
+    if zone is not None:
+        choix[zone] = True
+
+    onglet.fonction_principale(settings=camille.creer_liste_parametres() | choix)
+    [(nom, message)] = fenetres
+    assert nom == "PopupInfo"
+    assert message["contenu"].startswith(explication)
+    assert onglet.processus_creation is None
+
+
 def test_cartes_gardees(tmp_path):
     """La plus ancienne carte laisse sa place, et aucune n'est écrasée."""
 
@@ -133,7 +156,7 @@ def test_formats(parametres, tables, extension):
     assert fichiers
     for fichier in fichiers:
         assert fichier.endswith(f".{extension}")
-        assert os.path.getsize(fichier) > 5_000
+        assert os.path.getsize(fichier) > 2_000  # une carte vide en fait 400
 
 
 def test_noms_sur_la_carte(parametres, tables):

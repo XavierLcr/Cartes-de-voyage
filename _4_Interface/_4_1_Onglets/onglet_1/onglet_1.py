@@ -122,6 +122,18 @@ STYLE_LISTE = """
     }
 """
 
+# Réglages du panneau « Cartes à publier »
+CARTES_A_PUBLIER = (
+    "carte_du_monde",
+    "cartes_des_pays",
+    "asie",
+    "amerique",
+    "afrique",
+    "europe",
+    "moyen_orient",
+    "autres_regions",
+)
+
 
 # 1 -- Classe de l'onglet des paramètres de cartes -----------------------------
 
@@ -825,6 +837,23 @@ class OngletParametres(QWidget):
         # Renvoi
         return probleme
 
+    def _signaler_aucune_carte(self, settings: dict) -> None:
+        """Explique pourquoi il n'y a rien à publier, et comment y remédier."""
+
+        cochee = any(settings.get(clef) for clef in CARTES_A_PUBLIER)
+        PopupInfo(parent=self).montrer(
+            titre=self.fonction_traduction("pop_up_probleme_titre", suffixe="."),
+            contenu=self.fonction_traduction(
+                (
+                    "pop_up_aucune_carte_possible"
+                    if cochee
+                    else "pop_up_aucune_carte_cochee"
+                ),
+                suffixe=".",
+            ),
+            temps_max=10**4,
+        )
+
     def verifier_compte_email(self) -> bool:
         """Demande le compte d'envoi s'il manque. Renvoie vrai s'il est connu."""
 
@@ -995,6 +1024,7 @@ class OngletParametres(QWidget):
 
         # Aucune carte ne correspond aux choix : inutile de lancer un processus.
         if nb_cartes == 0:
+            self._signaler_aucune_carte(settings)
             return
 
         # Le compte d'envoi peut manquer sur cet ordinateur ou avoir été révoqué.

@@ -174,7 +174,32 @@ def test_pages_au_clavier(camille):
     assert pages.currentIndex() == 0
 
 
-# 4 -- Profils -----------------------------------------------------------------
+# 4 -- Informations ------------------------------------------------------------
+
+
+def test_etapes_du_mode_d_emploi(camille, qtbot):
+    """Chaque étape ouvre son onglet, et la route se trace jusqu'à celle survolée."""
+
+    pages, informations = camille.liste_onglets, camille.onglet_description_application
+    onglets = {
+        "voyages": camille.onglet_selection_destinations,
+        "cartes": camille.onglet_parametres,
+        "statistiques": camille.onglet_statistiques,
+    }
+    for nom, onglet in onglets.items():
+        pages.setCurrentWidget(informations)
+        cliquer(informations.etapes[nom])
+        assert pages.currentWidget() is onglet
+
+    pages.setCurrentWidget(informations)
+    itineraire = informations.itineraire
+    informations.etapes["cartes"].survolee.emit(True)
+    qtbot.waitUntil(lambda: itineraire._avancee.valeur == 3)
+    informations.etapes["cartes"].survolee.emit(False)
+    qtbot.waitUntil(lambda: itineraire._avancee.valeur == 0)
+
+
+# 5 -- Profils -----------------------------------------------------------------
 
 
 def test_changer_de_profil(application, profils):
@@ -234,7 +259,7 @@ def test_bouton_de_reinitialisation(camille):
     )
 
 
-# 5 -- Voyages et enregistrement automatique -----------------------------------
+# 6 -- Voyages et enregistrement automatique -----------------------------------
 
 
 def test_ajouter_modifier_supprimer_un_voyage(camille, fenetres, monkeypatch):

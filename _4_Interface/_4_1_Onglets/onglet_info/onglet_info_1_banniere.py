@@ -20,17 +20,19 @@ from PyQt6.QtGui import (
 )
 from PyQt6.QtWidgets import QLabel, QSizePolicy, QVBoxLayout, QWidget
 
-from _4_Interface._4_1_Onglets.onglet_1.onglet_1_03_bouton import MUR, _tracer_carte
+from _4_Interface._4_1_Onglets.onglet_1.onglet_1_03_bouton import _tracer_carte
 from _4_Interface._4_3_Dessins._4_3_4_Transports._4_3_4_2_avion._4_3_4_2_2_avion_ligne import (
     _dessiner_avion_ligne,
 )
-
 
 # 1 -- Constantes --------------------------------------------------------------
 
 
 HAUTEUR_BANNIERE = 94
 RAYON = 14.0
+
+# Fond de la bannière, de gauche à droite
+MUR = ("#2A7D99", "#3672B2", "#5A62C6")
 
 # Part de la largeur laissée au texte, à gauche du planisphère.
 PART_TEXTE = 0.50

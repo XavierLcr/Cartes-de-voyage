@@ -16,7 +16,6 @@ from PyQt6.QtCore import QPointF, QRectF, Qt
 from PyQt6.QtGui import (
     QBrush,
     QColor,
-    QFont,
     QImage,
     QPainter,
     QPainterPath,
@@ -26,15 +25,11 @@ from PyQt6.QtGui import (
     QRadialGradient,
 )
 
+from _0_Utilitaires._0_02_couleurs import degrade, degrade_vertical
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_3.onglet_4_3_8_dessin import (
     RIVET_LAITON,
     dessiner_ombre,
     dessiner_rivet,
-)
-from _4_Interface._4_1_Onglets.onglet_4.onglet_4_4.onglet_4_4_10_outils import (
-    degrade,
-    degrade_vertical,
-    dessiner_tache,
 )
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_7.onglet_4_7_1_style_parchemin import (
     LAITON,
@@ -51,6 +46,7 @@ from _4_Interface._4_1_Onglets.onglet_4.onglet_4_7.onglet_4_7_1_style_parchemin 
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_7.onglet_4_7_2_mappemonde import (
     terres_planisphere,
 )
+from _4_Interface._4_3_Dessins._4_3_0_outils import dessiner_tache
 
 RAYON_COINS = 12.0
 MARGE_CUIR = 13.0

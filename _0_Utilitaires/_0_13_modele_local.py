@@ -1,15 +1,16 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _0_Utilitaires                                                               #
-# 0.13 – LLM appelable en local                                                #
+# 0.13 – Modèle de langage appelé en local                                     #
 ################################################################################
 
 
-# 0 -- Introduction ------------------------------------------------------------
+# 0 -- Initialisation ----------------------------------------------------------
 
 
 import json
 import requests
+
 
 # 1 -- Classe permettant d'appeler un petit LLM --------------------------------
 
@@ -39,21 +40,26 @@ class LLMClient:
         timeout=300,
         temperature=0.7,
         contexte=8192,
+        longueur_max=None,
     ):
-        """Configure le modèle, l'endpoint HTTP et les paramètres de génération."""
+        """
+        Configure le modèle, l'endpoint HTTP et les paramètres de génération.
+
+        longueur_max : nombre de jetons après lequel la réponse est coupée. Sans
+        elle, un petit modèle qui se répète écrit pendant des heures.
+        """
         self.model = model
         self.url = url
         self.timeout = timeout
         self.langue = "français"
         self.temperature = temperature
         self.contexte = contexte
+        self.longueur_max = longueur_max
 
         self.data = None
         self.prompt = None
 
-    # --------------------------------------------------
-    # Configuration
-    # --------------------------------------------------
+    # 1.1 -- Configuration -----------------------------------------------------
 
     def set_data(self, data):
         """
@@ -72,21 +78,13 @@ class LLMClient:
         """
         self.prompt = prompt
 
-    def set_model(self, model):
-        """
-        Change le modèle utilisé.
-        """
-        self.model = model
-
     def set_langue(self, langue):
         """
         Change la langue utilisée.
         """
         self.langue = langue
 
-    # --------------------------------------------------
-    # Génération
-    # --------------------------------------------------
+    # 1.2 -- Génération --------------------------------------------------------
 
     def creer_prompt_profil(self):
         """Complète le prompt courant avec la langue et les données disponibles."""
@@ -134,15 +132,16 @@ class LLMClient:
         if self.prompt is None:
             raise RuntimeError("Aucun prompt défini.")
 
+        options = {"num_ctx": self.contexte, "temperature": self.temperature}
+        if self.longueur_max is not None:
+            options["num_predict"] = self.longueur_max
+
         payload = {
             "model": self.model,
             "prompt": self.prompt,
             "stream": False,
             "think": reflexion,
-            "options": {
-                "num_ctx": self.contexte,
-                "temperature": self.temperature,
-            },
+            "options": options,
         }
 
         try:

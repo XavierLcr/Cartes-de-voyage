@@ -10,10 +10,11 @@
 
 import math
 
-from PyQt6.QtCore import QEasingCurve, QPointF, QRectF, Qt, QTimer, QVariantAnimation
+from PyQt6.QtCore import QPointF, QRectF, Qt, QTimer
 from PyQt6.QtGui import QColor, QFont, QPainter, QPen, QPolygonF
 from PyQt6.QtWidgets import QPushButton, QSizePolicy
 
+from _0_Utilitaires._0_21_mouvement import Survolable
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_3.onglet_4_3_8_dessin import (
     ajuster_texte,
     dessiner_ombre,
@@ -36,12 +37,14 @@ from _4_Interface._4_1_Onglets.onglet_4.onglet_4_7.onglet_4_7_5_pages import (
 # 1 -- Bouton ------------------------------------------------------------------
 
 
-class BoutonPortrait(QPushButton):
+class BoutonPortrait(Survolable, QPushButton):
     """Plaque de cuir prune sertie de laiton, entre deux roses des vents.
 
     Les roses font un huitième de tour au survol. Pendant l'attente, elles
     tournent lentement et le bouton, désactivé, annonce la durée du travail.
     """
+
+    DUREE_SURVOL = 260
 
     HAUTEUR = 50
 
@@ -59,13 +62,6 @@ class BoutonPortrait(QPushButton):
         )
 
         self._texte_attente = ""
-
-        # Animation du survol, entre 0 et 1
-        self._survol = 0.0
-        self._animation_survol = QVariantAnimation(self)
-        self._animation_survol.setDuration(260)
-        self._animation_survol.setEasingCurve(QEasingCurve.Type.OutCubic)
-        self._animation_survol.valueChanged.connect(self._mettre_a_jour_survol)
 
         # Rotation des roses pendant l'attente, en degrés
         self._rotation = 0.0
@@ -87,7 +83,7 @@ class BoutonPortrait(QPushButton):
 
         self.setEnabled(not attente)
         if attente:
-            self._animer_survol(0.0)
+            self._survol.aller(0)
             self._minuteur.start()
         self.update()
 
@@ -101,30 +97,7 @@ class BoutonPortrait(QPushButton):
         if self.isVisible():
             self.update()
 
-    # 1.2 -- Survol ------------------------------------------------------------
-
-    def _mettre_a_jour_survol(self, valeur) -> None:
-        self._survol = float(valeur)
-        self.update()
-
-    def _animer_survol(self, destination: float) -> None:
-        """Lance ou remplace l'animation vers la valeur de survol demandée."""
-
-        self._animation_survol.stop()
-        self._animation_survol.setStartValue(self._survol)
-        self._animation_survol.setEndValue(destination)
-        self._animation_survol.start()
-
-    def enterEvent(self, event):
-        if self.isEnabled():
-            self._animer_survol(1.0)
-        super().enterEvent(event)
-
-    def leaveEvent(self, event):
-        self._animer_survol(0.0)
-        super().leaveEvent(event)
-
-    # 1.3 -- Dessin ------------------------------------------------------------
+    # 1.2 -- Dessin ------------------------------------------------------------
 
     def paintEvent(self, event):
         """Dessine le bouton selon son survol, son appui et son activation."""
@@ -134,7 +107,7 @@ class BoutonPortrait(QPushButton):
 
         actif = self.isEnabled()
         enfonce = self.isDown()
-        eclat = max(self._survol, float(self.hasFocus()) * 0.6) if actif else 0.0
+        eclat = max(self._survol.valeur, float(self.hasFocus()) * 0.6) if actif else 0.0
 
         cadre = QRectF(3, 2, self.width() - 6, self.height() - 7)
         if enfonce:
@@ -176,7 +149,7 @@ class BoutonPortrait(QPushButton):
                 painter,
                 QPointF(x, cuir.center().y()),
                 12.0 + eclat,
-                sens * (self._rotation + 45 * self._survol),
+                sens * (self._rotation + 45 * self._survol.valeur),
             )
 
         # Libellé doré

@@ -12,13 +12,11 @@ from PyQt6.QtCore import QPointF, QRectF, QSize, Qt
 from PyQt6.QtGui import QColor, QFontMetricsF, QPainter, QPen, QPolygonF
 from PyQt6.QtWidgets import QComboBox, QSizePolicy
 
+from _0_Utilitaires._0_02_couleurs import degrade_vertical
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_3.onglet_4_3_8_dessin import (
     RIVET_LAITON,
     dessiner_ombre,
     dessiner_rivet,
-)
-from _4_Interface._4_1_Onglets.onglet_4.onglet_4_4.onglet_4_4_10_outils import (
-    degrade_vertical,
 )
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_7.onglet_4_7_1_style_parchemin import (
     ENCRE,

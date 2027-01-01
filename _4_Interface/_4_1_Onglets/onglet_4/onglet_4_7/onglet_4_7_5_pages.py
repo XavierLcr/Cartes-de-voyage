@@ -28,7 +28,7 @@ from PyQt6.QtGui import (
     QTextOption,
 )
 
-from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import _trouver_police_disponible
+from _0_Utilitaires._0_03_fonctions_pyqt6 import _trouver_police_disponible
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_7.onglet_4_7_1_style_parchemin import (
     ENCRE,
     ENCRE_PRUNE,

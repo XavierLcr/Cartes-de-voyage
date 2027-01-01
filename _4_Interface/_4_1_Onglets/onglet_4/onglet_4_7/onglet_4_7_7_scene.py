@@ -31,9 +31,7 @@ from PyQt6.QtCore import (
 from PyQt6.QtGui import QColor, QImage, QPainter
 from PyQt6.QtWidgets import QHBoxLayout, QVBoxLayout, QWidget
 
-from _4_Interface._4_1_Onglets.onglet_4.onglet_4_4.onglet_4_4_10_outils import (
-    degrade_vertical,
-)
+from _0_Utilitaires._0_02_couleurs import degrade_vertical
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_7.onglet_4_7_1_style_parchemin import (
     DEBORD_BAGUETTE,
     LISSAGE,
@@ -207,11 +205,17 @@ class SceneParchemin(QWidget):
         self._attente = True
         self._lancer(self._ecrire_en_attendant())
 
-    def livrer(self, texte: str, erreur: bool = False) -> None:
-        """Déroule le portrait, ou un message d'erreur, et termine l'attente."""
+    def livrer(self, texte: str, erreur: bool = False, categories: list = ()) -> None:
+        """
+        Déroule le portrait, ou un message d'erreur, et termine l'attente.
+
+        categories : modèles conseillés à montrer sous le message d'erreur.
+        """
 
         self._attente = False
-        self._contenu = ("message", texte, []) if erreur else ("portrait", texte)
+        self._contenu = (
+            ("message", texte, categories) if erreur else ("portrait", texte)
+        )
         self.setAccessibleDescription(texte)
         self._lancer(self._livrer())
 

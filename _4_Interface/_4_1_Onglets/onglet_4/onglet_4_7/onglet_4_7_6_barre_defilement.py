@@ -10,11 +10,9 @@
 
 from PyQt6.QtCore import QPointF, QRectF, Qt
 from PyQt6.QtGui import QColor, QPainter, QPen, QPolygonF
-from PyQt6.QtWidgets import QScrollBar, QStyle, QStyleOptionSlider
 
-from _4_Interface._4_1_Onglets.onglet_4.onglet_4_4.onglet_4_4_10_outils import (
-    degrade_horizontal,
-)
+from _0_Utilitaires._0_02_couleurs import degrade_horizontal
+from _0_Utilitaires._0_25_barre_defilement import BarreDessinee
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_7.onglet_4_7_1_style_parchemin import (
     LAITON,
     LAITON_CLAIR,
@@ -27,36 +25,23 @@ from _4_Interface._4_1_Onglets.onglet_4.onglet_4_7.onglet_4_7_1_style_parchemin 
 # 1 -- Barre de défilement -----------------------------------------------------
 
 
-class BarreLatitudes(QScrollBar):
+class BarreLatitudes(BarreDessinee):
     """Échelle de latitudes des vieilles cartes, sur laquelle glisse un curseur.
 
     La longueur du curseur de laiton suit la partie visible du parchemin.
     """
 
     LARGEUR = 16
-    PAS = 13.0
+    MARGE = 3
+    CURSEUR_MIN = 40
+    PAS_MOLETTE = 31
+    PAS = 13.0  # hauteur d'une case de l'échelle
 
     def __init__(self, parent=None):
-        super().__init__(Qt.Orientation.Vertical, parent)
 
-        self.setSingleStep(31)
-        self.setAttribute(Qt.WidgetAttribute.WA_Hover)
+        super().__init__(parent)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self.opacite = 1.0
-
-        # Le style ne sert qu'à la géométrie ; le dessin est fait ci-dessous.
-        self.setStyleSheet(f"""
-            QScrollBar:vertical {{
-                background: transparent; border: none;
-                width: {self.LARGEUR}px; margin: 3px 0px;
-            }}
-            QScrollBar::handle:vertical {{
-                background: transparent; min-height: 40px; margin: 0px;
-            }}
-            QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {{
-                height: 0px;
-            }}
-        """)
 
     def set_opacite(self, opacite: float) -> None:
         """Fait apparaître ou disparaître la barre en fondu."""
@@ -64,21 +49,6 @@ class BarreLatitudes(QScrollBar):
         self.opacite = opacite
         self.setVisible(opacite > 0)
         self.update()
-
-    def _rect_curseur(self) -> QRectF:
-        """Zone occupée par le curseur selon le style Qt."""
-
-        option = QStyleOptionSlider()
-        self.initStyleOption(option)
-
-        return QRectF(
-            self.style().subControlRect(
-                QStyle.ComplexControl.CC_ScrollBar,
-                option,
-                QStyle.SubControl.SC_ScrollBarSlider,
-                self,
-            )
-        )
 
     def paintEvent(self, event):
 
@@ -103,8 +73,8 @@ class BarreLatitudes(QScrollBar):
         painter.drawRect(rail.adjusted(-0.5, -0.5, 0.5, 0.5))
 
         # Curseur de laiton, orné d'un losange prune
-        actif = self.isSliderDown() or self.underMouse()
-        curseur = self._rect_curseur()
+        actif = self.actif()
+        curseur = self.rect_curseur()
         curseur = QRectF(x - 6.5, curseur.top() + 1, 13, curseur.height() - 2)
         painter.setPen(Qt.PenStyle.NoPen)
         painter.setBrush(QColor(18, 8, 18, 95))

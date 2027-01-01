@@ -26,13 +26,11 @@ from PyQt6.QtGui import (
     QRadialGradient,
 )
 
-from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import _QColor_avec_alpha
+from _0_Utilitaires._0_02_couleurs import avec_alpha, degrade, degrade_vertical
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_4.onglet_4_4_10_outils import (
-    courbe,
-    degrade,
-    degrade_vertical,
-    dessiner_tache,
+    courbe_approchee,
 )
+from _4_Interface._4_3_Dessins._4_3_0_outils import dessiner_tache
 
 # Palette commune à tout l'onglet 4.7
 ENCRE = "#3B2B20"
@@ -206,8 +204,8 @@ def bande_papier(largeur: int, ratio: float) -> QPixmap:
                 degrade(
                     QPointF(bord, 0),
                     QPointF(bord + vers * profondeur, 0),
-                    (0.0, _QColor_avec_alpha(brun, 82)),
-                    (0.45, _QColor_avec_alpha(brun, 26)),
+                    (0.0, avec_alpha(brun, 82)),
+                    (0.45, avec_alpha(brun, 26)),
                     (1.0, clair),
                 ),
             )
@@ -369,7 +367,7 @@ def dessiner_lettrine(
             painter.save()
             painter.translate(centre)
             painter.scale(sx * c / 2, sy * c / 2)
-            volute = courbe(
+            volute = courbe_approchee(
                 [
                     (0.02, 0.92),
                     (0.55, 0.96),
@@ -481,7 +479,7 @@ def dessiner_sceau(painter: QPainter, centre: QPointF, rayon: float) -> None:
     cire.setColorAt(1.0, QColor("#74181C"))
     painter.setPen(QPen(QColor("#5E1216"), 0.8))
     painter.setBrush(cire)
-    painter.drawPath(courbe(bords, fermee=True))
+    painter.drawPath(courbe_approchee(bords, fermee=True))
 
     # Creux laissé par le cachet : sombre en haut, clair en bas
     creux = QRectF(-rayon * 0.74, -rayon * 0.74, rayon * 1.48, rayon * 1.48)

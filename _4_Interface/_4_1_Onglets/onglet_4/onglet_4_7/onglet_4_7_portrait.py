@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_1_Onglets/onglet_4/onglet_4_7                                #
-# Onglet 4.7.X – Création d'un portrait du voyageur par un modèle local        #
+# Onglet 4.7 – Création d'un portrait du voyageur par un modèle local          #
 ################################################################################
 
 
@@ -14,7 +14,7 @@ from textwrap import dedent
 from PyQt6.QtCore import QThread, pyqtSignal
 from PyQt6.QtWidgets import QApplication, QVBoxLayout, QWidget
 
-from _0_Utilitaires._0_13_LLM import LLMClient, tester_ollama
+from _0_Utilitaires._0_13_modele_local import LLMClient, tester_ollama
 from _0_Utilitaires._0_19_lieux_de_vie import est_lieu_de_vie, garder_voyages
 from _0_Utilitaires._0_23_journal import journal
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_7.onglet_4_7_7_scene import (
@@ -27,6 +27,13 @@ from _4_Interface._4_1_Onglets.onglet_4.onglet_4_7.onglet_4_7_9_choix_modele imp
     ChoixModele,
 )
 from constantes import modeles_conseilles_ollama
+
+# Un modèle trop petit pour tous les voyages s'arrête souvent sans rien écrire.
+# La demande étant gardée en mémoire, chaque nouvel essai est rapide.
+ESSAIS = 3
+
+# Longueur maximale du portrait, en jetons : bien plus que les six phrases demandées
+LONGUEUR_MAX = 2000
 
 
 # 1 -- Description des voyages et des lieux de vie -----------------------------
@@ -93,7 +100,7 @@ def compacter_voyages(voyages: dict) -> str:
 # 2 -- Classes des Workers pour les Threads ------------------------------------
 
 
-class TestOllamaWorker(QThread):
+class RechercheOllama(QThread):
     """Cherche Ollama sans faire attendre l'ouverture de l'application."""
 
     teste = pyqtSignal(dict)
@@ -106,7 +113,13 @@ class TestOllamaWorker(QThread):
         self.teste.emit(tester_ollama(url=self.url))
 
 
-class ProfilLLMWorker(QThread):
+class RedactionPortrait(QThread):
+    """
+    Écrit le portrait dans un autre fil, pour ne pas bloquer la fenêtre.
+
+    Le résultat est vide si le modèle n'a rien écrit, même après plusieurs essais.
+    """
+
     resultat = pyqtSignal(str)
     erreur = pyqtSignal(str)
 
@@ -117,17 +130,20 @@ class ProfilLLMWorker(QThread):
         self.contexte = contexte
         self.langue = langue
         self.voyages = voyages
-        self.timout = timeout
+        self.timeout = timeout
         self.url = url
 
     def run(self):
+        """Demande le portrait au modèle local, et transmet sa réponse."""
+
         try:
             profil_LLM = LLMClient(
                 model=self.modele,
                 url=self.url,
-                timeout=self.timout,
+                timeout=self.timeout,
                 contexte=self.contexte,
                 temperature=0.5,
+                longueur_max=LONGUEUR_MAX,
             )
 
             profil_LLM.set_langue(langue=self.langue)
@@ -195,9 +211,14 @@ class ProfilLLMWorker(QThread):
 
             profil_LLM.creer_prompt_profil()
 
-            resultat_temp = profil_LLM.generate()
+            for _ in range(ESSAIS):
+                portrait = profil_LLM.generate().strip()
+                if portrait:
+                    break
+            else:
+                journal.warning("Portrait vide avec le modèle %s", self.modele)
 
-            self.resultat.emit(resultat_temp)
+            self.resultat.emit(portrait)
 
         except Exception as e:
             journal.exception("Création du portrait impossible")
@@ -246,7 +267,7 @@ class ProfilVoyageurIA(QWidget):
         self.creer_description_profil_btn.hide()
         self.modele.hide()
 
-        self.thread_ollama = TestOllamaWorker(
+        self.thread_ollama = RechercheOllama(
             url=re.match(r"^([^\d]*\d*)", self.url).group(1)
         )
         self.thread_ollama.teste.connect(self.terminer_test_ollama)
@@ -361,7 +382,7 @@ class ProfilVoyageurIA(QWidget):
         self._bloquer_commandes(True)
         self.scene.commencer_attente()
 
-        self.thread_profil = ProfilLLMWorker(
+        self.thread_profil = RedactionPortrait(
             modele=self.get_modele_IA(),
             contexte=self.contexte,
             langue=self.langue,
@@ -387,8 +408,14 @@ class ProfilVoyageurIA(QWidget):
 
         if self.portrait_perime:
             self.scene.annuler_attente()
-        else:
+        elif descriptif:
             self.scene.livrer(descriptif, erreur=erreur)
+        else:
+            self.scene.livrer(
+                self.fonction_traduction("probleme_label_4_7_vide"),
+                erreur=True,
+                categories=self.categories_modeles(),
+            )
 
     def _bloquer_commandes(self, attente: bool):
         """Désactive le bouton et le choix du modèle pendant la création."""

@@ -71,7 +71,7 @@ from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_21_panneaux_destination impo
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_23_stylo import (
     _dessiner_icone_stylo_plume,
 )
-from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_31_calendrier import (
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_24_calendrier import (
     _dessiner_icone_calendrier,
 )
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_36_maison import (

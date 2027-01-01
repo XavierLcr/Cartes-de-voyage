@@ -10,21 +10,6 @@ qualite_min: 200
 qualite_max: 4000
 
 # Onglet 4
-## Paramètres de l'hémicycle
-### Organisation des points
-n_rangees: 9
-points_base: 12
-points_increment: 4
-### Couleurs des continents
-couleurs_continents:
-  Africa: "#D4C220"
-  Antarctica: '#A7C9E6'
-  Asia: '#EE211E'
-  Europe: '#9A0EE6'
-  North America: '#1310CE'
-  Oceania: '#1EC3CF'
-  South America: '#23E958'
-transparence_alpha: 40
 ## Paramètres du top pays visités
 top_n_pays: null # null pour tous les avoir
 pct_ndigits: 0

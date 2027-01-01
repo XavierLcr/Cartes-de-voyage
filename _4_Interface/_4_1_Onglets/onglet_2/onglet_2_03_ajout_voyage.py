@@ -74,7 +74,7 @@ from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_23_stylo import (
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_24_calendrier import (
     _dessiner_icone_calendrier,
 )
-from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_36_maison import (
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_29_maison import (
     _dessiner_icone_maison,
 )
 

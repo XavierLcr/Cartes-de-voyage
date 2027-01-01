@@ -33,7 +33,7 @@ from _0_Utilitaires._0_02_couleurs import (
     texte_sur_vive,
 )
 from _0_Utilitaires._0_24_images import recuperer_drapeau_icon
-from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_36_maison import silhouette_maison
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_29_maison import silhouette_maison
 
 # Continent dont la couleur, grise, sert aux pays sans continent
 CONTINENT_INCONNU = "Antarctica"

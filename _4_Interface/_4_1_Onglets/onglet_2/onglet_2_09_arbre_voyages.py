@@ -49,7 +49,7 @@ from _4_Interface._4_1_Onglets.onglet_2.onglet_2_07_souvenir import (
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_28_crayon import (
     _dessiner_icone_crayon,
 )
-from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_36_maison import silhouette_maison
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_29_maison import silhouette_maison
 
 
 # 1 -- Fonctions utiles --------------------------------------------------------

@@ -35,7 +35,7 @@ from _4_Interface._4_1_Onglets.onglet_4.onglet_4_5.onglet_4_5_2_cadre import (
     Images,
 )
 from _4_Interface._4_3_Dessins._4_3_0_outils import courbe, crayon
-from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_36_maison import silhouette_maison
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_29_maison import silhouette_maison
 
 # Bois, de l'ombre à la lumière, et couleur des textes gravés
 BOIS = ("#8A5A34", "#C08A54", "#DDAE74")

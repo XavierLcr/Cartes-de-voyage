@@ -329,7 +329,7 @@ def draw_sri_lanka_icon(painter: QPainter, centre: QPointF, taille: float):
 
         base = 66  # pied du rocher
 
-        # 1.1 -- Ciel tropical, soleil voilé et nuages
+        # 1.1 -- Ciel tropical, soleil voilé et nuages -------------------------
         painter.fillRect(
             QRectF(0, 0, 100, 100), degrade(0, 62, "#4E9FDA", "#9FD0EA", "#FBE5BE")
         )
@@ -346,11 +346,11 @@ def draw_sri_lanka_icon(painter: QPainter, centre: QPointF, taille: float):
             courbe((x - 2 * e, y), (x - 1 * e, y - 1.3 * e), (x, y), "#3E4A52", 0.45)
             courbe((x, y), (x + 1 * e, y - 1.3 * e), (x + 2 * e, y), "#3E4A52", 0.45)
 
-        # 1.2 -- Collines lointaines dans la brume
+        # 1.2 -- Collines lointaines dans la brume -----------------------------
         remplir(forme((0, 62), (0, 50), (12, 44, 24, 52), (30, 62)), "#8FB3B0")
         remplir(forme((70, 62), (78, 50), (90, 42, 100, 48), (100, 62)), "#8FB3B0")
 
-        # 1.3 -- Le rocher : falaise verticale, couronnée d'un plateau boisé
+        # 1.3 -- Le rocher : falaise verticale, couronnée d'un plateau boisé ---
         silhouette = poly(
             [
                 (4, base),
@@ -438,7 +438,7 @@ def draw_sri_lanka_icon(painter: QPainter, centre: QPointF, taille: float):
             painter.fillRect(QRectF(x, y, w, h), QColor("#EAD7B4"))
             painter.fillRect(QRectF(x, y, w * 0.45, h), QColor("#F8EBCF"))
 
-        # 1.4 -- Escalier en zigzag qui monte vers le sommet
+        # 1.4 -- Escalier en zigzag qui monte vers le sommet -------------------
         zigzag = [
             (50, 47),
             (58.5, 43.6),
@@ -452,7 +452,7 @@ def draw_sri_lanka_icon(painter: QPainter, centre: QPointF, taille: float):
             trait(xa, ya, xb, yb, "#4A3028", 1.5)
             trait(xa, ya, xb, yb, "#EBDDBF", 0.85)
 
-        # 1.5 -- Éboulis et pied boisé du rocher
+        # 1.5 -- Éboulis et pied boisé du rocher -------------------------------
         pente_g = poly([(4, base + 1), (14, 59), (22, 52), (40, 49.5), (42, base + 1)])
         pente_d = poly([(58, base + 1), (60, 49.5), (80, 53), (88, 59), (97, base + 1)])
         for pente in (pente_g, pente_d):
@@ -466,7 +466,7 @@ def draw_sri_lanka_icon(painter: QPainter, centre: QPointF, taille: float):
             degrade(49, base, "#8E6A55", "#5C463C"),
         )
 
-        # 1.7 -- Canopée lointaine derrière les jardins
+        # 1.6 -- Canopée lointaine derrière les jardins ------------------------
         remplir(
             forme(
                 (0, base),
@@ -487,7 +487,7 @@ def draw_sri_lanka_icon(painter: QPainter, centre: QPointF, taille: float):
             2.4,
         )
 
-        # 1.6 -- Pattes de lion et escalier monumental
+        # 1.7 -- Pattes de lion et escalier monumental -------------------------
         remplir(
             poly([(47.2, 48), (52.8, 48), (56.5, 66), (43.5, 66)]),
             degrade(48, 66, "#F4EADB", "#CBB79A"),
@@ -505,7 +505,7 @@ def draw_sri_lanka_icon(painter: QPainter, centre: QPointF, taille: float):
         brume.setColorAt(1, QColor(250, 240, 220, 130))
         painter.fillRect(QRectF(0, 50, 100, 16), brume)
 
-        # 1.8 -- Jardins d'eau : bassins symétriques et chaussée centrale
+        # 1.8 -- Jardins d'eau : bassins symétriques et chaussée centrale ------
         def x_a(u, y):  # abscisse d'une ligne de fuite (point de fuite en 50, 62)
             return 50 + u * (y - 62) / 38
 
@@ -638,7 +638,7 @@ def draw_sri_lanka_icon(painter: QPainter, centre: QPointF, taille: float):
                         "#F4A6C4" if dx else "#FFC9DB",
                     )
 
-        # 1.9 -- Cocotiers du premier plan
+        # 1.9 -- Cocotiers du premier plan -------------------------------------
         palmier(4, 100, 14, 54, 1.15)
         palmier(97, 100, 87, 58, 1.0)
 
@@ -655,7 +655,7 @@ def draw_sri_lanka_icon(painter: QPainter, centre: QPointF, taille: float):
                 )
             disque(x, y, 0.5, 0.35, "#F2C14E")
 
-        # 1.10 -- Drapeau
+        # 1.10 -- Drapeau ------------------------------------------------------
         encadrer(3, 3, 23, 11.5, sri_lanka)
     finally:
         painter.restore()

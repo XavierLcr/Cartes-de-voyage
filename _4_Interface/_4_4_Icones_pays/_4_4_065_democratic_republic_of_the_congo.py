@@ -21,6 +21,7 @@ from PyQt6.QtGui import (
     QRadialGradient,
 )
 
+
 # 1 -- Fonction de création du dessin ------------------------------------------
 
 
@@ -908,7 +909,7 @@ def draw_democratic_republic_of_the_congo_icon(
         painter.setClipRect(QRectF(0, 0, 100, 100), Qt.ClipOperation.IntersectClip)
         painter.setPen(Qt.PenStyle.NoPen)
 
-        # 2.1 -- Ciel du soir --------------------------------------------------
+        # 1.4.1 -- Ciel du soir ------------------------------------------------
         painter.fillRect(
             QRectF(0, 0, 100, HORIZON + 1),
             degrade(
@@ -955,7 +956,7 @@ def draw_democratic_republic_of_the_congo_icon(
             courbe((x, y), (x + e, y - 1.5 * e), (x + 2.4 * e, y), "#2A1E38", 0.45 * e)
         foret_lointaine()
 
-        # 2.2 -- Fleuve et reflets du ciel -------------------------------------
+        # 1.4.2 -- Fleuve et reflets du ciel -----------------------------------
         eau = QRectF(0, HORIZON + 0.6, 100, 100 - HORIZON)
         painter.fillRect(
             eau,
@@ -991,7 +992,7 @@ def draw_democratic_republic_of_the_congo_icon(
         painter.restore()
         painter.restore()
 
-        # 2.3 -- Rides, courant et pirogue -------------------------------------
+        # 1.4.3 -- Rides, courant et pirogue -----------------------------------
         for i, (x, y, f) in enumerate(rides):
             k = (y - HORIZON) / 62
             couleur = QColor(255, 186, 150, 105) if i % 3 else QColor(14, 24, 55, 125)
@@ -1033,7 +1034,7 @@ def draw_democratic_republic_of_the_congo_icon(
                     (0.9 - j * 0.14) * e**0.6,
                 )
 
-        # 2.4 -- Pêcherie Wagenia ----------------------------------------------
+        # 1.4.4 -- Pêcherie Wagenia --------------------------------------------
         # Socles rocheux percés, où se calent les perches.
         for z in reversed(profondeurs):
             for dx, dy in ((2.0, -3.5), (-8.0, 1.5), (7.0, 3.0)):
@@ -1055,7 +1056,7 @@ def draw_democratic_republic_of_the_congo_icon(
         pecheurs()
         drapeau()
 
-        # 2.5 -- Berge et feuillage de la forêt de l'Ituri ---------------------
+        # 1.4.5 -- Berge et feuillage de la forêt de l'Ituri -------------------
         for x, y, r, c in (
             (-3, 30, 8.0, "#122C2B"),
             (2, 37, 6.0, "#173832"),
@@ -1088,7 +1089,7 @@ def draw_democratic_republic_of_the_congo_icon(
         ):
             feuille(x, y, long, large, angle, couleur)
 
-        # 2.6 -- Okapi dans l'eau calme et son reflet --------------------------
+        # 1.4.6 -- Okapi dans l'eau calme et son reflet ------------------------
         ligne_eau = 87.0
 
         def placer_okapi():
@@ -1132,7 +1133,7 @@ def draw_democratic_republic_of_the_congo_icon(
             y = ligne_eau + 1.6 + i * 0.68
             trait((x, y), (x + alea.uniform(3, 8), y), QColor(120, 100, 150, 140), 0.28)
 
-        # 2.7 -- Premier plan --------------------------------------------------
+        # 1.4.7 -- Premier plan ------------------------------------------------
         for x, y, long, large, angle, couleur in (
             (-3, 101, 24, 5.6, -68, "#1E4A38"),
             (-2, 98, 19, 4.8, -35, "#2D6846"),

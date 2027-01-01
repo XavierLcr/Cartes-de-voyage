@@ -21,6 +21,7 @@ from PyQt6.QtGui import (
     QRadialGradient,
 )
 
+
 # 1 -- Fonction de création du dessin ------------------------------------------
 
 
@@ -637,7 +638,7 @@ def draw_oman_icon(painter: QPainter, centre: QPointF, taille: float):
         painter.setClipRect(QRectF(0, 0, 100, 100), Qt.ClipOperation.IntersectClip)
         painter.setPen(Qt.PenStyle.NoPen)
 
-        # 1.1 -- Ciel chaud du golfe d'Oman
+        # 1.1 -- Ciel chaud du golfe d'Oman ------------------------------------
         painter.fillRect(
             QRectF(0, 0, 100, 100),
             degrade(0, 50, "#2F86D2", "#80C0EA", "#E4EEE8", "#FFE6B8"),
@@ -656,7 +657,7 @@ def draw_oman_icon(painter: QPainter, centre: QPointF, taille: float):
             courbe((x - 2 * e, y), (x - 1 * e, y - 1.3 * e), (x, y), "#4C5662", 0.4)
             courbe((x, y), (x + 1 * e, y - 1.3 * e), (x + 2 * e, y), "#4C5662", 0.4)
 
-        # 1.2 -- Monts Hajar : crêtes lointaines puis roche ocre et tours de guet
+        # 1.2 -- Monts Hajar : crêtes, roche ocre et tours de guet -------------
         lointain = [
             (0, 34),
             (7, 26),
@@ -722,7 +723,7 @@ def draw_oman_icon(painter: QPainter, centre: QPointF, taille: float):
         tour_de_guet(73, 18, 0.7, "#D9C0A8", "#A68C88")
         tour_de_guet(45, 35, 1.0, "#F0D6A8", "#B8916A")
 
-        # 1.3 -- Le port de Mutrah : eau turquoise et reflets
+        # 1.3 -- Le port de Mutrah : eau turquoise et reflets ------------------
         eau = poly([(0, 67), (46, 64), (48, 60), (100, 60), (100, 100), (0, 100)])
         remplir(eau, degrade(60, 100, "#86D8D6", "#2FAABF", "#177CA6", "#0F5A86"))
         painter.save()
@@ -761,7 +762,7 @@ def draw_oman_icon(painter: QPainter, centre: QPointF, taille: float):
             pas *= 1.06
         painter.restore()
 
-        # 1.4 -- La mosquée, les maisons, le brûle-encens et le fort
+        # 1.4 -- La mosquée, les maisons, le brûle-encens et le fort -----------
         decor()
 
         # Fumée d'encens (oliban du Dhofar)
@@ -782,7 +783,7 @@ def draw_oman_icon(painter: QPainter, centre: QPointF, taille: float):
         disque(78.8, 14.3, 0.65, 0.65, "#D9B25A")
         drapeau(79.3, 15, 13.6, 7.8)
 
-        # 1.5 -- Corniche, lampadaires, passants et palmiers dattiers
+        # 1.5 -- Corniche, lampadaires, passants et palmiers dattiers ----------
         quai = poly([(0, 62.4), (44, 62.4), (47, 64.6), (0, 69)])
         remplir(quai, degrade(62, 69, "#EBD9B4", "#C8AE84"))
         painter.save()
@@ -803,7 +804,7 @@ def draw_oman_icon(painter: QPainter, centre: QPointF, taille: float):
         palmier(10.5, 66, 12.6, 46, 0.62)
         palmier(2.5, 71, 7, 31, 0.98)
 
-        # 1.6 -- Boutre et barques au mouillage
+        # 1.6 -- Boutre et barques au mouillage --------------------------------
         barque(79, 75.5, 0.62, "#1E4E86", "#D8432F")
         boutre(44, 85, 0.98)
         barque(14, 93, 0.9, "#B93A2E", "#2E8C7C")
@@ -812,7 +813,7 @@ def draw_oman_icon(painter: QPainter, centre: QPointF, taille: float):
         courbe((21.5, 76), (14, 77), (8, 69.6), "#7A6A4A", 0.3)
         courbe((2.6, 89.6), (0.6, 82), (1.6, 70), "#7A6A4A", 0.25)
 
-        # 1.7 -- Mouettes posées sur les barques
+        # 1.7 -- Mouettes posées sur les barques -------------------------------
         for x, y in ((66.4, 85.4), (7.6, 89.8)):
             disque(x, y, 1.1, 0.7, "#FFFFFF")
             disque(x - 0.8, y - 0.7, 0.5, 0.45, "#FFFFFF")

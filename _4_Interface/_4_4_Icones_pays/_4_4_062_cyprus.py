@@ -246,7 +246,7 @@ def draw_cyprus_icon(painter: QPainter, centre: QPointF, taille: float):
         horizon = 50
         sx, sy = 80, 47.5  # soleil bas, à droite
 
-        # 1.1 -- Ciel cuivré de fin de journée, soleil et nuages
+        # 1.1 -- Ciel cuivré de fin de journée, soleil et nuages ---------------
         painter.fillRect(
             QRectF(0, 0, 100, 100),
             degrade(0, horizon, "#3E5FA8", "#8E78B6", "#E49BA0", "#F6B079", "#FFD58E"),
@@ -281,7 +281,7 @@ def draw_cyprus_icon(painter: QPainter, centre: QPointF, taille: float):
             QColor(150, 108, 134, 210),
         )
 
-        # 1.2 -- Méditerranée : bleu profond et chemin de lumière
+        # 1.2 -- Méditerranée : bleu profond et chemin de lumière --------------
         painter.fillRect(
             QRectF(0, horizon, 100, 100 - horizon),
             degrade(horizon, 100, "#F4B882", "#6C8EC0", "#1F5AA6", "#0E3A7E"),
@@ -316,7 +316,7 @@ def draw_cyprus_icon(painter: QPainter, centre: QPointF, taille: float):
             y += pas
             pas *= 1.09
 
-        # 1.3 -- Falaise de craie dorée, à gauche
+        # 1.3 -- Falaise de craie dorée, à gauche ------------------------------
         falaise = (
             (0, 22),
             (6, 24),
@@ -372,7 +372,7 @@ def draw_cyprus_icon(painter: QPainter, centre: QPointF, taille: float):
                 hasard.choice(("#8E8294", "#6D6580", "#B0A096")),
             )
 
-        # 1.4 -- Rochers : l'aiguille principale d'Aphrodite et ses voisins
+        # 1.4 -- Rochers : l'aiguille principale d'Aphrodite et ses voisins ----
         # Petits rochers à gauche et à droite
         for contour, x0, x1, hy in (
             (
@@ -490,7 +490,7 @@ def draw_cyprus_icon(painter: QPainter, centre: QPointF, taille: float):
                     QColor(255, 255, 255, int(hasard.uniform(150, 235))),
                 )
 
-        # 1.5 -- Rouleaux qui déferlent vers la plage
+        # 1.5 -- Rouleaux qui déferlent vers la plage --------------------------
         for y, x0, creux, f in (
             (71.6, 30, 1.2, 0.8),
             (75.6, 4, 1.6, 1.0),
@@ -498,7 +498,7 @@ def draw_cyprus_icon(painter: QPainter, centre: QPointF, taille: float):
         ):
             vague(x0, 104, y, creux, f)
 
-        # 1.6 -- Plage de galets
+        # 1.6 -- Plage de galets -----------------------------------------------
         rivage = ((0, 82), (14, 85.2), (30, 88), (50, 89.4), (72, 90), (100, 89))
         plage = poly([*rivage, (100, 100), (0, 100)])
         remplir(plage, degrade(82, 100, "#C7B3A0", "#B59E8B", "#8F7B6E"))
@@ -545,7 +545,7 @@ def draw_cyprus_icon(painter: QPainter, centre: QPointF, taille: float):
                 QColor(255, 255, 255, 190),
             )
 
-        # 1.7 -- Coquillage de Vénus (Aphrodite) posé sur les galets
+        # 1.7 -- Coquillage de Vénus (Aphrodite) posé sur les galets -----------
         cx, cy, R = 18, 94.4, 8.4
         disque(cx + 0.8, cy + 3.2, R * 1.0, R * 0.32, QColor(40, 30, 40, 120))
         coquille = QPainterPath(QPointF(cx, cy + 3.6))
@@ -608,7 +608,7 @@ def draw_cyprus_icon(painter: QPainter, centre: QPointF, taille: float):
         )
         disque(cx - 1.2, cy - 1.2, 1.2, 0.8, QColor(255, 255, 255, 120))
 
-        # 1.8 -- Branche d'olivier sur les galets (clin d'œil au drapeau)
+        # 1.8 -- Branche d'olivier sur les galets (clin d'œil au drapeau) ------
         tige = QPainterPath(QPointF(99, 99.4))
         tige.quadTo(82, 96.6, 58, 92)
         painter.strokePath(tige, QPen(QColor("#5A4026"), 0.8))
@@ -641,16 +641,16 @@ def draw_cyprus_icon(painter: QPainter, centre: QPointF, taille: float):
             disque(x, y, 1.5, 1.2, "#4E4A3A")
             disque(x - 0.45, y - 0.4, 0.5, 0.35, QColor(210, 220, 190, 150))
 
-        # 1.9 -- Coquelicots au pied de la falaise
+        # 1.9 -- Coquelicots au pied de la falaise -----------------------------
         for x, y in ((6, 77.4), (11, 79), (16.4, 77), (22, 78.6), (27, 76.6)):
             trait((x, y), (x + 0.2, y + 3.0), "#52743A", 0.35)
             disque(x, y, 0.9, 0.8, "#D83A2E")
             disque(x, y, 0.3, 0.3, "#2A1E2C")
 
-        # 1.10 -- Chaleur du couchant sur toute la scène
+        # 1.10 -- Chaleur du couchant sur toute la scène -----------------------
         halo(sx, sy + 4, 60, "#FF9A5A", 55)
 
-        # 1.11 -- Drapeau
+        # 1.11 -- Drapeau ------------------------------------------------------
         encadrer(3, 3, 19.5, 13, chypre)
     finally:
         painter.restore()

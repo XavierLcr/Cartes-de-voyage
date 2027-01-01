@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_4_Icones_pays                                                #
-# 4.4.209 – Sierra Leone                                                             #
+# 4.4.209 – Sierra Leone                                                       #
 ################################################################################
 
 
@@ -21,6 +21,7 @@ from PyQt6.QtGui import (
     QPen,
     QRadialGradient,
 )
+
 
 # 1 -- Fonction de création du dessin ------------------------------------------
 
@@ -152,7 +153,7 @@ def draw_sierra_leone_icon(painter: QPainter, centre: QPointF, taille: float):
             arc(x - 2 * e, y, x - e, y - 1.6 * e, x, y, "#FFFFFF", 0.45 * e)
             arc(x, y, x + e, y - 1.6 * e, x + 2 * e, y, "#FFFFFF", 0.45 * e)
 
-    # 1.3 -- Montagnes de la péninsule ----------------------------------------
+    # 1.3 -- Montagnes de la péninsule -----------------------------------------
 
     def chaine(points, graine, teintes, brume, nombre):
         """Massif boisé : la canopée reste à l'intérieur de la silhouette."""

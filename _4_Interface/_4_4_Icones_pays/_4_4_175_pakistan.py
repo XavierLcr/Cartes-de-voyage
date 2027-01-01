@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_4_Icones_pays                                                #
-# 4.4.175 – Pakistan                                                             #
+# 4.4.175 – Pakistan                                                           #
 ################################################################################
 
 
@@ -21,6 +21,7 @@ from PyQt6.QtGui import (
     QPen,
     QRadialGradient,
 )
+
 
 # 1 -- Fonction de création du dessin ------------------------------------------
 
@@ -313,7 +314,7 @@ def draw_pakistan_icon(painter: QPainter, centre: QPointF, taille: float):
             degrade(48, 66, rgba("#D6E8EE", 0), rgba("#D6E8EE", 205)),
         )
 
-    # 1.4 -- Versants, terrasses et village -----------------------------------
+    # 1.4 -- Versants, terrasses et village ------------------------------------
 
     def terrasse(k, x):
         """Bord supérieur de la terrasse k (0 = la plus haute)."""
@@ -535,7 +536,7 @@ def draw_pakistan_icon(painter: QPainter, centre: QPointF, taille: float):
         ligne(81.5, 36.9, 81.5, 34.6, "#D9A441", 0.35)
         ovale(81.5, 34.6, 0.55, 0.55, "#F2C14E")
 
-    # 1.6 -- Rivière, route et camion décoré ----------------------------------
+    # 1.6 -- Rivière, route et camion décoré -----------------------------------
 
     def riviere():
         eau = courbe(

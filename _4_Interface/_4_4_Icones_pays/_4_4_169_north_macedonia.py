@@ -21,6 +21,7 @@ from PyQt6.QtGui import (
     QRadialGradient,
 )
 
+
 # 1 -- Fonction de création du dessin ------------------------------------------
 
 
@@ -431,7 +432,7 @@ def draw_north_macedonia_icon(painter: QPainter, centre: QPointF, taille: float)
         painter.setClipRect(QRectF(0, 0, 100, 100), Qt.ClipOperation.IntersectClip)
         painter.setPen(Qt.PenStyle.NoPen)
 
-        # 1.1 -- Ciel limpide des Balkans
+        # 1.1 -- Ciel limpide des Balkans --------------------------------------
         painter.fillRect(
             QRectF(0, 0, 100, 100),
             degrade(0, 56, "#3F8FDB", "#86C5EE", "#D3ECF4", "#FFF1D6"),
@@ -456,10 +457,10 @@ def draw_north_macedonia_icon(painter: QPainter, centre: QPointF, taille: float)
             courbe((x - 2 * e, y), (x - 1 * e, y - 1.3 * e), (x, y), "#55606A", 0.4)
             courbe((x, y), (x + 1 * e, y - 1.3 * e), (x + 2 * e, y), "#55606A", 0.4)
 
-        # 1.2 -- Les monts Galičica et la rive d'en face
+        # 1.2 -- Les monts Galičica et la rive d'en face -----------------------
         fond()
 
-        # 1.3 -- Le lac d'Ohrid : eau profonde, reflets et scintillements
+        # 1.3 -- Le lac d'Ohrid : eau profonde, reflets et scintillements ------
         eau = poly([(0, 52), (100, 52), (100, 100), (0, 100)])
         remplir(eau, degrade(52, 100, "#9BDCE6", "#4CB4D2", "#2584B8", "#16588F"))
         painter.save()
@@ -517,14 +518,14 @@ def draw_north_macedonia_icon(painter: QPainter, centre: QPointF, taille: float)
             )
         painter.restore()
 
-        # 1.4 -- Voiliers au large
+        # 1.4 -- Voiliers au large ---------------------------------------------
         voilier(22, 57.6, 0.62)
         voilier(33, 55.2, 0.42)
 
-        # 1.5 -- La falaise de Kaneo et l'église Saint-Jean
+        # 1.5 -- La falaise de Kaneo et l'église Saint-Jean --------------------
         decor()
 
-        # 1.6 -- Ponton de bois, drapeau et mouettes
+        # 1.6 -- Ponton de bois, drapeau et mouettes ---------------------------
         ponton = poly([(0, 80), (32, 76.5), (33.5, 78.2), (0, 84.4)])
         remplir(ponton, degrade(76, 84, "#B58A5C", "#8A6440"))
         painter.save()
@@ -556,12 +557,12 @@ def draw_north_macedonia_icon(painter: QPainter, centre: QPointF, taille: float)
             disque(x - 0.5, y - 0.6, 0.4, 0.35, "#FFFFFF")
             trait((x - 0.8, y - 0.6), (x - 1.3, y - 0.5), "#E8A33A", 0.2)
 
-        # 1.7 -- Barques de pêche
+        # 1.7 -- Barques de pêche ----------------------------------------------
         barque(36, 66.5, 0.42, "#B93A2E", "#F6F0E2")
         barque(89, 79, 0.7, "#2E5E8C", "#E8761E")
         barque(58, 89, 1.3, "#1E5E8C", "#F4D14A", pecheur=True)
 
-        # 1.8 -- Roseaux au premier plan
+        # 1.8 -- Roseaux au premier plan ---------------------------------------
         for x0, x1, n in ((88, 101, 16), (-2, 8, 8)):
             for _ in range(n):
                 x = hasard.uniform(x0, x1)

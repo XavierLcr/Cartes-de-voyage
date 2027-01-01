@@ -8,7 +8,6 @@
 # 0 -- Initialisation ----------------------------------------------------------
 
 
-import math
 import random
 
 from PyQt6.QtCore import QPointF, QRectF, Qt
@@ -281,7 +280,7 @@ def draw_romania_icon(painter: QPainter, centre: QPointF, taille: float):
         painter.setClipRect(QRectF(0, 0, 100, 100), Qt.ClipOperation.IntersectClip)
         painter.setPen(Qt.PenStyle.NoPen)
 
-        # 1.1 -- Ciel de crépuscule, étoiles et pleine lune
+        # 1.1 -- Ciel de crépuscule, étoiles et pleine lune --------------------
         painter.fillRect(
             QRectF(0, 0, 100, 100),
             degrade(0, 62, "#0C1236", "#262463", "#5B4585", "#C96A7C", "#F0A276"),
@@ -324,7 +323,7 @@ def draw_romania_icon(painter: QPainter, centre: QPointF, taille: float):
         ):
             disque(x + w / 2, y, w / 2, 0.9, QColor(40, 30, 85, a))
 
-        # 1.2 -- Carpates lointaines : crêtes, neige lunaire et brume
+        # 1.2 -- Carpates lointaines : crêtes, neige lunaire et brume ----------
         remplir(
             poly(
                 [
@@ -376,7 +375,7 @@ def draw_romania_icon(painter: QPainter, centre: QPointF, taille: float):
         brume.setColorAt(1, QColor(170, 130, 200, 150))
         painter.fillRect(QRectF(0, 56, 100, 20), brume)
 
-        # 1.3 -- Sapinière de la vallée, derrière le piton
+        # 1.3 -- Sapinière de la vallée, derrière le piton ---------------------
         for x in range(-2, 104, 4):
             sapin(
                 x + hasard.uniform(-1, 1),
@@ -455,7 +454,7 @@ def draw_romania_icon(painter: QPainter, centre: QPointF, taille: float):
         for x, y, h in ((91, 62, 6), (94, 74, 5), (20, 80, 6), (24, 72, 5)):
             sapin(x, y, h, "#14283A", "#1E3B4A")
 
-        # 1.5 -- Soubassement de pierre sous le château
+        # 1.5 -- Soubassement de pierre sous le château ------------------------
         remplir(
             poly([(36.4, 57), (44, 52.8), (91, 52.6), (93, 56), (36.4, 58.4)]),
             degrade_x(36, 93, "#A19AB4", "#726B8C", "#4A4468"),
@@ -463,7 +462,7 @@ def draw_romania_icon(painter: QPainter, centre: QPointF, taille: float):
         for x in range(40, 92, 5):
             trait((x, 53.4), (x - 0.5, 57.4), QColor(25, 20, 50, 110), 0.3)
 
-        # 1.6 -- Château de Bran : volumes, du fond vers l'avant
+        # 1.6 -- Château de Bran : volumes, du fond vers l'avant ---------------
         base = 53.2
 
         # Petite tourelle cachée derrière l'aile de droite
@@ -683,13 +682,13 @@ def draw_romania_icon(painter: QPainter, centre: QPointF, taille: float):
         halo(32.4, 59.4, 5, "#FFC25A", 200)
         disque(32.4, 59.4, 0.6, 0.7, "#FFE9A8")
 
-        # 1.7 -- Brume qui monte de la vallée devant le piton
+        # 1.7 -- Brume qui monte de la vallée devant le piton ------------------
         voile = QLinearGradient(0, 66, 0, 82)
         voile.setColorAt(0, QColor(150, 120, 190, 0))
         voile.setColorAt(1, QColor(160, 130, 200, 170))
         painter.fillRect(QRectF(0, 66, 100, 16), voile)
 
-        # 1.8 -- Forêt d'automne et sentier de pierre
+        # 1.8 -- Forêt d'automne et sentier de pierre --------------------------
         remplir(
             poly([(0, 100), (0, 82), (100, 80), (100, 100)]),
             degrade(80, 100, "#2A2144", "#161230"),
@@ -737,7 +736,7 @@ def draw_romania_icon(painter: QPainter, centre: QPointF, taille: float):
             pas *= 1.15
         painter.restore()
 
-        # 1.9 -- Premier plan : grands arbres qui encadrent la scène
+        # 1.9 -- Premier plan : grands arbres qui encadrent la scène -----------
         for x, y0, ep in ((2, 100, 5.0), (97, 100, 4.4)):
             remplir(
                 forme(
@@ -766,7 +765,7 @@ def draw_romania_icon(painter: QPainter, centre: QPointF, taille: float):
             x, y = hasard.uniform(0, 100), hasard.uniform(88, 100)
             disque(x, y, 0.7, 0.35, hasard.choice(("#C75A28", "#E9A23A", "#8F3C22")))
 
-        # 1.10 -- Chauves-souris : sur la lune et près des tours
+        # 1.10 -- Chauves-souris : sur la lune et près des tours ---------------
         for x, y, s, a in (
             (25, 25, 1.25, -10),
             (35, 30, 0.9, 14),
@@ -778,7 +777,7 @@ def draw_romania_icon(painter: QPainter, centre: QPointF, taille: float):
         ):
             chauve_souris(x, y, s, a)
 
-        # 1.11 -- Drapeau
+        # 1.11 -- Drapeau ------------------------------------------------------
         encadrer(3, 3, 19.5, 13, roumanie)
     finally:
         painter.restore()

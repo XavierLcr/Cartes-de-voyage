@@ -21,6 +21,7 @@ from PyQt6.QtGui import (
     QRadialGradient,
 )
 
+
 # 1 -- Fonction de création du dessin ------------------------------------------
 
 
@@ -416,7 +417,7 @@ def draw_qatar_icon(painter: QPainter, centre: QPointF, taille: float):
         painter.setClipRect(QRectF(0, 0, 100, 100), Qt.ClipOperation.IntersectClip)
         painter.setPen(Qt.PenStyle.NoPen)
 
-        # 1.1 -- Ciel du couchant sur le Golfe
+        # 1.1 -- Ciel du couchant sur le Golfe ---------------------------------
         painter.fillRect(
             QRectF(0, 0, 100, 100),
             degrade(0, 52, "#26357C", "#5A5AA2", "#C8789E", "#FFA868", "#FFD898"),
@@ -435,10 +436,10 @@ def draw_qatar_icon(painter: QPainter, centre: QPointF, taille: float):
             courbe((x - 2 * e, y), (x - e, y - 1.3 * e), (x, y), "#3A3A70", 0.5)
             courbe((x, y), (x + e, y - 1.3 * e), (x + 2 * e, y), "#3A3A70", 0.5)
 
-        # 1.2 -- Skyline de West Bay
+        # 1.2 -- Skyline de West Bay -------------------------------------------
         skyline()
 
-        # 1.3 -- La baie : or à l'horizon, bleu profond au premier plan
+        # 1.3 -- La baie : or à l'horizon, bleu profond au premier plan --------
         eau = poly([(0, 52), (100, 52), (100, 100), (0, 100)])
         remplir(
             eau,
@@ -487,7 +488,7 @@ def draw_qatar_icon(painter: QPainter, centre: QPointF, taille: float):
             )
         painter.restore()
 
-        # 1.4 -- Boutre à l'horizon, puis le musée sur son îlot et son reflet
+        # 1.4 -- Boutre à l'horizon, puis le musée sur son îlot et son reflet --
         boutre_lointain(52, 57.2, 0.2)
         painter.save()
         painter.setClipPath(eau, Qt.ClipOperation.IntersectClip)
@@ -499,12 +500,12 @@ def draw_qatar_icon(painter: QPainter, centre: QPointF, taille: float):
         painter.restore()
         musee()
 
-        # 1.5 -- Boutre au premier plan et son pavillon
+        # 1.5 -- Boutre au premier plan et son pavillon ------------------------
         boutre(62, 87, 0.9)
         base_x = 62 + 25.4 * 0.9
         drapeau(base_x + 0.6, 87 - 23 * 0.9, 12.5, 4.9)
 
-        # 1.6 -- Mouettes dans la lumière
+        # 1.6 -- Mouettes dans la lumière --------------------------------------
         for x, y, e in ((78, 28, 1.0), (86, 23, 0.8), (70, 22, 0.7)):
             courbe((x - 2 * e, y), (x - e, y - 1.3 * e), (x, y), "#3A3A70", 0.5)
             courbe((x, y), (x + e, y - 1.3 * e), (x + 2 * e, y), "#3A3A70", 0.5)

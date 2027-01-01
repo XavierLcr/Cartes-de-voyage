@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_4_Icones_pays                                                #
-# 4.4.229 – Syrie                                                             #
+# 4.4.229 – Syrie                                                              #
 ################################################################################
 
 
@@ -21,6 +21,7 @@ from PyQt6.QtGui import (
     QPen,
     QRadialGradient,
 )
+
 
 # 1 -- Fonction de création du dessin ------------------------------------------
 
@@ -196,7 +197,7 @@ def draw_syria_icon(painter: QPainter, centre: QPointF, taille: float):
                 )
             ovale(x, y + 0.5 * e, 0.6 * e, 1.0 * e, "#FBF7EE")
 
-    # 1.3 -- Vieille ville de Hama --------------------------------------------
+    # 1.3 -- Vieille ville de Hama ---------------------------------------------
 
     def cypres(x, pied, h):
         remplir(
@@ -356,7 +357,7 @@ def draw_syria_icon(painter: QPainter, centre: QPointF, taille: float):
         pierres(rect(-2, 72, 104, EAU - 72), (-2, 72, 102, EAU), 2293)
         ligne(-2, 72, 102, 72, "#FFE7BC", 0.6)
 
-    # 1.4 -- Aqueduc ------------------------------------------------------------
+    # 1.4 -- Aqueduc -----------------------------------------------------------
 
     def aqueduc():
         debut_x = AXE_X + 5.5
@@ -429,7 +430,7 @@ def draw_syria_icon(painter: QPainter, centre: QPointF, taille: float):
                 alea.uniform(0.3, 0.7),
             )
 
-    # 1.5 -- Norias -------------------------------------------------------------
+    # 1.5 -- Norias ------------------------------------------------------------
 
     def support(x, y, r):
         """Massif de maçonnerie qui porte l'axe de la roue."""
@@ -548,7 +549,7 @@ def draw_syria_icon(painter: QPainter, centre: QPointF, taille: float):
         support(79.0, 71.0, 11.0)
         noria(79.0, 71.0, 11.0, 22, 12)
 
-    # 1.6 -- L'Oronte -----------------------------------------------------------
+    # 1.6 -- L'Oronte ----------------------------------------------------------
 
     def oronte():
         surface = rect(-2, EAU, 104, 22)
@@ -592,7 +593,7 @@ def draw_syria_icon(painter: QPainter, centre: QPointF, taille: float):
                     )
         ligne(-2, EAU, 102, EAU, rgba("#EFFFF6", 110), 0.3)
 
-    # 1.7 -- Berge, jasmin et grenadier ---------------------------------------
+    # 1.7 -- Berge, jasmin et grenadier ----------------------------------------
 
     def berge():
         quai = courbe(

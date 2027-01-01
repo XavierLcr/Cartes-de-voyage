@@ -21,6 +21,7 @@ from PyQt6.QtGui import (
     QRadialGradient,
 )
 
+
 # 1 -- Fonction de création du dessin ------------------------------------------
 
 
@@ -313,7 +314,7 @@ def draw_samoa_icon(painter: QPainter, centre: QPointF, taille: float):
         painter.setClipRect(QRectF(0, 0, 100, 100), Qt.ClipOperation.IntersectClip)
         painter.setPen(Qt.PenStyle.NoPen)
 
-        # 1.1 -- Ciel du Pacifique Sud
+        # 1.1 -- Ciel du Pacifique Sud -----------------------------------------
         painter.fillRect(
             QRectF(0, 0, 100, 100),
             degrade(0, 22, "#2E8FE0", "#7CC4F0", "#CBEAF6"),
@@ -340,7 +341,7 @@ def draw_samoa_icon(painter: QPainter, centre: QPointF, taille: float):
             courbe((x - 2 * e, y), (x - e, y - 1.3 * e), (x, y), "#FFFFFF", 0.35)
             courbe((x, y), (x + e, y - 1.3 * e), (x + 2 * e, y), "#FFFFFF", 0.35)
 
-        # 1.2 -- L'océan, derrière la forêt côtière
+        # 1.2 -- L'océan, derrière la forêt côtière ----------------------------
         painter.fillRect(QRectF(0, 19, 100, 14), degrade(19, 31, "#1B6EB8", "#2E9AD2"))
         for _ in range(26):
             x, y = hasard.uniform(0, 100), hasard.uniform(20, 28)
@@ -355,7 +356,7 @@ def draw_samoa_icon(painter: QPainter, centre: QPointF, taille: float):
                 0.6,
             )
 
-        # 1.3 -- Le sol : pelouse du site, du vert tendre au vert profond
+        # 1.3 -- Le sol : pelouse du site, du vert tendre au vert profond ------
         sol = forme((0, 31), (25, 28, 50, 30), (75, 32, 100, 29), (100, 100), (0, 100))
         remplir(sol, degrade(28, 100, "#4E8C3A", "#5FA042", "#3F7A2E"))
         for _ in range(170):
@@ -369,7 +370,7 @@ def draw_samoa_icon(painter: QPainter, centre: QPointF, taille: float):
                 0.25,
             )
 
-        # 1.4 -- Forêt côtière derrière le gouffre
+        # 1.4 -- Forêt côtière derrière le gouffre -----------------------------
         for _ in range(26):
             x = hasard.choice((hasard.uniform(0, 34), hasard.uniform(56, 100)))
             y = hasard.uniform(31, 36)
@@ -380,13 +381,13 @@ def draw_samoa_icon(painter: QPainter, centre: QPointF, taille: float):
         palmier(94, 38, 92, 19, 0.9)
         palmier(60, 35, 62, 22, 0.7)
 
-        # 1.5 -- Fale samoan et drapeau national
+        # 1.5 -- Fale samoan et drapeau national -------------------------------
         fale(79, 34.6, 20, 12)
         trait((40, 35), (40, 13.4), "#6A5A4A", 0.5)
         disque(40, 13.2, 0.6, 0.6, "#D9B25A")
         drapeau(40.6, 14.2, 18, 9)
 
-        # 1.6 -- Le gouffre : parois de lave, eau turquoise, échelle
+        # 1.6 -- Le gouffre : parois de lave, eau turquoise, échelle -----------
         rim = QPainterPath()
         rim.addEllipse(QPointF(*centre_fosse), rx_bord, ry_bord)
         eau = QPainterPath()
@@ -561,7 +562,7 @@ def draw_samoa_icon(painter: QPainter, centre: QPointF, taille: float):
                 0.4,
             )
 
-        # 1.7 -- Barrière de bois au bord du gouffre, à droite
+        # 1.7 -- Barrière de bois au bord du gouffre, à droite -----------------
         xs = (64, 70, 76, 82, 88, 93)
         for i, x in enumerate(xs):
             yb = y_bord_proche(x) + 1.0
@@ -572,7 +573,7 @@ def draw_samoa_icon(painter: QPainter, centre: QPointF, taille: float):
                 trait((x, yb - 3.2), (x2, yb2 - 3.2), "#A06A3C", 0.5)
                 trait((x, yb - 1.6), (x2, yb2 - 1.6), "#A06A3C", 0.5)
 
-        # 1.8 -- Dalles du chemin d'accès
+        # 1.8 -- Dalles du chemin d'accès --------------------------------------
         for y, w, h in ((98, 7, 2.6), (92, 6, 2.2), (86.6, 5, 1.9), (82.4, 4.2, 1.6)):
             xx = 50 + (98 - y) * -0.1
             remplir(
@@ -585,7 +586,7 @@ def draw_samoa_icon(painter: QPainter, centre: QPointF, taille: float):
                 degrade(y - h, y, "#CFC8B4", "#A9A18C"),
             )
 
-        # 1.9 -- Premier plan : palmier en cadre, hibiscus et pelouse
+        # 1.9 -- Premier plan : palmier en cadre, hibiscus et pelouse ----------
         palmier(3, 98, 9, 26, 1.35)
         buisson(18, 93, 6)
         buisson(86, 95, 7)

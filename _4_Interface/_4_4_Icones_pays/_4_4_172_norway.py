@@ -21,6 +21,7 @@ from PyQt6.QtGui import (
     QRadialGradient,
 )
 
+
 # 1 -- Fonction de création du dessin ------------------------------------------
 
 
@@ -222,7 +223,7 @@ def draw_norway_icon(painter: QPainter, centre: QPointF, taille: float):
         painter.setClipRect(QRectF(0, 0, 100, 100), Qt.ClipOperation.IntersectClip)
         painter.setPen(Qt.PenStyle.NoPen)
 
-        # 1.1 -- Ciel du soleil de minuit
+        # 1.1 -- Ciel du soleil de minuit --------------------------------------
         painter.fillRect(
             QRectF(0, 0, 100, 100),
             degrade(0, eau_y, "#A8CCE0", "#E4E6E2", "#FFE2B4", "#FFC993"),
@@ -240,7 +241,7 @@ def draw_norway_icon(painter: QPainter, centre: QPointF, taille: float):
             disque(x + w / 2, y, w / 2, 0.8, QColor(255, 236, 222, a))
             disque(x + w * 0.45, y - 0.5, w * 0.3, 0.5, QColor(255, 255, 255, a))
 
-        # 1.2 -- Fjord : eau et reflet des montagnes
+        # 1.2 -- Fjord : eau et reflet des montagnes ---------------------------
         painter.fillRect(
             QRectF(0, eau_y, 100, 100 - eau_y),
             degrade(eau_y, 100, "#F3D2A8", "#9FC0C2", "#4F8798", "#2F5E74"),
@@ -290,7 +291,7 @@ def draw_norway_icon(painter: QPainter, centre: QPointF, taille: float):
                 0.25,
             )
 
-        # 1.3 -- Montagnes et rivage lointain
+        # 1.3 -- Montagnes et rivage lointain ----------------------------------
         montagnes()
         # Versants verts en pied de falaise, petites maisons rouges au loin
         remplir(
@@ -319,7 +320,7 @@ def draw_norway_icon(painter: QPainter, centre: QPointF, taille: float):
         brume.setColorAt(1, QColor(255, 240, 225, 140))
         painter.fillRect(QRectF(0, 52, 100, 10), brume)
 
-        # 1.4 -- Rivage de gauche et séchoir à morues (hjell)
+        # 1.4 -- Rivage de gauche et séchoir à morues (hjell) ------------------
         remplir(
             forme(
                 (0, 62),
@@ -404,7 +405,7 @@ def draw_norway_icon(painter: QPainter, centre: QPointF, taille: float):
                 morue(fx + 0.2, fy + 0.5, kk, -9)
                 disque(fx, fy + 0.3, 0.35, 0.35, "#6B4E36")
 
-        # 1.5 -- Pilotis, quai et reflets du rorbu
+        # 1.5 -- Pilotis, quai et reflets du rorbu -----------------------------
         # Reflet rouge de la cabane dans l'eau
         reflet_rorbu = QLinearGradient(0, 80, 0, 91)
         reflet_rorbu.setColorAt(0, QColor(150, 56, 46, 140))
@@ -418,7 +419,7 @@ def draw_norway_icon(painter: QPainter, centre: QPointF, taille: float):
             trait((x, 73), (x + 12, 79.6), QColor(70, 52, 36, 200), 0.5)
         remplir(poly([(34, 72), (96, 72), (96, 73.4), (34, 73.4)]), "#3E2E22")
 
-        # 1.6 -- Plateforme de bois en perspective : elle passe sous toute la cabane
+        # 1.6 -- Plateforme de bois, sous toute la cabane ----------------------
         quai = poly([(37, 59.6), (85, 59.6), (96, 72), (34, 72)])
         remplir(quai, degrade(59, 72, "#A57C54", "#D6AE80"))
         painter.save()
@@ -440,7 +441,7 @@ def draw_norway_icon(painter: QPainter, centre: QPointF, taille: float):
             QColor(50, 30, 20, 90),
         )
 
-        # 1.7 -- Rorbu : cabane rouge de pêcheur, vue d'angle
+        # 1.7 -- Rorbu : cabane rouge de pêcheur, vue d'angle ------------------
         # Mur latéral (dans l'ombre)
         remplir(
             poly([(54, 64.2), (41, 60.7), (41, 44.2), (54, 47.7)]),
@@ -597,12 +598,12 @@ def draw_norway_icon(painter: QPainter, centre: QPointF, taille: float):
         for x in range(40, 93, 6):
             trait((x, 69.6), (x, 72), "#F4ECDC", 0.55)
 
-        # 1.8 -- Mât et drapeau norvégien
+        # 1.8 -- Mât et drapeau norvégien --------------------------------------
         trait((86.5, 70), (86.5, 39), "#F4ECDC", 0.7)
         disque(86.5, 38.6, 0.8, 0.8, "#E8C25A")
         drapeau(87.2, 39.4, 12.5, 9.2, 0.6)
 
-        # 1.9 -- Bateau de pêche
+        # 1.9 -- Bateau de pêche -----------------------------------------------
         painter.save()
         painter.translate(28, 91.5)
         painter.scale(1.0, 1.0)
@@ -642,7 +643,7 @@ def draw_norway_icon(painter: QPainter, centre: QPointF, taille: float):
         disque(-17.2, -6.7, 0.35, 0.3, "#FFFFFF")
         painter.restore()
 
-        # 1.10 -- Rochers du premier plan et mouettes
+        # 1.10 -- Rochers du premier plan et mouettes --------------------------
         remplir(
             forme((72, 100), (76, 94, 84, 93), (90, 91.4, 100, 92), (100, 100)),
             degrade(91, 100, "#6A6A64", "#35363A"),

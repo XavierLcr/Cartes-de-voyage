@@ -21,6 +21,7 @@ from PyQt6.QtGui import (
     QRadialGradient,
 )
 
+
 # 1 -- Fonction de création du dessin ------------------------------------------
 
 
@@ -702,7 +703,7 @@ def draw_republic_of_the_congo_icon(
         painter.setClipRect(QRectF(0, 0, 100, 100), Qt.ClipOperation.IntersectClip)
         painter.setPen(Qt.PenStyle.NoPen)
 
-        # 2.1 -- Ciel équatorial ------------------------------------------------
+        # 1.4.1 -- Ciel équatorial ---------------------------------------------
         painter.fillRect(
             QRectF(0, 0, 100, HORIZON + 1),
             degrade((0, 0), (0, HORIZON), "#3F86C4", "#8FC0DC", "#F8DDB6"),
@@ -720,7 +721,7 @@ def draw_republic_of_the_congo_icon(
         perroquet(88, 18, 0.7, -1)
         perroquet(39, 8, 0.55)
 
-        # 2.2 -- Fleuve Congo, reflets et rapides ------------------------------
+        # 1.4.2 -- Fleuve Congo, reflets et rapides ----------------------------
         eau = QRectF(0, HORIZON, 100, 23)
         painter.fillRect(
             eau, degrade((0, HORIZON), (0, 63), "#D9C6A0", "#8E9C86", "#56766E")
@@ -766,7 +767,7 @@ def draw_republic_of_the_congo_icon(
                 disque(x + dx * e, y + dy * e, r * e, r * e * 0.45, "#F4FBF4")
         pirogue(64.0, 51.0, 0.68)
 
-        # 2.3 -- Berge de latérite et parvis -----------------------------------
+        # 1.4.3 -- Berge de latérite et parvis ---------------------------------
         sol = forme(
             (-1, 60), (25, 58, 55, 62.0), (80, 65.0, 101, 61.5), (101, 101), (-1, 101)
         )
@@ -800,7 +801,7 @@ def draw_republic_of_the_congo_icon(
                     "#4E8E52",
                 )
 
-        # 2.4 -- Basilique, drapeau et ombres ----------------------------------
+        # 1.4.4 -- Basilique, drapeau et ombres --------------------------------
         remplir(poly([(34, 74), (58, 62), (72, 64), (50, 78)]), QColor(75, 28, 25, 80))
         campanile()
         toit()
@@ -808,7 +809,7 @@ def draw_republic_of_the_congo_icon(
         trait((87, 70), (95, 71.8), QColor(75, 28, 25, 110), 0.7)
         drapeau(87.0, 70)
 
-        # 2.5 -- Flaque et reflet du sapeur ------------------------------------
+        # 1.4.5 -- Flaque et reflet du sapeur ----------------------------------
         flaque = forme(
             (57, 96.5),
             (62, 92.0, 76, 93.2),
@@ -835,7 +836,7 @@ def draw_republic_of_the_congo_icon(
         )
         sapeur()
 
-        # 2.6 -- Lisière de forêt et gorille -----------------------------------
+        # 1.4.6 -- Lisière de forêt et gorille ---------------------------------
         for x, y, long, large, angle, couleur in (
             (-2, 99, 33, 8.0, -74, "#2C6B43"),
             (-3, 90, 22, 6.0, -48, "#1F5737"),

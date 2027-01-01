@@ -21,6 +21,7 @@ from PyQt6.QtGui import (
     QRadialGradient,
 )
 
+
 # 1 -- Fonction de création du dessin ------------------------------------------
 
 
@@ -306,7 +307,7 @@ def draw_mozambique_icon(painter: QPainter, centre: QPointF, taille: float):
         painter.setClipRect(QRectF(0, 0, 100, 100), Qt.ClipOperation.IntersectClip)
         painter.setPen(Qt.PenStyle.NoPen)
 
-        # 1.1 -- Ciel du petit matin
+        # 1.1 -- Ciel du petit matin -------------------------------------------
         painter.fillRect(
             QRectF(0, 0, 100, 100),
             degrade(0, 46, "#5FA8E4", "#A8D4EE", "#F2E6D4", "#FFE8C4"),
@@ -328,7 +329,7 @@ def draw_mozambique_icon(painter: QPainter, centre: QPointF, taille: float):
                     QColor(255, 255, 255, 200),
                 )
 
-        # 1.2 -- Le mont Namuli : dôme de granite dressé au-dessus de la forêt
+        # 1.2 -- Le mont Namuli : dôme de granite dressé au-dessus de la forêt -
         massif = [
             (0, 41),
             (8, 37),
@@ -407,7 +408,7 @@ def draw_mozambique_icon(painter: QPainter, centre: QPointF, taille: float):
         lagune(30, 30, 10, 1.6, "#FFFFFF", 190)
         brume(30, 46, 190)
 
-        # 1.3 -- Collines lointaines, noyées de brume
+        # 1.3 -- Collines lointaines, noyées de brume --------------------------
         corps_colline(loin, "#8DB48C", "#6C9A74")
         rangs_de_the(
             loin, 4, QColor(150, 196, 130, 200), QColor(70, 120, 84, 140), 0.25, 0.6
@@ -416,7 +417,7 @@ def draw_mozambique_icon(painter: QPainter, centre: QPointF, taille: float):
             arbre_ombrage(x, y + 0.6, h)
         brume(42, 56, 150)
 
-        # 1.4 -- Deuxième colline : village, poste de thé et drapeau
+        # 1.4 -- Deuxième colline : village, poste de thé et drapeau -----------
         corps_colline(col_b, "#86BE5C", "#5C9C46")
         rangs_de_the(col_b, 8, "#9CD064", "#3E8A34", 0.5, 1.4)
         sillons(col_b, (30, 58, 77), QColor(196, 120, 74, 110))
@@ -431,7 +432,7 @@ def draw_mozambique_icon(painter: QPainter, centre: QPointF, taille: float):
         drapeau(84.6, 39.2, 14, 9.3)
         brume(50, 62, 130)
 
-        # 1.5 -- Troisième colline : grands rangs de thé et route de terre rouge
+        # 1.5 -- 3e colline : rangs de thé et route de terre rouge -------------
         corps_colline(col_c, "#8ECB54", "#62A63E")
         rangs_de_the(col_c, 10, "#A2D866", "#3F8F34", 0.7, 2.0)
         sillons(col_c, (14, 44, 70, 90), QColor(196, 120, 74, 110))
@@ -450,7 +451,7 @@ def draw_mozambique_icon(painter: QPainter, centre: QPointF, taille: float):
         cueilleuse(84, 79.4, 0.5, "#2E6FD0", "#FFFFFF", "#E8A33A", "#D4442E")
         brume(60, 74, 90)
 
-        # 1.6 -- Premier plan : buissons de thé en quinconce, cueilleuses
+        # 1.6 -- Premier plan : buissons de thé en quinconce, cueilleuses ------
         corps_colline(col_d, "#6FB63E", "#4A9632")
         personnes = [
             (24, 92, 1.1, ("#E8503A", "#FFD84A", "#F4F0E0", "#2E6FD0")),
@@ -475,7 +476,7 @@ def draw_mozambique_icon(painter: QPainter, centre: QPointF, taille: float):
         for p in en_attente:
             cueilleuse(p[0], p[1], p[2], *p[3])
 
-        # 1.7 -- Arbres d'ombrage en bordure et oiseaux
+        # 1.7 -- Arbres d'ombrage en bordure et oiseaux ------------------------
         arbre_ombrage(5, 99, 34)
         arbre_ombrage(97, 92, 26)
         for x, y, e in ((28, 12, 1.0), (35, 9, 0.75), (22, 8, 0.7)):

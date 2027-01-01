@@ -21,6 +21,7 @@ from PyQt6.QtGui import (
     QRadialGradient,
 )
 
+
 # 1 -- Fonction de création du dessin ------------------------------------------
 
 
@@ -428,7 +429,7 @@ def draw_paraguay_icon(painter: QPainter, centre: QPointF, taille: float):
         painter.setClipRect(QRectF(0, 0, 100, 100), Qt.ClipOperation.IntersectClip)
         painter.setPen(Qt.PenStyle.NoPen)
 
-        # 1.1 -- Ciel de l'Itapúa
+        # 1.1 -- Ciel de l'Itapúa ----------------------------------------------
         painter.fillRect(
             QRectF(0, 0, 100, 100),
             degrade(0, 54, "#3E8FE0", "#86C4F0", "#DDEFF6", "#FFF6E2"),
@@ -453,7 +454,7 @@ def draw_paraguay_icon(painter: QPainter, centre: QPointF, taille: float):
             courbe((x - 2 * e, y), (x - e, y - 1.3 * e), (x, y), "#55606A", 0.45)
             courbe((x, y), (x + e, y - 1.3 * e), (x + 2 * e, y), "#55606A", 0.45)
 
-        # 1.2 -- Forêt lointaine et prairie
+        # 1.2 -- Forêt lointaine et prairie ------------------------------------
         for haut, couleur in ((44, "#7FA88A"), (47, "#5E9068")):
             ligne = [
                 (x, haut + 1.6 * math.sin(x * 0.19 + haut) + 0.8 * math.sin(x * 0.47))
@@ -476,7 +477,7 @@ def draw_paraguay_icon(painter: QPainter, centre: QPointF, taille: float):
             )
         lagune(40, 68, 38, 3.4, "#1E4A22", 130)
 
-        # 1.3 -- Chemin de terre rouge vers le portail
+        # 1.3 -- Chemin de terre rouge vers le portail -------------------------
         chemin = poly([(46.4, 66.4), (53.6, 66.4), (74, 100), (26, 100)])
         remplir(chemin, degrade(66, 100, "#D07A4A", "#B25A32", "#9A4A28"))
         painter.save()
@@ -493,10 +494,10 @@ def draw_paraguay_icon(painter: QPainter, centre: QPointF, taille: float):
             )
         painter.restore()
 
-        # 1.4 -- Les ruines de la Santísima Trinidad
+        # 1.4 -- Les ruines de la Santísima Trinidad ---------------------------
         ruines()
 
-        # 1.5 -- Lapacho en fleurs, au premier plan à gauche
+        # 1.5 -- Lapacho en fleurs, au premier plan à gauche -------------------
         remplir(
             forme((12, 100), (12.8, 82, 13.2, 64), (15.6, 64), (16.2, 82, 17.4, 100)),
             degrade_x(12, 17.4, "#6A4E3A", "#4A3526"),
@@ -547,13 +548,13 @@ def draw_paraguay_icon(painter: QPainter, centre: QPointF, taille: float):
         for _ in range(8):
             disque(hasard.uniform(10, 32), hasard.uniform(58, 76), 0.5, 0.3, "#F28CB8")
 
-        # 1.6 -- Tereré posé sur l'herbe, drapeau du pays
+        # 1.6 -- Tereré posé sur l'herbe, drapeau du pays ----------------------
         guampa(64, 93, 0.95)
         trait((86, 93), (86, 60.2), "#6A5A4A", 0.5)
         disque(86, 60, 0.6, 0.6, "#D9B25A")
         drapeau(86.6, 60.8, 13, 7.8)
 
-        # 1.7 -- Perruches en vol
+        # 1.7 -- Perruches en vol ----------------------------------------------
         for x, y, e in ((46, 26, 1.0), (53, 22, 0.8), (40, 21, 0.7)):
             courbe((x - 2 * e, y), (x - e, y - 1.3 * e), (x, y), "#2F7A38", 0.6)
             courbe((x, y), (x + e, y - 1.3 * e), (x + 2 * e, y), "#2F7A38", 0.6)

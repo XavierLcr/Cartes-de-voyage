@@ -21,6 +21,7 @@ from PyQt6.QtGui import (
     QRadialGradient,
 )
 
+
 # 1 -- Fonction de création du dessin ------------------------------------------
 
 
@@ -418,7 +419,7 @@ def draw_sao_tome_and_principe_icon(painter: QPainter, centre: QPointF, taille: 
         painter.setClipRect(QRectF(0, 0, 100, 100), Qt.ClipOperation.IntersectClip)
         painter.setPen(Qt.PenStyle.NoPen)
 
-        # 1.1 -- Ciel équatorial
+        # 1.1 -- Ciel équatorial -----------------------------------------------
         painter.fillRect(
             QRectF(0, 0, 100, 100),
             degrade(0, 52, "#4C9AE0", "#8CCBEE", "#D6EEF0", "#F4F8EC"),
@@ -440,7 +441,7 @@ def draw_sao_tome_and_principe_icon(painter: QPainter, centre: QPointF, taille: 
                     QColor(255, 255, 255, 215),
                 )
 
-        # 1.2 -- L'océan Atlantique, à l'ouest de l'île
+        # 1.2 -- L'océan Atlantique, à l'ouest de l'île ------------------------
         painter.fillRect(QRectF(0, 40, 34, 9), degrade(40, 49, "#3E8ED0", "#1F6FB0"))
         trait((0, 40.2), (34, 40.2), QColor(255, 255, 255, 120), 0.3)
         for _ in range(12):
@@ -449,7 +450,7 @@ def draw_sao_tome_and_principe_icon(painter: QPainter, centre: QPointF, taille: 
                 (x, y), (x + hasard.uniform(2, 5), y), QColor(255, 255, 255, 120), 0.2
             )
 
-        # 1.3 -- Crêtes lointaines dans la brume
+        # 1.3 -- Crêtes lointaines dans la brume -------------------------------
         crete = [
             (22, 49),
             (28, 43),
@@ -465,7 +466,7 @@ def draw_sao_tome_and_principe_icon(painter: QPainter, centre: QPointF, taille: 
         ]
         remplir(poly(crete), degrade(35, 54, "#8CB6AA", "#6A9A88"))
 
-        # 1.4 -- Pico Cão Grande : aiguille de phonolite sortant de la forêt
+        # 1.4 -- Pico Cão Grande : aiguille de phonolite sortant de la forêt ---
         pic = poly(
             [
                 (50.5, 52),
@@ -526,7 +527,7 @@ def draw_sao_tome_and_principe_icon(painter: QPainter, centre: QPointF, taille: 
         lagune(60.4, 24, 9, 1.0, "#FFFFFF", 110)
         lagune(60, 9, 6, 1.0, "#FFFFFF", 150)
 
-        # 1.5 -- Forêt tropicale : deux plans de collines
+        # 1.5 -- Forêt tropicale : deux plans de collines ----------------------
         foret(
             47,
             2.4,
@@ -554,7 +555,7 @@ def draw_sao_tome_and_principe_icon(painter: QPainter, centre: QPointF, taille: 
             302,
         )
 
-        # 1.6 -- Clairière de la roça : cacaoyers et séchoir à fèves
+        # 1.6 -- Clairière de la roça : cacaoyers et séchoir à fèves -----------
         clairiere = forme(
             (-2, 62), (22, 57, 50, 60), (78, 58, 102, 62), (102, 82), (-2, 82)
         )
@@ -593,7 +594,7 @@ def draw_sao_tome_and_principe_icon(painter: QPainter, centre: QPointF, taille: 
         palmier(4, 68, 4.8, 48, 0.9)
         palmier(96, 70, 95.4, 50, 0.9)
 
-        # 1.7 -- Premier plan : sous-bois, bananiers, cacaoyer et perroquet
+        # 1.7 -- Premier plan : sous-bois, bananiers, cacaoyer et perroquet ----
         remplir(
             forme((-2, 84), (30, 80, 60, 84), (90, 80, 102, 84), (102, 102), (-2, 102)),
             degrade(80, 100, "#2E6A38", "#1B4A2A"),
@@ -656,7 +657,7 @@ def draw_sao_tome_and_principe_icon(painter: QPainter, centre: QPointF, taille: 
         perroquet(88.6, 59.4, 1.0)
         trait((87.4, 66.2), (89.8, 66.2), "#6A6A70", 0.4)
 
-        # 1.8 -- Oiseaux au loin
+        # 1.8 -- Oiseaux au loin -----------------------------------------------
         for x, y, e in ((44, 16, 1.0), (50, 12, 0.75), (38, 12, 0.7)):
             courbe((x - 2 * e, y), (x - e, y - 1.3 * e), (x, y), "#3A4A52", 0.5)
             courbe((x, y), (x + e, y - 1.3 * e), (x + 2 * e, y), "#3A4A52", 0.5)

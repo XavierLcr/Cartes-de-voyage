@@ -352,7 +352,7 @@ def draw_tunisia_icon(
         painter.setClipRect(QRectF(0, 0, 100, 100), Qt.ClipOperation.IntersectClip)
         painter.setPen(Qt.PenStyle.NoPen)
 
-        # 1.1 -- Ciel, mer et village lointain
+        # 1.1 -- Ciel, mer et village lointain ---------------------------------
         painter.fillRect(
             QRectF(0, 0, 100, fuite),
             degrade_y(0, fuite, "#4FA3E0", "#A8D6F0", "#EAF4F4"),
@@ -396,7 +396,7 @@ def draw_tunisia_icon(
                 0.8,
             )
 
-        # 1.2 -- Sol de la ruelle : pavés, ombre de droite, marches
+        # 1.2 -- Sol de la ruelle : pavés, ombre de droite, marches ------------
         s_f = 1 / (1 + 3.55)
         rue = poly([sol(-1, -0.2), sol(1, -0.2), sol(1, 3.55), sol(-1, 3.55)])
         remplir(rue, degrade_y(fuite + 47 * s_f, 100, "#E2D9C6", "#CFC4AE"))
@@ -426,7 +426,7 @@ def draw_tunisia_icon(
             trait((0, ys), (100, ys), "#B9AE96", 0.35)
         painter.restore()
 
-        # 1.3 -- Bâtiments lointains (après l'arche)
+        # 1.3 -- Bâtiments lointains (après l'arche) ---------------------------
         face_avant(-1, 1.78, 0.95, 0)
         face_avant(1, 1.78, 0.85, 0)
         mur(-1, 2.7, 3.55, 0.72)
@@ -440,7 +440,7 @@ def draw_tunisia_icon(
         bougainvillee(60, 36.5, 5, 3, 18, 0.75)
         bougainvillee(40.5, 37.5, 4, 2.5, 14, 0.7)
 
-        # 1.4 -- Arche : voûte, murs intérieurs puis façade
+        # 1.4 -- Arche : voûte, murs intérieurs puis façade --------------------
         d_a0, d_a1 = 1.38, 1.78
         s_a0, s_a1 = 1 / (1 + d_a0), 1 / (1 + d_a1)
         mur(-1, d_a0, d_a1, 0.95, ombre=70)
@@ -476,7 +476,7 @@ def draw_tunisia_icon(
         bougainvillee(36, haut_arche + 3, 8, 3.2, 26, 0.9)
         bougainvillee(65, haut_arche + 3, 9, 3.2, 28, 0.9)
 
-        # 1.5 -- Bâtiments proches
+        # 1.5 -- Bâtiments proches ---------------------------------------------
         mur(-1, 0.95, d_a0, 0.8)
         fenetre(-1, 1.08, 1.28, 0.34, 0.6, treillis=False)
         mur(1, -0.2, d_a0, 0.9)
@@ -494,7 +494,7 @@ def draw_tunisia_icon(
         bougainvillee(88, 18, 12, 6, 44, 1.1)
         bougainvillee(75, 33, 6, 3, 22, 0.85)
 
-        # 1.6 -- Premier plan : pots de fleurs et chat endormi
+        # 1.6 -- Premier plan : pots de fleurs et chat endormi -----------------
         def pot(lat, d, couleur_fleur):
             x, y = sol(lat, d)
             s = 1 / (1 + d)
@@ -554,7 +554,7 @@ def draw_tunisia_icon(
         painter.setPen(Qt.PenStyle.NoPen)
         disque(cx + 8, cy + 1.6, 0.4, 0.3, "#E58B93")
 
-        # 1.7 -- Drapeau
+        # 1.7 -- Drapeau -------------------------------------------------------
         encadrer(33, 3, 18, 12, tunisie)
     finally:
         painter.restore()

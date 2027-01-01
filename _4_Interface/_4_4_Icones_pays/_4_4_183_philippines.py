@@ -259,7 +259,7 @@ def draw_philippines_icon(painter: QPainter, centre: QPointF, taille: float):
 
         horizon = 52
 
-        # 1.1 -- Ciel de fin de journée
+        # 1.1 -- Ciel de fin de journée ----------------------------------------
         painter.fillRect(
             QRectF(0, 0, 100, 100), degrade(0, horizon, "#4F9BD6", "#BFE0EA", "#FCE2B0")
         )
@@ -283,7 +283,7 @@ def draw_philippines_icon(painter: QPainter, centre: QPointF, taille: float):
             )
         disque(54, 44, 4.6, 4.6, "#FFF6D2")
 
-        # 1.2 -- Mer et îles lointaines
+        # 1.2 -- Mer et îles lointaines ----------------------------------------
         remplir(
             forme((0, horizon), (100, horizon), (100, 100), (0, 100)),
             degrade(horizon, 100, "#8EDCE0", "#2FB2BD", "#38C4BC", "#7CE0CC"),
@@ -320,7 +320,7 @@ def draw_philippines_icon(painter: QPainter, centre: QPointF, taille: float):
                 0.7 + k * 0.1,
             )
 
-        # 1.3 -- Karst lointain au centre
+        # 1.3 -- Karst lointain au centre --------------------------------------
         karst_loin = forme(
             (44, 60),
             (45, 49),
@@ -335,7 +335,7 @@ def draw_philippines_icon(painter: QPainter, centre: QPointF, taille: float):
         remplir(forme((47, 40), (50, 37), (52, 41), (50, 44)), "#5F8A5E")
         remplir(forme((52, 41), (54, 38), (56.5, 44), (54, 46)), "#5F8A5E")
 
-        # 1.4 -- Reflets des falaises : silhouettes inversées, qui s'estompent
+        # 1.4 -- Reflets des falaises, qui s'estompent -------------------------
         contour_g = (
             (0, 5),
             (7, 7),
@@ -396,7 +396,7 @@ def draw_philippines_icon(painter: QPainter, centre: QPointF, taille: float):
         reflet_miroir(contour_g, 63, (28, 70, 66))
         reflet_miroir(contour_d, 63, (28, 70, 66))
 
-        # 1.5 -- Falaise de gauche
+        # 1.5 -- Falaise de gauche ---------------------------------------------
         falaise(contour_g, 3, 63, (0, 36), 1)
         vegetation_haut(
             forme(
@@ -421,7 +421,7 @@ def draw_philippines_icon(painter: QPainter, centre: QPointF, taille: float):
             2.2,
         )
 
-        # 1.6 -- Falaise de droite
+        # 1.6 -- Falaise de droite ---------------------------------------------
         falaise(contour_d, 8, 64, (68, 100), -1)
         vegetation_haut(
             forme(
@@ -448,7 +448,7 @@ def draw_philippines_icon(painter: QPainter, centre: QPointF, taille: float):
         brume.setColorAt(1, QColor(220, 245, 240, 90))
         painter.fillRect(QRectF(0, 58, 100, 8), brume)
 
-        # 1.7 -- Plage au premier plan à gauche, et eau peu profonde
+        # 1.7 -- Plage au premier plan à gauche, et eau peu profonde -----------
         remplir(
             forme((0, 83), (13, 82), (27, 87), (39, 100), (0, 100)),
             QColor(170, 236, 220, 190),
@@ -459,7 +459,7 @@ def draw_philippines_icon(painter: QPainter, centre: QPointF, taille: float):
         )
         courbe((0, 87), (13, 85), (26, 91), QColor(255, 255, 255, 200), 0.8)
 
-        # 1.8 -- Bangka : flotteur arrière, coque, bras de balancier, flotteur avant
+        # 1.8 -- Bangka : coque, balancier et flotteurs ------------------------
         # Ombre et ondes autour du bateau
         painter.setBrush(QColor(20, 90, 98, 90))
         painter.drawEllipse(QPointF(52, 86.5), 27, 2.6)
@@ -545,10 +545,10 @@ def draw_philippines_icon(painter: QPainter, centre: QPointF, taille: float):
         remplir(forme((31.2, 63.4), (34.8, 66.1), (31.2, 68.4)), "#FFFFFF")
         disque(32.3, 66, 0.6, 0.6, "#F4C84A")
 
-        # 1.9 -- Palmier du premier plan
+        # 1.9 -- Palmier du premier plan ---------------------------------------
         palmier(5, 100, 15, 60, 1.1)
 
-        # 1.10 -- Rochers et buissons à droite
+        # 1.10 -- Rochers et buissons à droite ---------------------------------
         rocher = forme((82, 100), (84, 92), (89, 88), (95, 90), (100, 89), (100, 100))
         remplir(rocher, degrade(88, 100, "#8E8A78", "#4C5249"))
         remplir(forme((84, 92), (89, 88), (95, 90), (92, 94), (86, 95)), "#B3AC93")
@@ -559,7 +559,7 @@ def draw_philippines_icon(painter: QPainter, centre: QPointF, taille: float):
             disque(x, y, 0.9, 0.8, "#F8F1DE")
             disque(x, y, 0.4, 0.35, "#F4C84A")
 
-        # 1.11 -- Oiseaux et éclats sur l'eau
+        # 1.11 -- Oiseaux et éclats sur l'eau ----------------------------------
         for x, y, e in ((24, 24, 1.3), (30, 20, 1.0), (79, 30, 1.1)):
             courbe((x - 2.4 * e, y), (x - 1.2 * e, y - 1.5 * e), (x, y), "#46525C", 0.5)
             courbe((x, y), (x + 1.2 * e, y - 1.5 * e), (x + 2.4 * e, y), "#46525C", 0.5)
@@ -567,7 +567,7 @@ def draw_philippines_icon(painter: QPainter, centre: QPointF, taille: float):
             trait(x - 0.8, y, x + 0.8, y, "#FFFFFF", 0.4)
             trait(x, y - 0.8, x, y + 0.8, "#FFFFFF", 0.4)
 
-        # 1.12 -- Drapeau
+        # 1.12 -- Drapeau ------------------------------------------------------
         encadrer(3, 3, 23, 11.5, philippines)
     finally:
         painter.restore()

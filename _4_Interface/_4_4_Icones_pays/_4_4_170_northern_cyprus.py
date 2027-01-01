@@ -21,6 +21,7 @@ from PyQt6.QtGui import (
     QRadialGradient,
 )
 
+
 # 1 -- Fonction de création du dessin ------------------------------------------
 
 
@@ -504,7 +505,7 @@ def draw_northern_cyprus_icon(painter: QPainter, centre: QPointF, taille: float)
         painter.setClipRect(QRectF(0, 0, 100, 100), Qt.ClipOperation.IntersectClip)
         painter.setPen(Qt.PenStyle.NoPen)
 
-        # 1.1 -- Ciel d'une belle journée de Méditerranée
+        # 1.1 -- Ciel d'une belle journée de Méditerranée ----------------------
         painter.fillRect(
             QRectF(0, 0, 100, 100),
             degrade(0, 56, "#3F97E0", "#8FCBEF", "#D8EEF2", "#FFF3D8"),
@@ -529,7 +530,7 @@ def draw_northern_cyprus_icon(painter: QPainter, centre: QPointF, taille: float)
             courbe((x - 2 * e, y), (x - 1 * e, y - 1.3 * e), (x, y), "#55606A", 0.4)
             courbe((x, y), (x + 1 * e, y - 1.3 * e), (x + 2 * e, y), "#55606A", 0.4)
 
-        # 1.2 -- Chaîne du Beşparmak (« cinq doigts »)
+        # 1.2 -- Chaîne du Beşparmak (« cinq doigts ») -------------------------
         massif = [
             (0, 42),
             (6, 35),
@@ -597,7 +598,7 @@ def draw_northern_cyprus_icon(painter: QPainter, centre: QPointF, taille: float)
             painter.fillRect(QRectF(x, y, 1.6, 1.1), QColor("#F4EDE0"))
             remplir(poly([(x - 0.2, y), (x + 0.8, y - 0.8), (x + 1.8, y)]), "#B85C3A")
 
-        # 1.3 -- Le vieux port : eau turquoise et reflets
+        # 1.3 -- Le vieux port : eau turquoise et reflets ----------------------
         eau = poly([(0, 67), (48, 64), (50, 60), (100, 60), (100, 100), (0, 100)])
         remplir(eau, degrade(60, 100, "#8FDCDB", "#38B2C6", "#1B82AA", "#126590"))
         painter.save()
@@ -636,7 +637,7 @@ def draw_northern_cyprus_icon(painter: QPainter, centre: QPointF, taille: float)
             pas *= 1.06
         painter.restore()
 
-        # 1.4 -- Les maisons, le minaret et le fort de Kyrenia
+        # 1.4 -- Les maisons, le minaret et le fort de Kyrenia -----------------
         decor()
 
         # Drapeau sur la tour de la porte
@@ -644,7 +645,7 @@ def draw_northern_cyprus_icon(painter: QPainter, centre: QPointF, taille: float)
         disque(78.8, 17.4, 0.6, 0.6, "#D9B25A")
         drapeau(79.4, 18.2, 11, 7.4)
 
-        # 1.5 -- Promenade du quai, parasols et palmiers
+        # 1.5 -- Promenade du quai, parasols et palmiers -----------------------
         quai = poly([(0, 62), (46, 62), (49, 64.4), (0, 68)])
         remplir(quai, degrade(62, 68, "#E5D2AC", "#C8AE84"))
         painter.save()
@@ -670,7 +671,7 @@ def draw_northern_cyprus_icon(painter: QPainter, centre: QPointF, taille: float)
         palmier(3, 70, 8, 30, 1.2)
         palmier(54, 68, 49, 36, 0.8)
 
-        # 1.6 -- Bateaux au mouillage
+        # 1.6 -- Bateaux au mouillage ------------------------------------------
         navire_antique(38, 77, 0.78)
         barque(76, 74, 0.55, "#2E5E8C", "#E8761E", "#F6F0E2")
         barque(24, 88, 1.25, "#1E4E86", "#E8761E", "#F6E7B4", tente="#E8761E")
@@ -679,7 +680,7 @@ def draw_northern_cyprus_icon(painter: QPainter, centre: QPointF, taille: float)
         trait((14, 83), (4, 69), "#7A6A4A", 0.3)
         trait((36, 88), (46, 70), "#7A6A4A", 0.3)
 
-        # 1.7 -- Mouettes sur les bastingages
+        # 1.7 -- Mouettes sur les bastingages ----------------------------------
         for x, y in ((8, 86.4), (72.4, 91.4)):
             disque(x, y, 0.8, 0.6, "#FFFFFF")
             disque(x - 0.5, y - 0.6, 0.4, 0.35, "#FFFFFF")

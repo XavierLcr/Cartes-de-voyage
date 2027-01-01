@@ -22,6 +22,7 @@ from PyQt6.QtGui import (
     QRadialGradient,
 )
 
+
 # 1 -- Fonction de création du dessin ------------------------------------------
 
 
@@ -177,7 +178,7 @@ def draw_kuwait_icon(painter: QPainter, centre: QPointF, taille: float):
         ovale(0, -1.6, 0.85, 0.85, "#3B2C42")
         painter.restore()
 
-    # 1.3 -- Ville de l'autre côté de la baie ---------------------------------
+    # 1.3 -- Ville de l'autre côté de la baie ----------------------------------
 
     def immeuble(x, largeur, hauteur, graine, couleur):
         alea = random.Random(graine)

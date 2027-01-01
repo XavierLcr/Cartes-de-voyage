@@ -672,7 +672,7 @@ def _monument(painter, fin):
     _minaret(painter, 93.0, 1, fin)
 
 
-# 3 -- Placement de la scène --------------------------------------------------
+# 3 -- Placement de la scène ---------------------------------------------------
 
 ECHELLE = 0.76  # taille du monument dans la scène
 HORIZON = 67.0  # ligne où commence le jardin

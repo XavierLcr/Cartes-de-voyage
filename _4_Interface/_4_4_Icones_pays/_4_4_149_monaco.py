@@ -21,6 +21,7 @@ from PyQt6.QtGui import (
     QRadialGradient,
 )
 
+
 # 1 -- Fonction de création du dessin ------------------------------------------
 
 
@@ -574,7 +575,7 @@ def draw_monaco_icon(painter: QPainter, centre: QPointF, taille: float):
         painter.setClipRect(QRectF(0, 0, 100, 100), Qt.ClipOperation.IntersectClip)
         painter.setPen(Qt.PenStyle.NoPen)
 
-        # 1.1 -- Ciel de la Côte d'Azur
+        # 1.1 -- Ciel de la Côte d'Azur ----------------------------------------
         painter.fillRect(
             QRectF(0, 0, 100, 100),
             degrade(0, 42, "#3C8EE0", "#8CC8EE", "#D6ECF4", "#F6F4EA"),
@@ -596,17 +597,17 @@ def draw_monaco_icon(painter: QPainter, centre: QPointF, taille: float):
                     QColor(255, 255, 255, 220),
                 )
 
-        # 1.2 -- La mer, jusqu'à l'horizon entre la colline et le Rocher
+        # 1.2 -- La mer, jusqu'à l'horizon entre la colline et le Rocher -------
         gradient_mer = degrade(40, 100, "#5AAAE0", "#2A86C8", "#1B64A8", "#1F7DB0")
         painter.fillRect(QRectF(0, 40, 100, 60), gradient_mer)
         trait((42, 46.6), (60, 46.6), "#D8D0C0", 1.0)
         remplir(poly([(49.4, 46), (49.6, 42.4), (50.6, 42.4), (50.8, 46)]), "#F6F2EA")
         remplir(poly([(49.2, 42.4), (50.1, 41.2), (51, 42.4)]), "#CE3A30")
 
-        # 1.3 -- La ville : colline de Monte-Carlo, Rocher et palais
+        # 1.3 -- La ville : colline de Monte-Carlo, Rocher et palais -----------
         ville()
 
-        # 1.4 -- L'eau du port, ses reflets, ses ondulations
+        # 1.4 -- L'eau du port, ses reflets, ses ondulations -------------------
         eau = poly([(0, 56), (100, 56), (100, 100), (0, 100)])
         painter.fillRect(QRectF(0, 56, 100, 44), gradient_mer)
         painter.save()
@@ -641,7 +642,7 @@ def draw_monaco_icon(painter: QPainter, centre: QPointF, taille: float):
             pas *= 1.07
         painter.restore()
 
-        # 1.5 -- Quais et bateaux amarrés
+        # 1.5 -- Quais et bateaux amarrés --------------------------------------
         painter.fillRect(QRectF(-1, 55.2, 47, 1.8), QColor("#D9CBB0"))
         painter.fillRect(QRectF(-1, 56.8, 47, 0.5), QColor(60, 50, 40, 120))
         painter.fillRect(QRectF(54, 55.2, 47, 1.8), QColor("#D9CBB0"))
@@ -661,12 +662,12 @@ def draw_monaco_icon(painter: QPainter, centre: QPointF, taille: float):
                 hasard.choice(("#F4F4F0", "#1E3A5F", "#E8DCC0", "#8A2A2A")),
             )
 
-        # 1.6 -- Voilier dans le port et grands yachts
+        # 1.6 -- Voilier dans le port et grands yachts -------------------------
         voilier(72, 77, 0.8)
         yacht(31, 91, 0.95)
         yacht(92, 94, 0.5)
 
-        # 1.7 -- Drapeau du Prince sur la tour du palais, mouettes
+        # 1.7 -- Drapeau du Prince sur la tour du palais, mouettes -------------
         trait((76.1, 13.6), (76.1, 5.4), "#6A5A4A", 0.4)
         disque(76.1, 5.2, 0.5, 0.5, "#D9B25A")
         drapeau(76.6, 5.8, 11.5, 9.2)

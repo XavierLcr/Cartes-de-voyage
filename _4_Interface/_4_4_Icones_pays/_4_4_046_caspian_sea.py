@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_4_Icones_pays                                                #
-# 4.4.46 – Mer Caspienne                                                       #
+# 4.4.046 – Mer Caspienne                                                      #
 ################################################################################
 
 
@@ -19,6 +19,7 @@ from PyQt6.QtGui import (
     QPen,
     QRadialGradient,
 )
+
 
 # 1 -- Fonction de création du dessin ------------------------------------------
 
@@ -642,7 +643,7 @@ def draw_caspian_sea_icon(
         painter.setClipRect(QRectF(0, 0, 100, 100), Qt.ClipOperation.IntersectClip)
         painter.setPen(Qt.PenStyle.NoPen)
 
-        # 2.1 -- Ciel clair ----------------------------------------------------
+        # 1.3.1 -- Ciel clair --------------------------------------------------
         painter.fillRect(
             QRectF(0, 0, 100, HORIZON + 1),
             degrade((0, 0), (0, HORIZON), "#4E95C9", "#9CCBE3", "#F4EBD3"),
@@ -660,7 +661,7 @@ def draw_caspian_sea_icon(
         sterne(55, 12, 0.65, -1)
         sterne(50, 28, 0.42)
 
-        # 2.2 -- Surface de la mer et reflets ----------------------------------
+        # 1.3.2 -- Surface de la mer et reflets --------------------------------
         mer = QRectF(0, HORIZON, 100, 29)
         painter.fillRect(
             mer, degrade((0, HORIZON), (0, 64), "#A9CFCB", "#4FA3A8", "#1D8290")
@@ -688,7 +689,7 @@ def draw_caspian_sea_icon(
             trait((x - d, y), (x + d, y), QColor(255, 244, 190, 200), 0.25 + i * 0.025)
         painter.restore()
 
-        # 2.3 -- Côte : plateau, falaises et grève de galets -------------------
+        # 1.3.3 -- Côte : plateau, falaises et grève de galets -----------------
         plateformes()
         falaises()
         yourte(10.0, 17.2)
@@ -714,7 +715,7 @@ def draw_caspian_sea_icon(
                     (x - r * e, y), (x, y + r * 0.4), (x + r * e, y), "#DDF5EF", 0.25
                 )
 
-        # 2.4 -- Monde sous-marin ----------------------------------------------
+        # 1.3.4 -- Monde sous-marin --------------------------------------------
         fond = ligne_d_eau()
         fond.lineTo(101, 101)
         fond.lineTo(-1, 101)
@@ -758,7 +759,7 @@ def draw_caspian_sea_icon(
                 trait((x, y + 0.5), (x + dx, y - 1.2), "#A8936F", 0.18)
         painter.restore()
 
-        # 2.5 -- Rocher, continu de part et d'autre de la surface --------------
+        # 1.3.5 -- Rocher, continu de part et d'autre de la surface ------------
         rocher = forme(
             (40.0, 68.0),
             (44.0, 63.0),
@@ -803,7 +804,7 @@ def draw_caspian_sea_icon(
             )
         painter.restore()
 
-        # 2.6 -- Phoques au soleil ---------------------------------------------
+        # 1.3.6 -- Phoques au soleil -------------------------------------------
         disque(63.0, 53.2, 13.0, 1.4, QColor(50, 38, 30, 90))
         disque(83.0, 51.6, 8.0, 1.0, QColor(50, 38, 30, 90))
         phoque(82.0, 50.8, 0.62, -1)
@@ -815,7 +816,7 @@ def draw_caspian_sea_icon(
         for x, l in ((40, 8), (56, 6), (68, 9), (88, 10)):
             courbe((x, 63.6), (x + l / 2, 61.8), (x + l, 63.4), "#FFFFFF", 0.85)
 
-        # 2.7 -- Vie sous la surface -------------------------------------------
+        # 1.3.7 -- Vie sous la surface -----------------------------------------
         esturgeon(79.0, 77.5, 0.48, 0.5)
         for x, y, e in (
             (13, 70, 1.0),

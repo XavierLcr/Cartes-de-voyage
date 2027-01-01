@@ -22,6 +22,7 @@ from PyQt6.QtGui import (
     QRadialGradient,
 )
 
+
 # 1 -- Fonction de création du dessin ------------------------------------------
 
 
@@ -208,7 +209,7 @@ def draw_sudan_icon(painter: QPainter, centre: QPointF, taille: float):
                 0.35 * e,
             )
 
-    # 1.3 -- Lointains : collines de grès, Nil et palmeraie -------------------
+    # 1.3 -- Lointains : collines de grès, Nil et palmeraie --------------------
 
     def lointain():
         remplir(

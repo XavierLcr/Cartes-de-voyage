@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_3_Dessins/_4_3_6_Paysages                                    #
-# 4.3.6.5 – Fonctions de dessin d'un paysage vu du ciel                        #
+# 4.3.6.5 – Paysage vu du ciel                                                 #
 ################################################################################
 
 
@@ -25,6 +25,8 @@ from PyQt6.QtGui import (
     QRadialGradient,
     QTransform,
 )
+
+from _4_Interface._4_3_Dessins._4_3_0_outils import disque
 
 
 # 1 -- Repère et fonctions utilitaires -----------------------------------------
@@ -112,14 +114,6 @@ def _remplir(painter: QPainter, pinceau: QBrush | QColor | str, forme) -> None:
         painter.drawRect(forme)
 
 
-def _disque(
-    painter: QPainter, pinceau, x: float, y: float, rx: float, ry: float | None = None
-) -> None:
-    painter.setPen(Qt.PenStyle.NoPen)
-    painter.setBrush(QColor(pinceau) if isinstance(pinceau, str) else pinceau)
-    painter.drawEllipse(QPointF(x, y), rx, rx if ry is None else ry)
-
-
 def _tracer(
     painter: QPainter,
     couleur: QColor | str,
@@ -156,6 +150,7 @@ def y_route(x: float) -> float:
 
 
 def _segment_route(x1: float, x2: float) -> QPainterPath:
+    """Tracé de la route entre deux abscisses."""
     n = max(2, round((x2 - x1) / 8))
     return _courbe(
         [(x, y_route(x)) for x in (x1 + (x2 - x1) * i / n for i in range(n + 1))]
@@ -171,9 +166,9 @@ def _arbre(
     """Arbre vu d'en haut : ombre, couronne et reflet du soleil."""
 
     teinte = QColor(couleur)
-    _disque(painter, OMBRE, x + 0.55 * r, y + 0.6 * r, r)
-    _disque(painter, teinte.darker(118), x, y, r)
-    _disque(painter, teinte.lighter(118), x - 0.25 * r, y - 0.28 * r, 0.62 * r)
+    disque(painter, OMBRE, x + 0.55 * r, y + 0.6 * r, r)
+    disque(painter, teinte.darker(118), x, y, r)
+    disque(painter, teinte.lighter(118), x - 0.25 * r, y - 0.28 * r, 0.62 * r)
 
 
 def _maison(
@@ -206,6 +201,8 @@ def _maison(
 def _voiture(
     painter: QPainter, x: float, y: float, couleur: str, angle: float = 0.0
 ) -> None:
+    """Dessine une voiture, vue de haut."""
+
     painter.save()
     painter.translate(x, y)
     painter.rotate(angle)
@@ -245,6 +242,8 @@ def _coque(
 
 
 def _voilier(painter: QPainter, x: float, y: float, l: float, voile: str) -> None:
+    """Dessine un voilier, vu de haut."""
+
     _sillage(painter, x - l * 0.4, y, l * 1.6, l * 0.16)
     _coque(painter, x, y, l, l * 0.32, "#FBF7EC")
     _remplir(painter, "#C79A66", QRectF(x - l * 0.36, y - l * 0.09, l * 0.5, l * 0.18))
@@ -273,8 +272,8 @@ def _baigneurs(painter: QPainter, alea: random.Random, places: list[tuple]) -> N
         painter.restore()
 
         r = 1.75
-        _disque(painter, OMBRE, x + 0.8, y + 0.9, r)
-        _disque(painter, "#FFF9EC", x, y, r)
+        disque(painter, OMBRE, x + 0.8, y + 0.9, r)
+        disque(painter, "#FFF9EC", x, y, r)
         painter.setBrush(QColor(couleurs[i % 5]))
         for k in range(4):
             painter.drawPie(QRectF(x - r, y - r, 2 * r, 2 * r), k * 1440, 720)
@@ -295,7 +294,7 @@ def _dessiner_prairies(painter: QPainter, alea: random.Random) -> None:
         couleur.setAlpha(110)
         for decalage in (-LONGUEUR, 0.0, LONGUEUR):
             if -rx < x + decalage < LONGUEUR + rx:
-                _disque(painter, couleur, x + decalage, y, rx, ry)
+                disque(painter, couleur, x + decalage, y, rx, ry)
 
 
 def _dessiner_champ(
@@ -370,7 +369,7 @@ def _dessiner_champs(
 def _dessiner_montgolfiere(painter: QPainter, x: float, y: float, r: float) -> None:
     """Montgolfière vue d'en haut, dont l'ombre est loin sur le sol."""
 
-    _disque(painter, OMBRE, x + 11, y + 9, r * 0.9)
+    disque(painter, OMBRE, x + 11, y + 9, r * 0.9)
     zone = QRectF(x - r, y - r, 2 * r, 2 * r)
     couleurs = ("#E4604E", "#FFF4DC", "#F0B23E", "#FFF4DC")
     painter.setPen(Qt.PenStyle.NoPen)
@@ -382,8 +381,8 @@ def _dessiner_montgolfiere(painter: QPainter, x: float, y: float, r: float) -> N
     volume.setColorAt(0.0, QColor(255, 255, 255, 95))
     volume.setColorAt(0.5, QColor(255, 255, 255, 0))
     volume.setColorAt(1.0, QColor(60, 30, 20, 120))
-    _disque(painter, QBrush(volume), x, y, r)
-    _disque(painter, "#B9473A", x, y, r * 0.16)
+    disque(painter, QBrush(volume), x, y, r)
+    disque(painter, "#B9473A", x, y, r * 0.16)
 
 
 def _dessiner_campagne(painter: QPainter, alea: random.Random) -> None:
@@ -419,24 +418,24 @@ def _dessiner_campagne(painter: QPainter, alea: random.Random) -> None:
 
     # Bottes de paille, alignées dans le blé coupé.
     for x, y in ((84, 6), (92, 12), (100, 5), (108, 13), (117, 7)):
-        _disque(painter, OMBRE, x + 0.7, y + 0.8, 1.3)
-        _disque(painter, "#F7E3A6", x, y, 1.3)
-        _disque(painter, "#D9B768", x, y, 0.5)
+        disque(painter, OMBRE, x + 0.7, y + 0.8, 1.3)
+        disque(painter, "#F7E3A6", x, y, 1.3)
+        disque(painter, "#D9B768", x, y, 0.5)
 
     # Ferme : corps de logis, grange, silos et cour.
     _remplir(painter, "#DDCBA5", _tache(alea, 232, 36, 14, 6.5, 0.12))
     _maison(painter, 226, 37, 10, 5.4, 0, "#B7523F")
     _maison(painter, 239, 35, 5, 8.4, 0, "#8C6A57")
     for y in (33.5, 37.5):
-        _disque(painter, OMBRE, 247.2, y + 1.2, 1.7)
-        _disque(painter, "#D3DADD", 246, y, 1.7)
-        _disque(painter, "#F1F4F5", 245.6, y - 0.4, 0.8)
+        disque(painter, OMBRE, 247.2, y + 1.2, 1.7)
+        disque(painter, "#D3DADD", 246, y, 1.7)
+        disque(painter, "#F1F4F5", 245.6, y - 0.4, 0.8)
 
     # Troupeau de moutons dans la prairie.
     for _ in range(13):
         x, y = alea.uniform(142, 186), alea.uniform(4, 17)
-        _disque(painter, OMBRE, x + 0.4, y + 0.5, 0.95, 0.7)
-        _disque(painter, "#FFFDF5", x, y, 0.95, 0.7)
+        disque(painter, OMBRE, x + 0.4, y + 0.5, 0.95, 0.7)
+        disque(painter, "#FFFDF5", x, y, 0.95, 0.7)
 
     # Tracteur et terre fraîchement retournée derrière lui.
     _remplir(painter, "#A67D57", QRectF(276, 9.6, 26, 3.6))
@@ -488,9 +487,9 @@ def _dessiner_village(painter: QPainter, alea: random.Random) -> None:
     ):
         _tracer(painter, ROUTE, 2.4, _courbe(points))
     _remplir(painter, "#E6DCC6", QRectF(746, 6.5, 26, 13))
-    _disque(painter, "#B9AE98", 766, 13, 2.4)
-    _disque(painter, "#7CC0D2", 766, 13, 1.7)
-    _disque(painter, "#EAF6F8", 766, 13, 0.6)
+    disque(painter, "#B9AE98", 766, 13, 2.4)
+    disque(painter, "#7CC0D2", 766, 13, 1.7)
+    disque(painter, "#EAF6F8", 766, 13, 0.6)
 
     # Église : nef et transept d'ardoise, clocher dont l'ombre s'allonge.
     _remplir(painter, OMBRE, _polygone([(746, 14), (760, 25), (762, 23), (750, 11)]))
@@ -500,7 +499,7 @@ def _dessiner_village(painter: QPainter, alea: random.Random) -> None:
     _remplir(painter, "#5C6978", _polygone([(750, 10), (750, 15), (747.5, 12.4)]))
     _remplir(painter, "#4E5A68", _polygone([(745, 15), (750, 15), (747.5, 12.4)]))
     _remplir(painter, "#75828F", _polygone([(745, 10), (745, 15), (747.5, 12.4)]))
-    _disque(painter, "#F2C75B", 747.5, 12.4, 0.6)
+    disque(painter, "#F2C75B", 747.5, 12.4, 0.6)
 
     toits = ("#CE7350", "#D98760", "#BC6245", "#D27C5C", "#C9694A")
     maisons = [
@@ -563,9 +562,9 @@ def _dessiner_chateau(painter: QPainter, alea: random.Random) -> None:
     for zone, angle in (((945, 12.2), 0), ((935, 4), 90), ((955, 4), 90)):
         _maison(painter, *zone, 22 if angle == 0 else 17, 5.4, angle, "#6F7F90")
     for x in (934.5, 955.5):
-        _disque(painter, OMBRE, x + 1.4, 14.2, 3.2)
-        _disque(painter, "#5F6E7E", x, 12.6, 3.2)
-        _disque(painter, "#8FA0AF", x - 0.8, 11.8, 1.6)
+        disque(painter, OMBRE, x + 1.4, 14.2, 3.2)
+        disque(painter, "#5F6E7E", x, 12.6, 3.2)
+        disque(painter, "#8FA0AF", x - 0.8, 11.8, 1.6)
     _remplir(painter, "#CDBE9F", QRectF(943.5, 15.0, 3.2, y_route(945) - 16))
 
     # Parterres taillés et ifs du jardin.
@@ -573,7 +572,7 @@ def _dessiner_chateau(painter: QPainter, alea: random.Random) -> None:
         for y in (3, 12):
             _remplir(painter, "#78A95B", QRectF(x, y, 11, 6.6))
             _remplir(painter, "#E8D9B8", QRectF(x + 1.4, y + 1.3, 8.2, 4.0))
-            _disque(painter, alea.choice(("#D9607A", "#EDB13F")), x + 5.5, y + 3.3, 1.5)
+            disque(painter, alea.choice(("#D9607A", "#EDB13F")), x + 5.5, y + 3.3, 1.5)
     for x in (966, 980.5, 995):
         for y in (2, 10.6, 19):
             _arbre(painter, x, y, 1.1, "#4F7F4A")
@@ -627,8 +626,8 @@ def _dessiner_foret(painter: QPainter, alea: random.Random) -> None:
         (1137, 38.5, 90, "#D9B23C"),
     ):
         _maison(painter, x, y, 5.6, 4.2, angle, couleur)
-    _disque(painter, "#6E6256", 1136, 32.6, 1.3)
-    _disque(painter, "#FF9A3C", 1136, 32.6, 0.8)
+    disque(painter, "#6E6256", 1136, 32.6, 1.3)
+    disque(painter, "#FF9A3C", 1136, 32.6, 0.8)
 
 
 def _dessiner_sommet(
@@ -748,7 +747,7 @@ def _dessiner_montagnes(painter: QPainter, alea: random.Random) -> None:
     # Téléphérique entre la vallée et un épaulement du grand sommet.
     _tracer(painter, QColor(40, 48, 56, 200), 0.45, [(1319, 41), (1311, 24)])
     _maison(painter, 1311, 23, 4.4, 3.4, 0, "#5D6B78")
-    _disque(painter, OMBRE, 1318.6, 35.6, 1.5, 1.2)
+    disque(painter, OMBRE, 1318.6, 35.6, 1.5, 1.2)
     _remplir(painter, "#D9483B", QRectF(1314.4, 31.4, 3.0, 2.6))
 
     # Entrées du tunnel routier.
@@ -912,8 +911,8 @@ def _dessiner_ville(painter: QPainter, alea: random.Random) -> None:
                     painter, alea.choice(("#D8CDB6", "#CDBFA5", "#C4CBD0")), contour
                 )
         painter.restore()
-    _disque(painter, "#F1EDE3", *place, 8.6)
-    _disque(painter, "#C9C3B4", *place, 4.8)
+    disque(painter, "#F1EDE3", *place, 8.6)
+    disque(painter, "#C9C3B4", *place, 4.8)
     _remplir(painter, OMBRE, QRectF(place[0] - 1.2, place[1] - 1.2, 5.6, 5.2))
     _remplir(painter, "#F7EFDD", QRectF(place[0] - 2.4, place[1] - 2.6, 4.8, 5.2))
     _remplir(painter, "#D6C6A4", QRectF(place[0] - 1.5, place[1] - 1.7, 3.0, 3.4))
@@ -1022,8 +1021,8 @@ def _dessiner_port(painter: QPainter, alea: random.Random) -> None:
         ("#FFFFFF", 2.1),
         ("#D2493C", 1.2),
     ):
-        _disque(painter, couleur, 2002, 33, r)
-    _disque(painter, "#FFE28A", 2002, 33, 0.7)
+        disque(painter, couleur, 2002, 33, r)
+    disque(painter, "#FFE28A", 2002, 33, 0.7)
 
     # Voiliers amarrés aux pontons.
     for y in (32.5, 39.5):
@@ -1040,6 +1039,8 @@ def _dessiner_port(painter: QPainter, alea: random.Random) -> None:
 
 
 def _palmier(painter: QPainter, x: float, y: float, r: float) -> None:
+    """Dessine un palmier, vu de haut."""
+
     for decalage, couleur in ((0.9, OMBRE), (0.0, QColor("#3F8A56"))):
         stylo = QPen(couleur, r * 0.42)
         stylo.setCapStyle(Qt.PenCapStyle.RoundCap)
@@ -1055,7 +1056,7 @@ def _palmier(painter: QPainter, x: float, y: float, r: float) -> None:
                 for k in range(7)
             ]
         )
-    _disque(painter, "#7DBB62", x, y, r * 0.3)
+    disque(painter, "#7DBB62", x, y, r * 0.3)
 
 
 def _dessiner_large(painter: QPainter, alea: random.Random) -> None:
@@ -1085,9 +1086,9 @@ def _dessiner_large(painter: QPainter, alea: random.Random) -> None:
     _tracer(painter, "#B48A5C", 1.1, [(2148, 20.4), (2174, 25.4)])
     for x, y in ((2160, 20.6), (2168, 22.0), (2163, 27.2), (2172, 28.8)):
         _tracer(painter, "#B48A5C", 0.7, [(x, y), (x + 0.6, 23.4)])
-        _disque(painter, QColor(20, 80, 96, 80), x + 0.9, y + 1.0, 2.2)
-        _disque(painter, "#C99A5E", x, y, 2.2)
-        _disque(painter, "#E3BD83", x - 0.5, y - 0.6, 1.1)
+        disque(painter, QColor(20, 80, 96, 80), x + 0.9, y + 1.0, 2.2)
+        disque(painter, "#C99A5E", x, y, 2.2)
+        disque(painter, "#E3BD83", x - 0.5, y - 0.6, 1.1)
 
     # Île volcanique et son cratère.
     _remplir(painter, "#5BB5C4", _tache(alea, 2322, 27, 37, 14, 0.10))
@@ -1109,9 +1110,9 @@ def _dessiner_large(painter: QPainter, alea: random.Random) -> None:
                 ]
             ),
         )
-    _disque(painter, "#6E6455", 2318, 25.6, 4.6, 2.6)
-    _disque(painter, "#3E3A38", 2318, 25.8, 3.5, 1.9)
-    _disque(painter, "#F0713A", 2318, 26.0, 1.9, 0.9)
+    disque(painter, "#6E6455", 2318, 25.6, 4.6, 2.6)
+    disque(painter, "#3E3A38", 2318, 25.8, 3.5, 1.9)
+    disque(painter, "#F0713A", 2318, 26.0, 1.9, 0.9)
     for x, y in ((2340, 30), (2345, 26), (2336, 34), (2298, 31), (2302, 21.4)):
         _arbre(painter, x, y, 1.9, "#4F8A53")
 
@@ -1140,11 +1141,11 @@ def _dessiner_large(painter: QPainter, alea: random.Random) -> None:
     baleine.cubicTo(2263, 15.4, 2272, 14.6, 2272, 10)
     _remplir(painter, QColor(210, 240, 244, 80), _tache(alea, 2254, 10, 23, 7.4, 0.1))
     for y in (6.0, 14.0):
-        _disque(painter, "#24536D", 2261, y, 2.6, 1.5)
+        disque(painter, "#24536D", 2261, y, 2.6, 1.5)
     _remplir(painter, "#2F6480", baleine)
     _tracer(painter, QColor(170, 208, 220, 130), 0.8, [(2246, 9.6), (2261, 7.6)])
-    _disque(painter, QColor(255, 255, 255, 130), 2266.4, 9.6, 3.2)
-    _disque(painter, QColor(255, 255, 255, 235), 2266, 10, 1.4)
+    disque(painter, QColor(255, 255, 255, 130), 2266.4, 9.6, 3.2)
+    disque(painter, QColor(255, 255, 255, 235), 2266, 10, 1.4)
     for x, y in ((2388, 12), (2396, 16), (2404, 11)):
         _tracer(
             painter, QColor(255, 255, 255, 150), 0.7, [(x - 6, y + 0.4), (x - 2, y)]
@@ -1299,8 +1300,8 @@ def _dessiner_piste(
     # Balisage lumineux.
     for x in range(4, int(longueur), 14):
         for y in (HAUT_PISTE - 0.6, BAS_PISTE + 0.6):
-            _disque(painter, QColor(255, 226, 140, 90), debut + x, y, 1.2)
-            _disque(painter, "#FFF6D2", debut + x, y, 0.5)
+            disque(painter, QColor(255, 226, 140, 90), debut + x, y, 1.2)
+            disque(painter, "#FFF6D2", debut + x, y, 0.5)
 
 
 def _dessiner_avion_au_contact(painter: QPainter, x: float, bande: str) -> None:
@@ -1364,7 +1365,7 @@ def dessiner_aeroport_depart(painter: QPainter) -> None:
         chevron = [(x, HAUT_PISTE + 2), (x + 3.6, Y_PISTE), (x, BAS_PISTE - 2)]
         _tracer(painter, JAUNE_PISTE, 0.9, chevron)
     for k in range(6):
-        _disque(painter, "#E8503F", fin, HAUT_PISTE + 2 + 3.6 * k, 0.6)
+        disque(painter, "#E8503F", fin, HAUT_PISTE + 2 + 3.6 * k, 0.6)
 
     # Tour de contrôle, caserne, parc de stationnement et route d'accès.
     acces = [(LONGUEUR_DEPART + 9, y_route(9)), (LONGUEUR_DEPART, y_route(0))]
@@ -1382,7 +1383,7 @@ def dessiner_aeroport_depart(painter: QPainter) -> None:
 
     _remplir(painter, OMBRE, _polygone([(44, 39), (58, 48), (64, 48), (50, 36)]))
     for couleur, r in (("#DAD6CB", 4.2), ("#3D5B6B", 3.3), ("#EFECE2", 2.4)):
-        _disque(painter, couleur, 46, 37.6, r)
+        disque(painter, couleur, 46, 37.6, r)
     _tracer(painter, "#D3553F", 0.6, [(46, 37.6), (47.6, 36.2)])
     _maison(painter, 116, 38, 15, 6.6, 0, "#C4523F")
     _voiture(painter, 129, 38.4, "#E33C2E")
@@ -1392,7 +1393,7 @@ def dessiner_aeroport_depart(painter: QPainter) -> None:
     for k in range(5):
         couleur = ("#EC6A3C", "#FFF9EE")[k % 2]
         _remplir(painter, couleur, QRectF(286 + 1.7 * k, 3.6 + 0.12 * k, 1.7, 1.7))
-    _disque(painter, "#6B747A", 285.6, 4.4, 0.8)
+    disque(painter, "#6B747A", 285.6, 4.4, 0.8)
     arbres = [(310, 3), (324, 6), (338, 2), (352, 5), (396, 6), (404, 14), (396, 25)]
     for x, y in arbres:
         _arbre(painter, x, y, alea.uniform(1.8, 2.7))
@@ -1426,9 +1427,9 @@ def _dessiner_aerogare(painter: QPainter) -> None:
 
     # Rotonde de chaque passerelle ; celle du bas dessert un autre poste.
     for y in (Y_ROTONDE, HAUTEUR - Y_ROTONDE + 1.0):
-        _disque(painter, OMBRE, g - 0.2, y + 0.9, 2.9)
-        _disque(painter, "#8D979D", g - 1.0, y, 2.8)
-        _disque(painter, "#C5CCCF", g - 1.4, y - 0.4, 1.9)
+        disque(painter, OMBRE, g - 0.2, y + 0.9, 2.9)
+        disque(painter, "#8D979D", g - 1.0, y, 2.8)
+        disque(painter, "#C5CCCF", g - 1.4, y - 0.4, 1.9)
 
 
 def dessiner_aeroport_arrivee(painter: QPainter) -> None:
@@ -1453,8 +1454,8 @@ def dessiner_aeroport_arrivee(painter: QPainter) -> None:
     for k in range(6):
         x = 22 + 11 * k
         for ecart in (-3.6, -1.8, 0, 1.8, 3.6):
-            _disque(painter, QColor(255, 240, 190, 110), x, Y_PISTE + ecart, 1.1)
-            _disque(painter, "#FFFFFF", x, Y_PISTE + ecart, 0.5)
+            disque(painter, QColor(255, 240, 190, 110), x, Y_PISTE + ecart, 1.1)
+            disque(painter, "#FFFFFF", x, Y_PISTE + ecart, 0.5)
 
     # Piste, qui débouche sur un tarmac en dalles.
     _dessiner_piste(painter, alea, seuil, fin)
@@ -1467,8 +1468,8 @@ def dessiner_aeroport_arrivee(painter: QPainter) -> None:
     )
     for k in range(7):
         y = HAUT_PISTE + 1.8 + 3.1 * k
-        _disque(painter, QColor(110, 230, 150, 110), seuil - 3.0, y, 1.1)
-        _disque(painter, "#4CC27A", seuil - 3.0, y, 0.55)
+        disque(painter, QColor(110, 230, 150, 110), seuil - 3.0, y, 1.1)
+        disque(painter, "#4CC27A", seuil - 3.0, y, 0.55)
 
     # Ligne de guidage, poste de stationnement et repère d'arrêt.
     _tracer(painter, JAUNE_PISTE, 0.8, [(fin + 1, Y_PISTE), (X_NEZ, Y_PISTE)])
@@ -1482,16 +1483,16 @@ def dessiner_aeroport_arrivee(painter: QPainter) -> None:
         _tracer(
             painter, "#FF8A2B", 0.8, [(x, Y_PISTE), (x - 2.0, Y_PISTE + 2.6 * sens)]
         )
-    _disque(painter, OMBRE, x + 0.6, Y_PISTE + 0.7, 1.1)
-    _disque(painter, "#F0B21E", x, Y_PISTE, 1.1)
-    _disque(painter, "#5A4133", x, Y_PISTE, 0.55)
+    disque(painter, OMBRE, x + 0.6, Y_PISTE + 0.7, 1.1)
+    disque(painter, "#F0B21E", x, Y_PISTE, 1.1)
+    disque(painter, "#5A4133", x, Y_PISTE, 0.55)
     _dessiner_chariots(painter, 446, 39.8)
     _voiture(painter, 456, 1.2, "#F4F4F0")
     _remplir(painter, "#D9DEE0", QRectF(449.6, 0.4, 4.8, 1.6))
     for x, y in ((477, 38.6), (480.4, 39.6), (483, 38.4), (478, 3.0), (481.4, 2.2)):
-        _disque(painter, OMBRE, x + 0.4, y + 0.5, 0.75)
-        _disque(painter, alea.choice(("#F0B21E", "#EC6A3C")), x, y, 0.75)
-        _disque(painter, "#5A4133", x, y, 0.38)
+        disque(painter, OMBRE, x + 0.4, y + 0.5, 0.75)
+        disque(painter, alea.choice(("#F0B21E", "#EC6A3C")), x, y, 0.75)
+        disque(painter, "#5A4133", x, y, 0.38)
 
     # Camions de pompiers, de part et d'autre du passage.
     for y in Y_POMPIERS:
@@ -1524,14 +1525,14 @@ def dessiner_aeroport_arrivee(painter: QPainter) -> None:
     rond = (x + 27.0, 29.4)
     for couleur, epaisseur, r in ((BORD_ROUTE, 4.6, 8.0), (ROUTE, 3.6, 7.5)):
         _tracer(painter, couleur, epaisseur, sortie)
-        _disque(painter, couleur, *rond, r)
+        disque(painter, couleur, *rond, r)
     _tracer(painter, QColor(255, 255, 255, 190), 0.45, sortie, (5, 5))
-    _disque(painter, ROUTE, *rond, 7.0)
-    _disque(painter, "#7FB061", *rond, 4.0)
+    disque(painter, ROUTE, *rond, 7.0)
+    disque(painter, "#7FB061", *rond, 4.0)
     for k in range(8):
         angle = math.pi * k / 4
         fleur = (rond[0] + 2.6 * math.cos(angle), rond[1] + 2.6 * math.sin(angle))
-        _disque(painter, ("#E4604E", "#F0B23E")[k % 2], *fleur, 0.8)
+        disque(painter, ("#E4604E", "#F0B23E")[k % 2], *fleur, 0.8)
     _arbre(painter, *rond, 1.4)
     _voiture(painter, rond[0] + 1.0, rond[1] - 5.6, "#D9483B")
     _voiture(painter, LONGUEUR_ARRIVEE - 8, y_route(-8) + 0.9, "#F4F4F0", -4)
@@ -1581,9 +1582,7 @@ def dessiner_accueil(painter: QPainter, temps: float, passerelle: float) -> None
             painter.setPen(gouttes)
             painter.drawPath(jet)
     for ecart, r in ((-5.0, 2.2), (0.0, 3.0), (5.0, 2.2)):
-        _disque(
-            painter, QColor(255, 255, 255, 70), X_POMPIERS + 3.0 + ecart, Y_PISTE, r
-        )
+        disque(painter, QColor(255, 255, 255, 70), X_POMPIERS + 3.0 + ecart, Y_PISTE, r)
 
     # Bras télescopique, de la rotonde à la porte avant.
     depart = QPointF(X_AEROGARE - 1.0, Y_ROTONDE)

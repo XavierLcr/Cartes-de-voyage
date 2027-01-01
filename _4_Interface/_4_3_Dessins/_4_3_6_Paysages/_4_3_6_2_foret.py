@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_3_Dessins/_4_3_6_Paysages                                    #
-# 4.3.6.2 – Classe de création d'un paysage forestier                          #
+# 4.3.6.2 – Paysage de forêt                                                   #
 ################################################################################
 
 
@@ -12,10 +12,8 @@ from __future__ import annotations
 
 import math
 import random
-import time
 
-from functools import lru_cache
-from typing import Callable, NamedTuple
+from typing import Callable
 
 from PyQt6.QtCore import QLineF, QPointF, QRectF, Qt
 from PyQt6.QtGui import (
@@ -30,359 +28,32 @@ from PyQt6.QtGui import (
     QRadialGradient,
 )
 
-
-# 1 -- Fonctions utilitaires ---------------------------------------------------
-
-
-## 1.1 -- Couleurs -------------------------------------------------------------
-
-
-def _qcolor(couleur: QColor | str) -> QColor:
-    """Retourne un QColor."""
-    return couleur if isinstance(couleur, QColor) else QColor(couleur)
-
-
-def _avec_alpha(couleur: QColor | str, alpha: int) -> QColor:
-    """Retourne une copie de la couleur avec l'alpha demandé."""
-    couleur = QColor(_qcolor(couleur))
-    couleur.setAlpha(max(0, min(255, alpha)))
-    return couleur
-
-
-def _melanger(
-    couleur_1: QColor | str, couleur_2: QColor | str, proportion: float
-) -> QColor:
-    """Interpole deux couleurs en RGB."""
-    r1, v1, b1, a1 = _qcolor(couleur_1).getRgb()
-    r2, v2, b2, a2 = _qcolor(couleur_2).getRgb()
-    p = max(0.0, min(1.0, proportion))
-
-    return QColor(
-        round(r1 + (r2 - r1) * p),
-        round(v1 + (v2 - v1) * p),
-        round(b1 + (b2 - b1) * p),
-        round(a1 + (a2 - a1) * p),
-    )
-
-
-def _eclaircir(couleur: QColor | str, proportion: float = 0.20) -> QColor:
-    """Éclaircit une couleur."""
-    return _melanger(couleur, "#FFFFFF", proportion)
-
-
-def _assombrir(couleur: QColor | str, proportion: float = 0.20) -> QColor:
-    """Assombrit une couleur."""
-    return _melanger(couleur, "#000000", proportion)
-
-
-@lru_cache(maxsize=512)
-def _nuancier(rgba_1: int, rgba_2: int, n: int = 5) -> tuple[QBrush, ...]:
-    """Pinceaux répartis entre deux couleurs, gardés d'une touche à l'autre."""
-    c1, c2 = QColor.fromRgba(rgba_1), QColor.fromRgba(rgba_2)
-    return tuple(QBrush(_melanger(c1, c2, i / (n - 1))) for i in range(n))
-
-
-## 1.2 -- Bandes défilantes ----------------------------------------------------
-
-
-class _Bande(NamedTuple):
-    """Plan du décor, peint une seule fois et qui se répète sans raccord."""
-
-    image: QImage
-    y: float
-    periode: float
-    vitesse: float  # part de la distance du train
-    derive: float  # déplacement propre, en pixels par seconde
-
-
-def _creer_bande(
-    dessin: Callable[[QPainter, float], None],
-    periode: float,
-    y_haut: float,
-    y_bas: float,
-    ratio: float,
-    vitesse: float,
-    derive: float = 0.0,
-) -> _Bande:
-    """
-    Peint un plan sur une image transparente.
-
-    `dessin` reçoit le painter, en coordonnées de scène, et la période exacte
-    de la bande : un nombre entier de pixels, pour un raccord invisible.
-    """
-    largeur = max(1, round(periode * ratio))
-    haut = math.floor(y_haut * ratio)
-    image = QImage(
-        largeur,
-        max(1, math.ceil(y_bas * ratio) - haut),
-        QImage.Format.Format_ARGB32_Premultiplied,
-    )
-    image.setDevicePixelRatio(ratio)
-    image.fill(0)
-
-    painter = QPainter(image)
-    painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
-    painter.setPen(Qt.PenStyle.NoPen)
-    painter.translate(0.0, -haut / ratio)
-    dessin(painter, largeur / ratio)
-    painter.end()
-
-    return _Bande(image, haut / ratio, largeur / ratio, vitesse, derive)
-
-
-def _decalage(bande: _Bande, distance: float, temps: float) -> float:
-    """Position de la bande, arrondie au pixel de l'écran."""
-    ratio = bande.image.devicePixelRatio()
-    decalage = (distance * bande.vitesse + temps * bande.derive) % bande.periode
-    return -round(decalage * ratio) / ratio
-
-
-def _poser_image(painter: QPainter, image: QImage, x: float, y: float) -> None:
-    """
-    Pose une image pixel pour pixel.
-
-    Annuler l'échelle de l'écran évite à Qt un redimensionnement inutile, deux
-    fois plus lent.
-    """
-    ratio = image.devicePixelRatio()
-    painter.save()
-    painter.scale(1 / ratio, 1 / ratio)
-    painter.drawImage(
-        QRectF(x * ratio, y * ratio, image.width(), image.height()), image
-    )
-    painter.restore()
-
-
-def _poser_bande(
-    painter: QPainter, bande: _Bande, largeur: float, distance: float, temps: float
-) -> None:
-    """Affiche une bande autant de fois que nécessaire."""
-    x = _decalage(bande, distance, temps)
-
-    while x < largeur:
-        _poser_image(painter, bande.image, x, bande.y)
-        x += bande.periode
-
-
-def _repetitions(x: float, marge: float, periode: float) -> list[float]:
-    """Abscisses où peindre un élément pour qu'il traverse le raccord."""
-    return [
-        x + k * periode
-        for k in (-1, 0, 1)
-        if -marge < x + k * periode < periode + marge
-    ]
-
-
-def _creer_vignettes(
-    painter: QPainter,
-    n: int,
-    largeur: float,
-    hauteur: float,
-    dessin: Callable[[QPainter, int], None],
-) -> list[QImage]:
-    """
-    Peint `n` modèles à poser ensuite plusieurs fois sur une bande.
-
-    `dessin` reçoit le painter et le numéro du modèle, dont le pied est à
-    l'origine. C'est bien plus rapide que de redessiner chaque buisson.
-    """
-    ratio = painter.device().devicePixelRatioF()
-    vignettes = []
-
-    for i in range(n):
-        image = QImage(
-            math.ceil(largeur * ratio),
-            math.ceil(hauteur * ratio),
-            QImage.Format.Format_ARGB32_Premultiplied,
-        )
-        image.setDevicePixelRatio(ratio)
-        image.fill(0)
-
-        interne = QPainter(image)
-        interne.setRenderHint(QPainter.RenderHint.Antialiasing, True)
-        interne.setPen(Qt.PenStyle.NoPen)
-        interne.translate(largeur / 2, hauteur * 0.90)
-        dessin(interne, i)
-        interne.end()
-        vignettes.append(image)
-
-    return vignettes
-
-
-def _poser_vignette(
-    painter: QPainter, vignette: QImage, x: float, y: float, periode: float
-) -> None:
-    """Pose un modèle, pied en (x, y), des deux côtés du raccord au besoin."""
-    ratio = vignette.devicePixelRatio()
-    largeur, hauteur = vignette.width() / ratio, vignette.height() / ratio
-
-    for xr in _repetitions(x, largeur / 2, periode):
-        painter.drawImage(
-            QPointF(
-                round((xr - largeur / 2) * ratio) / ratio,
-                round((y - hauteur * 0.90) * ratio) / ratio,
-            ),
-            vignette,
-        )
-
-
-def _profil(
-    rng: random.Random, periode: float, ondes: tuple[tuple[float, float], ...]
-) -> Callable[[float], float]:
-    """
-    Crée un relief périodique compris entre -1 et 1.
-
-    `ondes` contient des couples (longueur d'onde, amplitude).
-    """
-    termes = [
-        (max(1, round(periode / longueur)), amplitude, rng.uniform(0.0, math.tau))
-        for longueur, amplitude in ondes
-    ]
-    total = sum(amplitude for _, amplitude, _ in termes)
-
-    return lambda x: (
-        sum(a * math.sin(math.tau * n * x / periode + phi) for n, a, phi in termes)
-        / total
-    )
-
-
-def _chemin_relief(
-    relief: Callable[[float], float], periode: float, y_bas: float, pas: float
-) -> QPainterPath:
-    """Ferme un relief vers le bas pour pouvoir le remplir."""
-    n = max(2, math.ceil(periode / pas))
-    points = [
-        QPointF(periode * i / n, relief(periode * i / n)) for i in range(-1, n + 2)
-    ]
-    points += [QPointF(points[-1].x(), y_bas), QPointF(points[0].x(), y_bas)]
-
-    chemin = QPainterPath()
-    chemin.addPolygon(QPolygonF(points))
-    chemin.closeSubpath()
-    return chemin
-
-
-def _degrade_vertical(y_haut: float, y_bas: float, *couleurs) -> QBrush:
-    """Dégradé vertical dont les couleurs sont également réparties."""
-    degrade = QLinearGradient(0.0, y_haut, 0.0, y_bas)
-
-    for i, couleur in enumerate(couleurs):
-        degrade.setColorAt(i / max(1, len(couleurs) - 1), _qcolor(couleur))
-
-    return QBrush(degrade)
-
-
-# 2 -- Éléments du décor -------------------------------------------------------
-
-
-## 2.1 -- Arbres ---------------------------------------------------------------
-
-
-def _dessiner_feuillage(
-    painter: QPainter,
-    rng: random.Random,
-    x: float,
-    y: float,
-    rx: float,
-    ry: float,
-    couleur: QColor,
-    details: int,
-) -> None:
-    """
-    Masse de feuilles éclairée par la gauche.
-
-    Le feuillage est monté en touches de plus en plus petites et claires,
-    de l'ombre vers la lumière.
-    """
-    passes = (
-        # part des touches, taille, étendue, décalage, teinte
-        (0.35, 0.40, 0.68, 0.04, _assombrir(couleur, 0.30)),
-        (0.90, 0.19, 0.82, -0.05, couleur),
-        (0.95, 0.12, 0.72, -0.18, _melanger(couleur, "#D8DF7E", 0.24)),
-        (0.85, 0.065, 0.66, -0.27, _melanger(couleur, "#EEF0A0", 0.42)),
-    )
-
-    grain = math.sqrt(rx * ry)
-    painter.setBrush(_assombrir(couleur, 0.24))
-    painter.drawEllipse(QPointF(x, y), rx * 0.80, ry * 0.76)
-
-    for part, taille, etendue, decalage, teinte in passes:
-        nuances = _nuancier(teinte.rgba(), _melanger(teinte, couleur, 0.35).rgba())
-
-        for _ in range(max(4, round(details * part))):
-            angle = math.tau * rng.random()
-            rayon = math.sqrt(rng.random()) * etendue
-            r = taille * (0.75 + 0.50 * rng.random())
-            painter.setBrush(nuances[int(5 * rng.random())])
-            painter.drawEllipse(
-                QPointF(
-                    x + rx * (math.cos(angle) * rayon + decalage),
-                    y + ry * (math.sin(angle) * rayon + decalage),
-                ),
-                grain * r,
-                grain * r * 0.88,
-            )
-
-
-def _dessiner_arbre(
-    painter: QPainter,
-    rng: random.Random,
-    x: float,
-    y: float,
-    taille: float,
-    couleur: QColor,
-    couleur_tronc: QColor,
-    details: int = 34,
-) -> None:
-    """Grand arbre à la couronne ample, avec son ombre au sol."""
-    painter.setBrush(QColor(40, 60, 30, 55))
-    painter.drawEllipse(QPointF(x + taille * 0.10, y), taille * 0.36, taille * 0.035)
-
-    # Tronc évasé et deux départs de branches
-    largeur = taille * 0.042
-    y_fourche = y - taille * 0.40
-    tronc = QPainterPath(QPointF(x - largeur * 1.6, y))
-    tronc.quadTo(
-        QPointF(x - largeur * 0.7, y - taille * 0.06),
-        QPointF(x - largeur * 0.7, y_fourche),
-    )
-    tronc.lineTo(x + largeur * 0.7, y_fourche)
-    tronc.quadTo(
-        QPointF(x + largeur * 0.7, y - taille * 0.06), QPointF(x + largeur * 1.7, y)
-    )
-    tronc.closeSubpath()
-    degrade = QLinearGradient(x - largeur, 0.0, x + largeur, 0.0)
-    degrade.setColorAt(0.0, _eclaircir(couleur_tronc, 0.18))
-    degrade.setColorAt(1.0, _assombrir(couleur_tronc, 0.35))
-    painter.fillPath(tronc, QBrush(degrade))
-
-    painter.setPen(
-        QPen(
-            _assombrir(couleur_tronc, 0.15),
-            largeur * 0.8,
-            Qt.PenStyle.SolidLine,
-            Qt.PenCapStyle.RoundCap,
-        )
-    )
-    for sens in (-1, 1):
-        painter.drawLine(
-            QPointF(x, y - taille * 0.30),
-            QPointF(x + sens * taille * 0.15, y - taille * 0.48),
-        )
-    painter.setPen(Qt.PenStyle.NoPen)
-
-    # Couronne : deux masses latérales derrière la masse centrale
-    for dx, dy, echelle in ((-0.18, 0.50, 0.62), (0.19, 0.52, 0.60), (0.0, 0.66, 1.0)):
-        _dessiner_feuillage(
-            painter,
-            rng,
-            x + dx * taille,
-            y - dy * taille,
-            taille * 0.32 * echelle,
-            taille * 0.32 * echelle,
-            couleur,
-            round(details * echelle),
-        )
+from _0_Utilitaires._0_02_couleurs import (
+    assombrir,
+    avec_alpha,
+    degrade_haut_bas,
+    eclaircir,
+    melanger,
+)
+from _4_Interface._4_3_Dessins._4_3_6_Paysages._4_3_6_0_outils import (
+    chemin_relief,
+    creer_profil,
+    creer_vignettes,
+    dessiner_arbre,
+    dessiner_feuillage,
+    nuancier,
+    Paysage,
+    poser_bande,
+    poser_image,
+    poser_vignette,
+    repetitions,
+)
+
+
+# 1 -- Éléments du décor -------------------------------------------------------
+
+
+## 1.1 -- Arbres ---------------------------------------------------------------
 
 
 def _dessiner_sapin(
@@ -396,7 +67,7 @@ def _dessiner_sapin(
     etages: int = 9,
 ) -> None:
     """Sapin aux branches retombantes, éclairé par la gauche."""
-    painter.setBrush(_assombrir(couleur_tronc, 0.20))
+    painter.setBrush(assombrir(couleur_tronc, 0.20))
     painter.drawRect(
         QRectF(x - taille * 0.016, y - taille * 0.16, taille * 0.032, taille * 0.16)
     )
@@ -407,7 +78,7 @@ def _dessiner_sapin(
         y_bas = y - taille * (0.08 + 0.84 * t)
         y_haut = y_bas - taille * (0.30 - 0.12 * t)
         demi = taille * elancement * (1 - t) ** 0.85 + taille * 0.012
-        teinte = _melanger(_assombrir(couleur, 0.24), couleur, 0.25 + 0.75 * t)
+        teinte = melanger(assombrir(couleur, 0.24), couleur, 0.25 + 0.75 * t)
 
         # Bas de l'étage en dents irrégulières, pointes relevées
         n = 4
@@ -426,18 +97,18 @@ def _dessiner_sapin(
         # Chaque étage est à l'ombre du suivant et s'éclaire vers ses pointes
         y_ombre = y_bas - taille * 0.105 * (1 - 0.55 * t)
         for cote, sombre, clair in (
-            (droite, 0.46, _assombrir(teinte, 0.10)),
-            (gauche, 0.34, _melanger(teinte, "#C6D37C", 0.22 + 0.10 * t)),
+            (droite, 0.46, assombrir(teinte, 0.10)),
+            (gauche, 0.34, melanger(teinte, "#C6D37C", 0.22 + 0.10 * t)),
         ):
             painter.setBrush(
-                _degrade_vertical(
-                    y_ombre, y_bas + taille * 0.01, _assombrir(teinte, sombre), clair
+                degrade_haut_bas(
+                    y_ombre, y_bas + taille * 0.01, assombrir(teinte, sombre), clair
                 )
             )
             painter.drawPolygon(QPolygonF([sommet, *cote, milieu]))
 
         # Rameaux au soleil
-        painter.setBrush(_melanger(teinte, "#DDE49A", 0.34))
+        painter.setBrush(melanger(teinte, "#DDE49A", 0.34))
         for _ in range(3):
             u = rng.uniform(0.25, 0.85)
             xr, yr = x - demi * u, y_bas - taille * 0.018 * (1 - u)
@@ -490,7 +161,7 @@ def _dessiner_bouleau(
         )
 
     for dx, dy, echelle in ((-0.10, 0.56, 0.75), (0.11, 0.62, 0.75), (0.0, 0.78, 1.0)):
-        _dessiner_feuillage(
+        dessiner_feuillage(
             painter,
             rng,
             x + penche * dy + dx * taille,
@@ -527,9 +198,9 @@ def _dessiner_futaie(
     chemin.closeSubpath()
 
     degrade = QLinearGradient(x - largeur * 0.6, 0.0, x + largeur * 0.6, 0.0)
-    degrade.setColorAt(0.0, _melanger(couleur, "#E9CF9C", 0.42))
+    degrade.setColorAt(0.0, melanger(couleur, "#E9CF9C", 0.42))
     degrade.setColorAt(0.35, couleur)
-    degrade.setColorAt(1.0, _assombrir(couleur, 0.48))
+    degrade.setColorAt(1.0, assombrir(couleur, 0.48))
     painter.fillPath(chemin, QBrush(degrade))
 
     # Écorce : stries verticales, puis mousse au pied
@@ -540,7 +211,7 @@ def _dessiner_futaie(
         ys = y - hauteur * rng.uniform(0.0, 0.95)
         painter.setPen(
             QPen(
-                _avec_alpha(_assombrir(couleur, 0.55), rng.randint(70, 140)),
+                avec_alpha(assombrir(couleur, 0.55), rng.randint(70, 140)),
                 max(0.7, largeur * 0.045),
             )
         )
@@ -550,7 +221,7 @@ def _dessiner_futaie(
         )
     painter.setPen(Qt.PenStyle.NoPen)
     for _ in range(26):
-        painter.setBrush(_avec_alpha(rng.choice(("#7F9A45", "#93AD52")), 175))
+        painter.setBrush(avec_alpha(rng.choice(("#7F9A45", "#93AD52")), 175))
         painter.drawEllipse(
             QPointF(
                 x - largeur * rng.uniform(-0.2, 1.1),
@@ -562,7 +233,7 @@ def _dessiner_futaie(
     painter.restore()
 
 
-## 2.2 -- Sous-bois ------------------------------------------------------------
+## 1.2 -- Sous-bois ------------------------------------------------------------
 
 
 def _dessiner_fougere(
@@ -579,8 +250,8 @@ def _dessiner_fougere(
     for angle in frondes:
         angle += rng.uniform(-0.12, 0.12)
         longueur = taille * rng.uniform(0.80, 1.05)
-        teinte = _melanger(
-            _assombrir(couleur, 0.20),
+        teinte = melanger(
+            assombrir(couleur, 0.20),
             "#B9CF62",
             0.62 - 0.30 * angle + rng.uniform(-0.1, 0.1),
         )
@@ -650,11 +321,11 @@ def _dessiner_champignon(
     )
     painter.fillPath(
         calotte,
-        _degrade_vertical(
+        degrade_haut_bas(
             y - taille,
             y - taille * 0.45,
-            _eclaircir(chapeau, 0.20),
-            _assombrir(chapeau, 0.15),
+            eclaircir(chapeau, 0.20),
+            assombrir(chapeau, 0.15),
         ),
     )
     if chapeau.red() > 190 and chapeau.green() < 90:
@@ -665,7 +336,7 @@ def _dessiner_champignon(
             )
 
 
-## 2.3 -- Animaux --------------------------------------------------------------
+## 1.3 -- Animaux --------------------------------------------------------------
 
 
 def _dessiner_cervide(
@@ -682,10 +353,10 @@ def _dessiner_cervide(
 
     # Pattes : les plus éloignées dans l'ombre
     for px, teinte in (
-        (-0.20, _assombrir(robe, 0.35)),
-        (0.17, _assombrir(robe, 0.35)),
-        (-0.27, _assombrir(robe, 0.12)),
-        (0.24, _assombrir(robe, 0.12)),
+        (-0.20, assombrir(robe, 0.35)),
+        (0.17, assombrir(robe, 0.35)),
+        (-0.27, assombrir(robe, 0.12)),
+        (0.24, assombrir(robe, 0.12)),
     ):
         painter.setBrush(teinte)
         painter.drawPolygon(
@@ -708,14 +379,14 @@ def _dessiner_cervide(
     corps.cubicTo(QPointF(-0.38, -0.44), QPointF(-0.38, -0.56), QPointF(-0.34, -0.62))
     painter.fillPath(
         corps,
-        _degrade_vertical(-0.72, -0.36, _eclaircir(robe, 0.18), _assombrir(robe, 0.10)),
+        degrade_haut_bas(-0.72, -0.36, eclaircir(robe, 0.18), assombrir(robe, 0.10)),
     )
     painter.setBrush(QColor("#F4E6CC"))
     painter.drawEllipse(QPointF(-0.35, -0.55), 0.035, 0.075)
 
     # Encolure et tête
     xt, yt = (0.46, -1.02) if cerf else (0.60, -0.20)
-    painter.setBrush(_eclaircir(robe, 0.05))
+    painter.setBrush(eclaircir(robe, 0.05))
     dx, dy = xt - 0.24, yt + 0.58
     norme = math.hypot(dx, dy)
     nx, ny = -dy / norme, dx / norme
@@ -733,10 +404,10 @@ def _dessiner_cervide(
     painter.translate(xt, yt)
     painter.rotate(18 if cerf else 52)
     painter.drawEllipse(QPointF(0.06, 0.0), 0.115, 0.058)
-    painter.setBrush(_assombrir(robe, 0.55))
+    painter.setBrush(assombrir(robe, 0.55))
     painter.drawEllipse(QPointF(0.165, 0.004), 0.022, 0.024)
     painter.drawEllipse(QPointF(0.055, -0.018), 0.012, 0.012)
-    painter.setBrush(_assombrir(robe, 0.10))
+    painter.setBrush(assombrir(robe, 0.10))
     painter.drawEllipse(QPointF(-0.055, -0.055), 0.062, 0.024)
     painter.restore()
 
@@ -769,10 +440,10 @@ def _dessiner_cervide(
     painter.restore()
 
 
-# 3 -- Classe de paysage -------------------------------------------------------
+# 2 -- Classe de paysage -------------------------------------------------------
 
 
-class PaysageForet:
+class PaysageForet(Paysage):
     """
     Dessine un paysage forestier défilant derrière le train.
 
@@ -818,17 +489,17 @@ class PaysageForet:
         couleur_sol: QColor | str = "#8FAE58",
         couleur_sous_bois: QColor | str = "#4C7A3C",
     ):
-        self.graine = graine
+        super().__init__(graine)
 
-        self.couleur_ciel_haut = _qcolor(couleur_ciel_haut)
-        self.couleur_ciel_bas = _qcolor(couleur_ciel_bas)
-        self.couleur_colline = _qcolor(couleur_colline)
-        self.couleur_foret_loin = _qcolor(couleur_foret_loin)
-        self.couleur_foret_moyenne = _qcolor(couleur_foret_moyenne)
-        self.couleur_foret_proche = _qcolor(couleur_foret_proche)
-        self.couleur_tronc = _qcolor(couleur_tronc)
-        self.couleur_sol = _qcolor(couleur_sol)
-        self.couleur_sous_bois = _qcolor(couleur_sous_bois)
+        self.couleur_ciel_haut = QColor(couleur_ciel_haut)
+        self.couleur_ciel_bas = QColor(couleur_ciel_bas)
+        self.couleur_colline = QColor(couleur_colline)
+        self.couleur_foret_loin = QColor(couleur_foret_loin)
+        self.couleur_foret_moyenne = QColor(couleur_foret_moyenne)
+        self.couleur_foret_proche = QColor(couleur_foret_proche)
+        self.couleur_tronc = QColor(couleur_tronc)
+        self.couleur_sol = QColor(couleur_sol)
+        self.couleur_sous_bois = QColor(couleur_sous_bois)
 
         # Réglages d'affichage, modifiables dans `peindre`
         self._densite = 1.0
@@ -836,68 +507,12 @@ class PaysageForet:
         self._brume = 0.45
         self._oiseaux = True
 
-        self._horloge = time.monotonic()
-        self._cle = None
-        self._ciel = None
-        self._plans = []
-        self._bandes = []
+    # 2.1 -- Préparation des plans ---------------------------------------------
 
-    # --------------------------------------------------------------------------
-    # Préparation des plans
-    # --------------------------------------------------------------------------
+    def _choisir_plans(self, bande: Callable, h: float, r: float) -> list[Callable]:
+        """Liste les plans, du plus lointain au plus proche."""
 
-    def preparer(self, rect_scene: QRectF, y_rail: float, ratio: float) -> bool:
-        """
-        Peint un des plans qui manquent pour cette taille de scène.
-
-        Renvoie True quand tout est prêt. Appelée tant que le paysage est encore
-        caché, cette méthode évite de tout peindre d'un coup à son apparition.
-
-        `ratio` est le nombre de pixels de l'écran par pixel logique.
-        """
-        cle = (
-            rect_scene.width(),
-            rect_scene.height(),
-            y_rail - rect_scene.top(),
-            ratio,
-        )
-        if self._cle != cle:
-            self._initialiser_plans(*cle)
-
-        if len(self._bandes) < len(self._plans):
-            self._bandes.append(self._plans[len(self._bandes)]())
-
-        return len(self._bandes) == len(self._plans)
-
-    def liberer(self) -> None:
-        """Rend la mémoire des bandes ; elles seront repeintes au besoin."""
-        self._cle = None
-        self._ciel = None
-        self._plans = []
-        self._bandes = []
-
-    def _initialiser_plans(
-        self, w: float, h: float, y_rail: float, ratio: float
-    ) -> None:
-        """Peint le ciel et dresse la liste des plans à peindre."""
-        self._cle = (w, h, y_rail, ratio)
-        self._bandes = []
-        self._ciel = self._creer_ciel(w, h, y_rail, ratio)
-
-        def bande(dessin, etendue, y_haut, y_bas, vitesse, derive=0.0):
-            rng = random.Random(f"{self.graine}-{dessin.__name__}")
-            return lambda: _creer_bande(
-                lambda p, periode: dessin(p, rng, periode, h, y_rail),
-                max(w * 1.10, w * 0.40 + h * etendue),
-                y_haut,
-                y_bas,
-                ratio,
-                vitesse,
-                derive,
-            )
-
-        r = y_rail
-        self._plans = [
+        return [
             bande(self._peindre_cretes, 1.8, r * 0.28, r * 0.86, 0.014),
             bande(self._peindre_lisiere, 2.0, r * 0.26, r * 0.92, 0.042),
             bande(self._peindre_clairiere, 2.6, r * 0.30, r + 2, 0.09),
@@ -917,11 +532,11 @@ class PaysageForet:
         painter = QPainter(image)
         painter.fillRect(
             scene,
-            _degrade_vertical(
+            degrade_haut_bas(
                 0.0,
                 y_rail * 0.72,
                 self.couleur_ciel_haut,
-                _melanger(self.couleur_ciel_haut, "#EDF3EA", 0.62),
+                melanger(self.couleur_ciel_haut, "#EDF3EA", 0.62),
                 self.couleur_ciel_bas,
             ),
         )
@@ -936,9 +551,7 @@ class PaysageForet:
         painter.end()
         return image
 
-    # --------------------------------------------------------------------------
-    # Lointain
-    # --------------------------------------------------------------------------
+    # 2.2 -- Lointain ----------------------------------------------------------
 
     def _voiler(
         self,
@@ -954,7 +567,7 @@ class PaysageForet:
         painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_SourceAtop)
         painter.fillRect(
             QRectF(0.0, y_haut, periode, y_bas - y_haut + 1),
-            _degrade_vertical(
+            degrade_haut_bas(
                 y_haut, y_bas, QColor(246, 243, 222, 0), QColor(246, 243, 222, alpha)
             ),
         )
@@ -967,12 +580,12 @@ class PaysageForet:
             (0.610, 0.055, 0.042, 0.18),
             (0.690, 0.045, 0.058, 0.0),
         ):
-            onde = _profil(
+            onde = creer_profil(
                 rng, periode, ((h * 1.2, 1.0), (h * 0.50, 0.45), (h * 0.20, 0.12))
             )
             relief = lambda x: y_rail * (y - amplitude * onde(x))
-            teinte = _melanger(
-                _melanger(self.couleur_foret_loin, self.couleur_colline, melange * 2),
+            teinte = melanger(
+                melanger(self.couleur_foret_loin, self.couleur_colline, melange * 2),
                 self.couleur_ciel_bas,
                 melange,
             )
@@ -986,7 +599,7 @@ class PaysageForet:
                 x += t * rng.uniform(0.22, 0.42)
             painter.setBrush(teinte)
             for x, t in pointes:
-                for xr in _repetitions(x, t, periode):
+                for xr in repetitions(x, t, periode):
                     pied = relief(x) + t * 0.35
                     painter.drawPolygon(
                         QPolygonF(
@@ -1002,7 +615,7 @@ class PaysageForet:
                         )
                     )
             painter.fillPath(
-                _chemin_relief(relief, periode, y_rail * 0.86, h * 0.02), teinte
+                chemin_relief(relief, periode, y_rail * 0.86, h * 0.02), teinte
             )
             self._voiler(
                 painter, periode, y_rail * (y - amplitude), y_rail * (y + 0.13), 0.80
@@ -1025,7 +638,7 @@ class PaysageForet:
         def arbre(p, i):
             conifere = (i + 0.5) / modeles < self._proportion_coniferes + 0.15
             taille = rng.uniform(*tailles)
-            teinte = _melanger(
+            teinte = melanger(
                 couleur,
                 rng.choice(
                     ("#2F6552", "#39704A") if conifere else ("#8FA844", "#5E8F45")
@@ -1037,25 +650,25 @@ class PaysageForet:
                     p, rng, 0.0, 0.0, taille * 1.15, teinte, self.couleur_tronc
                 )
             else:
-                _dessiner_arbre(
+                dessiner_arbre(
                     p, rng, 0.0, 0.0, taille, teinte, self.couleur_tronc, details
                 )
 
         modeles = 10
-        arbres = _creer_vignettes(
+        arbres = creer_vignettes(
             painter, modeles, tailles[1] * 1.10, tailles[1] * 1.32, arbre
         )
         precedent = None
         for i in range(n):
             x = periode * (i + rng.uniform(-0.3, 0.3)) / n
             precedent = rng.choice([a for a in arbres if a is not precedent])
-            _poser_vignette(painter, precedent, x, sol(x), periode)
+            poser_vignette(painter, precedent, x, sol(x), periode)
 
     def _peindre_lisiere(self, painter, rng, periode, h, y_rail) -> None:
         """Lisière de la forêt, au fond de la clairière."""
-        onde = _profil(rng, periode, ((h * 1.4, 1.0), (h * 0.6, 0.4)))
+        onde = creer_profil(rng, periode, ((h * 1.4, 1.0), (h * 0.6, 0.4)))
         sol = lambda x: y_rail * (0.800 - 0.014 * onde(x))
-        fond = _melanger(self.couleur_foret_moyenne, self.couleur_ciel_bas, 0.30)
+        fond = melanger(self.couleur_foret_moyenne, self.couleur_ciel_bas, 0.30)
 
         self._peindre_rangee(
             painter,
@@ -1075,29 +688,27 @@ class PaysageForet:
             sol,
             h * 0.125,
             (h * 0.12, h * 0.21),
-            _melanger(self.couleur_foret_moyenne, self.couleur_ciel_bas, 0.14),
+            melanger(self.couleur_foret_moyenne, self.couleur_ciel_bas, 0.14),
             24,
         )
         painter.fillPath(
-            _chemin_relief(sol, periode, y_rail * 0.92, h * 0.03),
-            _melanger(self.couleur_sol, self.couleur_ciel_bas, 0.22),
+            chemin_relief(sol, periode, y_rail * 0.92, h * 0.03),
+            melanger(self.couleur_sol, self.couleur_ciel_bas, 0.22),
         )
         self._voiler(painter, periode, y_rail * 0.62, y_rail * 0.82, 0.48)
 
-    # --------------------------------------------------------------------------
-    # Clairière
-    # --------------------------------------------------------------------------
+    # 2.3 -- Clairière ---------------------------------------------------------
 
     def _peindre_etang(self, painter, rng, x, y, largeur, h) -> None:
         """Étang calme, ses reflets et ses roseaux."""
         hauteur = largeur * 0.13
-        painter.setBrush(_melanger(self.couleur_sol, "#5D6B3A", 0.55))
+        painter.setBrush(melanger(self.couleur_sol, "#5D6B3A", 0.55))
         painter.drawEllipse(QPointF(x, y + h * 0.003), largeur * 0.52, hauteur * 0.56)
         eau = QPainterPath()
         eau.addEllipse(QPointF(x, y), largeur * 0.50, hauteur * 0.50)
         painter.fillPath(
             eau,
-            _degrade_vertical(
+            degrade_haut_bas(
                 y - hauteur / 2, y + hauteur / 2, "#6F9B8C", "#A9CBC4", "#E9EDDA"
             ),
         )
@@ -1131,7 +742,7 @@ class PaysageForet:
 
     def _peindre_clairiere(self, painter, rng, periode, h, y_rail) -> None:
         """Clairière ensoleillée, bouleaux, étang et cerfs."""
-        onde = _profil(rng, periode, ((h * 1.5, 1.0), (h * 0.6, 0.35)))
+        onde = creer_profil(rng, periode, ((h * 1.5, 1.0), (h * 0.6, 0.35)))
         relief = lambda x: y_rail * (0.845 - 0.018 * onde(x))
         x_etang = periode * rng.uniform(0.55, 0.65)
 
@@ -1147,13 +758,13 @@ class PaysageForet:
                 taille = h * (
                     rng.uniform(0.20, 0.31) if conifere else rng.uniform(0.19, 0.27)
                 )
-                teinte = _melanger(
+                teinte = melanger(
                     self.couleur_foret_moyenne,
                     "#3F7A4E" if conifere else "#A9BC4C",
                     rng.uniform(0.25, 0.60),
                 )
                 graine = rng.random()
-                for xr in _repetitions(xa, taille, periode):
+                for xr in repetitions(xa, taille, periode):
                     hasard = random.Random(graine)
                     y = relief(xr) + h * 0.010
                     if conifere:
@@ -1164,20 +775,20 @@ class PaysageForet:
                         _dessiner_bouleau(painter, hasard, xr, y, taille, teinte)
 
         painter.fillPath(
-            _chemin_relief(relief, periode, y_rail + 4, h * 0.03),
-            _degrade_vertical(
+            chemin_relief(relief, periode, y_rail + 4, h * 0.03),
+            degrade_haut_bas(
                 y_rail * 0.83,
                 y_rail,
-                _melanger(self.couleur_sol, "#F0E9A8", 0.48),
+                melanger(self.couleur_sol, "#F0E9A8", 0.48),
                 self.couleur_sol,
-                _assombrir(self.couleur_sol, 0.24),
+                assombrir(self.couleur_sol, 0.24),
             ),
         )
 
         # Herbes de la clairière
-        herbes = _nuancier(
-            _assombrir(self.couleur_sol, 0.20).rgba(),
-            _melanger(self.couleur_sol, "#E7E59A", 0.55).rgba(),
+        herbes = nuancier(
+            assombrir(self.couleur_sol, 0.20).rgba(),
+            melanger(self.couleur_sol, "#E7E59A", 0.55).rgba(),
             6,
         )
         for _ in range(round(periode / h * 150)):
@@ -1203,7 +814,7 @@ class PaysageForet:
         # Étang, cerf et biches
         graine = rng.random()
         y_etang = y_rail * 0.888
-        for xr in _repetitions(x_etang, h * 0.5, periode):
+        for xr in repetitions(x_etang, h * 0.5, periode):
             self._peindre_etang(
                 painter, random.Random(graine), xr, y_etang, h * 0.50, h
             )
@@ -1225,9 +836,9 @@ class PaysageForet:
             largeur = h * rng.uniform(0.03, 0.10)
             fuite = h * 0.34
             alpha = rng.randint(34, 62)
-            for xr in _repetitions(x, h, periode):
+            for xr in repetitions(x, h, periode):
                 painter.setBrush(
-                    _degrade_vertical(
+                    degrade_haut_bas(
                         0.0,
                         y_rail * 0.94,
                         QColor(255, 250, 214, alpha),
@@ -1246,9 +857,7 @@ class PaysageForet:
                     )
                 )
 
-    # --------------------------------------------------------------------------
-    # Premier plan
-    # --------------------------------------------------------------------------
+    # 2.4 -- Premier plan ------------------------------------------------------
 
     def _peindre_grands_arbres(self, painter, rng, periode, h, y_rail) -> None:
         """Hauts troncs, sapins et fougères tout près de la voie."""
@@ -1265,7 +874,7 @@ class PaysageForet:
                 rng.uniform(0.32, 0.42) if conifere else rng.uniform(0.24, 0.31)
             )
             graine = rng.random()
-            for xr in _repetitions(xa, taille, periode):
+            for xr in repetitions(xa, taille, periode):
                 hasard = random.Random(graine)
                 if conifere:
                     _dessiner_sapin(
@@ -1274,18 +883,18 @@ class PaysageForet:
                         xr,
                         y_sol,
                         taille,
-                        _melanger(self.couleur_foret_proche, "#2E6650", 0.4),
+                        melanger(self.couleur_foret_proche, "#2E6650", 0.4),
                         self.couleur_tronc,
                         11,
                     )
                 else:
-                    _dessiner_arbre(
+                    dessiner_arbre(
                         painter,
                         hasard,
                         xr,
                         y_sol,
                         taille,
-                        _melanger(self.couleur_foret_proche, "#6E9440", 0.4),
+                        melanger(self.couleur_foret_proche, "#6E9440", 0.4),
                         self.couleur_tronc,
                         60,
                     )
@@ -1293,7 +902,7 @@ class PaysageForet:
             # Le tronc, et son feuillage qui déborde en haut de l'image
             largeur = h * rng.uniform(0.042, 0.062)
             graine = rng.random()
-            for xr in _repetitions(x, h * 0.45, periode):
+            for xr in repetitions(x, h * 0.45, periode):
                 hasard = random.Random(graine)
                 _dessiner_futaie(
                     painter, hasard, xr, y_sol, y_sol + 2, largeur, self.couleur_tronc
@@ -1305,7 +914,7 @@ class PaysageForet:
                     (0.15, 0.016, 1.0),
                     (0.00, 0.012, 1.1),
                 ):
-                    _dessiner_feuillage(
+                    dessiner_feuillage(
                         painter,
                         hasard,
                         xr + dx * h,
@@ -1319,7 +928,7 @@ class PaysageForet:
         # Buissons puis fougères au ras du sol
         def buisson(p, i):
             r = h * rng.uniform(0.018, 0.036)
-            _dessiner_feuillage(
+            dessiner_feuillage(
                 p, rng, 0.0, -r * 0.35, r * 1.5, r, self.couleur_sous_bois, 18
             )
 
@@ -1328,39 +937,39 @@ class PaysageForet:
                 p, rng, 0.0, 0.0, h * (0.050 + 0.005 * i), self.couleur_sous_bois
             )
 
-        buissons = _creer_vignettes(painter, 10, h * 0.15, h * 0.09, buisson)
-        fougeres = _creer_vignettes(painter, 8, h * 0.20, h * 0.11, fougere)
+        buissons = creer_vignettes(painter, 10, h * 0.15, h * 0.09, buisson)
+        fougeres = creer_vignettes(painter, 8, h * 0.20, h * 0.11, fougere)
 
         for i in range(round(periode / (h * 0.048))):
             x = h * 0.048 * i + rng.uniform(-0.02, 0.02) * h
-            _poser_vignette(painter, rng.choice(buissons), x, y_rail, periode)
+            poser_vignette(painter, rng.choice(buissons), x, y_rail, periode)
         for i in range(round(periode / (h * 0.105))):
             x = h * 0.105 * (i + rng.uniform(-0.3, 0.3))
-            _poser_vignette(painter, rng.choice(fougeres), x, y_rail, periode)
+            poser_vignette(painter, rng.choice(fougeres), x, y_rail, periode)
 
     def _peindre_bord_de_voie(self, painter, rng, periode, h, y_rail) -> None:
         """Sol forestier : mousse, feuilles mortes, fougères et champignons."""
-        mousse = _melanger(self.couleur_sous_bois, "#7D8C45", 0.35)
+        mousse = melanger(self.couleur_sous_bois, "#7D8C45", 0.35)
         painter.fillRect(
             QRectF(0.0, y_rail - h * 0.010, periode, h),
-            _degrade_vertical(
+            degrade_haut_bas(
                 y_rail,
                 h,
-                _melanger(mousse, "#A3A057", 0.35),
+                melanger(mousse, "#A3A057", 0.35),
                 mousse,
-                _assombrir(mousse, 0.30),
+                assombrir(mousse, 0.30),
             ),
         )
-        herbes = _nuancier(
-            _assombrir(mousse, 0.25).rgba(),
-            _melanger(mousse, "#C9D276", 0.60).rgba(),
+        herbes = nuancier(
+            assombrir(mousse, 0.25).rgba(),
+            melanger(mousse, "#C9D276", 0.60).rgba(),
             8,
         )
 
         def touffe(x, y, t):
             painter.setBrush(herbes[int(8 * rng.random())])
             brins = [(rng.uniform(-0.5, 0.5), rng.uniform(0.5, 1.0)) for _ in range(4)]
-            for xr in _repetitions(x, t, periode):
+            for xr in repetitions(x, t, periode):
                 for dx, haut in brins:
                     painter.drawPolygon(
                         QPolygonF(
@@ -1405,13 +1014,11 @@ class PaysageForet:
                 (rng.uniform(-0.02, 0.02) * h, h * rng.uniform(0.014, 0.024))
                 for _ in range(3)
             ]
-            for xr in _repetitions(x, h * 0.05, periode):
+            for xr in repetitions(x, h * 0.05, periode):
                 for dx, t in groupe:
                     _dessiner_champignon(painter, xr + dx, y, t, chapeau)
 
-    # --------------------------------------------------------------------------
-    # Éléments animés
-    # --------------------------------------------------------------------------
+    # 2.5 -- Éléments animés ---------------------------------------------------
 
     def _dessiner_oiseaux(
         self, painter: QPainter, w: float, h: float, temps: float
@@ -1468,67 +1075,32 @@ class PaysageForet:
             painter.setBrush(QColor(255, 247, 190, round(50 + 150 * eclat)))
             painter.drawEllipse(QPointF(x, y), r, r)
 
-    # --------------------------------------------------------------------------
-    # Dessin principal
-    # --------------------------------------------------------------------------
+    # 2.6 -- Dessin principal --------------------------------------------------
+
+    def _regler(self, reglages: dict) -> None:
+        """Reçoit `densite`, `proportion_coniferes`, `brume` et `oiseaux`."""
+
+        valeurs = (
+            max(0.20, float(reglages.get("densite", 1.0))),
+            max(0.0, min(1.0, float(reglages.get("proportion_coniferes", 0.35)))),
+            max(0.0, min(1.0, float(reglages.get("brume", 0.45)))),
+        )
+        if valeurs != (self._densite, self._proportion_coniferes, self._brume):
+            self._densite, self._proportion_coniferes, self._brume = valeurs
+            self._cle = None
+        self._oiseaux = bool(reglages.get("oiseaux", True))
 
     def _composer(
         self, painter: QPainter, w: float, distance: float, temps: float
     ) -> None:
         """Superpose les plans, du plus lointain au plus proche."""
         _, h, y_rail, _ = self._cle
-        _poser_image(painter, self._ciel, 0.0, 0.0)
+        poser_image(painter, self._ciel, 0.0, 0.0)
 
         if self._oiseaux:
             self._dessiner_oiseaux(painter, w, h, temps)
 
         for i, bande in enumerate(self._bandes):
-            _poser_bande(painter, bande, w, distance, temps)
+            poser_bande(painter, bande, w, distance, temps)
             if i == 3:
                 self._dessiner_pollen(painter, w, y_rail, distance, temps)
-
-    def peindre(
-        self,
-        painter: QPainter,
-        rect_scene: QRectF,
-        y_rail: float,
-        distance: float = 0.0,
-        **kwargs,
-    ) -> None:
-        """
-        Dessine le paysage forestier complet.
-
-        Paramètres spécifiques dans `kwargs` :
-            densite               : float, défaut 1.0
-            proportion_coniferes  : float, défaut 0.35
-            brume                 : float, défaut 0.45
-            oiseaux               : bool, défaut True
-            temps                 : float, en secondes ; par défaut, le temps
-                                    écoulé depuis la création du paysage
-        """
-        w, h = rect_scene.width(), rect_scene.height()
-        if w <= 0 or h <= 0:
-            return
-
-        reglages = (
-            max(0.20, float(kwargs.get("densite", 1.0))),
-            max(0.0, min(1.0, float(kwargs.get("proportion_coniferes", 0.35)))),
-            max(0.0, min(1.0, float(kwargs.get("brume", 0.45)))),
-        )
-        if reglages != (self._densite, self._proportion_coniferes, self._brume):
-            self._densite, self._proportion_coniferes, self._brume = reglages
-            self._cle = None
-        self._oiseaux = bool(kwargs.get("oiseaux", True))
-
-        temps = float(kwargs.get("temps", time.monotonic() - self._horloge))
-        ratio = painter.device().devicePixelRatioF()
-        while not self.preparer(rect_scene, y_rail, ratio):
-            pass
-
-        painter.save()
-        painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
-        painter.setPen(Qt.PenStyle.NoPen)
-        painter.setClipRect(rect_scene, Qt.ClipOperation.IntersectClip)
-        painter.translate(rect_scene.topLeft())
-        self._composer(painter, w, distance, temps)
-        painter.restore()

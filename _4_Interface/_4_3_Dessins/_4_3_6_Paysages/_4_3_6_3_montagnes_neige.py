@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_3_Dessins/_4_3_6_Paysages                                    #
-# 4.3.6.3 – Classe de création d'un paysage de montagne enneigée               #
+# 4.3.6.3 – Paysage de montagne enneigée                                       #
 ################################################################################
 
 
@@ -12,9 +12,8 @@ from __future__ import annotations
 
 import math
 import random
-import time
 
-from typing import Callable, NamedTuple
+from typing import Callable
 
 from PyQt6.QtCore import QPointF, QRectF, Qt
 from PyQt6.QtGui import (
@@ -29,242 +28,27 @@ from PyQt6.QtGui import (
     QRadialGradient,
 )
 
-
-# 1 -- Fonctions utilitaires ---------------------------------------------------
-
-
-## 1.1 -- Couleurs -------------------------------------------------------------
-
-
-def _qcolor(couleur: QColor | str) -> QColor:
-    """Retourne un QColor."""
-    return couleur if isinstance(couleur, QColor) else QColor(couleur)
-
-
-def _avec_alpha(couleur: QColor | str, alpha: int) -> QColor:
-    """Retourne une copie de la couleur avec l'alpha demandé."""
-    couleur = QColor(_qcolor(couleur))
-    couleur.setAlpha(max(0, min(255, alpha)))
-    return couleur
-
-
-def _melanger(
-    couleur_1: QColor | str, couleur_2: QColor | str, proportion: float
-) -> QColor:
-    """Interpole deux couleurs en RGB."""
-    r1, v1, b1, a1 = _qcolor(couleur_1).getRgb()
-    r2, v2, b2, a2 = _qcolor(couleur_2).getRgb()
-    p = max(0.0, min(1.0, proportion))
-
-    return QColor(
-        round(r1 + (r2 - r1) * p),
-        round(v1 + (v2 - v1) * p),
-        round(b1 + (b2 - b1) * p),
-        round(a1 + (a2 - a1) * p),
-    )
+from _0_Utilitaires._0_02_couleurs import (
+    assombrir,
+    avec_alpha,
+    degrade_haut_bas,
+    eclaircir,
+    melanger,
+)
+from _4_Interface._4_3_Dessins._4_3_6_Paysages._4_3_6_0_outils import (
+    chemin_relief,
+    creer_profil,
+    creer_vignettes,
+    decalage_bande,
+    Paysage,
+    poser_bande,
+    poser_image,
+    poser_vignette,
+    repetitions,
+)
 
 
-def _eclaircir(couleur: QColor | str, proportion: float = 0.20) -> QColor:
-    """Éclaircit une couleur."""
-    return _melanger(couleur, "#FFFFFF", proportion)
-
-
-def _assombrir(couleur: QColor | str, proportion: float = 0.20) -> QColor:
-    """Assombrit une couleur."""
-    return _melanger(couleur, "#000000", proportion)
-
-
-## 1.2 -- Bandes défilantes ----------------------------------------------------
-
-
-class _Bande(NamedTuple):
-    """Plan du décor, peint une seule fois et qui se répète sans raccord."""
-
-    image: QImage
-    y: float
-    periode: float
-    vitesse: float  # part de la distance du train
-    derive: float  # déplacement propre, en pixels par seconde
-
-
-def _creer_bande(
-    dessin: Callable[[QPainter, float], None],
-    periode: float,
-    y_haut: float,
-    y_bas: float,
-    ratio: float,
-    vitesse: float,
-    derive: float = 0.0,
-) -> _Bande:
-    """
-    Peint un plan sur une image transparente.
-
-    `dessin` reçoit le painter, en coordonnées de scène, et la période exacte
-    de la bande : un nombre entier de pixels, pour un raccord invisible.
-    """
-    largeur = max(1, round(periode * ratio))
-    haut = math.floor(y_haut * ratio)
-    image = QImage(
-        largeur,
-        max(1, math.ceil(y_bas * ratio) - haut),
-        QImage.Format.Format_ARGB32_Premultiplied,
-    )
-    image.setDevicePixelRatio(ratio)
-    image.fill(0)
-
-    painter = QPainter(image)
-    painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
-    painter.setPen(Qt.PenStyle.NoPen)
-    painter.translate(0.0, -haut / ratio)
-    dessin(painter, largeur / ratio)
-    painter.end()
-
-    return _Bande(image, haut / ratio, largeur / ratio, vitesse, derive)
-
-
-def _decalage(bande: _Bande, distance: float, temps: float) -> float:
-    """Position de la bande, arrondie au pixel de l'écran."""
-    ratio = bande.image.devicePixelRatio()
-    decalage = (distance * bande.vitesse + temps * bande.derive) % bande.periode
-    return -round(decalage * ratio) / ratio
-
-
-def _poser_image(painter: QPainter, image: QImage, x: float, y: float) -> None:
-    """
-    Pose une image pixel pour pixel.
-
-    Annuler l'échelle de l'écran évite à Qt un redimensionnement inutile, deux
-    fois plus lent.
-    """
-    ratio = image.devicePixelRatio()
-    painter.save()
-    painter.scale(1 / ratio, 1 / ratio)
-    painter.drawImage(
-        QRectF(x * ratio, y * ratio, image.width(), image.height()), image
-    )
-    painter.restore()
-
-
-def _poser_bande(
-    painter: QPainter, bande: _Bande, largeur: float, distance: float, temps: float
-) -> None:
-    """Affiche une bande autant de fois que nécessaire."""
-    x = _decalage(bande, distance, temps)
-
-    while x < largeur:
-        _poser_image(painter, bande.image, x, bande.y)
-        x += bande.periode
-
-
-def _repetitions(x: float, marge: float, periode: float) -> list[float]:
-    """Abscisses où peindre un élément pour qu'il traverse le raccord."""
-    return [
-        x + k * periode
-        for k in (-1, 0, 1)
-        if -marge < x + k * periode < periode + marge
-    ]
-
-
-def _creer_vignettes(
-    painter: QPainter,
-    n: int,
-    largeur: float,
-    hauteur: float,
-    dessin: Callable[[QPainter, int], None],
-) -> list[QImage]:
-    """
-    Peint `n` modèles à poser ensuite plusieurs fois sur une bande.
-
-    `dessin` reçoit le painter et le numéro du modèle, dont le pied est à
-    l'origine. C'est bien plus rapide que de redessiner chaque buisson.
-    """
-    ratio = painter.device().devicePixelRatioF()
-    vignettes = []
-
-    for i in range(n):
-        image = QImage(
-            math.ceil(largeur * ratio),
-            math.ceil(hauteur * ratio),
-            QImage.Format.Format_ARGB32_Premultiplied,
-        )
-        image.setDevicePixelRatio(ratio)
-        image.fill(0)
-
-        interne = QPainter(image)
-        interne.setRenderHint(QPainter.RenderHint.Antialiasing, True)
-        interne.setPen(Qt.PenStyle.NoPen)
-        interne.translate(largeur / 2, hauteur * 0.90)
-        dessin(interne, i)
-        interne.end()
-        vignettes.append(image)
-
-    return vignettes
-
-
-def _poser_vignette(
-    painter: QPainter, vignette: QImage, x: float, y: float, periode: float
-) -> None:
-    """Pose un modèle, pied en (x, y), des deux côtés du raccord au besoin."""
-    ratio = vignette.devicePixelRatio()
-    largeur, hauteur = vignette.width() / ratio, vignette.height() / ratio
-
-    for xr in _repetitions(x, largeur / 2, periode):
-        painter.drawImage(
-            QPointF(
-                round((xr - largeur / 2) * ratio) / ratio,
-                round((y - hauteur * 0.90) * ratio) / ratio,
-            ),
-            vignette,
-        )
-
-
-def _profil(
-    rng: random.Random, periode: float, ondes: tuple[tuple[float, float], ...]
-) -> Callable[[float], float]:
-    """
-    Crée un relief périodique compris entre -1 et 1.
-
-    `ondes` contient des couples (longueur d'onde, amplitude).
-    """
-    termes = [
-        (max(1, round(periode / longueur)), amplitude, rng.uniform(0.0, math.tau))
-        for longueur, amplitude in ondes
-    ]
-    total = sum(amplitude for _, amplitude, _ in termes)
-
-    return lambda x: (
-        sum(a * math.sin(math.tau * n * x / periode + phi) for n, a, phi in termes)
-        / total
-    )
-
-
-def _chemin_relief(
-    relief: Callable[[float], float], periode: float, y_bas: float, pas: float
-) -> QPainterPath:
-    """Ferme un relief vers le bas pour pouvoir le remplir."""
-    n = max(2, math.ceil(periode / pas))
-    points = [
-        QPointF(periode * i / n, relief(periode * i / n)) for i in range(-1, n + 2)
-    ]
-    points += [QPointF(points[-1].x(), y_bas), QPointF(points[0].x(), y_bas)]
-
-    chemin = QPainterPath()
-    chemin.addPolygon(QPolygonF(points))
-    chemin.closeSubpath()
-    return chemin
-
-
-def _degrade_vertical(y_haut: float, y_bas: float, *couleurs) -> QBrush:
-    """Dégradé vertical dont les couleurs sont également réparties."""
-    degrade = QLinearGradient(0.0, y_haut, 0.0, y_bas)
-
-    for i, couleur in enumerate(couleurs):
-        degrade.setColorAt(i / max(1, len(couleurs) - 1), _qcolor(couleur))
-
-    return QBrush(degrade)
-
-
-# 2 -- Éléments du décor -------------------------------------------------------
+# 1 -- Éléments du décor -------------------------------------------------------
 
 
 NEIGE = QColor("#FBFCFF")
@@ -272,7 +56,7 @@ NEIGE_OMBRE = QColor("#C2D3E8")
 LUEUR = QColor("#FFDFA0")
 
 
-## 2.1 -- Montagnes ------------------------------------------------------------
+## 1.1 -- Montagnes ------------------------------------------------------------
 
 
 def _ligne_brisee(
@@ -315,7 +99,7 @@ def _dessiner_montagne(
     """
 
     def ton(couleur) -> QColor:
-        return _melanger(couleur, voile, brume)
+        return melanger(couleur, voile, brume)
 
     sommet = QPointF(x, y - hauteur)
     gauche = _ligne_brisee(
@@ -335,7 +119,7 @@ def _dessiner_montagne(
 
     # Versant éclairé, puis versant à l'ombre
     painter.setBrush(
-        _degrade_vertical(
+        degrade_haut_bas(
             sommet.y(),
             y,
             ton("#FFF6EE"),
@@ -346,7 +130,7 @@ def _dessiner_montagne(
     )
     painter.drawPolygon(QPolygonF([*gauche, *reversed(arete)]))
     painter.setBrush(
-        _degrade_vertical(sommet.y(), y, ton("#A3BADF"), ton("#7C9ACA"), ton("#4F719F"))
+        degrade_haut_bas(sommet.y(), y, ton("#A3BADF"), ton("#7C9ACA"), ton("#4F719F"))
     )
     painter.drawPolygon(QPolygonF([*arete, *reversed(droite)]))
 
@@ -367,7 +151,7 @@ def _dessiner_montagne(
                 b.y() + hauteur * rng.uniform(0.10, 0.26),
             )
             facette = _ligne_brisee(rng, a, bout, hauteur * 0.022, 3)
-            painter.setBrush(_avec_alpha(ton(teinte), alpha))
+            painter.setBrush(avec_alpha(ton(teinte), alpha))
             painter.drawPolygon(QPolygonF([*facette, b]))
 
     # Rochers à nu : des éboulis serrés, étirés dans le sens de la pente
@@ -376,7 +160,7 @@ def _dessiner_montagne(
         sens = rng.choice((-1, 1))
         xe = x + sens * demi * t * rng.uniform(0.10, 0.80)
         ye = y - hauteur * (1 - t) + hauteur * rng.uniform(0.02, 0.10)
-        teinte = _avec_alpha(ton("#46608A" if xe > x else "#8296B6"), 150)
+        teinte = avec_alpha(ton("#46608A" if xe > x else "#8296B6"), 150)
         painter.setBrush(teinte)
 
         for _ in range(rng.randint(4, 8)):
@@ -399,7 +183,7 @@ def _dessiner_montagne(
     painter.restore()
 
 
-## 2.2 -- Sapins ---------------------------------------------------------------
+## 1.2 -- Sapins ---------------------------------------------------------------
 
 
 def _dessiner_sapin(
@@ -430,8 +214,8 @@ def _dessiner_sapin(
         sommet = QPointF(x, y_haut)
 
         for sens, sombre, clair, neige in (
-            (1, _assombrir(couleur, 0.52), _assombrir(couleur, 0.14), NEIGE_OMBRE),
-            (-1, _assombrir(couleur, 0.40), _eclaircir(couleur, 0.14), NEIGE),
+            (1, assombrir(couleur, 0.52), assombrir(couleur, 0.14), NEIGE_OMBRE),
+            (-1, assombrir(couleur, 0.40), eclaircir(couleur, 0.14), NEIGE),
         ):
             pointes = [
                 (k / n, taille * 0.030 * k / n * rng.uniform(0.6, 1.3))
@@ -444,7 +228,7 @@ def _dessiner_sapin(
                     QPointF(x + sens * demi * (u - 0.13), y_bas - taille * 0.010)
                 )
             painter.setBrush(
-                _degrade_vertical(y_ombre, y_bas + taille * 0.01, sombre, clair)
+                degrade_haut_bas(y_ombre, y_bas + taille * 0.01, sombre, clair)
             )
             painter.drawPolygon(
                 QPolygonF([sommet, *branche, QPointF(x, y_bas + taille * 0.012)])
@@ -483,14 +267,14 @@ def _dessiner_sapin(
         )
 
 
-## 2.3 -- Village --------------------------------------------------------------
+## 1.3 -- Village --------------------------------------------------------------
 
 
 def _dessiner_chalet(
     painter: QPainter, rng: random.Random, x: float, y: float, taille: float
 ) -> None:
     """Chalet de bois aux fenêtres allumées, sous un épais manteau de neige."""
-    bois = _melanger("#8A5A38", "#A9744A", rng.random())
+    bois = melanger("#8A5A38", "#A9744A", rng.random())
     demi, mur = taille * 0.56, taille * 0.52
     faite = taille * 0.44
 
@@ -498,8 +282,8 @@ def _dessiner_chalet(
     painter.setBrush(QColor("#A9A39B"))
     painter.drawRect(QRectF(x - demi, y - taille * 0.17, demi * 2, taille * 0.17))
     painter.setBrush(
-        _degrade_vertical(
-            y - mur - faite, y - taille * 0.16, _assombrir(bois, 0.30), bois
+        degrade_haut_bas(
+            y - mur - faite, y - taille * 0.16, assombrir(bois, 0.30), bois
         )
     )
     painter.drawPolygon(
@@ -513,9 +297,7 @@ def _dessiner_chalet(
             ]
         )
     )
-    painter.setPen(
-        QPen(_avec_alpha(_assombrir(bois, 0.5), 90), max(0.5, taille * 0.012))
-    )
+    painter.setPen(QPen(avec_alpha(assombrir(bois, 0.5), 90), max(0.5, taille * 0.012)))
     for k in range(1, 6):
         yb = y - taille * (0.16 + 0.075 * k)
         painter.drawLine(QPointF(x - demi, yb), QPointF(x + demi, yb))
@@ -540,13 +322,13 @@ def _dessiner_chalet(
             fl * taille,
             fh * taille,
         )
-        painter.setBrush(_assombrir(bois, 0.45))
+        painter.setBrush(assombrir(bois, 0.45))
         painter.drawRect(
             cadre.adjusted(-taille * 0.02, -taille * 0.02, taille * 0.02, taille * 0.02)
         )
         painter.setBrush(LUEUR)
         painter.drawRect(cadre)
-        painter.setBrush(_assombrir(bois, 0.45))
+        painter.setBrush(assombrir(bois, 0.45))
         painter.drawRect(
             QRectF(
                 centre.x() - taille * 0.008, cadre.top(), taille * 0.016, cadre.height()
@@ -554,7 +336,7 @@ def _dessiner_chalet(
         )
 
     # Balcon et porte
-    painter.setBrush(_assombrir(bois, 0.35))
+    painter.setBrush(assombrir(bois, 0.35))
     painter.drawRect(QRectF(x - demi, y - taille * 0.31, demi * 2, taille * 0.035))
     for k in range(13):
         painter.drawRect(
@@ -584,7 +366,7 @@ def _dessiner_chalet(
     )
     painter.setBrush(Qt.BrushStyle.NoBrush)
     for epaisseur, dy, couleur in (
-        (0.050, 0.030, _assombrir(bois, 0.50)),
+        (0.050, 0.030, assombrir(bois, 0.50)),
         (0.095, -0.028, NEIGE_OMBRE),
         (0.070, -0.045, NEIGE),
     ):
@@ -614,10 +396,10 @@ def _dessiner_eglise(painter: QPainter, x: float, y: float, taille: float) -> No
     mur = QColor("#F0DDBE")
 
     # Nef sous la neige
-    painter.setBrush(_assombrir(mur, 0.10))
+    painter.setBrush(assombrir(mur, 0.10))
     painter.drawRect(QRectF(x, y - taille * 0.50, taille * 0.95, taille * 0.50))
     painter.setBrush(
-        _degrade_vertical(y - taille * 0.85, y - taille * 0.46, NEIGE, NEIGE_OMBRE)
+        degrade_haut_bas(y - taille * 0.85, y - taille * 0.46, NEIGE, NEIGE_OMBRE)
     )
     painter.drawPolygon(
         QPolygonF(
@@ -645,7 +427,7 @@ def _dessiner_eglise(painter: QPainter, x: float, y: float, taille: float) -> No
     # Clocher, horloge et bulbe
     degrade = QLinearGradient(x - taille * 0.27, 0.0, x + taille * 0.09, 0.0)
     degrade.setColorAt(0.0, QColor("#FFFAF0"))
-    degrade.setColorAt(1.0, _assombrir(mur, 0.18))
+    degrade.setColorAt(1.0, assombrir(mur, 0.18))
     painter.setBrush(QBrush(degrade))
     painter.drawRect(
         QRectF(x - taille * 0.27, y - taille * 1.18, taille * 0.36, taille * 1.18)
@@ -715,7 +497,7 @@ def _dessiner_cabine(painter: QPainter, x: float, y: float, taille: float) -> No
     )
 
 
-## 2.4 -- Premier plan ---------------------------------------------------------
+## 1.4 -- Premier plan ---------------------------------------------------------
 
 
 def _dessiner_bonhomme(painter: QPainter, x: float, y: float, taille: float) -> None:
@@ -835,10 +617,10 @@ def _dessiner_rocher(
     painter.fillPath(neige, NEIGE)
 
 
-# 3 -- Classe de paysage -------------------------------------------------------
+# 2 -- Classe de paysage -------------------------------------------------------
 
 
-class PaysageMontagneEnneigee:
+class PaysageMontagneEnneigee(Paysage):
     """
     Paysage de haute montagne sous la neige.
 
@@ -864,7 +646,7 @@ class PaysageMontagneEnneigee:
         n_sapins: int = 18,
         avec_brume: bool = True,
     ):
-        self.graine = graine
+        super().__init__(graine)
         self.neige_active = neige_active
         self.intensite_neige = max(0.0, float(intensite_neige))
         self.n_couches_montagnes = max(2, int(n_couches_montagnes))
@@ -877,11 +659,6 @@ class PaysageMontagneEnneigee:
 
         self.flocons = self._generer_flocons()
 
-        self._horloge = time.monotonic()
-        self._cle = None
-        self._ciel = None
-        self._plans = []
-        self._bandes = []
         self._cable = None
         self._cheminees = []
 
@@ -906,63 +683,13 @@ class PaysageMontagneEnneigee:
 
         return sorted(flocons, key=lambda f: f["rayon"])
 
-    # --------------------------------------------------------------------------
-    # Préparation des plans
-    # --------------------------------------------------------------------------
+    # 2.1 -- Préparation des plans ---------------------------------------------
 
-    def preparer(self, rect_scene: QRectF, y_rail: float, ratio: float) -> bool:
-        """
-        Peint un des plans qui manquent pour cette taille de scène.
+    def _choisir_plans(self, bande: Callable, h: float, r: float) -> list[Callable]:
+        """Liste les plans, du plus lointain au plus proche."""
 
-        Renvoie True quand tout est prêt. Appelée tant que le paysage est encore
-        caché, cette méthode évite de tout peindre d'un coup à son apparition.
-
-        `ratio` est le nombre de pixels de l'écran par pixel logique.
-        """
-        cle = (
-            rect_scene.width(),
-            rect_scene.height(),
-            y_rail - rect_scene.top(),
-            ratio,
-        )
-        if self._cle != cle:
-            self._initialiser_plans(*cle)
-
-        if len(self._bandes) < len(self._plans):
-            self._bandes.append(self._plans[len(self._bandes)]())
-
-        return len(self._bandes) == len(self._plans)
-
-    def liberer(self) -> None:
-        """Rend la mémoire des bandes ; elles seront repeintes au besoin."""
-        self._cle = None
-        self._ciel = None
-        self._plans = []
-        self._bandes = []
-
-    def _initialiser_plans(
-        self, w: float, h: float, y_rail: float, ratio: float
-    ) -> None:
-        """Peint le ciel et dresse la liste des plans à peindre."""
-        self._cle = (w, h, y_rail, ratio)
-        self._bandes = []
-        self._ciel = self._creer_ciel(w, h, y_rail, ratio)
-
-        def bande(dessin, etendue, y_haut, y_bas, vitesse, derive=0.0):
-            rng = random.Random(f"{self.graine}-{dessin.__name__}")
-            return lambda: _creer_bande(
-                lambda p, periode: dessin(p, rng, periode, h, y_rail),
-                max(w * 1.10, w * 0.40 + h * etendue),
-                y_haut,
-                y_bas,
-                ratio,
-                vitesse,
-                derive,
-            )
-
-        r = y_rail
         self._cheminees = []
-        self._plans = [
+        return [
             bande(self._peindre_chaines_lointaines, 1.8, r * 0.10, r * 0.85, 0.007),
             bande(self._peindre_chaine_proche, 2.0, r * 0.10, r * 0.90, 0.018),
             bande(self._peindre_forets, 2.4, r * 0.42, r * 0.96, 0.048),
@@ -982,7 +709,7 @@ class PaysageMontagneEnneigee:
         painter = QPainter(image)
         painter.fillRect(
             scene,
-            _degrade_vertical(
+            degrade_haut_bas(
                 0.0,
                 y_rail * 0.66,
                 self.couleur_ciel_haut,
@@ -1000,9 +727,7 @@ class PaysageMontagneEnneigee:
         painter.end()
         return image
 
-    # --------------------------------------------------------------------------
-    # Montagnes
-    # --------------------------------------------------------------------------
+    # 2.2 -- Montagnes ---------------------------------------------------------
 
     def _voiler(
         self, painter: QPainter, periode: float, y_haut: float, y_bas: float, alpha: int
@@ -1015,7 +740,7 @@ class PaysageMontagneEnneigee:
         painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_SourceAtop)
         painter.fillRect(
             QRectF(0.0, y_haut, periode, y_bas - y_haut + 1),
-            _degrade_vertical(
+            degrade_haut_bas(
                 y_haut, y_bas, QColor(238, 240, 248, 0), QColor(238, 240, 248, alpha)
             ),
         )
@@ -1033,7 +758,7 @@ class PaysageMontagneEnneigee:
     ) -> None:
         """Chaîne de sommets : les plus hauts derrière, les plus bas devant."""
         n = max(3, round(periode / pas))
-        voile = _melanger("#C3D3E8", self.couleur_ciel_bas, 0.35)
+        voile = melanger("#C3D3E8", self.couleur_ciel_bas, 0.35)
         sommets = []
 
         for i in range(n):
@@ -1050,7 +775,7 @@ class PaysageMontagneEnneigee:
             )
 
         for taille, x, demi, graine in sorted(sommets, reverse=True):
-            for xr in _repetitions(x, demi * 1.25, periode):
+            for xr in repetitions(x, demi * 1.25, periode):
                 _dessiner_montagne(
                     painter,
                     random.Random(graine),
@@ -1088,9 +813,7 @@ class PaysageMontagneEnneigee:
         )
         self._voiler(painter, periode, y_rail * 0.50, y_rail * 0.80, 205)
 
-    # --------------------------------------------------------------------------
-    # Forêts et village
-    # --------------------------------------------------------------------------
+    # 2.3 -- Forêts et village -------------------------------------------------
 
     def _y_cable(self, x: float) -> float:
         """Altitude du câble de la télécabine à l'abscisse x de la bande."""
@@ -1127,35 +850,35 @@ class PaysageMontagneEnneigee:
         painter.setPen(Qt.PenStyle.NoPen)
 
         for couche, (y, brume) in enumerate(((0.690, 0.34), (0.765, 0.14))):
-            onde = _profil(rng, periode, ((h * 1.3, 1.0), (h * 0.52, 0.40)))
+            onde = creer_profil(rng, periode, ((h * 1.3, 1.0), (h * 0.52, 0.40)))
             relief = lambda x: y_rail * (y - 0.036 * onde(x))
             painter.fillPath(
-                _chemin_relief(relief, periode, y_rail * 0.96, h * 0.03),
-                _degrade_vertical(
+                chemin_relief(relief, periode, y_rail * 0.96, h * 0.03),
+                degrade_haut_bas(
                     y_rail * (y - 0.04),
                     y_rail * (y + 0.13),
-                    _melanger(NEIGE, "#DCE7F5", 0.3),
-                    _melanger(NEIGE_OMBRE, "#FFFFFF", 0.35),
+                    melanger(NEIGE, "#DCE7F5", 0.3),
+                    melanger(NEIGE_OMBRE, "#FFFFFF", 0.35),
                 ),
             )
 
-            teinte = _melanger(self.couleur_sapin, "#C4D3E4", brume)
+            teinte = melanger(self.couleur_sapin, "#C4D3E4", brume)
             t_max = h * (0.062 + 0.024 * couche)
 
             def sapin(p, i):
                 _dessiner_sapin(p, rng, 0.0, 0.0, t_max * (0.62 + 0.042 * i), teinte, 5)
 
-            sapins = _creer_vignettes(painter, 10, t_max * 0.72, t_max * 1.15, sapin)
+            sapins = creer_vignettes(painter, 10, t_max * 0.72, t_max * 1.15, sapin)
 
             # Bois denses, coupés de clairières et de pistes
-            bois = _profil(rng, periode, ((h * 0.80, 1.0), (h * 0.33, 0.6)))
+            bois = creer_profil(rng, periode, ((h * 0.80, 1.0), (h * 0.33, 0.6)))
             places = []
             for _ in range(round(periode / h * 62)):
                 x, v = rng.uniform(0.0, periode), rng.random()
                 if bois(x + v * h * 0.12) > -0.18:
                     places.append((relief(x) + h * (0.006 + 0.070 * v), x))
             for yp, x in sorted(places):
-                _poser_vignette(painter, rng.choice(sapins), x, yp, periode)
+                poser_vignette(painter, rng.choice(sapins), x, yp, periode)
 
             self._voiler(
                 painter, periode, y_rail * (y - 0.02), y_rail * (y + 0.12), 150
@@ -1163,13 +886,13 @@ class PaysageMontagneEnneigee:
 
     def _peindre_village(self, painter, rng, periode, h, y_rail) -> None:
         """Village de chalets autour de son église."""
-        onde = _profil(rng, periode, ((h * 1.6, 1.0), (h * 0.7, 0.35)))
+        onde = creer_profil(rng, periode, ((h * 1.6, 1.0), (h * 0.7, 0.35)))
         relief = lambda x: y_rail * (0.845 - 0.026 * onde(x))
         x_village = periode * rng.uniform(0.28, 0.40)
         etendue = h * 1.05
 
         t_max = h * 0.165
-        sapins = _creer_vignettes(
+        sapins = creer_vignettes(
             painter,
             9,
             t_max * 0.72,
@@ -1184,15 +907,15 @@ class PaysageMontagneEnneigee:
                 (rng.uniform(dy0, dy1) * h, rng.uniform(x0, x1)) for _ in range(n)
             )
             for dy, x in places:
-                _poser_vignette(
+                poser_vignette(
                     painter, rng.choice(sapins), x % periode, relief(x) + dy, periode
                 )
 
         # Sapins derrière la crête, puis la pente neigeuse
         boiser(round(self.n_sapins * 0.9), 0.0, periode, 0.000, 0.012)
         painter.fillPath(
-            _chemin_relief(relief, periode, y_rail + 4, h * 0.03),
-            _degrade_vertical(y_rail * 0.81, y_rail, NEIGE, "#E9F0FA", "#C9D8EB"),
+            chemin_relief(relief, periode, y_rail + 4, h * 0.03),
+            degrade_haut_bas(y_rail * 0.81, y_rail, NEIGE, "#E9F0FA", "#C9D8EB"),
         )
 
         maisons = [(0.004, x_village, None, h * 0.100)]
@@ -1209,7 +932,7 @@ class PaysageMontagneEnneigee:
                 )
             )
         for dy, x, graine, taille in sorted(maisons, key=lambda m: m[0]):
-            for xr in _repetitions(x, taille * 2.2, periode):
+            for xr in repetitions(x, taille * 2.2, periode):
                 y = relief(xr) + dy * h
                 painter.setBrush(QColor(120, 148, 184, 85))
                 painter.drawEllipse(
@@ -1231,19 +954,17 @@ class PaysageMontagneEnneigee:
             0.055,
         )
 
-    # --------------------------------------------------------------------------
-    # Premier plan
-    # --------------------------------------------------------------------------
+    # 2.4 -- Premier plan ------------------------------------------------------
 
     def _peindre_premier_plan(self, painter, rng, periode, h, y_rail) -> None:
         """Congères, clôture, grands sapins et bonhomme de neige."""
-        onde = _profil(rng, periode, ((h * 0.9, 1.0), (h * 0.37, 0.45)))
+        onde = creer_profil(rng, periode, ((h * 0.9, 1.0), (h * 0.37, 0.45)))
         relief = lambda x: y_rail * (0.942 - 0.016 * onde(x))
 
         # Clôture à demi enfouie
         for i in range(round(periode / (h * 0.10))):
             x = i * periode / round(periode / (h * 0.10))
-            for xr in _repetitions(x, h * 0.06, periode):
+            for xr in repetitions(x, h * 0.06, periode):
                 y = relief(xr)
                 painter.setBrush(QColor("#7C5E48"))
                 painter.drawRect(
@@ -1271,14 +992,14 @@ class PaysageMontagneEnneigee:
         painter.setPen(Qt.PenStyle.NoPen)
 
         painter.fillPath(
-            _chemin_relief(relief, periode, y_rail + 4, h * 0.02),
-            _degrade_vertical(y_rail * 0.925, y_rail, "#FFFFFF", "#EDF3FB", "#D3E0F0"),
+            chemin_relief(relief, periode, y_rail + 4, h * 0.02),
+            degrade_haut_bas(y_rail * 0.925, y_rail, "#FFFFFF", "#EDF3FB", "#D3E0F0"),
         )
 
         # Grands sapins, par petits groupes
         t_max = h * 0.40
         n = max(1, round(self.n_sapins * 0.30))
-        sapins = _creer_vignettes(
+        sapins = creer_vignettes(
             painter,
             min(7, n + 2),
             t_max * 0.72,
@@ -1294,7 +1015,7 @@ class PaysageMontagneEnneigee:
                 for k in range(rng.choice((1, 2, 2, 3))):
                     xa = (x + h * 0.13 * k) % periode
                     occupees.append(xa)
-                    _poser_vignette(
+                    poser_vignette(
                         painter,
                         rng.choice(sapins),
                         xa,
@@ -1307,33 +1028,33 @@ class PaysageMontagneEnneigee:
             (periode * k / 40 for k in range(12, 34)),
             key=lambda c: min((abs(c - xa) for xa in occupees), default=0.0),
         )
-        for xr in _repetitions(x, h * 0.1, periode):
+        for xr in repetitions(x, h * 0.1, periode):
             _dessiner_bonhomme(painter, xr, y_rail * 0.985, h * 0.105)
         for _ in range(5):
             x, taille = rng.uniform(0.0, periode), h * rng.uniform(0.030, 0.055)
             graine = rng.random()
-            for xr in _repetitions(x, taille, periode):
+            for xr in repetitions(x, taille, periode):
                 _dessiner_rocher(
                     painter, random.Random(graine), xr, y_rail * 0.99, taille
                 )
 
     def _peindre_bord_de_voie(self, painter, rng, periode, h, y_rail) -> None:
         """Neige du talus : congères, herbes sèches et traces d'animaux."""
-        bord = _profil(rng, periode, ((h * 0.30, 1.0), (h * 0.11, 0.5)))
+        bord = creer_profil(rng, periode, ((h * 0.30, 1.0), (h * 0.11, 0.5)))
         painter.fillPath(
-            _chemin_relief(
+            chemin_relief(
                 lambda x: y_rail - h * (0.014 + 0.007 * bord(x)),
                 periode,
                 h + 2,
                 h * 0.012,
             ),
-            _degrade_vertical(y_rail, h, "#F2F6FC", "#FBFCFE", "#DCE7F4"),
+            degrade_haut_bas(y_rail, h, "#F2F6FC", "#FBFCFE", "#DCE7F4"),
         )
 
         def herbe(x, y, t):
             brins = [(rng.uniform(-0.6, 0.6), rng.uniform(0.5, 1.0)) for _ in range(9)]
             painter.setPen(QPen(QColor("#A98F62"), max(0.6, h * 0.0013)))
-            for xr in _repetitions(x, t, periode):
+            for xr in repetitions(x, t, periode):
                 for dx, haut in brins:
                     painter.drawLine(
                         QPointF(xr + dx * t * 0.25, y),
@@ -1357,11 +1078,11 @@ class PaysageMontagneEnneigee:
         for _ in range(round(periode / (h * 0.20)) * 2):
             x, y = rng.uniform(0.0, periode), rng.uniform(y_debut, h * 1.02)
             largeur, epais = h * rng.uniform(0.10, 0.26), h * rng.uniform(0.010, 0.022)
-            for xr in _repetitions(x, largeur, periode):
+            for xr in repetitions(x, largeur, periode):
                 for dy, couleur in ((epais * 0.55, "#B9CDE6"), (0.0, "#FFFFFF")):
                     halo = QRadialGradient(QPointF(0.0, 0.0), 1.0)
-                    halo.setColorAt(0.0, _avec_alpha(couleur, 190))
-                    halo.setColorAt(1.0, _avec_alpha(couleur, 0))
+                    halo.setColorAt(0.0, avec_alpha(couleur, 190))
+                    halo.setColorAt(1.0, avec_alpha(couleur, 0))
                     painter.save()
                     painter.translate(xr, y + dy)
                     painter.scale(largeur, epais)
@@ -1370,14 +1091,14 @@ class PaysageMontagneEnneigee:
                     painter.restore()
 
         # Traces d'un lièvre
-        trace = _profil(rng, periode, ((h * 1.2, 1.0), (h * 0.5, 0.4)))
+        trace = creer_profil(rng, periode, ((h * 1.2, 1.0), (h * 0.5, 0.4)))
         milieu = (y_debut + h) / 2
         painter.setBrush(QColor("#A9C0DD"))
         n = round(periode / (h * 0.075))
         for i in range(n):
             x = periode * i / n
             y = milieu + (h - y_debut) * 0.26 * trace(x)
-            for xr in _repetitions(x, h * 0.03, periode):
+            for xr in repetitions(x, h * 0.03, periode):
                 for dx, dy, r in (
                     (0.0, -0.004, 1.0),
                     (0.0, 0.005, 1.0),
@@ -1392,14 +1113,12 @@ class PaysageMontagneEnneigee:
             x, y = rng.uniform(0.0, periode), rng.uniform(y_debut + h * 0.045, h * 1.02)
             if rng.random() < 0.45:
                 taille, graine = h * rng.uniform(0.020, 0.038), rng.random()
-                for xr in _repetitions(x, taille, periode):
+                for xr in repetitions(x, taille, periode):
                     _dessiner_rocher(painter, random.Random(graine), xr, y, taille)
             else:
                 herbe(x, y, h * rng.uniform(0.018, 0.030))
 
-    # --------------------------------------------------------------------------
-    # Éléments animés
-    # --------------------------------------------------------------------------
+    # 2.5 -- Éléments animés ---------------------------------------------------
 
     def _dessiner_cabines(
         self,
@@ -1461,20 +1180,18 @@ class PaysageMontagneEnneigee:
             painter.setBrush(QColor(255, 255, 255, flocon["alpha"]))
             painter.drawEllipse(QPointF(x, y), r, r)
 
-    # --------------------------------------------------------------------------
-    # Dessin principal
-    # --------------------------------------------------------------------------
+    # 2.6 -- Dessin principal --------------------------------------------------
 
     def _composer(
         self, painter: QPainter, w: float, distance: float, temps: float
     ) -> None:
         """Superpose les plans, du plus lointain au plus proche."""
         h = self._cle[1]
-        _poser_image(painter, self._ciel, 0.0, 0.0)
+        poser_image(painter, self._ciel, 0.0, 0.0)
 
         for i, bande in enumerate(self._bandes):
-            _poser_bande(painter, bande, w, distance, temps)
-            x0 = _decalage(bande, distance, temps)
+            poser_bande(painter, bande, w, distance, temps)
+            x0 = decalage_bande(bande, distance, temps)
             if i == 2:
                 self._dessiner_cabines(painter, w, h, x0, bande.periode, temps)
             elif i == 3:
@@ -1482,45 +1199,3 @@ class PaysageMontagneEnneigee:
 
         if self.neige_active:
             self._dessiner_neige(painter, w, h, distance, temps)
-
-    def peindre(
-        self,
-        painter: QPainter,
-        rect_scene: QRectF,
-        y_rail: float,
-        distance: float = 0.0,
-        **kwargs,
-    ) -> None:
-        """
-        Dessine le paysage complet.
-
-        Paramètres
-        ----------
-        painter :
-            QPainter déjà actif.
-        rect_scene :
-            Rectangle complet de la scène.
-        y_rail :
-            Ordonnée de roulement des rails.
-        distance :
-            Distance visuelle parcourue, utilisée pour le défilement.
-        temps : (dans `kwargs`)
-            Temps en secondes, pour la neige, la fumée et les cabines. Par
-            défaut, le temps écoulé depuis la création du paysage.
-        """
-        w, h = rect_scene.width(), rect_scene.height()
-        if w <= 0 or h <= 0:
-            return
-
-        temps = float(kwargs.get("temps", time.monotonic() - self._horloge))
-        ratio = painter.device().devicePixelRatioF()
-        while not self.preparer(rect_scene, y_rail, ratio):
-            pass
-
-        painter.save()
-        painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
-        painter.setPen(Qt.PenStyle.NoPen)
-        painter.setClipRect(rect_scene, Qt.ClipOperation.IntersectClip)
-        painter.translate(rect_scene.topLeft())
-        self._composer(painter, w, distance, temps)
-        painter.restore()

@@ -24,15 +24,13 @@ from PyQt6.QtGui import (
     QRadialGradient,
 )
 
+from _0_Utilitaires._0_02_couleurs import avec_alpha, renvoyer_couleur_texte
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_2.onglet_4_6_2_2_lumiere import (
     Lumiere,
 )
-from _4_Interface._4_2_Style._4_2_1_style_principal import renvoyer_couleur_texte
-from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import (
-    crayon,
-    translucide,
-)
+from _4_Interface._4_3_Dessins._4_3_0_outils import crayon
 from _4_Interface._4_3_Dessins._4_3_4_Transports._4_3_4_7_voilier import ecrire_dans
+
 
 # 1 -- Classe du port ----------------------------------------------------------
 
@@ -187,7 +185,7 @@ class Port:
 
             # Ombre sur l'eau, puis poutres qui dépassent sous les planches
             painter.setPen(Qt.PenStyle.NoPen)
-            painter.setBrush(translucide("#04182E", 85))
+            painter.setBrush(avec_alpha("#04182E", 85))
             painter.drawPolygon(
                 planche(bout, quai).translated(cote * 0.018, cote * 0.016)
             )
@@ -200,7 +198,7 @@ class Port:
                 bois = self.BOIS[self._teintes[(i * 17 + j) % len(self._teintes)]]
                 painter.setBrush(eclairer(bois))
                 painter.drawPolygon(planche(y_haut + min(0.7, pas * 0.16), y))
-                painter.setPen(crayon(translucide(eclairer("#E3BE96"), 120), 0.6))
+                painter.setPen(crayon(avec_alpha(eclairer("#E3BE96"), 120), 0.6))
                 painter.drawLine(
                     self._point(rect, axe - demi, y_haut + 1.1),
                     self._point(rect, axe + demi, y_haut + 1.1),
@@ -266,7 +264,7 @@ class Port:
                 cote * 0.010 * math.sin(phase * 0.7), cote * 0.009 * math.sin(phase)
             )
 
-            painter.setPen(crayon(translucide(eclairer("#E4D6C0"), 210), cote * 0.005))
+            painter.setPen(crayon(avec_alpha(eclairer("#E4D6C0"), 210), cote * 0.005))
             painter.drawLine(
                 centre + QPointF(0, cote * 0.045), QPointF(centre.x(), quai + 1)
             )
@@ -280,7 +278,7 @@ class Port:
             coque.quadTo(0, 0.48, -0.17, 0.42)
             coque.cubicTo(-0.25, 0.10, -0.24, -0.30, 0, -0.50)
             painter.setPen(Qt.PenStyle.NoPen)
-            painter.setBrush(translucide("#04182E", 80))
+            painter.setBrush(avec_alpha("#04182E", 80))
             painter.drawPath(coque.translated(0.07, 0.06))
             painter.setPen(crayon(eclairer("#FFFFFF"), 0.055))
             painter.setBrush(eclairer(couleur))
@@ -317,7 +315,7 @@ class Port:
             QRectF(rect.left(), haut, rect.width(), rect.bottom() - haut), pierre
         )
         # Une grande dalle par année ; leurs joints portent les bollards
-        joint = translucide(eclairer("#6F8498"), 130)
+        joint = avec_alpha(eclairer("#6F8498"), 130)
         painter.setPen(crayon(joint, cote * 0.005))
         joints = [
             rect.left() + rect.width() * self._axe(i - 0.5, n) for i in range(1, n)
@@ -332,7 +330,7 @@ class Port:
 
         painter.setPen(Qt.PenStyle.NoPen)
         for x in joints:
-            painter.setBrush(translucide("#04182E", 50))
+            painter.setBrush(avec_alpha("#04182E", 50))
             painter.drawEllipse(
                 QPointF(x + cote * 0.006, haut + cote * 0.036),
                 cote * 0.022,
@@ -359,7 +357,7 @@ class Port:
         if n > 2:
             centre = QPointF(joints[1], haut + cote * 0.060)
             painter.setPen(Qt.PenStyle.NoPen)
-            painter.setBrush(translucide("#04182E", 45))
+            painter.setBrush(avec_alpha("#04182E", 45))
             painter.drawEllipse(centre + QPointF(1, 1.5), cote * 0.028, cote * 0.014)
             painter.setBrush(Qt.BrushStyle.NoBrush)
             for rayon in (1.0, 0.72, 0.44):
@@ -385,7 +383,7 @@ class Port:
                     min(zone_h * 0.36, cote * 0.046),
                 ),
                 str(annee),
-                translucide(encre, 255 if actuelle else 190),
+                avec_alpha(encre, 255 if actuelle else 190),
                 graisse=QFont.Weight.Bold if actuelle else QFont.Weight.DemiBold,
             )
 
@@ -540,8 +538,8 @@ class Port:
                 force = nuit * (0.90 + 0.10 * math.sin(self._temps * 1.3 + i * 2.0))
                 rayon = cote * 0.115
                 halo = QRadialGradient(lueur, rayon)
-                halo.setColorAt(0.0, translucide("#FFD98C", round(120 * force)))
-                halo.setColorAt(1.0, translucide("#FFD98C", 0))
+                halo.setColorAt(0.0, avec_alpha("#FFD98C", round(120 * force)))
+                halo.setColorAt(1.0, avec_alpha("#FFD98C", 0))
                 painter.setPen(Qt.PenStyle.NoPen)
                 painter.setBrush(halo)
                 painter.drawEllipse(lueur, rayon, rayon)

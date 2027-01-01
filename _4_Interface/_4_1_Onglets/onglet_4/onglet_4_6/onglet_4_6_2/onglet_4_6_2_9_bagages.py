@@ -16,13 +16,14 @@ from collections.abc import Callable
 from PyQt6.QtCore import QPointF, QRectF, Qt
 from PyQt6.QtGui import QLinearGradient, QPainter, QPainterPath, QPixmap
 
+from _0_Utilitaires._0_02_couleurs import avec_alpha
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_2.onglet_4_6_2_1_calculs import (
     Depart,
 )
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_2.onglet_4_6_2_2_lumiere import (
     Lumiere,
 )
-from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import crayon, translucide
+from _4_Interface._4_3_Dessins._4_3_0_outils import crayon
 
 # Dégradé du haut vers le bas, puis renforts et contour de chaque bagage
 CUIR = ("#C98A52", "#9C5F33", "#6E3E20", "#4A2813")
@@ -64,12 +65,12 @@ def _autocollant(
     image = QRectF(0, 0, drapeau.width() * facteur, drapeau.height() * facteur)
     image.moveCenter(zone.center())
     painter.setPen(Qt.PenStyle.NoPen)
-    painter.setBrush(translucide("#FFFFFF", 235))
+    painter.setBrush(avec_alpha("#FFFFFF", 235))
     painter.drawRoundedRect(image.adjusted(-0.8, -0.8, 0.8, 0.8), 0.8, 0.8)
     painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
     painter.drawPixmap(image, drapeau, QRectF(drapeau.rect()))
     if nuit > 0.02:
-        painter.setBrush(translucide("#16204A", round(115 * nuit)))
+        painter.setBrush(avec_alpha("#16204A", round(115 * nuit)))
         painter.drawRoundedRect(image.adjusted(-0.8, -0.8, 0.8, 0.8), 0.8, 0.8)
 
 
@@ -103,7 +104,7 @@ def _dessiner_valise(
         sangle = QRectF(x, zone.top(), 3.0, zone.height())
         painter.fillRect(sangle, e(CUIR[2]))
         painter.fillRect(
-            QRectF(x, zone.top(), 0.8, zone.height()), translucide("#FFFFFF", 34)
+            QRectF(x, zone.top(), 0.8, zone.height()), avec_alpha("#FFFFFF", 34)
         )
         painter.setPen(crayon(e(LAITON_SOMBRE), 0.4))
         painter.setBrush(e.toile(LAITON))
@@ -111,7 +112,7 @@ def _dessiner_valise(
         painter.fillRect(QRectF(x + 0.7, -17.2, 1.6, 1.4), e(CUIR[3]))
 
     # Reflet du bord haut, puis contour
-    painter.setPen(crayon(translucide(e("#F3CFA0"), 150), 0.7))
+    painter.setPen(crayon(avec_alpha(e("#F3CFA0"), 150), 0.7))
     painter.drawLine(QPointF(-12, -20.9), QPointF(12, -20.9))
     painter.setBrush(Qt.BrushStyle.NoBrush)
     painter.setPen(crayon(e(CUIR[3]), 0.8))
@@ -132,7 +133,7 @@ def _dessiner_valise(
     painter.setPen(crayon(e("#9C8A68"), 0.4))
     painter.setBrush(e.toile("#FBF3E0"))
     painter.drawPath(etiquette)
-    painter.setPen(crayon(translucide(e("#6E5B3E"), 170), 0.5))
+    painter.setPen(crayon(avec_alpha(e("#6E5B3E"), 170), 0.5))
     for y in (5.8, 7.4):
         painter.drawLine(QPointF(-1.2, y), QPointF(1.2, y))
     painter.restore()
@@ -249,7 +250,7 @@ class Bagages:
         painter.translate(self._pied(rect, cote, quai))
         painter.scale(k, k)
         painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(translucide("#04182E", 70))
+        painter.setBrush(avec_alpha("#04182E", 70))
         painter.drawEllipse(QPointF(0.8, -0.2), 17.5, 2.6)
 
         for depart, (dessiner, hauteur) in zip(self.departs, self.PILE):

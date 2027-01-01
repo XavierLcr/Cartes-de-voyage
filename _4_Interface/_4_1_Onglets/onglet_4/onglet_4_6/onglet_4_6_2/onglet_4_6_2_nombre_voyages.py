@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_1_Onglets/onglet_4/onglet_4_6/onglet_4_6_2                   #
-# Onglet 4.6.2.X – Nombre de voyages                                           #
+# Onglet 4.6.2 – Nombre de voyages                                             #
 ################################################################################
 
 
@@ -11,7 +11,6 @@
 from __future__ import annotations
 
 import math
-import time
 from collections.abc import Callable
 from datetime import date
 
@@ -21,20 +20,16 @@ from PyQt6.QtCore import (
     QPropertyAnimation,
     QRectF,
     QSize,
-    QSizeF,
     Qt,
-    QTimer,
     pyqtProperty,
 )
 from PyQt6.QtGui import QColor, QPainter, QPainterPath, QPen, QPixmap
-from PyQt6.QtWidgets import QSizePolicy, QToolTip, QWidget
+from PyQt6.QtWidgets import QToolTip, QWidget
 
-from _0_Utilitaires._0_2_fonctions_graphiques import dessiner_image_mobile
-from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import ombre_onglet_4_6
+from _0_Utilitaires._0_02_couleurs import avec_alpha
 from _0_Utilitaires._0_15_dates import dans
-from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_1.onglet_4_6_1_1_theme import (
-    CompteurTheme,
-)
+from _0_Utilitaires._0_24_images import dessiner_image_mobile
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_0_scene import SceneAnimee
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_1.onglet_4_6_1_6_ciel import (
     CielMarin,
 )
@@ -66,7 +61,6 @@ from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_2.onglet_4_6_2_8_p
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_2.onglet_4_6_2_9_bagages import (
     Bagages,
 )
-from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import translucide
 from _4_Interface._4_3_Dessins._4_3_4_Transports._4_3_4_7_voilier import (
     _dessiner_voilier,
 )
@@ -77,7 +71,7 @@ from _4_Interface._4_3_Dessins._4_3_8_Fetes._4_3_8_3_pere_noel import VolDuPereN
 # 1 -- Classe du nombre de voyages ---------------------------------------------
 
 
-class NombreVoyagesAnnu(QWidget):
+class NombreVoyagesAnnu(SceneAnimee):
     """
     Nombre de voyages effectués, sous la forme d'un port.
 
@@ -98,13 +92,8 @@ class NombreVoyagesAnnu(QWidget):
     balance à peine n'est redessiné qu'une image sur deux.
     """
 
-    INTERVALLE_ANIMATION_MS = 40
-
     # Ce qui se balance à peine est redessiné à tour de rôle, une image sur deux
     TOURS = ("voilier", "pres")
-
-    # Les couleurs suivent l'heure : elles sont recalculées toutes les minutes
-    INTERVALLE_COULEURS_S = 60
 
     # Les pontons s'allongent un peu plus lentement que ne défile un nombre
     FACTEUR_VALEURS = 1.5
@@ -142,9 +131,8 @@ class NombreVoyagesAnnu(QWidget):
         ecritures : écriture des dates et des durées dans chaque langue.
         """
 
-        super().__init__(parent)
+        super().__init__(fonction_traduction, parent)
 
-        self.fonction_traduction = fonction_traduction
         self.duree_animation = duree_animation
         self.n_annees = n_annees
         self.ecritures = ecritures or {}
@@ -171,23 +159,14 @@ class NombreVoyagesAnnu(QWidget):
         self._feu = FeuDArtifice() if fete == "feu d'artifice" else None
         self._pere_noel = VolDuPereNoel() if fete == "père Noël" else None
 
-        # Images des couches : nom -> (clé, image), et numéro de leur version
-        self._couches = {}
+        # Numéro de la version des couches redessinées à tour de rôle
         self._versions = dict.fromkeys(self.TOURS, 0)
         self._tour = 0
 
         self.setMouseTracking(True)
         self.setMinimumSize(140, 90)
-        self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Preferred)
-        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
 
         # Animations
-        self._timer = QTimer(self)
-        self._timer.setInterval(self.INTERVALLE_ANIMATION_MS)
-        self._timer.timeout.connect(self._animer)
-        self._instant = self._instant_couleurs = time.monotonic()
-        self._temps = 0.0
-
         self._anim = QPropertyAnimation(self, b"progression", self)
         self._anim.setDuration(max(1, round(duree_animation * self.FACTEUR_VALEURS)))
         self._anim.setStartValue(0.0)
@@ -202,6 +181,8 @@ class NombreVoyagesAnnu(QWidget):
         return self._progression
 
     def _set_progression(self, progression: float) -> None:
+        """Place les nombres et les bateaux à un moment de l'animation (0 à 1)."""
+
         self._progression = progression
 
         adoucir = QEasingCurve(QEasingCurve.Type.InOutCubic).valueForProgress
@@ -268,45 +249,22 @@ class NombreVoyagesAnnu(QWidget):
         self.texte_etiquette = self.fonction_traduction("4_6_3_voyages_effectues")
         self.update()
 
-    def set_style(self, style: int | None = None, nuances=None, teintes=None) -> None:
-        """La scène suit l'heure ; seule l'ombre dépend du thème choisi."""
-
-        self._PALETTE = CompteurTheme()._PALETTE
-        if style is not None:
-            self.setGraphicsEffect(ombre_onglet_4_6(style=style, parent=self))
-        self.update()
-
     def sizeHint(self) -> QSize:
         return QSize(240, 150)
 
     # 1.3 -- Animation continue ------------------------------------------------
 
     def showEvent(self, event) -> None:
+        """Montre le total bien en vue, à l'ouverture de l'onglet."""
+
         super().showEvent(event)
-        self._PALETTE = CompteurTheme()._PALETTE
-        self._instant = self._instant_couleurs = time.monotonic()
-        # À l'ouverture de l'onglet, le total est bien en vue
         self._route = self.DEPART
         self._poissons.reposer()
         if self._pere_noel:
             self._pere_noel.reposer()
-        self._timer.start()
 
-    def hideEvent(self, event) -> None:
-        self._timer.stop()
-        super().hideEvent(event)
-
-    def _animer(self) -> None:
-        """Fait avancer la scène du temps réellement écoulé."""
-
-        maintenant = time.monotonic()
-        delta_s = min(0.1, maintenant - self._instant)
-        self._instant = maintenant
-        self._temps += delta_s
-
-        if maintenant - self._instant_couleurs > self.INTERVALLE_COULEURS_S:
-            self._instant_couleurs = maintenant
-            self._PALETTE = CompteurTheme()._PALETTE
+    def _avancer(self, delta_s: float) -> None:
+        """Fait avancer le ciel, le port et la mer."""
 
         self._avancer_ciel(delta_s)
         self._port.avancer(delta_s)
@@ -317,7 +275,6 @@ class NombreVoyagesAnnu(QWidget):
         self._poissons.avancer(delta_s, rect, Port.cote(rect), self._eau_libre)
         self._tour = (self._tour + 1) % len(self.TOURS)
         self._versions[self.TOURS[self._tour]] += 1
-        self.update()
 
     def _avancer_ciel(self, delta_s: float) -> None:
         """Fait avancer la mouette et, les jours de fête, ce qui partage le ciel."""
@@ -445,55 +402,7 @@ class NombreVoyagesAnnu(QWidget):
         ecriture = self.ecritures.get(self.langue, {})
         return dans(debut, date.today(), ecriture, self.langue, self.nom_langue)
 
-    def leaveEvent(self, event) -> None:
-        QToolTip.hideText()
-        super().leaveEvent(event)
-
     # 1.6 -- Rendu -------------------------------------------------------------
-
-    def _rect_carte(self) -> QRectF:
-        return QRectF(0, 0, self.width(), self.height()).adjusted(2, 2, -2, -2)
-
-    def _couche(
-        self,
-        nom: str,
-        cle: tuple,
-        dessin: Callable,
-        ratio: float,
-        taille: QSizeF | None = None,
-    ) -> QPixmap:
-        """
-        Image d'une couche, redessinée seulement si sa clé change.
-
-        taille : celle de l'image, quand elle ne couvre pas toute la carte.
-        """
-
-        taille = taille or QSizeF(self.size())
-        cle = (
-            taille.width(),
-            taille.height(),
-            ratio,
-            *cle,
-            *(
-                valeur.rgba() if isinstance(valeur, QColor) else valeur
-                for valeur in self._PALETTE.values()
-            ),
-        )
-        if self._couches.get(nom, (None,))[0] == cle:
-            return self._couches[nom][1]
-
-        image = QPixmap(
-            math.ceil(taille.width() * ratio), math.ceil(taille.height() * ratio)
-        )
-        image.setDevicePixelRatio(ratio)
-        image.fill(Qt.GlobalColor.transparent)
-        painter = QPainter(image)
-        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        dessin(painter)
-        painter.end()
-
-        self._couches[nom] = (cle, image)
-        return image
 
     def paintEvent(self, event) -> None:
         painter = QPainter(self)
@@ -740,7 +649,7 @@ class NombreVoyagesAnnu(QWidget):
 
         # Écume autour des pieux
         painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(translucide(palette["ecume"], 190))
+        painter.setBrush(avec_alpha(palette["ecume"], 190))
         for sens in (-1, 1):
             x = pied.x() + sens * 0.425 * pancarte.largeur(rect, cote)
             y = mer.surface(rect, pancarte.Y, x) + cote * 0.012

@@ -22,18 +22,14 @@ from PyQt6.QtGui import (
     QRadialGradient,
 )
 
+from _0_Utilitaires._0_02_couleurs import avec_alpha, melanger
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_2.onglet_4_6_2_2_lumiere import (
     Lumiere,
 )
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_2.onglet_4_6_2_4_mer import (
     Mer,
 )
-from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import (
-    crayon,
-    melanger,
-    preparer,
-    translucide,
-)
+from _4_Interface._4_3_Dessins._4_3_0_outils import crayon, preparer
 
 # Couleurs d'une bouée : reflet, corps, ombre et contour, puis son feu
 _COULEURS = {
@@ -109,14 +105,14 @@ def dessiner_bouee_chenal(
 
     painter.save()
     painter.setClipPath(flotteur, Qt.ClipOperation.IntersectClip)
-    painter.setPen(crayon(translucide(eclairer(contour), 150), 0.016))
+    painter.setPen(crayon(avec_alpha(eclairer(contour), 150), 0.016))
     painter.setBrush(Qt.BrushStyle.NoBrush)
     for y in (-0.150,) if conique else (-0.300, -0.130):
         joint = QPainterPath(QPointF(-0.30, y - 0.012))
         joint.quadTo(0.0, y + 0.026, 0.30, y - 0.012)
         painter.drawPath(joint)
     # Algues et eau qui remontent un peu sur le flotteur
-    painter.fillRect(QRectF(-0.3, -0.035, 0.6, 0.2), translucide("#16382E", 110))
+    painter.fillRect(QRectF(-0.3, -0.035, 0.6, 0.2), avec_alpha("#16382E", 110))
     painter.restore()
     if not conique:
         painter.setPen(crayon(eclairer(contour), 0.016))
@@ -146,12 +142,12 @@ def dessiner_bouee_chenal(
         centre = QPointF(0, -0.932)
         halo = QRadialGradient(centre, 0.62)
         for t, alpha in ((0.0, 235), (0.15, 150), (0.45, 52), (1.0, 0)):
-            halo.setColorAt(t, translucide(feu, round(alpha * eclat)))
+            halo.setColorAt(t, avec_alpha(feu, round(alpha * eclat)))
         painter.setBrush(halo)
         painter.drawEllipse(centre, 0.62, 0.62)
-        painter.setBrush(translucide(feu, round(255 * eclat)))
+        painter.setBrush(avec_alpha(feu, round(255 * eclat)))
         painter.drawRoundedRect(QRectF(-0.042, -0.980, 0.084, 0.094), 0.022, 0.022)
-        painter.setBrush(translucide("#FFFFFF", round(230 * eclat)))
+        painter.setBrush(avec_alpha("#FFFFFF", round(230 * eclat)))
         painter.drawEllipse(centre, 0.022, 0.028)
     painter.restore()
 
@@ -225,7 +221,7 @@ class Chenal:
 
             # Écume qui borde le flotteur
             painter.setPen(Qt.PenStyle.NoPen)
-            painter.setBrush(translucide(palette["ecume"], 200))
+            painter.setBrush(avec_alpha(palette["ecume"], 200))
             for k in range(7):
                 t = k / 6 * 2 - 1
                 painter.drawEllipse(
@@ -268,5 +264,5 @@ class Chenal:
                     (QColor(feu), 120 * eclat * (0.35 + 0.65 * t) * (1.15 - t))
                 )
             for couleur, alpha in couches:
-                painter.setBrush(translucide(couleur, round(alpha)))
+                painter.setBrush(avec_alpha(couleur, round(alpha)))
                 painter.drawRoundedRect(lame, taille * 0.027, taille * 0.027)

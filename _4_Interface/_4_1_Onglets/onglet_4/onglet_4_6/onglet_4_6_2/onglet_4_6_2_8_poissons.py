@@ -18,22 +18,20 @@ from dataclasses import dataclass, field
 from PyQt6.QtCore import QPointF, QRectF, Qt
 from PyQt6.QtGui import QLinearGradient, QPainter
 
+from _0_Utilitaires._0_02_couleurs import avec_alpha
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_2.onglet_4_6_2_2_lumiere import (
     Lumiere,
 )
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_2.onglet_4_6_2_4_mer import (
     Mer,
 )
-from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import (
-    crayon,
-    ruban,
-    translucide,
-)
+from _4_Interface._4_3_Dessins._4_3_0_outils import crayon, ruban
 from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_15_mulet import (
     dessiner_mulet,
     dessiner_ombre_mulet,
     inclinaison_mulet,
 )
+
 
 # 1 -- Passage d'un poisson ----------------------------------------------------
 
@@ -92,6 +90,7 @@ class Poissons:
     # 2.1 -- Temps -------------------------------------------------------------
 
     def _duree(self, passage: Passage) -> float:
+        """Durée d'un passage, en secondes."""
         if passage.saute:
             return self.APPROCHE_S + self.VOL_S + self.CALME_S
         return self.NAGE_S
@@ -296,8 +295,8 @@ class Poissons:
             avant = x + sens * taille * 0.22
             arriere = avant - sens * taille * longueur
             fondu = QLinearGradient(avant, 0, arriere, 0)
-            fondu.setColorAt(0.0, translucide(palette["ecume"], round(165 * montee)))
-            fondu.setColorAt(1.0, translucide(palette["ecume"], 0))
+            fondu.setColorAt(0.0, avec_alpha(palette["ecume"], round(165 * montee)))
+            fondu.setColorAt(1.0, avec_alpha(palette["ecume"], 0))
             onde = 0.018 * math.sin(4.0 * passage.age + 2 * rang)
             painter.fillPath(
                 ruban(
@@ -350,7 +349,7 @@ class Poissons:
             QPointF(x, mer.surface(rect, y, x) + taille * profondeur),
             taille,
             sens,
-            translucide("#06203A", round(105 * presence)),
+            avec_alpha("#06203A", round(105 * presence)),
         )
 
     @staticmethod
@@ -377,7 +376,7 @@ class Poissons:
             rayon = taille * (0.12 + 0.95 * t**0.7)
             painter.setPen(
                 crayon(
-                    translucide(palette["ecume"], round(force * (1 - t) ** 1.5)),
+                    avec_alpha(palette["ecume"], round(force * (1 - t) ** 1.5)),
                     taille * (0.036 - 0.018 * t),
                 )
             )
@@ -410,7 +409,7 @@ class Poissons:
                 place + 0.10 * vx + (0.20 + 1.25 * vx) * age
             )
             fondu = min(1.0, 0.25 + hauteur / 0.10)
-            painter.setBrush(translucide(palette["ecume"], round(235 * fondu)))
+            painter.setBrush(avec_alpha(palette["ecume"], round(235 * fondu)))
             painter.drawEllipse(
                 QPointF(x, mer.surface(rect, y, x) - hauteur * taille),
                 rayon * taille,

@@ -10,7 +10,8 @@
 
 from PyQt6.QtGui import QColor
 
-from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import melanger
+from _0_Utilitaires._0_02_couleurs import melanger
+
 
 # 1 -- Lumière du moment -------------------------------------------------------
 

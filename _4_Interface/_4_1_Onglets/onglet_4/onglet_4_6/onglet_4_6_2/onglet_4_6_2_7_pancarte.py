@@ -23,17 +23,13 @@ from PyQt6.QtGui import (
     QRadialGradient,
 )
 
+from _0_Utilitaires._0_02_couleurs import avec_alpha, melanger
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_2.onglet_4_6_2_2_lumiere import (
     Lumiere,
 )
-from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import (
-    courbe,
-    crayon,
-    melanger,
-    ruban,
-    translucide,
-)
+from _4_Interface._4_3_Dessins._4_3_0_outils import courbe, crayon, ruban
 from _4_Interface._4_3_Dessins._4_3_4_Transports._4_3_4_7_voilier import _forme_texte
+
 
 # 1 -- Texte sur une ou deux planches ------------------------------------------
 
@@ -89,6 +85,7 @@ class Pancarte:
         return min(rect.width() * 0.250, cote * 0.46)
 
     def pied(self, rect: QRectF) -> QPointF:
+        """Point où la pancarte est plantée."""
         return QPointF(
             rect.left() + rect.width() * self.X, rect.top() + rect.height() * self.Y
         )
@@ -163,8 +160,8 @@ class Pancarte:
         painter.setPen(Qt.PenStyle.NoPen)
         for rayon, alpha in ((0.200, 80), (0.055, 190)):
             halo = QRadialGradient(centre, cote * rayon)
-            halo.setColorAt(0.0, translucide("#FFDE9A", round(alpha * force)))
-            halo.setColorAt(1.0, translucide("#FFC868", 0))
+            halo.setColorAt(0.0, avec_alpha("#FFDE9A", round(alpha * force)))
+            halo.setColorAt(1.0, avec_alpha("#FFC868", 0))
             painter.setBrush(halo)
             painter.drawEllipse(centre, cote * rayon, cote * rayon)
 
@@ -209,7 +206,7 @@ class Pancarte:
         painter.fillPath(contour, volume)
 
         painter.setClipPath(contour, Qt.ClipOperation.IntersectClip)
-        painter.setPen(crayon(translucide(eclairer("#4A3D30"), 120), cote * 0.0016))
+        painter.setPen(crayon(avec_alpha(eclairer("#4A3D30"), 120), cote * 0.0016))
         for _ in range(9):
             trait = hasard.uniform(-0.8, 0.8) * demi
             depart = hasard.uniform(0.15, 0.95) * haut
@@ -219,9 +216,9 @@ class Pancarte:
             )
         # Bois mouillé, puis mousse
         mouille = QLinearGradient(0, -cote * 0.075, 0, 0)
-        mouille.setColorAt(0.0, translucide(eclairer("#2E3B2C"), 0))
-        mouille.setColorAt(0.45, translucide(eclairer("#3C5236"), 170))
-        mouille.setColorAt(1.0, translucide(eclairer("#22382F"), 230))
+        mouille.setColorAt(0.0, avec_alpha(eclairer("#2E3B2C"), 0))
+        mouille.setColorAt(0.45, avec_alpha(eclairer("#3C5236"), 170))
+        mouille.setColorAt(1.0, avec_alpha(eclairer("#22382F"), 230))
         painter.fillRect(
             QRectF(-2 * demi, -cote * 0.075, 4 * demi, cote * 0.075 + bas), mouille
         )
@@ -372,7 +369,7 @@ class Pancarte:
             ):
                 painter.setBrush(Qt.BrushStyle.NoBrush)
                 painter.setPen(
-                    crayon(translucide(eclairer.toile(couleur), alpha), cote * 0.0019)
+                    crayon(avec_alpha(eclairer.toile(couleur), alpha), cote * 0.0019)
                 )
                 painter.drawPath(veine.translated(0, cote * decalage))
         painter.setPen(Qt.PenStyle.NoPen)
@@ -392,14 +389,14 @@ class Pancarte:
                 QPointF(sens * demi * (1 - longueur), h * y + cote * 0.003),
                 QPointF(sens * demi, h * y + cote * 0.0036),
             )
-            painter.fillPath(fente, translucide(eclairer("#3B3024"), 215))
+            painter.fillPath(fente, avec_alpha(eclairer("#3B3024"), 215))
 
         # Clous, et la rouille qui en a coulé
         for sens in (-1, 1):
             x, y = sens * largeur * 0.425, -h * 0.10
             coulure = QLinearGradient(0, y, 0, h)
-            coulure.setColorAt(0.0, translucide(eclairer.toile("#A2532A"), 165))
-            coulure.setColorAt(1.0, translucide(eclairer.toile("#A2532A"), 0))
+            coulure.setColorAt(0.0, avec_alpha(eclairer.toile("#A2532A"), 165))
+            coulure.setColorAt(1.0, avec_alpha(eclairer.toile("#A2532A"), 0))
             trace = QPainterPath(QPointF(x - cote * 0.0042, y))
             trace.lineTo(x + cote * 0.0042, y)
             trace.lineTo(x + cote * 0.0016, h)
@@ -462,7 +459,7 @@ class Pancarte:
         """Écrit une ligne, centrée sur sa planche et gravée dans le bois."""
 
         forme, cadre = _forme_texte(ligne, self.POLICE, QFont.Weight.Bold)
-        clair = translucide(eclairer.toile("#FFF8E8"), 190)
+        clair = avec_alpha(eclairer.toile("#FFF8E8"), 190)
         for decalage, couleur in ((0.0026, clair), (0.0, QColor(self.ENCRE))):
             painter.save()
             painter.translate(0, cote * decalage)
@@ -483,7 +480,7 @@ class Pancarte:
         """Fines éraflures sur l'encre, assez rares pour ne rien cacher."""
 
         painter.setPen(
-            crayon(translucide(eclairer.toile(self.BOIS[2]), 150), cote * 0.0013)
+            crayon(avec_alpha(eclairer.toile(self.BOIS[2]), 150), cote * 0.0013)
         )
         for _ in range(11):
             x = largeur * hasard.uniform(-0.38, 0.34)

@@ -18,7 +18,7 @@ import numpy as np
 from PyQt6.QtCore import QPointF, QRectF, Qt
 from PyQt6.QtGui import QColor, QImage, QLinearGradient, QPainter, QPainterPath, QPixmap
 
-from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import melanger, translucide
+from _0_Utilitaires._0_02_couleurs import avec_alpha, melanger
 
 
 # 1 -- Classe de la mer --------------------------------------------------------
@@ -202,8 +202,8 @@ class Mer:
         p.resetTransform()
         p.setCompositionMode(QPainter.CompositionMode.CompositionMode_DestinationIn)
         fondu = QLinearGradient(0, 0, 0, h * 0.42)
-        fondu.setColorAt(0.0, translucide("#000000", 165))
-        fondu.setColorAt(1.0, translucide("#000000", 0))
+        fondu.setColorAt(0.0, avec_alpha("#000000", 165))
+        fondu.setColorAt(1.0, avec_alpha("#000000", 0))
         p.fillRect(0, 0, l, h, fondu)
         p.end()
         painter.drawImage(0, 0, reflet)
@@ -405,7 +405,7 @@ class Mer:
         nappe.closeSubpath()
         voile = QLinearGradient(x_poupe, 0, x_poupe - longueur, 0)
         for t, alpha in ((0.0, 200), (0.12, 120), (0.45, 48), (1.0, 0)):
-            voile.setColorAt(t, translucide(ecume, alpha))
+            voile.setColorAt(t, avec_alpha(ecume, alpha))
         painter.setPen(Qt.PenStyle.NoPen)
         painter.setBrush(voile)
         painter.drawPath(nappe)
@@ -423,7 +423,7 @@ class Mer:
             # Elles naissent et disparaissent en douceur
             alpha = 235 * force * min(1.0, t * 14) * (1 - t) ** 1.3
             r = taille * 0.0125 * rayon * (1.1 - 0.5 * t)
-            painter.setBrush(translucide(ecume, round(alpha)))
+            painter.setBrush(avec_alpha(ecume, round(alpha)))
             painter.drawEllipse(
                 QPointF(x, self.surface(rect, y, x) + bas + ecart * demi), r, r * 0.75
             )
@@ -457,7 +457,7 @@ class Mer:
             ecume.lineTo(point)
         ecume.closeSubpath()
         painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(translucide(palette["ecume"], 235))
+        painter.setBrush(avec_alpha(palette["ecume"], 235))
         painter.drawPath(ecume)
 
     # 1.6 -- Ressac ------------------------------------------------------------
@@ -482,5 +482,5 @@ class Mer:
             bord.lineTo(rect.right(), quai + 2)
             bord.closeSubpath()
             painter.setPen(Qt.PenStyle.NoPen)
-            painter.setBrush(translucide(palette["ecume"], alpha))
+            painter.setBrush(avec_alpha(palette["ecume"], alpha))
             painter.drawPath(bord)

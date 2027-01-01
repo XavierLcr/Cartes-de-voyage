@@ -22,14 +22,11 @@ from PyQt6.QtGui import (
     QRadialGradient,
 )
 
+from _0_Utilitaires._0_02_couleurs import avec_alpha, melanger
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_2.onglet_4_6_2_2_lumiere import (
     Lumiere,
 )
-from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import (
-    crayon,
-    melanger,
-    translucide,
-)
+from _4_Interface._4_3_Dessins._4_3_0_outils import crayon
 
 
 # 1 -- Maisons du village ------------------------------------------------------
@@ -103,6 +100,7 @@ class Cote:
         return rect.top() + rect.height() * self._horizon
 
     def _pied_phare(self, rect: QRectF) -> QPointF:
+        """Point où le phare est posé."""
         return QPointF(
             rect.left() + rect.width() * 0.098,
             self.ligne(rect) - self.taille(rect) * 0.040,
@@ -190,7 +188,7 @@ class Cote:
                 )
                 r = cote * rng.uniform(0.004, 0.009)
                 painter.setBrush(
-                    translucide(
+                    avec_alpha(
                         eclairer(rng.choice(("#356B55", "#3F7A5C", "#6FA57C"))),
                         rng.randint(110, 190),
                     )
@@ -250,7 +248,7 @@ class Cote:
             pied = QPointF(abscisse(x), horizon - cote * 0.002)
             painter.setPen(crayon(eclairer("#6B4A33"), cote * 0.0032))
             painter.drawLine(pied, pied - QPointF(0, cote * h))
-            painter.setPen(crayon(translucide(eclairer("#4C5A6E"), 150), cote * 0.0016))
+            painter.setPen(crayon(avec_alpha(eclairer("#4C5A6E"), 150), cote * 0.0016))
             painter.drawLine(
                 pied - QPointF(0, cote * h), pied + QPointF(cote * 0.018, -cote * 0.006)
             )
@@ -320,7 +318,7 @@ class Cote:
         painter.setBrush(eclairer("#55758F"))
         painter.drawRect(zone)
         if nuit > 0:
-            painter.setBrush(translucide("#FFD27A", round(255 * nuit)))
+            painter.setBrush(avec_alpha("#FFD27A", round(255 * nuit)))
             painter.drawRect(zone)
         # Croisillon
         painter.setBrush(eclairer("#FFFFFF"))
@@ -410,13 +408,13 @@ class Cote:
                 ]
             )
             painter.drawPolygon(pan)
-            painter.setBrush(translucide(sombre, 130))
+            painter.setBrush(avec_alpha(sombre, 130))
             for t in (0.36, 0.70):
                 y = sommet.y() + (mur.top() - sommet.y()) * t
                 painter.drawRect(QRectF(mur.left(), y, l, max(0.4, l * 0.018)))
 
         # Ombre du toit sur le mur
-        painter.setBrush(translucide("#20304A", 50))
+        painter.setBrush(avec_alpha("#20304A", 50))
         painter.drawRect(QRectF(mur.left(), mur.top(), l, h * 0.09))
 
         lumiere = nuit if allumee else 0.0
@@ -536,7 +534,7 @@ class Cote:
         for k, zone in enumerate(ouvertures):
             for couleur in (
                 eclairer("#55758F"),
-                translucide("#FFD27A", round((235 if k else 120) * nuit)),
+                avec_alpha("#FFD27A", round((235 if k else 120) * nuit)),
             ):
                 painter.setBrush(couleur)
                 painter.drawRoundedRect(zone, cote * 0.0035, cote * 0.0035)
@@ -608,7 +606,7 @@ class Cote:
                 130,
             ),
         ):
-            painter.setBrush(translucide(eclairer(couleur), alpha))
+            painter.setBrush(avec_alpha(eclairer(couleur), alpha))
             painter.drawPolygon(QPolygonF([p(*c) for c in facette]))
 
         # Herbe au sommet
@@ -676,9 +674,9 @@ class Cote:
             bande.closeSubpath()
             painter.drawPath(bande)
         volume = QLinearGradient(-0.14, 0, 0.14, 0)
-        volume.setColorAt(0.0, translucide("#FFFFFF", 40))
-        volume.setColorAt(0.35, translucide("#FFFFFF", 0))
-        volume.setColorAt(1.0, translucide("#0E2444", 115))
+        volume.setColorAt(0.0, avec_alpha("#FFFFFF", 40))
+        volume.setColorAt(0.35, avec_alpha("#FFFFFF", 0))
+        volume.setColorAt(1.0, avec_alpha("#0E2444", 115))
         painter.setBrush(volume)
         painter.drawRect(QRectF(-0.2, -0.72, 0.4, 0.80))
         painter.restore()
@@ -688,7 +686,7 @@ class Cote:
             zone = QRectF(x - 0.018, y - 0.030, 0.036, 0.060)
             for couleur in (
                 eclairer("#33506E"),
-                translucide("#FFD27A", round(255 * nuit)),
+                avec_alpha("#FFD27A", round(255 * nuit)),
             ):
                 painter.setBrush(couleur)
                 painter.drawRoundedRect(zone, 0.017, 0.017)
@@ -716,9 +714,9 @@ class Cote:
         verre = QRectF(-0.066, -0.905, 0.132, 0.155)
         painter.setBrush(eclairer("#BFE0F0"))
         painter.drawRect(verre)
-        painter.setBrush(translucide("#FFE9A8", round(150 + 105 * nuit)))
+        painter.setBrush(avec_alpha("#FFE9A8", round(150 + 105 * nuit)))
         painter.drawRect(verre)
-        painter.setBrush(translucide("#FFF7DC", round(200 + 55 * nuit)))
+        painter.setBrush(avec_alpha("#FFF7DC", round(200 + 55 * nuit)))
         painter.drawEllipse(QPointF(0, -0.830), 0.030, 0.045)
         painter.setPen(crayon(eclairer("#28435F"), 0.009))
         for x in (-0.066, -0.026, 0.026, 0.066):
@@ -767,7 +765,7 @@ class Cote:
                 alpha = 150 * min(1.0, t * 6) * (1 - t) ** 1.4
                 vent = 0.055 * t**1.5 + 0.006 * math.sin(t * 9 + self._temps * 0.4)
                 r = cote * (0.0045 + 0.0135 * t)
-                painter.setBrush(translucide(teinte, round(alpha)))
+                painter.setBrush(avec_alpha(teinte, round(alpha)))
                 painter.drawEllipse(
                     bouche + QPointF(cote * vent, -cote * 0.085 * t), r, r * 0.85
                 )
@@ -802,9 +800,9 @@ class Cote:
             ouverture = cote * (0.035 + 0.055 * (1 + face))
             force = nuit * abs(travers) ** 0.7
             clarte = QLinearGradient(lampe.x(), 0, bout, 0)
-            clarte.setColorAt(0.0, translucide("#FFEDB8", round(160 * force)))
-            clarte.setColorAt(0.35, translucide("#FFE7A6", round(58 * force)))
-            clarte.setColorAt(1.0, translucide("#FFE7A6", 0))
+            clarte.setColorAt(0.0, avec_alpha("#FFEDB8", round(160 * force)))
+            clarte.setColorAt(0.35, avec_alpha("#FFE7A6", round(58 * force)))
+            clarte.setColorAt(1.0, avec_alpha("#FFE7A6", 0))
             painter.setBrush(clarte)
             painter.drawPolygon(
                 QPolygonF(
@@ -821,9 +819,9 @@ class Cote:
         eclat = abs(math.sin(angle)) ** 5
         rayon = cote * (0.060 + 0.060 * eclat)
         halo = QRadialGradient(lampe, rayon)
-        halo.setColorAt(0.0, translucide("#FFF6D8", round(245 * nuit)))
-        halo.setColorAt(0.30, translucide("#FFE7A6", round((110 + 70 * eclat) * nuit)))
-        halo.setColorAt(1.0, translucide("#FFE7A6", 0))
+        halo.setColorAt(0.0, avec_alpha("#FFF6D8", round(245 * nuit)))
+        halo.setColorAt(0.30, avec_alpha("#FFE7A6", round((110 + 70 * eclat) * nuit)))
+        halo.setColorAt(1.0, avec_alpha("#FFE7A6", 0))
         painter.setBrush(halo)
         painter.drawEllipse(lampe, rayon, rayon)
         painter.restore()

@@ -1,6 +1,6 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
-# _X_Autres/                                                                   #
+# _X_Autres                                                                    #
 # X.4 – Visualisation de la barre de progression                               #
 ################################################################################
 
@@ -32,6 +32,7 @@ from PyQt6.QtWidgets import (
 from _4_Interface._4_1_Onglets.onglet_1.onglet_1_08_animation_immersive import (
     AnimationTrainPublication,
 )
+
 
 # 1 -- Données de test ---------------------------------------------------------
 
@@ -81,10 +82,7 @@ if __name__ == "__main__":
                 500,
             )
 
-            # ------------------------------------------------------------------
             # Simulation
-            # ------------------------------------------------------------------
-
             self.pays = list(PAYS_TEST)
 
             self.n = len(self.pays)
@@ -112,10 +110,7 @@ if __name__ == "__main__":
 
             self.timer_fin.setInterval(4000)
 
-            # ------------------------------------------------------------------
             # Widget central
-            # ------------------------------------------------------------------
-
             widget = QWidget()
 
             self.setCentralWidget(widget)
@@ -131,10 +126,7 @@ if __name__ == "__main__":
 
             layout.setSpacing(14)
 
-            # ------------------------------------------------------------------
             # Animation
-            # ------------------------------------------------------------------
-
             self.animation = AnimationTrainPublication(
                 n=self.n,
                 vitesse=300.0,
@@ -150,10 +142,7 @@ if __name__ == "__main__":
                 stretch=1,
             )
 
-            # ------------------------------------------------------------------
             # Informations sur la simulation
-            # ------------------------------------------------------------------
-
             ligne_infos = QHBoxLayout()
 
             self.label_progression = QLabel(f"Signal : 0 / {self.n}")
@@ -172,10 +161,7 @@ if __name__ == "__main__":
 
             layout.addLayout(ligne_infos)
 
-            # ------------------------------------------------------------------
             # Contrôles de vitesse
-            # ------------------------------------------------------------------
-
             controles_vitesse = QHBoxLayout()
 
             controles_vitesse.addWidget(QLabel("Vitesse :"))
@@ -207,10 +193,7 @@ if __name__ == "__main__":
 
             layout.addLayout(controles_vitesse)
 
-            # ------------------------------------------------------------------
             # Contrôles de l'animation
-            # ------------------------------------------------------------------
-
             controles = QHBoxLayout()
 
             self.bouton_pause = QPushButton("Pause train")
@@ -237,10 +220,7 @@ if __name__ == "__main__":
 
             layout.addLayout(controles)
 
-            # ------------------------------------------------------------------
             # Connexions
-            # ------------------------------------------------------------------
-
             self.slider_vitesse.valueChanged.connect(self._changer_vitesse)
 
             self.bouton_pause.clicked.connect(self.animation.arreter)
@@ -255,10 +235,7 @@ if __name__ == "__main__":
 
             self.bouton_reset.clicked.connect(self._reinitialiser)
 
-            # ------------------------------------------------------------------
             # Style de test
-            # ------------------------------------------------------------------
-
             self.setStyleSheet("""
                 QMainWindow {
                     background-color: #EAF2F7;
@@ -295,15 +272,10 @@ if __name__ == "__main__":
                 }
                 """)
 
-            # ------------------------------------------------------------------
             # Premier signal
-            # ------------------------------------------------------------------
-
             self._planifier_prochain_signal(premier=True)
 
-        # ----------------------------------------------------------------------
-        # Vitesse du train
-        # ----------------------------------------------------------------------
+        # 2.1 -- Vitesse du train ----------------------------------------------
 
         def _changer_vitesse(
             self,
@@ -315,9 +287,7 @@ if __name__ == "__main__":
 
             self.label_valeur.setText(f"{valeur} px/s")
 
-        # ----------------------------------------------------------------------
-        # Temporisation aléatoire
-        # ----------------------------------------------------------------------
+        # 2.2 -- Temporisation aléatoire ---------------------------------------
 
         def _tirer_delai_signal(self) -> int:
             """Tire un délai réaliste entre deux publications."""
@@ -371,9 +341,7 @@ if __name__ == "__main__":
 
             self.timer_signal.start(delai)
 
-        # ----------------------------------------------------------------------
-        # Envoi des signaux
-        # ----------------------------------------------------------------------
+        # 2.3 -- Envoi des signaux ---------------------------------------------
 
         def _envoyer_signal_suivant(self) -> None:
             """Envoie au widget le prochain signal de publication."""
@@ -412,9 +380,7 @@ if __name__ == "__main__":
             # Programmation du suivant.
             self._planifier_prochain_signal()
 
-        # ----------------------------------------------------------------------
-        # Mode automatique
-        # ----------------------------------------------------------------------
+        # 2.4 -- Mode automatique ----------------------------------------------
 
         def _basculer_signaux_automatiques(
             self,
@@ -437,9 +403,7 @@ if __name__ == "__main__":
 
                 self.label_prochain.setText("Signaux automatiques en pause")
 
-        # ----------------------------------------------------------------------
-        # Réinitialisation
-        # ----------------------------------------------------------------------
+        # 2.5 -- Réinitialisation ----------------------------------------------
 
         def _reinitialiser(
             self,

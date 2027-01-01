@@ -12,22 +12,15 @@ from math import ceil
 
 from PyQt6.QtCore import Qt, QPointF, QRectF, QSize
 from PyQt6.QtGui import QColor, QPainter, QPen, QPixmap, QPolygonF, QRadialGradient
-from PyQt6.QtWidgets import (
-    QFrame,
-    QScrollArea,
-    QScrollBar,
-    QStyle,
-    QStyleOptionSlider,
-    QVBoxLayout,
-    QWidget,
-)
+from PyQt6.QtWidgets import QFrame, QScrollArea, QVBoxLayout, QWidget
 
+from _0_Utilitaires._0_02_couleurs import degrade
+from _0_Utilitaires._0_25_barre_defilement import BarreDessinee
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_2.onglet_4_2_5_decor import (
     LISSAGE,
     OR,
     OR_CLAIR,
     OR_SOMBRE,
-    degrade,
     dessiner_mur,
     losange,
 )
@@ -43,39 +36,14 @@ EPAISSEUR_CADRE = 6
 # 1 -- Barre de défilement -----------------------------------------------------
 
 
-class BarreCordeliere(QScrollBar):
+class BarreCordeliere(BarreDessinee):
     """Barre de défilement en cordelière dorée, tendue entre deux boules.
 
     Le curseur est un coulant de laiton dont la longueur suit la partie visible.
     """
 
-    def __init__(self, parent=None):
-        super().__init__(Qt.Orientation.Vertical, parent)
-        self.setSingleStep(24)
-        self.setAttribute(Qt.WidgetAttribute.WA_Hover)
-
-        # Le style ne sert qu'à la géométrie ; le dessin est fait ci-dessous.
-        self.setStyleSheet("""
-            QScrollBar:vertical {
-                background: transparent; width: 20px; margin: 17px 0px;
-            }
-            QScrollBar::handle:vertical { background: transparent; min-height: 44px; }
-            QScrollBar::add-line:vertical { height: 0px; }
-            QScrollBar::sub-line:vertical { height: 0px; }
-        """)
-
-    def _rect_curseur(self):
-        """Zone occupée par le curseur selon le style Qt."""
-        option = QStyleOptionSlider()
-        self.initStyleOption(option)
-        return QRectF(
-            self.style().subControlRect(
-                QStyle.ComplexControl.CC_ScrollBar,
-                option,
-                QStyle.SubControl.SC_ScrollBarSlider,
-                self,
-            )
-        )
+    LARGEUR = 20
+    MARGE = 17
 
     def paintEvent(self, event):
         painter = QPainter(self)
@@ -86,7 +54,7 @@ class BarreCordeliere(QScrollBar):
         self._dessiner_cordon(painter, x, haut, bas)
         for y in (haut, bas):
             self._dessiner_boule(painter, QPointF(x, y))
-        self._dessiner_curseur(painter, self._rect_curseur())
+        self._dessiner_curseur(painter, self.rect_curseur())
 
     @staticmethod
     def _dessiner_cordon(painter, x, haut, bas):
@@ -113,6 +81,8 @@ class BarreCordeliere(QScrollBar):
 
     @staticmethod
     def _dessiner_boule(painter, centre):
+        """Dessine une boule dorée."""
+
         boule = QRadialGradient(centre - QPointF(1.8, 2), 8)
         boule.setColorAt(0.0, QColor("#FFF6D6"))
         boule.setColorAt(0.5, OR)
@@ -123,7 +93,7 @@ class BarreCordeliere(QScrollBar):
 
     def _dessiner_curseur(self, painter, rect):
         """Coulant de laiton : fût, deux bagues et un losange au centre."""
-        actif = self.isSliderDown() or self.underMouse()
+        actif = self.actif()
         x, demi = rect.center().x(), 5.5
         fut = QRectF(x - demi, rect.top() + 3, 2 * demi, rect.height() - 6)
 

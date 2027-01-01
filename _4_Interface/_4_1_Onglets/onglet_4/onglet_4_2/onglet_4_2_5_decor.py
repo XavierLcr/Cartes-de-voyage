@@ -16,7 +16,6 @@ from PyQt6.QtGui import (
     QColor,
     QFont,
     QFontMetricsF,
-    QLinearGradient,
     QPainter,
     QPainterPath,
     QPen,
@@ -26,7 +25,7 @@ from PyQt6.QtGui import (
 )
 from PyQt6.QtWidgets import QGridLayout, QSizePolicy, QWidget
 
-from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import _QColor_avec_alpha
+from _0_Utilitaires._0_02_couleurs import avec_alpha, degrade
 from _4_Interface._4_4_Icones_pays._4_4_000_charger_icone_pays import (
     dessiner_icone_pays,
 )
@@ -59,14 +58,6 @@ LISSAGE = (
 
 
 ## 1.1 -- Formes et dégradés ---------------------------------------------------
-
-
-def degrade(debut, fin, *etapes):
-    """Dégradé linéaire défini par des couples (position, couleur)."""
-    resultat = QLinearGradient(debut, fin)
-    for position, couleur in etapes:
-        resultat.setColorAt(position, QColor(couleur))
-    return resultat
 
 
 def degrade_or(rect):
@@ -587,6 +578,7 @@ class SalleHonneur(QWidget):
         self._dessiner_contenu(painter)
 
     def _placer_repere(self, painter):
+        """Met le repère à l'échelle de la salle."""
         echelle = self._echelle()
         painter.scale(echelle, echelle)
         painter.translate(-self._rect_toile().topLeft())
@@ -608,6 +600,8 @@ class SalleHonneur(QWidget):
         return self._fond
 
     def _dessiner_salle(self, painter):
+        """Dessine le mur, le parquet, le décor, le titre et l'encadrement."""
+
         rect = self._rect_toile().adjusted(1.5, 1.5, -1.5, -1.5)
         contour = QPainterPath()
         contour.addRoundedRect(rect, 9, 9)
@@ -696,7 +690,7 @@ class PanneauAutresPays(QWidget):
             debut, fin = QPointF(w / 2 + s * demi, y), QPointF(
                 w / 2 + s * (w / 2 - self.MARGE), y
             )
-            filet = degrade(debut, fin, (0.0, OR), (1.0, _QColor_avec_alpha(OR, 0)))
+            filet = degrade(debut, fin, (0.0, OR), (1.0, avec_alpha(OR, 0)))
             painter.setPen(QPen(filet, 1.2))
             painter.drawLine(debut, fin)
             painter.setPen(Qt.PenStyle.NoPen)

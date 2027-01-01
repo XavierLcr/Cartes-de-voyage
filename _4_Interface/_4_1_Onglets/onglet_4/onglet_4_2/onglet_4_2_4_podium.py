@@ -31,8 +31,9 @@ from PyQt6.QtGui import (
 )
 from PyQt6.QtWidgets import QApplication, QDialog, QSizePolicy, QVBoxLayout, QWidget
 
-from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import ajuster_fenetre_a_ecran
-from _4_Interface._4_1_Onglets.onglet_4.onglet_4_2.onglet_4_2_3_top_pays_dessin import (
+from _0_Utilitaires._0_02_couleurs import degrade
+from _0_Utilitaires._0_03_fonctions_pyqt6 import ajuster_fenetre_a_ecran
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_2.onglet_4_2_3_dessin_pays import (
     HAUTEUR_TABLEAU,
     LARGEUR_TABLEAU,
     TableauPays,
@@ -47,15 +48,14 @@ from _4_Interface._4_1_Onglets.onglet_4.onglet_4_2.onglet_4_2_5_decor import (
     OR,
     OR_SOMBRE,
     Y_SOL,
-    SalleHonneur,
     boiserie,
-    degrade,
     degrade_or,
     dessiner_cordon,
     dessiner_mur,
     dessiner_oranger,
     dessiner_soleil,
     ecrire,
+    SalleHonneur,
 )
 
 BASE_Y = 318  # pied des socles, sur le parquet
@@ -140,6 +140,7 @@ class Podium(SalleHonneur):
     # 1.2 -- Animation et souris -----------------------------------------------
 
     def _animer(self):
+        """Fait tourner le podium vers l'angle voulu."""
         # Repart de l'angle affiché : aucun saut si l'on reclique en route.
         self._animation.stop()
         self._animation.setStartValue(self._angle)
@@ -236,6 +237,10 @@ class Podium(SalleHonneur):
             )
 
     def _dessiner_contenu(self, painter):
+        """
+        Dessine chaque colonne : son socle, ou le tableau du pays une fois retournée.
+        """
+
         if not self._donnees:
             return
 
@@ -497,6 +502,8 @@ class GaleriePaysTermines(SalleHonneur):
     # Pause : survol, onglet caché, fenêtre ouverte
 
     def _relancer(self):
+        """Relance le défilement, si rien ne demande de l'arrêter."""
+
         if (
             self._defilement_actif()
             and self.isVisible()
@@ -539,6 +546,8 @@ class GaleriePaysTermines(SalleHonneur):
         dessiner_cordon(painter, rect)
 
     def _dessiner_contenu(self, painter):
+        """Dessine les tableaux de la galerie et leurs lampes."""
+
         if not self._tableaux:
             return
 
@@ -606,6 +615,7 @@ class GaleriePaysTermines(SalleHonneur):
         super().mousePressEvent(event)
 
     def _ouvrir_tableau(self, tableau):
+        """Ouvre un tableau en grand, et arrête le défilement pendant ce temps."""
         self._timer.stop()
         fenetre = FenetreTableauPays(tableau=tableau, parent=self)
         fenetre.exec()

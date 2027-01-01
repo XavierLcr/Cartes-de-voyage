@@ -11,22 +11,22 @@
 import pandas as pd
 from PyQt6.QtWidgets import QWidget, QHBoxLayout, QVBoxLayout
 
-from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import vider_layout
+from _0_Utilitaires._0_03_fonctions_pyqt6 import vider_layout
 from _0_Utilitaires._0_23_journal import journal
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_2.onglet_4_2_4_podium import (
     Podium,
     GaleriePaysTermines,
 )
-from _4_Interface._4_1_Onglets.onglet_4.onglet_4_2.onglet_4_2_2_widget_pays import (
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_2.onglet_4_2_2_pays import (
     CarteClassementPays,
 )
-from _4_Interface._4_1_Onglets.onglet_4.onglet_4_2.onglet_4_2_1_widget_titre import (
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_2.onglet_4_2_1_titre import (
     TitreClassement,
 )
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_2.onglet_4_2_5_decor import (
     PanneauAutresPays,
 )
-from _4_Interface._4_1_Onglets.onglet_4.onglet_4_2.onglet_4_2_6_scroll_area import (
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_2.onglet_4_2_6_zone_defilement import (
     ZonePalais,
 )
 from _4_Interface._4_4_Icones_pays._4_4_000_charger_icone_pays import charger_icone_pays
@@ -47,6 +47,7 @@ def creer_classement_pays(
     top_n: int | None = None,
     ndigits: int | None = None,
 ):
+    """Classe les pays selon la part de leur superficie visitée."""
 
     df_temp = (
         # Ajout des superficies
@@ -123,6 +124,8 @@ def creer_label_pays(ligne, masquer_partie_non_visitee: bool = False):
 
 
 class ClassementPays(QWidget):
+    """Page du classement des pays les plus visités, par régions et départements."""
+
     def __init__(
         self,
         constantes,
@@ -242,6 +245,7 @@ class ClassementPays(QWidget):
         vbox.addWidget(panneau_temp)
 
     def creer_classement(self, granularite: int, dict_territoire: dict):
+        """Crée le titre et le classement d'une granularité."""
 
         layout_final = QVBoxLayout()
         titre = self.fonction_traduction(
@@ -285,6 +289,7 @@ class ClassementPays(QWidget):
         return ZonePalais(layout=layout_final)
 
     def lancer_classement_par_granularite(self):
+        """Vide la page, puis y remet un classement par granularité."""
 
         # Nettoyage du layout
         vider_layout(self.layout)

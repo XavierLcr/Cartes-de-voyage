@@ -55,30 +55,7 @@ def tronquer_dict(d, n):
     return {k: tronquer_dict(v, n - 1) for k, v in d.items()}
 
 
-## 1.3 -- Aplanir un dictionnaire imbriqué -------------------------------------
-
-
-def aplanir_dictionnaire(d):
-    """Aplatis un dict de dict de dicts... avec listes finales"""
-    resultat = {}
-
-    # Parcourt récursivement les dictionnaires jusqu'aux listes terminales.
-    def explorer(clef_top, valeur):
-        if isinstance(valeur, dict):
-            for sous_valeur in valeur.values():
-                explorer(clef_top, sous_valeur)
-        elif isinstance(valeur, list):
-            resultat.setdefault(clef_top, []).extend(valeur)
-        else:
-            raise ValueError(f"Valeur inattendue : {valeur}")
-
-    for clef, valeur in d.items():
-        explorer(clef, valeur)
-
-    return resultat
-
-
-## 1.4 -- Fonction réordonnant un dictionnaire ---------------------------------
+## 1.3 -- Fonction réordonnant un dictionnaire ---------------------------------
 
 
 def reordonner_dict(dictionnaire: dict, clefs: list | None):
@@ -92,43 +69,7 @@ def reordonner_dict(dictionnaire: dict, clefs: list | None):
     return {k: dictionnaire[k] for k in clefs if k in dictionnaire}
 
 
-## 1.5 -- Filtrer un dictionnaire en deux --------------------------------------
-
-
-def separer_combinaisons(dico1, dico2):
-    """Sépare les régions selon leur présence dans un second dictionnaire.
-
-    Retourne ``{True: ..., False: ...}``. Les pays sans régions, y compris
-    ceux dont la valeur est ``None`` ou une liste vide, restent dans ``False``.
-    """
-
-    result = {True: {}, False: {}}
-
-    for pays in dico1:
-        regions_pays = dico1[pays]
-        # Initialise les deux groupes ; le filtrage final retire les entrées vides.
-        result[True].setdefault(pays, [])
-        result[False].setdefault(pays, [])
-
-        if regions_pays is not None:
-            for region in regions_pays:
-                if pays in dico2 and region in dico2[pays]:
-                    result[True][pays].append(region)
-                else:
-                    result[False][pays].append(region)
-
-    # Retirer les entrées vides en conservant les pays sans régions dans False.
-    result[True] = {pays: regions for pays, regions in result[True].items() if regions}
-    result[False] = {
-        pays: regions
-        for pays, regions in result[False].items()
-        if regions or not dico1[pays]
-    }
-
-    return result
-
-
-## 1.6 -- Créer un dictionnaire imbriqué ---------------------------------------
+## 1.4 -- Créer un dictionnaire imbriqué ---------------------------------------
 
 
 def construire_dictionnaire_imbrique(df, niveaux, colonne_valeur):
@@ -155,7 +96,7 @@ def construire_dictionnaire_imbrique(df, niveaux, colonne_valeur):
     return resultat
 
 
-## 1.7 -- Simplifier un voyage -------------------------------------------------
+## 1.5 -- Simplifier un voyage -------------------------------------------------
 
 
 ### Fonction pour une granularité donnée ---------------------------------------

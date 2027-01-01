@@ -16,6 +16,7 @@ from PyQt6.QtGui import QColor, QFont, QPainter, QPen, QPixmap
 from PyQt6.QtWidgets import QSizePolicy, QWidget
 
 from _0_Utilitaires._0_02_couleurs import degrade_vertical
+from _0_Utilitaires._0_21_mouvement import ECRASEMENT_MIN
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_3.onglet_4_3_8_dessin import (
     ajuster_texte,
     dessiner_affiche,
@@ -347,7 +348,7 @@ class CarteRecommandationPays(QWidget):
 
         painter.save()
         painter.translate(0, y_centre)
-        painter.scale(1, max(0.001, ouverture))
+        painter.scale(1, max(ECRASEMENT_MIN, ouverture))
         painter.translate(0, -y_centre)
         painter.setClipRect(haut if chute else bas)
 

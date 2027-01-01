@@ -16,6 +16,7 @@ from dataclasses import dataclass
 from PyQt6.QtCore import QPointF, QRectF
 from PyQt6.QtGui import QPainter
 
+from _0_Utilitaires._0_21_mouvement import ECRASEMENT_MIN
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_5.onglet_4_5_1_calculs import Sejour
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_5.onglet_4_5_2_cadre import (
     Cadre,
@@ -31,6 +32,7 @@ from _4_Interface._4_1_Onglets.onglet_4.onglet_4_5.onglet_4_5_5_bois import (
     dessiner_poutre,
     largeur_panneau,
 )
+
 
 # 1 -- Panneau d'une parcelle --------------------------------------------------
 
@@ -174,7 +176,7 @@ class Sol:
         """Dessine les panneaux, les plus hauts derrière les autres."""
 
         for sejour, panneau in sorted(panneaux.items(), key=lambda e: -e[1].etage):
-            if panneau.pousse <= 0.02:
+            if panneau.pousse < ECRASEMENT_MIN:
                 continue
             painter.save()
             if panneau.pousse < 1:

@@ -15,6 +15,11 @@ from PyQt6.QtWidgets import QWidget
 # 1 -- Mouvement ---------------------------------------------------------------
 
 
+# Plus petite échelle d'un dessin qui porte du texte : en dessous, Qt ne sait plus
+# tracer les lettres et remplit le journal d'avertissements.
+ECRASEMENT_MIN = 0.08
+
+
 class Mouvement(QTimer):
     """
     Valeur qui rejoint sa cible en douceur, pour un widget qui la dessine.

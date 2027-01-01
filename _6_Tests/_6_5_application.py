@@ -13,7 +13,7 @@ from datetime import date, timedelta
 from itertools import combinations
 
 import pytest
-from PyQt6.QtCore import QDate, QEvent, QPoint, QPointF, Qt
+from PyQt6.QtCore import QDate, QEvent, QPoint, QPointF, QRectF, Qt
 from PyQt6.QtGui import QImage, QMouseEvent, QPainter, QPixmap
 from PyQt6.QtTest import QTest
 from PyQt6.QtWidgets import QApplication, QComboBox
@@ -28,6 +28,15 @@ from _4_Interface._4_1_Onglets.onglet_2.onglet_2_08_arbre_cartes import (
 )
 from _4_Interface._4_1_Onglets.onglet_2.onglet_2_01_dessin import couleurs_onglet
 from _4_Interface._4_1_Onglets.onglet_2.onglet_2_07_souvenir import NoteEtoiles
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_3.onglet_4_3_2_reco_par_pays import (
+    CarteRecommandationPays,
+)
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_5.onglet_4_5_1_calculs import Sejour
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_5.onglet_4_5_2_cadre import (
+    Cadre,
+    Images,
+)
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_5.onglet_4_5_6_sol import Panneau, Sol
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_2.onglet_4_6_2_nombre_voyages import (
     NombreVoyagesAnnu,
 )
@@ -181,6 +190,36 @@ def test_listes_deroulantes(camille):
     for liste in listes:
         liste.ensurePolished()
         assert liste.font().pointSizeF() > 0, liste.objectName() or type(liste)
+
+
+def test_volets_par_la_tranche(qtbot):
+    """Un volet qui bascule reste assez épais pour que Qt trace son texte."""
+
+    carte = CarteRecommandationPays(lambda clef: clef, "Islande", "", ["Reykjavik"])
+    qtbot.addWidget(carte)
+    carte.resize(600, carte.height())
+    for milliemes in range(480, 521, 2):
+        carte._temps = milliemes / 1000 * carte.DUREE_BASCULE
+        carte.grab()
+
+
+def test_panneaux_qui_poussent(camille):
+    """Un panneau de lieu de vie n'apparaît qu'une fois son texte traçable."""
+
+    images = Images(
+        camille.onglet_statistiques.tableau_de_bord.souvenir_du_jour._PALETTE
+    )
+    cadre = Cadre(QRectF(0, 0, 900, 427), 0, 365)
+    image = QPixmap(900, 427)
+    image.fill(Qt.GlobalColor.white)
+    vide = image.toImage()
+    sejour = Sejour(None, None, "Angers", 0)
+    for centiemes in range(0, 21):
+        painter = QPainter(image)
+        panneau = Panneau(200, 150, 0, centiemes / 100)
+        Sol.dessiner_panneaux(painter, cadre, images, {sejour: panneau})
+        painter.end()
+    assert image.toImage() != vide
 
 
 def test_arrivee_des_panneaux(camille, qtbot):

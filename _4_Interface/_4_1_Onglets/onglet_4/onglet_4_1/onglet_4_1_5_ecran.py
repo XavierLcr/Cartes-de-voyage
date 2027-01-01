@@ -32,7 +32,7 @@ from PyQt6.QtGui import (
 )
 from PyQt6.QtWidgets import QSizePolicy, QWidget
 
-from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import _QColor_avec_alpha
+from _0_Utilitaires._0_02_couleurs import avec_alpha, degrade_vertical
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_1.onglet_4_1_1_theme import (
     CONTOUR_LAITON,
     COULEURS,
@@ -69,9 +69,6 @@ from _4_Interface._4_1_Onglets.onglet_4.onglet_4_1.onglet_4_1_4_epingles import 
     dessiner_liaisons_discretes,
     image_nom,
     placer_noms,
-)
-from _4_Interface._4_1_Onglets.onglet_4.onglet_4_4.onglet_4_4_10_outils import (
-    degrade_vertical,
 )
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_7.onglet_4_7_2_mappemonde import (
     projeter_planisphere,
@@ -296,6 +293,7 @@ class EcranMonde(QWidget):
     # 1.3 -- Animations --------------------------------------------------------
 
     def _lancer(self) -> None:
+        """Lance l'animation, si la carte est visible."""
         if not self._minuteur.isActive() and self.isVisible():
             self._chrono.start()
             self._minuteur.start()
@@ -634,7 +632,7 @@ class EcranMonde(QWidget):
 
         # Ces traits droits n'ont pas besoin de lissage
         painter.setRenderHint(QPainter.RenderHint.Antialiasing, False)
-        painter.setPen(QPen(_QColor_avec_alpha(QColor(ENCRE), 34), 1.0))
+        painter.setPen(QPen(avec_alpha(QColor(ENCRE), 34), 1.0))
         painter.drawLines(
             [QLineF(v, haut, v, bas) for v in x[(x > gauche) & (x < droite)].tolist()]
             + [QLineF(gauche, v, droite, v) for v in y[(y > haut) & (y < bas)].tolist()]
@@ -769,6 +767,8 @@ class EcranMonde(QWidget):
         )[i]
 
     def _dessiner_boutons(self, painter: QPainter) -> None:
+        """Dessine les boutons de laiton : zoom et retour à la vue d'ensemble."""
+
         for i, zone in enumerate(self._zones_boutons()):
             actif = self._bouton_actif(i)
             survole = actif and self._bouton_survole == i
@@ -793,7 +793,7 @@ class EcranMonde(QWidget):
 
             painter.setPen(
                 QPen(
-                    _QColor_avec_alpha(QColor(ENCRE), 245 if actif else 80),
+                    avec_alpha(QColor(ENCRE), 245 if actif else 80),
                     1.7,
                     cap=Qt.PenCapStyle.RoundCap,
                 )
@@ -910,6 +910,7 @@ class EcranMonde(QWidget):
         self._lancer()
 
     def _cliquer_bouton(self, i: int) -> None:
+        """Zoome, dézoome ou revient à la vue d'ensemble."""
         if i < 2:
             self._zoomer(1.7 if i == 0 else 1 / 1.7)
         else:

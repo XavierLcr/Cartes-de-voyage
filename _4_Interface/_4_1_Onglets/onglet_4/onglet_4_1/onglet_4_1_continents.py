@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_1_Onglets/onglet_4/onglet_4_1                                #
-# Onglet 4.1.X – Pays visités par continent : la passerelle du navire          #
+# Onglet 4.1 – Pays visités par continent : la passerelle du navire            #
 ################################################################################
 
 
@@ -17,8 +17,9 @@ from PyQt6.QtCore import QPointF, QRectF, Qt
 from PyQt6.QtGui import QColor, QPainter, QPen, QPixmap
 from PyQt6.QtWidgets import QVBoxLayout, QWidget
 
-from _0_Utilitaires._0_07_fonctions_voyages import table_pays_visites
-from _0_Utilitaires._0_1_fonctions_utiles_gen import ouvrir_fichier
+from _0_Utilitaires._0_07_voyages import table_pays_visites
+from _0_Utilitaires._0_01_fonctions_generales import ouvrir_fichier
+from _0_Utilitaires._0_02_couleurs import degrade_vertical
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_1.onglet_4_1_1_theme import (
     CONTOUR_LAITON,
     COULEURS,
@@ -39,7 +40,6 @@ from _4_Interface._4_1_Onglets.onglet_4.onglet_4_1.onglet_4_1_6_cadrans import (
 )
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_3.onglet_4_3_8_dessin import (
     RIVET_LAITON,
-    degrade_vertical,
     dessiner_ombre,
     dessiner_rivet,
 )
@@ -48,7 +48,7 @@ from _4_Interface._4_1_Onglets.onglet_4.onglet_4_3.onglet_4_3_8_dessin import (
 # 1 -- Onglet ------------------------------------------------------------------
 
 
-class OngletHemicycle(QWidget):
+class OngletContinents(QWidget):
     """Carte marine des pays visités, et pupitre des continents."""
 
     def __init__(self, constantes, fonction_traduction, drapeaux=None, parent=None):
@@ -68,7 +68,7 @@ class OngletHemicycle(QWidget):
             continents=dict(zip(table["pays"], table["continent"], strict=True)),
         )
 
-        # Contours légers, créés par 2_1_5_contours_continents.py
+        # Contours légers, créés par _2_1_9_contours_continents.py
         self.ecran = EcranMonde(
             contours=ouvrir_fichier(
                 direction_fichier=constantes.direction_donnees_application,
@@ -137,6 +137,7 @@ class OngletHemicycle(QWidget):
             cadran.setAccessibleName(f"{nom} : {visites} / {total}")
 
     def set_langue(self, langue):
+        """Traduit les textes de la page."""
         self.langue = langue
         self.ecran.set_noms(
             {pays: self._traduire_lieu(pays) for pays in self.ecran.reseau.pays}
@@ -226,7 +227,7 @@ if __name__ == "__main__":
 
     application = QApplication([])
 
-    onglet = OngletHemicycle(
+    onglet = OngletContinents(
         constantes=constantes,
         fonction_traduction=lambda clef, **_: constantes.phrases_interface[clef],
     )

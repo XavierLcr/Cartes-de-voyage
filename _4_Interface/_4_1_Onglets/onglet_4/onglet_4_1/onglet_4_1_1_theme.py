@@ -13,13 +13,13 @@ from functools import lru_cache
 from PyQt6.QtCore import QPointF, QRectF
 from PyQt6.QtGui import QColor, QConicalGradient, QLinearGradient, QPainter
 
-from _0_Utilitaires._0_2_fonctions_graphiques import COULEURS_CONTINENTS
-from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import _trouver_police_disponible
-from _4_Interface._4_1_Onglets.onglet_4.onglet_4_4.onglet_4_4_10_outils import (
-    POLICES,
+from _0_Utilitaires._0_02_couleurs import (
+    COULEURS_CONTINENTS,
     degrade_vertical,
     melanger,
 )
+from _0_Utilitaires._0_03_fonctions_pyqt6 import _trouver_police_disponible
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_4.onglet_4_4_10_outils import POLICES
 
 LISSAGE = (
     QPainter.RenderHint.Antialiasing

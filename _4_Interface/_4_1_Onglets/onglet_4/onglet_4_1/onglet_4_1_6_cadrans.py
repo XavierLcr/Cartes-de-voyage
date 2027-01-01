@@ -11,14 +11,7 @@
 import math
 from functools import lru_cache
 
-from PyQt6.QtCore import (
-    QEasingCurve,
-    QPointF,
-    QRectF,
-    Qt,
-    QVariantAnimation,
-    pyqtSignal,
-)
+from PyQt6.QtCore import QPointF, QRectF, Qt, pyqtSignal
 from PyQt6.QtGui import (
     QColor,
     QFont,
@@ -30,7 +23,8 @@ from PyQt6.QtGui import (
 )
 from PyQt6.QtWidgets import QAbstractButton, QHBoxLayout, QSizePolicy, QWidget
 
-from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import _QColor_avec_alpha
+from _0_Utilitaires._0_02_couleurs import avec_alpha, melanger
+from _0_Utilitaires._0_21_mouvement import Survolable
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_1.onglet_4_1_1_theme import (
     CONTOUR_LAITON,
     COULEURS,
@@ -45,10 +39,7 @@ from _4_Interface._4_1_Onglets.onglet_4.onglet_4_1.onglet_4_1_1_theme import (
     laiton_tourne,
     police_marine,
 )
-from _4_Interface._4_1_Onglets.onglet_4.onglet_4_4.onglet_4_4_10_outils import (
-    dessiner_tache,
-    melanger,
-)
+from _4_Interface._4_3_Dessins._4_3_0_outils import dessiner_tache
 
 N_SEGMENTS = 24
 
@@ -108,12 +99,14 @@ def _image_cadran(rayon: float, ratio: float) -> QPixmap:
 # 2 -- Cadran ------------------------------------------------------------------
 
 
-class Cadran(QAbstractButton):
+class Cadran(Survolable, QAbstractButton):
     """Nombre de pays visités d'un continent, entouré de segments émaillés.
 
     Les segments colorés donnent la part des pays visités. Un clic emmène la
     carte vers le continent, un second la ramène au monde entier.
     """
+
+    DUREE_SURVOL = 180
 
     survole = pyqtSignal(str)
 
@@ -129,13 +122,6 @@ class Cadran(QAbstractButton):
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
 
-        # Animation du survol, entre 0 et 1
-        self._survol = 0.0
-        self._animation = QVariantAnimation(self)
-        self._animation.setDuration(180)
-        self._animation.setEasingCurve(QEasingCurve.Type.OutCubic)
-        self._animation.valueChanged.connect(self._mettre_a_jour_survol)
-
     # 2.1 -- État --------------------------------------------------------------
 
     def set_valeurs(self, visites: int, total: int) -> None:
@@ -150,23 +136,15 @@ class Cadran(QAbstractButton):
         self._avancement = avancement
         self.update()
 
-    def _mettre_a_jour_survol(self, valeur) -> None:
-        self._survol = float(valeur)
-        self.update()
-
-    def _animer_survol(self, destination: float) -> None:
-        self._animation.stop()
-        self._animation.setStartValue(self._survol)
-        self._animation.setEndValue(destination)
-        self._animation.start()
-
     def enterEvent(self, event):
-        self._animer_survol(1.0)
+        """Prévient la carte, qui met le continent en avant."""
+
         self.survole.emit(self.continent)
         super().enterEvent(event)
 
     def leaveEvent(self, event):
-        self._animer_survol(0.0)
+        """Prévient la carte."""
+
         self.survole.emit("")
         super().leaveEvent(event)
 
@@ -177,7 +155,7 @@ class Cadran(QAbstractButton):
         painter.setRenderHints(LISSAGE)
 
         couleur = QColor(COULEURS[self.continent])
-        eclat = max(self._survol, float(self.isChecked()), 0.7 * self.hasFocus())
+        eclat = max(self._survol.valeur, float(self.isChecked()), 0.7 * self.hasFocus())
 
         # Place du nom : une ligne, ou deux s'il est trop long
         hauteur_nom = 28.0
@@ -192,7 +170,7 @@ class Cadran(QAbstractButton):
 
         # Anneau poli autour du cadran survolé ou choisi
         if eclat > 0:
-            anneau_clair = _QColor_avec_alpha(QColor(LAITON_CLAIR), round(255 * eclat))
+            anneau_clair = avec_alpha(QColor(LAITON_CLAIR), round(255 * eclat))
             painter.setPen(QPen(anneau_clair, 2.2))
             painter.setBrush(Qt.BrushStyle.NoBrush)
             painter.drawEllipse(centre, rayon + 1.2, rayon + 1.2)
@@ -210,7 +188,7 @@ class Cadran(QAbstractButton):
         cadre = QRectF(-anneau, -anneau, 2 * anneau, 2 * anneau).translated(centre)
         pas = 360 / N_SEGMENTS
         for i in range(N_SEGMENTS):
-            teinte = couleur if i < remplis else _QColor_avec_alpha(QColor(ENCRE), 30)
+            teinte = couleur if i < remplis else avec_alpha(QColor(ENCRE), 30)
             trait = QPen(teinte, rayon * 0.17)
             trait.setCapStyle(Qt.PenCapStyle.FlatCap)
             painter.setPen(trait)
@@ -295,6 +273,8 @@ class PupitreContinents(QWidget):
         self._ajuster_noms()
 
     def _ajuster_noms(self) -> None:
+        """Choisit une même taille de texte, qui convient à tous les continents."""
+
         noms = [cadran.text() for cadran in self.cadrans.values()]
         largeur = self.width() / len(noms) - 6
 

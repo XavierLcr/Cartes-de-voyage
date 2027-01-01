@@ -24,7 +24,7 @@ from PyQt6.QtGui import (
     QRadialGradient,
 )
 
-from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import _QColor_avec_alpha
+from _0_Utilitaires._0_02_couleurs import avec_alpha, degrade_vertical, melanger
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_1.onglet_4_1_1_theme import (
     ENCRE,
     ENCRE_DISCRETE,
@@ -34,11 +34,7 @@ from _4_Interface._4_1_Onglets.onglet_4.onglet_4_1.onglet_4_1_1_theme import (
     TERRE,
     police_marine,
 )
-from _4_Interface._4_1_Onglets.onglet_4.onglet_4_4.onglet_4_4_10_outils import (
-    degrade_vertical,
-    dessiner_tache,
-    melanger,
-)
+from _4_Interface._4_3_Dessins._4_3_0_outils import dessiner_tache
 
 
 def _image_vide(largeur: float, hauteur: float, ratio: float) -> QPixmap:
@@ -98,7 +94,7 @@ def _image_epingle(
         painter.setBrush(melanger(TERRE, teinte, 0.12))
         painter.setPen(
             QPen(
-                _QColor_avec_alpha(melanger(teinte, ENCRE, 0.25), 215),
+                avec_alpha(melanger(teinte, ENCRE, 0.25), 215),
                 max(0.8, rayon * 0.34),
             )
         )
@@ -146,9 +142,7 @@ def dessiner_liaisons_discretes(
     if not len(segments):
         return
 
-    painter.setPen(
-        QPen(_QColor_avec_alpha(QColor(ENCRE), round(60 * opacite)), epaisseur)
-    )
+    painter.setPen(QPen(avec_alpha(QColor(ENCRE), round(60 * opacite)), epaisseur))
     painter.drawLines([QLineF(*segment) for segment in segments.tolist()])
 
 
@@ -172,8 +166,8 @@ def _teintes_liaison(
             alpha = min(255, alpha + 45)
 
         couleur = melanger(couleurs[0], couleurs[1], t)
-        trait.append((t, _QColor_avec_alpha(couleur, round(alpha))))
-        lisere.append((t, _QColor_avec_alpha(QColor(PORCELAINE), round(alpha * 0.7))))
+        trait.append((t, avec_alpha(couleur, round(alpha))))
+        lisere.append((t, avec_alpha(QColor(PORCELAINE), round(alpha * 0.7))))
 
     return trait, lisere
 
@@ -334,7 +328,7 @@ def dessiner_etiquette(
 
     # Tige reliant l'étiquette au pays
     bord = cadre.top() if dessous else cadre.bottom()
-    painter.setPen(QPen(_QColor_avec_alpha(QColor(couleur), 220), 1.4))
+    painter.setPen(QPen(avec_alpha(QColor(couleur), 220), 1.4))
     painter.drawLine(
         QPointF(ancre.x(), ancre.y() + (ecart if dessous else -ecart)),
         QPointF(ancre.x(), bord),

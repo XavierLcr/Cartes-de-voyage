@@ -46,7 +46,7 @@ from _4_Interface._4_1_Onglets.onglet_2.onglet_2_07_souvenir import (
     dessiner_etoiles,
     largeur_etoiles,
 )
-from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_35_crayon import (
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_28_crayon import (
     _dessiner_icone_crayon,
 )
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_36_maison import silhouette_maison

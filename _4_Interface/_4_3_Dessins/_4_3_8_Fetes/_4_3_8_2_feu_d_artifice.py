@@ -14,13 +14,8 @@ import random
 from PyQt6.QtCore import QLineF, QPointF, QRectF, Qt
 from PyQt6.QtGui import QColor, QPainter
 
-from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import (
-    crayon,
-    melanger,
-    poser_tache,
-    tache_floue,
-    translucide,
-)
+from _0_Utilitaires._0_02_couleurs import avec_alpha, melanger
+from _4_Interface._4_3_Dessins._4_3_0_outils import crayon, poser_tache, tache_floue
 
 # Deux couleurs par bouquet : celle du bord, puis celle du cœur
 COULEURS = (
@@ -145,11 +140,11 @@ class Fusee:
                 continue
             # Une traînée pâle, un bout plus vif, puis l'étincelle, d'abord blanche
             for lignes, alpha, epaisseur in ((traits, 95, 1.1), (vives, 150, 1.25)):
-                teinte = translucide(couleur, round(alpha * clarte))
+                teinte = avec_alpha(couleur, round(alpha * clarte))
                 painter.setPen(crayon(teinte, epaisseur * fin))
                 painter.drawLines(lignes[couche])
             clair = melanger(couleur, "#FFFFFF", 0.12 + 0.75 * math.exp(-7 * t))
-            painter.setPen(crayon(translucide(clair, round(235 * clarte)), 1.7 * fin))
+            painter.setPen(crayon(avec_alpha(clair, round(235 * clarte)), 1.7 * fin))
             painter.drawPoints(tetes[couche])
 
     def _dessiner_montee(
@@ -178,7 +173,7 @@ class Fusee:
             (0.15, 110, 1.3),
             (0.06, 220, 1.6),
         ):
-            couleur = translucide("#FFE2A0", round(alpha * force))
+            couleur = avec_alpha("#FFE2A0", round(alpha * force))
             painter.setPen(crayon(couleur, epaisseur * fin))
             painter.drawLine(place(self.age - retard), place(self.age))
 

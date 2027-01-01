@@ -15,15 +15,14 @@ from collections.abc import Callable
 from PyQt6.QtCore import QPointF, QRectF, Qt
 from PyQt6.QtGui import QColor, QPainter, QPainterPath
 
-from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import (
+from _0_Utilitaires._0_02_couleurs import avec_alpha, degrade_haut_bas
+from _4_Interface._4_3_Dessins._4_3_0_outils import (
     courbe,
     crayon,
-    degrade_haut_bas,
     nageoire,
     poser_tache,
     ruban,
     tache_floue,
-    translucide,
 )
 
 # Tout est dessiné vers la droite, dans un repère dont l'origine est le milieu du
@@ -136,10 +135,10 @@ def _renne(
     p.fillPath(corps, poil)
     p.save()
     p.setClipPath(corps, Qt.ClipOperation.IntersectClip)
-    p.setBrush(translucide(clair, 215))
+    p.setBrush(avec_alpha(clair, 215))
     p.drawEllipse(QPointF(0.6, 4.4), 7.2, 2.4)  # ventre
     p.drawEllipse(QPointF(10.6, -2.2), 2.7, 4.2)  # poitrail
-    p.setBrush(translucide(clair, 150))
+    p.setBrush(avec_alpha(clair, 150))
     p.drawEllipse(QPointF(15.8, -6.4), 2.0, 1.5)  # museau
     p.restore()
     p.fillPath(

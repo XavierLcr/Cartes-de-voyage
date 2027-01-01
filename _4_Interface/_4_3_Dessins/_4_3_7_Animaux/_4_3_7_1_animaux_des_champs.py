@@ -16,12 +16,7 @@ from collections.abc import Callable
 from PyQt6.QtCore import QPointF, QRectF, Qt
 from PyQt6.QtGui import QColor, QPainter, QPainterPath
 
-from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import (
-    courbe,
-    crayon,
-    preparer,
-    ruban,
-)
+from _4_Interface._4_3_Dessins._4_3_0_outils import courbe, crayon, preparer, ruban
 
 # Les animaux sont décrits dans un repère où leur longueur vaut 1, posés sur
 # le sol en y = 0 et tournés vers la droite. ``pas`` compte leurs foulées.
@@ -85,6 +80,7 @@ def _rond(painter: QPainter, x: float, y: float, rx: float, ry: float, couleur) 
 
 
 def _triangle(painter: QPainter, couleur, *points: tuple) -> None:
+    """Dessine un triangle, pour une oreille ou un bec."""
     forme = QPainterPath(QPointF(*points[0]))
     for point in points[1:]:
         forme.lineTo(*point)

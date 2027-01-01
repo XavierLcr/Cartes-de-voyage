@@ -21,14 +21,8 @@ from PyQt6.QtGui import (
     QRadialGradient,
 )
 
-from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import (
-    courbe,
-    crayon,
-    degrade_haut_bas,
-    melanger,
-    nageoire,
-    translucide,
-)
+from _0_Utilitaires._0_02_couleurs import avec_alpha, degrade_haut_bas, melanger
+from _4_Interface._4_3_Dessins._4_3_0_outils import courbe, crayon, nageoire
 
 # Chaque objet est dessiné sous son point d'attache, placé en (0, 0). Il mesure
 # environ 22 pixels de large et ne descend pas plus bas que 28.
@@ -68,7 +62,7 @@ def _remplir(
     """Remplit une forme, avec son ombre sur le mur et son contour."""
 
     if ombre:
-        p.fillPath(forme.translated(0.9, 1.5), translucide(OMBRE, 62))
+        p.fillPath(forme.translated(0.9, 1.5), avec_alpha(OMBRE, 62))
     p.fillPath(forme, QColor(couleur) if isinstance(couleur, str) else couleur)
     if bord is not None:
         p.setPen(crayon(bord, epaisseur))
@@ -150,21 +144,21 @@ def _flutes(p: QPainter, nuit: float) -> None:
         verre.cubicTo(-3.5, -11, -2.6, -6.2, 0, -4.8)
         verre.cubicTo(2.6, -6.2, 3.5, -11, 2.9, -17.5)
         verre.closeSubpath()
-        _remplir(p, verre, translucide("#EAF2FF", 225))
+        _remplir(p, verre, avec_alpha("#EAF2FF", 225))
         niveau = QPainterPath()
         niveau.addRect(QRectF(-5, -14.2, 10, 12))
         vin = QLinearGradient(-3, 0, 3, 0)
         for part, couleur in ((0, "#F9DC8C"), (0.45, "#F3BE4E"), (1, "#D08F2C")):
-            vin.setColorAt(part, translucide(couleur, 255))
+            vin.setColorAt(part, avec_alpha(couleur, 255))
         p.fillPath(verre.intersected(niveau), vin)
-        p.fillPath(_disque(0, -14.2, 3.0, 0.7), translucide("#FFF1C2", 255))
-        p.setBrush(translucide("#FFFFFF", 235))
+        p.fillPath(_disque(0, -14.2, 3.0, 0.7), avec_alpha("#FFF1C2", 255))
+        p.setBrush(avec_alpha("#FFFFFF", 235))
         for x, y, r in ((-0.6, -8, 0.4), (0.8, -10.2, 0.45), (-0.2, -12.2, 0.5)):
             p.drawEllipse(QPointF(x, y), r, r)
         _tracer(p, verre, ("#6E83B8", 0.6))
         reflet = QPainterPath(QPointF(-1.9, -16.4))
         reflet.quadTo(-2.4, -11.5, -1.6, -8.2)
-        _tracer(p, reflet, (translucide("#FFFFFF", 220), 0.7))
+        _tracer(p, reflet, (avec_alpha("#FFFFFF", 220), 0.7))
         p.restore()
     _noeud(p, 0, 19.5, 0.92, ("#F6A3B6", "#D8486A", "#8E2844"))
 
@@ -179,18 +173,18 @@ def _poele(p: QPainter, nuit: float) -> None:
     manche.addRoundedRect(QRectF(-1.9, -1.2, 3.8, 13), 1.9, 1.9)
     trou = _disque(0, 1.1, 0.95, 1.2)
     acier = QLinearGradient(-2, 0, 2, 0)
-    acier.setColorAt(0, translucide("#76829F", 255))
-    acier.setColorAt(0.4, translucide("#4C5674", 255))
-    acier.setColorAt(1, translucide("#2C334B", 255))
+    acier.setColorAt(0, avec_alpha("#76829F", 255))
+    acier.setColorAt(0.4, avec_alpha("#4C5674", 255))
+    acier.setColorAt(1, avec_alpha("#2C334B", 255))
     _remplir(p, manche.subtracted(trou), acier, bord="#20263C")
 
     centre = QPointF(0, 19)
     bord = QRadialGradient(centre - QPointF(3, 4), 14)
-    bord.setColorAt(0, translucide("#8792AE", 255))
-    bord.setColorAt(0.6, translucide("#4C5674", 255))
-    bord.setColorAt(1, translucide("#262D45", 255))
+    bord.setColorAt(0, avec_alpha("#8792AE", 255))
+    bord.setColorAt(0.6, avec_alpha("#4C5674", 255))
+    bord.setColorAt(1, avec_alpha("#262D45", 255))
     _remplir(p, _disque(0, 19, 9.3), bord, bord="#20263C")
-    p.fillPath(_disque(0, 19.2, 7.9), translucide("#262C42", 255))
+    p.fillPath(_disque(0, 19.2, 7.9), avec_alpha("#262C42", 255))
 
     # Crêpe au bord dentelé et doré
     points = []
@@ -204,9 +198,9 @@ def _poele(p: QPainter, nuit: float) -> None:
         (0.88, "#DB9640"),
         (1, "#B26E2A"),
     ):
-        crepe.setColorAt(part, translucide(couleur, 255))
+        crepe.setColorAt(part, avec_alpha(couleur, 255))
     p.fillPath(courbe(points, fermee=True), crepe)
-    p.setBrush(translucide("#B9702C", 150))
+    p.setBrush(avec_alpha("#B9702C", 150))
     for x, y, rx, ry in (
         (-3.6, 21.8, 1.4, 0.8),
         (3.4, 16.0, 1.2, 0.8),
@@ -218,10 +212,10 @@ def _poele(p: QPainter, nuit: float) -> None:
         p.drawEllipse(QPointF(x, y), rx, ry)
 
     # Noisette de beurre qui fond
-    p.fillPath(_disque(0.2, 19.9, 3.0, 2.1), translucide("#FFF3B8", 190))
+    p.fillPath(_disque(0.2, 19.9, 3.0, 2.1), avec_alpha("#FFF3B8", 190))
     beurre = _polygone((-1.8, 18.6), (0.8, 17.5), (2.2, 19.3), (-0.4, 20.6))
-    p.fillPath(beurre.translated(0.2, 0.8), translucide("#D9A23C", 255))
-    p.fillPath(beurre, translucide("#FFF6CC", 255))
+    p.fillPath(beurre.translated(0.2, 0.8), avec_alpha("#D9A23C", 255))
+    p.fillPath(beurre, avec_alpha("#FFF6CC", 255))
 
 
 # 4 -- Saint-Valentin : cœur cousu ---------------------------------------------
@@ -263,21 +257,21 @@ def _coeur(p: QPainter, nuit: float) -> None:
     p.translate(0, 17.8)
     tissu = QRadialGradient(QPointF(-3, -4), 15)
     for part, couleur in ((0, "#FF93A8"), (0.45, "#E9536F"), (1, "#AE2C4C")):
-        tissu.setColorAt(part, translucide(couleur, 255))
+        tissu.setColorAt(part, avec_alpha(couleur, 255))
     forme = contour(1.0)
     _remplir(p, forme, tissu, bord="#8E1F3E")
 
     # Petits pois imprimés sur le tissu
     p.save()
     p.setClipPath(forme, Qt.ClipOperation.IntersectClip)
-    p.setBrush(translucide("#FFFFFF", 80))
+    p.setBrush(avec_alpha("#FFFFFF", 80))
     for rang in range(6):
         for colonne in range(7):
             x = -9.6 + 3.2 * colonne + 1.6 * (rang % 2)
             p.drawEllipse(QPointF(x, -7.4 + 3 * rang), 0.5, 0.5)
     p.restore()
 
-    fil = QPen(translucide("#FFF4F2", 245), 0.95)
+    fil = QPen(avec_alpha("#FFF4F2", 245), 0.95)
     fil.setCapStyle(Qt.PenCapStyle.RoundCap)
     fil.setDashPattern([1.7, 1.9])
     p.setPen(fil)
@@ -287,8 +281,8 @@ def _coeur(p: QPainter, nuit: float) -> None:
     p.restore()
 
     # Bouton de nacre, au creux du cœur
-    _remplir(p, _disque(0, 12.4, 2.0), translucide("#FFFFFF", 255), bord="#9C8FC4")
-    p.setBrush(translucide("#8A7DB8", 255))
+    _remplir(p, _disque(0, 12.4, 2.0), avec_alpha("#FFFFFF", 255), bord="#9C8FC4")
+    p.setBrush(avec_alpha("#8A7DB8", 255))
     for x in (-0.6, 0.6):
         p.drawEllipse(QPointF(x, 12.4), 0.33, 0.33)
 
@@ -299,7 +293,7 @@ def _coeur(p: QPainter, nuit: float) -> None:
 def _fleur(p: QPainter, x: float, y: float, r: float, petale: str, coeur: str) -> None:
     """Petite fleur à cinq pétales."""
 
-    p.setBrush(translucide(petale, 255))
+    p.setBrush(avec_alpha(petale, 255))
     for i in range(5):
         angle = math.tau * i / 5 - math.pi / 2
         p.drawEllipse(
@@ -307,7 +301,7 @@ def _fleur(p: QPainter, x: float, y: float, r: float, petale: str, coeur: str) -
             0.62 * r,
             0.62 * r,
         )
-    p.setBrush(translucide(coeur, 255))
+    p.setBrush(avec_alpha(coeur, 255))
     p.drawEllipse(QPointF(x, y), 0.45 * r, 0.45 * r)
 
 
@@ -319,23 +313,23 @@ def _nichoir(p: QPainter, nuit: float) -> None:
     # Maison de planches
     murs = _polygone((-7.2, 13), (0, 7), (7.2, 13), (6.5, 26.4), (-6.5, 26.4))
     bois = QLinearGradient(-7, 0, 7, 0)
-    bois.setColorAt(0, translucide("#C3E6EA", 255))
-    bois.setColorAt(0.5, translucide("#93CAD6", 255))
-    bois.setColorAt(1, translucide("#5F9DB4", 255))
+    bois.setColorAt(0, avec_alpha("#C3E6EA", 255))
+    bois.setColorAt(0.5, avec_alpha("#93CAD6", 255))
+    bois.setColorAt(1, avec_alpha("#5F9DB4", 255))
     _remplir(p, murs, bois, bord="#3E7590")
     for x in (-3.6, 0, 3.6):
         joint = QPainterPath(QPointF(x, 10.5 + abs(x) * 0.6))
         joint.lineTo(x * 0.95, 26)
-        _tracer(p, joint, (translucide("#3E7590", 90), 0.5))
+        _tracer(p, joint, (avec_alpha("#3E7590", 90), 0.5))
 
     # Oiseau dans le trou rond, et perchoir
-    _remplir(p, _disque(0, 17.6, 3.5), translucide("#2B3A56", 255), "#3E7590", False)
-    p.fillPath(_disque(0, 18.6, 2.6, 2.4), translucide("#F2A65A", 255))
-    p.fillPath(_disque(0, 17.4, 2.35, 1.75), translucide("#6C8FC4", 255))
+    _remplir(p, _disque(0, 17.6, 3.5), avec_alpha("#2B3A56", 255), "#3E7590", False)
+    p.fillPath(_disque(0, 18.6, 2.6, 2.4), avec_alpha("#F2A65A", 255))
+    p.fillPath(_disque(0, 17.4, 2.35, 1.75), avec_alpha("#6C8FC4", 255))
     p.fillPath(
-        _polygone((1.0, 17.6), (3.5, 18.4), (1.0, 19.0)), translucide("#F6C945", 255)
+        _polygone((1.0, 17.6), (3.5, 18.4), (1.0, 19.0)), avec_alpha("#F6C945", 255)
     )
-    p.setBrush(translucide("#141B3A", 255))
+    p.setBrush(avec_alpha("#141B3A", 255))
     p.drawEllipse(QPointF(0.4, 17.4), 0.55, 0.55)
     perchoir = QPainterPath(QPointF(-0.2, 23))
     perchoir.lineTo(1.6, 23.7)
@@ -350,7 +344,7 @@ def _nichoir(p: QPainter, nuit: float) -> None:
     )
 
     # Fleurs au pied et sur le toit
-    p.setBrush(translucide("#5E9F62", 255))
+    p.setBrush(avec_alpha("#5E9F62", 255))
     for x, y, angle in (
         (-7.6, 25.6, -30),
         (-3.2, 26.4, 15),
@@ -430,7 +424,7 @@ def _feuillage(p: QPainter, nuit: float) -> None:
             for sens in (-1, 1):
                 nervures.moveTo(0, (t - 0.08) * taille)
                 nervures.lineTo(sens * 0.2 * taille, (t + 0.05) * taille)
-        _tracer(p, nervures, (translucide("#5A2216", 130), 0.5))
+        _tracer(p, nervures, (avec_alpha("#5A2216", 130), 0.5))
         p.restore()
 
     # Glands, qui pendent devant
@@ -446,15 +440,15 @@ def _feuillage(p: QPainter, nuit: float) -> None:
         gland.cubicTo(1.2, 5.8, 2.6, 4, 2.5, 0)
         gland.closeSubpath()
         fruit = QLinearGradient(-2.5, 0, 2.5, 0)
-        fruit.setColorAt(0, translucide("#EBC07A", 255))
-        fruit.setColorAt(0.45, translucide("#C08A44", 255))
-        fruit.setColorAt(1, translucide("#8A5628", 255))
+        fruit.setColorAt(0, avec_alpha("#EBC07A", 255))
+        fruit.setColorAt(0.45, avec_alpha("#C08A44", 255))
+        fruit.setColorAt(1, avec_alpha("#8A5628", 255))
         _remplir(p, gland, fruit, bord="#5F3A1E", epaisseur=0.5)
         cupule = QPainterPath(QPointF(-3.2, 0.8))
         cupule.cubicTo(-3.2, -3.4, 3.2, -3.4, 3.2, 0.8)
         cupule.quadTo(0, 1.9, -3.2, 0.8)
         _remplir(p, cupule, "#7A5434", bord="#4A2E1C", ombre=False, epaisseur=0.5)
-        p.setBrush(translucide("#B48A5C", 220))
+        p.setBrush(avec_alpha("#B48A5C", 220))
         for dx, dy in ((-1.6, -0.2), (0, 0.2), (1.6, -0.2), (-0.8, -1.3), (0.8, -1.3)):
             p.drawEllipse(QPointF(dx, dy), 0.42, 0.42)
         p.restore()
@@ -478,7 +472,7 @@ def _citrouille(p: QPainter, nuit: float) -> None:
     if nuit > 0.02:
         halo = QRadialGradient(QPointF(0, 18.5), 19)
         for part, alpha in ((0, 170), (0.45, 85), (1, 0)):
-            halo.setColorAt(part, translucide("#FFB347", round(alpha * nuit)))
+            halo.setColorAt(part, avec_alpha("#FFB347", round(alpha * nuit)))
         p.setBrush(halo)
         p.drawEllipse(QPointF(0, 18.5), 19, 19)
 
@@ -493,9 +487,9 @@ def _citrouille(p: QPainter, nuit: float) -> None:
     _remplir(p, contour, "#B4501C")
     for x, rx in ((-6.6, 4.2), (6.6, 4.2), (-3.5, 4.4), (3.5, 4.4), (0, 4.0)):
         cote = QRadialGradient(QPointF(x - 1, 15.6), 11)
-        cote.setColorAt(0, translucide("#FFB45C", 255))
-        cote.setColorAt(0.5, translucide("#F0852E", 255))
-        cote.setColorAt(1, translucide("#B4501C", 255))
+        cote.setColorAt(0, avec_alpha("#FFB45C", 255))
+        cote.setColorAt(0.5, avec_alpha("#F0852E", 255))
+        cote.setColorAt(1, avec_alpha("#B4501C", 255))
         ry = 8.4 - 0.13 * abs(x)
         _remplir(p, _disque(x, 19, rx, ry), cote, bord="#A8481A", ombre=False)
 
@@ -556,7 +550,7 @@ def _boule(p: QPainter, nuit: float) -> None:
         (0.80, "#A61D38"),
         (1, "#7A1230"),
     ):
-        verre.setColorAt(part, translucide(couleur, 255))
+        verre.setColorAt(part, avec_alpha(couleur, 255))
     boule = _disque(0, 18.8, 9.0)
     _remplir(p, boule, verre, bord="#6E0F2A")
 
@@ -571,10 +565,10 @@ def _boule(p: QPainter, nuit: float) -> None:
         x = (-7.4, -4.0, 0, 4.0, 7.4)[i]
         y, large = 20.9 - 0.022 * x * x, 1.5 - 0.09 * abs(x)
         losange = _polygone((x, y - 1.8), (x + large, y), (x, y + 1.8), (x - large, y))
-        p.fillPath(losange, translucide(OR_CLAIR, 255))
+        p.fillPath(losange, avec_alpha(OR_CLAIR, 255))
     p.restore()
-    p.fillPath(_disque(-3.6, 14.4, 2.2, 1.4), translucide("#FFFFFF", 165))
-    p.fillPath(_disque(4.6, 24.0, 1.7, 0.9), translucide("#FFC2C8", 90))
+    p.fillPath(_disque(-3.6, 14.4, 2.2, 1.4), avec_alpha("#FFFFFF", 165))
+    p.fillPath(_disque(4.6, 24.0, 1.7, 0.9), avec_alpha("#FFC2C8", 90))
 
     # Culot de laiton
     culot = QPainterPath()
@@ -606,13 +600,13 @@ def _boule(p: QPainter, nuit: float) -> None:
         )
         nervure = QPainterPath(QPointF(0.6, 0))
         nervure.lineTo(9, 0.2)
-        _tracer(p, nervure, (translucide("#D3F0D8", 170), 0.45))
+        _tracer(p, nervure, (avec_alpha("#D3F0D8", 170), 0.45))
         p.restore()
     for x, y in ((-1.7, 9.1), (1.7, 9.3), (0, 7.2)):
         baie = QRadialGradient(QPointF(x - 0.6, y - 0.7), 2.6)
-        baie.setColorAt(0, translucide("#FF9A9E", 255))
-        baie.setColorAt(0.5, translucide("#D8293F", 255))
-        baie.setColorAt(1, translucide("#8E1230", 255))
+        baie.setColorAt(0, avec_alpha("#FF9A9E", 255))
+        baie.setColorAt(0.5, avec_alpha("#D8293F", 255))
+        baie.setColorAt(1, avec_alpha("#8E1230", 255))
         _remplir(
             p, _disque(x, y, 1.75), baie, bord="#6E0F2A", ombre=False, epaisseur=0.4
         )

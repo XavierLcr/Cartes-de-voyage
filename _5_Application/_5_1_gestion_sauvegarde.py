@@ -299,23 +299,14 @@ class Sauvegarde(dict):
     def sauvegarde_vide(self):
         return self.sauvegarde == {}
 
-    def actualiser_profil(self, parametres: dict, date_publication: bool):
-        """Enregistre un profil, et la date si des cartes viennent d'être publiées."""
+    def actualiser_profil(self, parametres: dict):
+        """Enregistre un profil, nouveau ou modifié."""
 
         # Création d'un nom de profil si nécessaire
         if parametres["nom"] is None or parametres["nom"] in [""]:
             parametres["nom"] = formater_temps_actuel(n=0)
 
-        self.sauvegarde[parametres["nom"]] = (
-            copy.deepcopy(parametres)
-            # Ajout de la cate de publication si souhaité
-            | {
-                "date_publication": self.sauvegarde.get(parametres["nom"], {}).get(
-                    "date_publication", []
-                )
-                + ([formater_temps_actuel(n=1)] if date_publication else [])
-            }
-        )
+        self.sauvegarde[parametres["nom"]] = copy.deepcopy(parametres)
 
         # Export
         self.exporter_sauvegarde()

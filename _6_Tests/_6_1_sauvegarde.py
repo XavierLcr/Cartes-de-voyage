@@ -79,7 +79,7 @@ def test_enregistrement(dossier, profils):
 
     camille = profils["Camille"]
     camille["dictionnaire_voyages"]["voyage_0000000004"]["nom"] = "Été 2021"
-    Sauvegarde(dossier).actualiser_profil(parametres=camille, date_publication=False)
+    Sauvegarde(dossier).actualiser_profil(parametres=camille)
 
     contenu = lire(dossier)
     assert contenu["Camille"]["dictionnaire_voyages"]["voyage_0000000004"]["nom"] == (
@@ -95,15 +95,6 @@ def test_profil_renvoye_independant(dossier, profils):
     sauvegarde = Sauvegarde(dossier)
     sauvegarde.renvoyer_profil("Camille")["dictionnaire_voyages"].clear()
     assert sauvegarde.renvoyer_profil("Camille") == profils["Camille"]
-
-
-def test_date_de_publication(dossier, profils):
-    """Chaque publication ajoute une date, sans effacer les précédentes."""
-
-    sauvegarde = Sauvegarde(dossier)
-    for _ in range(2):
-        sauvegarde.actualiser_profil(profils["Camille"], date_publication=True)
-    assert len(lire(dossier)["Camille"]["date_publication"]) == 2
 
 
 def test_changement_de_nom(dossier, profils):
@@ -163,7 +154,7 @@ def test_ecriture_impossible(dossier, profils, monkeypatch):
 
     with monkeypatch.context() as remplacement:
         remplacement.setattr(_5_1_gestion_sauvegarde, "exporter_fichier", refuser)
-        sauvegarde.actualiser_profil(profils["Camille"], date_publication=False)
+        sauvegarde.actualiser_profil(profils["Camille"])
         assert sauvegarde.en_attente
         assert lire(dossier)["Camille"]["qualite"] == 400
 
@@ -185,7 +176,7 @@ def test_ecriture_interrompue(dossier, profils, monkeypatch):
 
     with monkeypatch.context() as remplacement:
         remplacement.setattr(yaml, "dump", couper)
-        sauvegarde.actualiser_profil(profils["Camille"], date_publication=False)
+        sauvegarde.actualiser_profil(profils["Camille"])
 
     assert lire(dossier) == avant
     assert not [nom for nom in os.listdir(dossier) if nom.endswith(".tmp")]
@@ -201,11 +192,11 @@ def test_copie_si_voyage_modifie(dossier, profils):
     assert len(sauvegarde.copies.lister()) == 1  # celle de l'ouverture
 
     profils["Camille"]["qualite"] = 900
-    sauvegarde.actualiser_profil(profils["Camille"], date_publication=False)
+    sauvegarde.actualiser_profil(profils["Camille"])
     assert len(sauvegarde.copies.lister()) == 1
 
     del profils["Camille"]["dictionnaire_voyages"]["voyage_0000000007"]
-    sauvegarde.actualiser_profil(profils["Camille"], date_publication=False)
+    sauvegarde.actualiser_profil(profils["Camille"])
     assert len(sauvegarde.copies.lister()) == 2
 
 

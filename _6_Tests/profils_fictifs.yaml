@@ -29,7 +29,6 @@ Camille:
   recommandations_nb: 20
   theme_application: true
   type_animation: 0
-  date_publication: []
   dictionnaire_voyages:
     voyage_0000000001:
       nom: Études à Rennes

@@ -551,16 +551,14 @@ class MesVoyagesApplication(QWidget):
             | self.onglet_param_profil.creer_dict_parametres()
         )
 
-    def exporter_liste_parametres(self, date_publication: bool = True):
+    def exporter_liste_parametres(self):
         """Enregistre le profil, et l'ajoute à la liste s'il est nouveau."""
 
         # Récupération des paramètres
         parametres = self.creer_liste_parametres()
 
         # Actualisation du profil
-        self.sauvegarde.actualiser_profil(
-            parametres=parametres, date_publication=date_publication
-        )
+        self.sauvegarde.actualiser_profil(parametres=parametres)
 
         # Ajout à la liste déroulante (si nécessaire)
         if parametres["nom"] not in [
@@ -608,7 +606,7 @@ class MesVoyagesApplication(QWidget):
 
         etat = None if self.profil_actif is None else self.lire_etat()
         if etat is not None and etat != self.etat_enregistre:
-            self.sauvegarde.actualiser_profil(parametres=etat, date_publication=False)
+            self.sauvegarde.actualiser_profil(parametres=etat)
             self.etat_enregistre = etat
         elif self.sauvegarde.en_attente:
             self.sauvegarde.exporter_sauvegarde()
@@ -696,7 +694,7 @@ class MesVoyagesApplication(QWidget):
         """Enregistre le profil, puis lance la création des cartes."""
 
         # Export
-        self.exporter_liste_parametres(date_publication=True)
+        self.exporter_liste_parametres()
 
         # Publication des cartes
         self.onglet_cartes.fonction_principale(settings=self.creer_liste_parametres())
@@ -836,9 +834,7 @@ class MesVoyagesApplication(QWidget):
                 # Export sous forme de YAML
                 param_temp = self.creer_liste_parametres()
                 param_temp["nom"] = nouveau_profil
-                self.sauvegarde.actualiser_profil(
-                    parametres=param_temp, date_publication=False
-                )
+                self.sauvegarde.actualiser_profil(parametres=param_temp)
 
                 # Pop-up de fin
                 PopupInfo(parent=self).montrer(

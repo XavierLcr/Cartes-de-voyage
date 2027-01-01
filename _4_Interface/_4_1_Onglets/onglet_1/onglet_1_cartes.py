@@ -92,7 +92,7 @@ from _4_Interface._4_1_Onglets.onglet_2.onglet_2_01_dessin import (
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_22_email import (
     _dessiner_icone_email,
 )
-from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_30_stylo import (
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_23_stylo import (
     _dessiner_icone_stylo_plume,
 )
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_42_carte_pliee import (

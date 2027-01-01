@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_3_Dessins/_4_3_1_Icones                                      #
-# 4.3.1.30 – Script de création de l'icône stylo plume                         #
+# 4.3.1.30 – Icône stylo plume                                                 #
 ################################################################################
 
 
@@ -18,7 +18,8 @@ from PyQt6.QtGui import (
     QPen,
 )
 
-# 1 -- Fonction de création de l'icône ------------------------------------------
+
+# 1 -- Fonction de création de l'icône -----------------------------------------
 
 
 def _dessiner_icone_stylo_plume(
@@ -37,9 +38,7 @@ def _dessiner_icone_stylo_plume(
     cx, cy = centre.x(), centre.y()
     painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
 
-    # ============================================================
     # DEUX LETTRES EN CALLIGRAPHIE (police script/italique)
-    # ============================================================
     police = QFont("Brush Script MT")
     if not QFont(police).exactMatch():
         police = QFont("Segoe Script")
@@ -63,9 +62,7 @@ def _dessiner_icone_stylo_plume(
     )
     painter.drawText(zone_lettre_2, Qt.AlignmentFlag.AlignCenter, "a")
 
-    # ============================================================
     # PETIT PARAPHE SOUS LES LETTRES (trait courbe + point)
-    # ============================================================
     chemin_paraphe = QPainterPath()
     chemin_paraphe.moveTo(cx - taille * 0.32, cy + taille * 0.32)
     chemin_paraphe.quadTo(

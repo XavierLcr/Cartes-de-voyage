@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_3_Dessins/_4_3_1_Icones                                      #
-# 4.3.1.23 – Script de création de l'icône d'un balai                          #
+# 4.3.1.23 – Icône d'un balai                                                  #
 ################################################################################
 
 
@@ -20,7 +20,8 @@ from PyQt6.QtGui import (
     QRadialGradient,
 )
 
-# 1 -- Fonction de création de l'icône ------------------------------------------
+
+# 1 -- Fonction de création de l'icône -----------------------------------------
 
 
 def _dessiner_icone_balai(painter: QPainter, centre: QPointF, taille: float) -> None:
@@ -55,9 +56,7 @@ def _dessiner_icone_balai(painter: QPainter, centre: QPointF, taille: float) -> 
     x_bas_manche = cx + dir_x * longueur_manche * 0.32
     y_bas_manche = cy + dir_y * longueur_manche * 0.32
 
-    # ============================================================
     # OMBRE PORTÉE UNIQUE
-    # ============================================================
     painter.setPen(Qt.PenStyle.NoPen)
     ombre = QRadialGradient(
         QPointF(cx + dir_x * taille * 0.15, cy + dir_y * taille * 0.15 + taille * 0.08),
@@ -72,9 +71,7 @@ def _dessiner_icone_balai(painter: QPainter, centre: QPointF, taille: float) -> 
         taille * 0.55,
     )
 
-    # ============================================================
     # TÊTE DU BALAI (éventail de brins, dessiné avant le manche)
-    # ============================================================
     largeur_tete = taille * 0.46
     hauteur_tete = taille * 0.30
 
@@ -148,9 +145,7 @@ def _dessiner_icone_balai(painter: QPainter, centre: QPointF, taille: float) -> 
     painter.setBrush(QBrush(QColor("#6B4423")))
     painter.drawPath(chemin_ligature)
 
-    # ============================================================
     # MANCHE (rectangle arrondi incliné, dégradé simple)
-    # ============================================================
     chemin_manche = QPainterPath()
     chemin_manche.moveTo(
         x_haut_manche - perp_x * largeur_manche / 2,
@@ -204,9 +199,7 @@ def _dessiner_icone_balai(painter: QPainter, centre: QPointF, taille: float) -> 
         longueur_manche * 0.12,
     )
 
-    # ============================================================
     # TRAITS DE BALAYAGE (petites courbes suggérant le mouvement de reset)
-    # ============================================================
     pen_balayage = QPen(COULEUR_BALAYAGE)
     pen_balayage.setWidthF(taille * 0.02)
     pen_balayage.setCapStyle(Qt.PenCapStyle.RoundCap)

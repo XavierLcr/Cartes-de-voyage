@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_3_Dessins/_4_3_1_Icones                                      #
-# 4.3.1.8 – Script de création de la Lune selon sa phrase                      #
+# 4.3.1.8 – Lune selon sa phase                                                #
 ################################################################################
 
 
@@ -15,10 +15,11 @@ from datetime import date
 from PyQt6.QtCore import QPointF, Qt
 from PyQt6.QtGui import QColor, QPainter, QRadialGradient
 
+
 # 1 -- Calcul de la phase de la Lune -------------------------------------------
 
 
-## 2.5 -- Phase de la Lune -----------------------------------------------------
+## 1.1 -- Phase de la Lune -----------------------------------------------------
 
 
 def phase_lunaire(date_jour=None):
@@ -50,13 +51,13 @@ def phase_lunaire(date_jour=None):
 
 
 def _dessiner_lune(painter, centre, taille, phase=0.25):
+    """Dessine la Lune à la phase donnée (0 : nouvelle, 0,5 : pleine)."""
+
     painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
 
     rayon = taille * 0.3
 
-    # =========================================================
     # 1. Base lune (gradient doux = essentiel)
-    # =========================================================
     base = QRadialGradient(centre - QPointF(rayon * 0.2, rayon * 0.2), rayon * 1.2)
 
     base.setColorAt(0.0, QColor(255, 255, 255))
@@ -67,9 +68,7 @@ def _dessiner_lune(painter, centre, taille, phase=0.25):
     painter.setBrush(base)
     painter.drawEllipse(centre, rayon, rayon)
 
-    # =========================================================
     # 2. Ombre de phase (propre et douce)
-    # =========================================================
     illumination = (1 - math.cos(2 * math.pi * phase)) / 2
 
     # direction du croissant
@@ -86,9 +85,7 @@ def _dessiner_lune(painter, centre, taille, phase=0.25):
     painter.setBrush(ombre)
     painter.drawEllipse(centre, rayon, rayon)
 
-    # =========================================================
     # 3. Cratères subtils (très léger)
-    # =========================================================
     painter.setBrush(QColor(180, 180, 190, 40))
 
     random.seed(3)
@@ -104,9 +101,7 @@ def _dessiner_lune(painter, centre, taille, phase=0.25):
 
         painter.drawEllipse(QPointF(x, y), r, r)
 
-    # =========================================================
     # 4. Glow léger (donne le côté “lune lumineuse”)
-    # =========================================================
     lueur = QRadialGradient(centre, rayon * 1.6)
     lueur.setColorAt(0.7, QColor(255, 255, 255, 0))
     lueur.setColorAt(1.0, QColor(200, 200, 255, 30))

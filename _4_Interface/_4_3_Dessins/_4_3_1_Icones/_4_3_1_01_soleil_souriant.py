@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_3_Dessins/_4_3_1_Icones                                      #
-# 4.3.1.1 – Script de création de l'icône d'un Soleil souriant                 #
+# 4.3.1.1 – Icône d'un Soleil souriant                                         #
 ################################################################################
 
 
@@ -14,6 +14,7 @@ import math
 
 from PyQt6.QtCore import QPointF, QRectF, Qt
 from PyQt6.QtGui import QBrush, QColor, QLinearGradient, QPainter, QPen
+
 
 # 1 -- Fonction de création du Soleil souriant ---------------------------------
 

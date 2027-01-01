@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_3_Dessins/_4_3_3_Ciel_vegetation                             #
-# 4.3.3.2 – Classe de création d"une étoile filante                            #
+# 4.3.3.2 – Étoile filante                                                     #
 ################################################################################
 
 
@@ -21,6 +21,7 @@ from PyQt6.QtGui import (
     QPen,
     QRadialGradient,
 )
+
 
 # 1 -- Fonction de dessin d'une étoile filante ---------------------------------
 
@@ -281,6 +282,7 @@ class EtoileFilante:
         self,
         maintenant: float,
     ) -> None:
+        """Choisit au hasard le moment du prochain passage."""
 
         self._prochain_passage = maintenant + self._rng.uniform(
             self.intervalle_min,
@@ -333,7 +335,7 @@ class EtoileFilante:
             self.longueur_ratio_max,
         )
 
-    # 2.2 -- Dessin -------------------------------------------------------------
+    # 2.2 -- Dessin ------------------------------------------------------------
 
     def dessiner(
         self,

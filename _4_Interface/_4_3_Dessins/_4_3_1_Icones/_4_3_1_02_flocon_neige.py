@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_3_Dessins/_4_3_1_Icones                                      #
-# 4.3.1.2 – Script de création de l'icône d'un flocon de neige                 #
+# 4.3.1.2 – Icône d'un flocon de neige                                         #
 ################################################################################
 
 
@@ -14,6 +14,7 @@ import math
 
 from PyQt6.QtCore import QPointF, Qt
 from PyQt6.QtGui import QColor, QPainter, QPen
+
 
 # 1 -- Fonction de création du flocon de neige ---------------------------------
 

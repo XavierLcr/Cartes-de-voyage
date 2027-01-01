@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_3_Dessins/_4_3_1_Icones                                      #
-# 4.3.1.24 – Script de création d'un icône d'éventail                          #
+# 4.3.1.24 – Icône d'éventail                                                  #
 ################################################################################
 
 
@@ -22,7 +22,8 @@ from PyQt6.QtGui import (
 
 COULEUR_EVENTAIL = "#4FBAD8"
 
-# 1 -- Éventail générique (fermé ou ouvert selon l'angle) ------------------------
+
+# 1 -- Éventail générique (fermé ou ouvert selon l'angle) ----------------------
 
 
 def _dessiner_eventail(
@@ -52,14 +53,6 @@ def _dessiner_eventail(
         )
 
     n_segments = 24
-
-    # -- Ombre portée unique -------------------------------------------------
-    # painter.setPen(Qt.PenStyle.NoPen)
-    # ombre = QRadialGradient(QPointF(cx, cy + taille * 0.10), taille * 0.6)
-    # ombre.setColorAt(0.0, QColor(0, 0, 0, 35))
-    # ombre.setColorAt(1.0, QColor(0, 0, 0, 0))
-    # painter.setBrush(QBrush(ombre))
-    # painter.drawEllipse(QPointF(cx, cy + taille * 0.10), taille * 0.5, taille * 0.5)
 
     # -- Corps de l'éventail (anneau d'arc rempli) ----------------------------
     chemin = QPainterPath()
@@ -114,7 +107,7 @@ def _dessiner_eventail(
     painter.drawEllipse(QPointF(x_pivot, y_pivot), taille * 0.05, taille * 0.05)
 
 
-# 2 -- Icône "déplier l'arbre" (éventail ouvert) ----------------------------------
+# 2 -- Icône "déplier l'arbre" (éventail ouvert) -------------------------------
 
 
 def _dessiner_icone_arbre_deplier(
@@ -131,7 +124,7 @@ def _dessiner_icone_arbre_deplier(
     )
 
 
-# 3 -- Icône "replier l'arbre" (éventail fermé) -----------------------------------
+# 3 -- Icône "replier l'arbre" (éventail fermé) --------------------------------
 
 
 def _dessiner_icone_arbre_replier(

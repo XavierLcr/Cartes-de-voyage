@@ -1,6 +1,6 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
-# _0_Utilitaires/                                                              #
+# _0_Utilitaires                                                               #
 # 0.22 – Traduction par lots avec Gemini, et contrôle des traductions          #
 ################################################################################
 

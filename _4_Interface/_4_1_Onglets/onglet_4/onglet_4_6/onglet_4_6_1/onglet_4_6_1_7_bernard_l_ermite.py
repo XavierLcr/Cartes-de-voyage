@@ -277,6 +277,7 @@ class BernardLErmite:
     # 1.3 -- Rendu -------------------------------------------------------------
 
     def _point(self, rect: QRectF) -> QPointF:
+        """Place du bernard-l'ermite dans le panneau."""
         return QPointF(
             rect.left() + rect.width() * self._place.x(),
             rect.top() + rect.height() * self._place.y(),

@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_3_Dessins/_4_3_3_Ciel_vegetation/_4_3_3_4_olivier            #
-# 4.3.3.4.2 – Classe de création d"une feuille d'olivier                       #
+# 4.3.3.4.2 – Feuille d'olivier                                                #
 ################################################################################
 
 
@@ -17,6 +17,7 @@ from PyQt6.QtGui import (
     QPainterPath,
     QPen,
 )
+
 
 # 1 -- Classe FeuilleOlivier ---------------------------------------------------
 
@@ -121,6 +122,8 @@ class FeuilleOlivier:
         rect: QRectF,
         couleur: QColor,
     ) -> None:
+        """Dessine la nervure centrale et les nervures secondaires."""
+
         cx = rect.center().x()
 
         haut = rect.top()

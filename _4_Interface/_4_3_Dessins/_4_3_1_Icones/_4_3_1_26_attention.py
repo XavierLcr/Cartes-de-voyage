@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_3_Dessins/_4_3_1_Icones                                      #
-# 4.3.1.26 – Script de création de l'icône attention                           #
+# 4.3.1.26 – Icône attention                                                   #
 ################################################################################
 
 
@@ -18,7 +18,8 @@ from PyQt6.QtGui import (
     QPen,
 )
 
-# 1 -- Fonction de création de l'icône -------------------------------------------
+
+# 1 -- Fonction de création de l'icône -----------------------------------------
 
 
 def _dessiner_icone_avertissement(
@@ -43,9 +44,7 @@ def _dessiner_icone_avertissement(
     bgx, bgy = cx - taille_triangle * 0.52, cy + taille_triangle * 0.42
     bdx, bdy = cx + taille_triangle * 0.52, cy + taille_triangle * 0.42
 
-    # ============================================================
     # CORPS DU TRIANGLE (coins arrondis)
-    # ============================================================
     chemin_triangle = QPainterPath()
 
     def _point_vers(px, py, qx, qy, distance):
@@ -81,9 +80,7 @@ def _dessiner_icone_avertissement(
     painter.setBrush(QBrush(degrade_triangle))
     painter.drawPath(chemin_triangle)
 
-    # ============================================================
     # POINT D'EXCLAMATION
-    # ============================================================
     largeur_barre = taille * 0.09
     haut_barre = cy - taille_triangle * 0.18
     bas_barre = cy + taille_triangle * 0.06

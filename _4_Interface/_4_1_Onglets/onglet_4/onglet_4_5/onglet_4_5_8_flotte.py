@@ -46,6 +46,7 @@ from _4_Interface._4_1_Onglets.onglet_4.onglet_4_5.onglet_4_5_7_engins import (
 )
 from _4_Interface._4_3_Dessins._4_3_4_Transports._4_3_4_9_ballon import BAS_DU_NOEUD
 
+
 # 1 -- Pose d'un engin ---------------------------------------------------------
 
 
@@ -513,6 +514,8 @@ class Flotte:
         pose: Pose,
         en_mouvement: bool,
     ) -> None:
+        """Dessine un engin à sa place du moment, avec son balancement."""
+
         voyage, aspect = self._voyages[clef], self._aspects[clef]
         fin = max(0.55, min(1.0, self.echelle))
         centre, echelle = self._centre(cadre, voyage, pose)

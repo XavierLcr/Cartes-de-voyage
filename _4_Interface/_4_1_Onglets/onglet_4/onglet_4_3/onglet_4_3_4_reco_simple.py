@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_1_Onglets/onglet_4/onglet_4_3                                #
-# Onglet 4.3.4 – Suggestions de nouvelles destinations – Reco. simples         #
+# Onglet 4.3.4 – Suggestions simples                                           #
 ################################################################################
 
 
@@ -55,9 +55,7 @@ class CarteRecommandationSimple(QWidget):
         self.police_principale = police_titre()
         self.police_technique = police_technique()
 
-    # --------------------------------------------------------------------------
-    # Dessin
-    # --------------------------------------------------------------------------
+    # 1.1 -- Dessin ------------------------------------------------------------
 
     def paintEvent(self, event):
         """Dessine le billet, son talon et les informations de destination."""
@@ -80,10 +78,7 @@ class CarteRecommandationSimple(QWidget):
         # Talon à droite : environ 23 % du billet
         x_separation = rect.left() + rect.width() * 0.77
 
-        # ----------------------------------------------------------------------
         # Forme générale du billet
-        # ----------------------------------------------------------------------
-
         # Le même rayon sert aux coins arrondis et aux encoches du talon.
         rayon_arrondi = cote * 0.045
 
@@ -116,20 +111,14 @@ class CarteRecommandationSimple(QWidget):
 
             chemin_ticket = chemin_ticket.subtracted(encoche)
 
-        # ----------------------------------------------------------------------
         # Ombre portée, qui suit les encoches
-        # ----------------------------------------------------------------------
-
         painter.setPen(Qt.PenStyle.NoPen)
 
         for decalage, alpha in ((4.5, 18), (3.0, 28), (1.5, 38)):
             painter.setBrush(QColor(0, 0, 0, alpha))
             painter.drawPath(chemin_ticket.translated(0, decalage))
 
-        # ----------------------------------------------------------------------
         # Papier cartonné
-        # ----------------------------------------------------------------------
-
         degrade_papier = QLinearGradient(
             rect.topLeft(),
             rect.bottomLeft(),
@@ -145,10 +134,7 @@ class CarteRecommandationSimple(QWidget):
         painter.setBrush(degrade_papier)
         painter.drawPath(chemin_ticket)
 
-        # ----------------------------------------------------------------------
         # Texture discrète du papier
-        # ----------------------------------------------------------------------
-
         painter.save()
         painter.setClipPath(chemin_ticket)
 
@@ -179,10 +165,7 @@ class CarteRecommandationSimple(QWidget):
                 ),
             )
 
-        # ----------------------------------------------------------------------
         # Talon détachable
-        # ----------------------------------------------------------------------
-
         couleur_talon = QColor("#DDC79B")
         couleur_talon.setAlpha(145)
 
@@ -200,10 +183,7 @@ class CarteRecommandationSimple(QWidget):
 
         painter.restore()
 
-        # ----------------------------------------------------------------------
         # Bordure
-        # ----------------------------------------------------------------------
-
         painter.setBrush(Qt.BrushStyle.NoBrush)
 
         painter.setPen(
@@ -239,10 +219,7 @@ class CarteRecommandationSimple(QWidget):
             cote * 0.025,
         )
 
-        # ----------------------------------------------------------------------
         # Ligne perforée
-        # ----------------------------------------------------------------------
-
         couleur_perforation = QColor("#64533E")
         couleur_perforation.setAlpha(120)
 
@@ -265,10 +242,7 @@ class CarteRecommandationSimple(QWidget):
             ),
         )
 
-        # ----------------------------------------------------------------------
         # Zone principale
-        # ----------------------------------------------------------------------
-
         marge_x = rect.width() * 0.045
 
         zone_principale = QRectF(
@@ -295,10 +269,7 @@ class CarteRecommandationSimple(QWidget):
             taille_train,
         )
 
-        # ----------------------------------------------------------------------
         # Pays
-        # ----------------------------------------------------------------------
-
         rect_pays = QRectF(
             centre_train.x() + taille_train * 0.70,
             rect.top() + rect.height() * 0.09,
@@ -323,10 +294,7 @@ class CarteRecommandationSimple(QWidget):
             alignement=Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
         )
 
-        # ----------------------------------------------------------------------
         # Petite ligne ferroviaire
-        # ----------------------------------------------------------------------
-
         y_ligne = rect.top() + rect.height() * 0.40
 
         x_debut = zone_principale.left()
@@ -379,10 +347,7 @@ class CarteRecommandationSimple(QWidget):
             rayon_point * 1.25,
         )
 
-        # ----------------------------------------------------------------------
         # Région : élément principal du billet
-        # ----------------------------------------------------------------------
-
         rect_region = QRectF(
             zone_principale.left(),
             rect.top() + rect.height() * 0.48,
@@ -400,10 +365,7 @@ class CarteRecommandationSimple(QWidget):
             taille_min=max(7, int(cote * 0.065)),
         )
 
-        # ----------------------------------------------------------------------
         # Talon : numéro de recommandation
-        # ----------------------------------------------------------------------
-
         largeur_talon = rect.right() - x_separation
 
         rect_numero = QRectF(
@@ -455,10 +417,7 @@ class CarteRecommandationSimple(QWidget):
             self.rang.zfill(2),
         )
 
-        # ----------------------------------------------------------------------
         # Faux code de contrôle
-        # ----------------------------------------------------------------------
-
         self._dessiner_code_controle(
             painter=painter,
             rect=QRectF(
@@ -469,9 +428,7 @@ class CarteRecommandationSimple(QWidget):
             ),
         )
 
-    # --------------------------------------------------------------------------
-    # Petit train
-    # --------------------------------------------------------------------------
+    # 1.2 -- Petit train -------------------------------------------------------
 
     def _dessiner_train(
         self,
@@ -560,9 +517,7 @@ class CarteRecommandationSimple(QWidget):
                 rayon,
             )
 
-    # --------------------------------------------------------------------------
-    # Faux code de contrôle
-    # --------------------------------------------------------------------------
+    # 1.3 -- Faux code de contrôle ---------------------------------------------
 
     def _dessiner_code_controle(
         self,
@@ -615,9 +570,7 @@ class CarteRecommandationSimple(QWidget):
 
         painter.restore()
 
-    # --------------------------------------------------------------------------
-    # Texte avec retour à la ligne
-    # --------------------------------------------------------------------------
+    # 1.4 -- Texte avec retour à la ligne --------------------------------------
 
     def _dessiner_texte_wrap(
         self,
@@ -712,10 +665,7 @@ class CarteRecommandationSimple(QWidget):
             painter.setFont(police)
             metrics = painter.fontMetrics()
 
-            # ------------------------------------------------------------------
             # Recherche d'une disposition sur une ou deux lignes
-            # ------------------------------------------------------------------
-
             mots = texte.split()
 
             meilleures_lignes = None
@@ -756,10 +706,7 @@ class CarteRecommandationSimple(QWidget):
                             ligne_2,
                         ]
 
-            # ------------------------------------------------------------------
             # Vérification verticale
-            # ------------------------------------------------------------------
-
             if meilleures_lignes is None:
                 continue
 
@@ -768,10 +715,7 @@ class CarteRecommandationSimple(QWidget):
             if hauteur_totale > rect.height():
                 continue
 
-            # ------------------------------------------------------------------
             # Dessin
-            # ------------------------------------------------------------------
-
             y = rect.center().y() - hauteur_totale / 2
 
             for ligne in meilleures_lignes:

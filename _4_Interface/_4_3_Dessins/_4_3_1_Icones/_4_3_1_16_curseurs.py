@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_3_Dessins/_4_3_1_Icones                                      #
-# 4.3.1.16 – Script de création de l'icône de curseurs                         #
+# 4.3.1.16 – Icône de curseurs                                                 #
 ################################################################################
 
 
@@ -17,7 +17,8 @@ from PyQt6.QtGui import (
     QRadialGradient,
 )
 
-# 1 -- Fonction de création de l'icône ------------------------------------------
+
+# 1 -- Fonction de création de l'icône -----------------------------------------
 
 
 def _dessiner_icone_curseurs(painter: QPainter, centre: QPointF, taille: float) -> None:

@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_3_Dessins/_4_3_1_Icones                                      #
-# 4.3.1.11 – Script de création d'une rose des vents (version améliorée)       #
+# 4.3.1.11 – Rose des vents                                                    #
 ################################################################################
 
 
@@ -20,6 +20,7 @@ from PyQt6.QtGui import (
     QPolygonF,
     QRadialGradient,
 )
+
 
 # 1 -- Fonction de création de la rose des vents -------------------------------
 

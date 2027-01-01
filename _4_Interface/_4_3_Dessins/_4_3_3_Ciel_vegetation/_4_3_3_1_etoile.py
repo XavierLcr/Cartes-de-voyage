@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_3_Dessins/_4_3_3_Ciel_vegetation                             #
-# 4.3.3.1 – Script de création d'étoiles                                       #
+# 4.3.3.1 – Étoiles                                                            #
 ################################################################################
 
 
@@ -14,6 +14,7 @@ import time
 
 from PyQt6.QtCore import QPointF, QRectF, Qt
 from PyQt6.QtGui import QBrush, QColor, QPainter, QPainterPath
+
 
 # 1 -- Fonction de création d'une étoile ---------------------------------------
 
@@ -123,9 +124,7 @@ class Etoiles:
 
         self.generer()
 
-    # --------------------------------------------------------------------------
-    # Génération
-    # --------------------------------------------------------------------------
+    # 2.1 -- Génération --------------------------------------------------------
 
     def generer(self) -> None:
         """Génère un nouvel ensemble d'étoiles avec les paramètres définis."""
@@ -156,9 +155,7 @@ class Etoiles:
             for _ in range(self.n)
         ]
 
-    # --------------------------------------------------------------------------
-    # Dessin
-    # --------------------------------------------------------------------------
+    # 2.2 -- Dessin ------------------------------------------------------------
 
     def dessiner_etoiles(
         self,

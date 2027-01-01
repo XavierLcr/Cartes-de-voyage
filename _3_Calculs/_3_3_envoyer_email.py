@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
-# _3_Calculs/                                                                  #
-# 3.3 – Script permettant l'envoi d'un e-mail                                  #
+# _3_Calculs                                                                   #
+# 3.3 – Envoi d'un e-mail                                                      #
 ################################################################################
 
 
@@ -57,9 +57,6 @@ def envoyer_email_avec_piece_jointe_smtp(
         journal.error("Envoi par e-mail impossible : aucun compte enregistré")
         return LookupError("Aucun compte d'envoi enregistré")
     adresse_envoi, mot_de_passe = compte
-
-    # if nom_fichier_destinataire is None:
-    #     nom_fichier_destinataire = os.path.basename(chemin_fichier)
 
     # Crée le message multipart et ajoute le corps en texte brut.
     message = MIMEMultipart()

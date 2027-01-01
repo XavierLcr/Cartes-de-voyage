@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_3_Dessins/_4_3_4_Transports/_4_3_4_3_TGV                     #
-# 4.3.4.3.2 – Classe de création d'une voiture de TGV                          #
+# 4.3.4.3.2 – Voiture de TGV                                                   #
 ################################################################################
 
 
@@ -19,6 +19,7 @@ from PyQt6.QtGui import (
 )
 
 from _4_Interface._4_3_Dessins._4_3_4_Transports._4_3_4_1_fenetre import FenetreTrain
+
 
 # 1 -- Classe de création d'une voiture de TGV ---------------------------------
 
@@ -74,10 +75,7 @@ class VoitureTGV:
         self.halo_fenetres = bool(halo_fenetres)
         self.reflets_fenetres = bool(reflets_fenetres)
 
-        # ----------------------------------------------------------------------
         # État des pays
-        # ----------------------------------------------------------------------
-
         if pays_allumes is None:
 
             self.pays_allumes = [True for _ in range(self.nb_pays)]
@@ -91,16 +89,11 @@ class VoitureTGV:
 
             self.pays_allumes = list(pays_allumes)
 
-        # ----------------------------------------------------------------------
         # Zones interactives
-        # ----------------------------------------------------------------------
-
         # zones_pays[i] correspond au pays d'indice i.
         self.zones_pays = [QRectF() for _ in range(self.nb_pays)]
 
-    # --------------------------------------------------------------------------
-    # Répartition des pays
-    # --------------------------------------------------------------------------
+    # 1.1 -- Répartition des pays ----------------------------------------------
 
     def repartition_pays(
         self,
@@ -127,9 +120,7 @@ class VoitureTGV:
             indices[nb_haut:],
         )
 
-    # --------------------------------------------------------------------------
-    # Nombre de modules de fenêtres
-    # --------------------------------------------------------------------------
+    # 1.2 -- Nombre de modules de fenêtres -------------------------------------
 
     @staticmethod
     def _nb_modules(
@@ -157,9 +148,7 @@ class VoitureTGV:
             1,
         )
 
-    # --------------------------------------------------------------------------
-    # Largeur recommandée
-    # --------------------------------------------------------------------------
+    # 1.3 -- Largeur recommandée -----------------------------------------------
 
     def largeur_recommandee(
         self,
@@ -220,6 +209,7 @@ class VoitureTGV:
         nb_pays: int,
         hauteur: float,
     ) -> float:
+        """Largeur nécessaire à une rangée de fenêtres."""
 
         if nb_pays <= 0:
             return 0.0
@@ -244,9 +234,7 @@ class VoitureTGV:
 
         return largeur
 
-    # --------------------------------------------------------------------------
-    # Dessin principal
-    # --------------------------------------------------------------------------
+    # 1.4 -- Dessin principal --------------------------------------------------
 
     def peindre(
         self,
@@ -258,6 +246,7 @@ class VoitureTGV:
         bogie_gauche: bool = True,
         bogie_droit: bool = True,
     ) -> None:
+        """Dessine la voiture, et retient la zone de chaque pays."""
 
         if rect.width() <= 0 or rect.height() <= 0:
             return
@@ -299,10 +288,7 @@ class VoitureTGV:
         largeur = rect.width()
         hauteur = rect.height()
 
-        # ----------------------------------------------------------------------
         # Arrière-plan mécanique
-        # ----------------------------------------------------------------------
-
         if ombre:
 
             self._dessiner_ombre(
@@ -327,10 +313,7 @@ class VoitureTGV:
                 hauteur=hauteur,
             )
 
-        # ----------------------------------------------------------------------
         # Carrosserie
-        # ----------------------------------------------------------------------
-
         self._dessiner_toit(
             painter=painter,
             largeur=largeur,
@@ -356,10 +339,7 @@ class VoitureTGV:
             hauteur=hauteur,
         )
 
-        # ----------------------------------------------------------------------
         # Portes
-        # ----------------------------------------------------------------------
-
         if self.portes:
 
             rect_porte_gauche = self._rect_porte(
@@ -386,10 +366,7 @@ class VoitureTGV:
                 hauteur_reference=hauteur,
             )
 
-        # ----------------------------------------------------------------------
         # Fenêtres
-        # ----------------------------------------------------------------------
-
         geometries = self._calculer_geometrie_fenetres(
             largeur=largeur,
             hauteur=hauteur,
@@ -425,10 +402,7 @@ class VoitureTGV:
                 rect=rect_fenetre,
             )
 
-            # ------------------------------------------------------------------
             # Zones interactives locales
-            # ------------------------------------------------------------------
-
             self.zones_pays[indice_gauche] = QRectF(fenetre.zone_gauche)
 
             if indice_droite is not None:
@@ -437,10 +411,7 @@ class VoitureTGV:
 
         painter.restore()
 
-        # ----------------------------------------------------------------------
         # Conversion vers les coordonnées du widget
-        # ----------------------------------------------------------------------
-
         self.zones_pays = [
             self._zone_locale_vers_globale(
                 zone=zone,
@@ -450,15 +421,14 @@ class VoitureTGV:
             for zone in self.zones_pays
         ]
 
-    # --------------------------------------------------------------------------
-    # Géométrie des fenêtres
-    # --------------------------------------------------------------------------
+    # 1.5 -- Géométrie des fenêtres --------------------------------------------
 
     def _calculer_geometrie_fenetres(
         self,
         largeur: float,
         hauteur: float,
     ) -> list[dict]:
+        """Place les rangées de fenêtres dans la voiture."""
 
         haut, bas = self.repartition_pays()
 
@@ -512,14 +482,12 @@ class VoitureTGV:
         y: float,
         hauteur_fenetre: float,
     ) -> list[dict]:
+        """Place les fenêtres d'une rangée, deux pays par fenêtre."""
 
         if not indices:
             return []
 
-        # ----------------------------------------------------------------------
         # Regroupement des pays par deux
-        # ----------------------------------------------------------------------
-
         groupes = [
             indices[i : i + 2]
             for i in range(
@@ -548,10 +516,7 @@ class VoitureTGV:
             0,
         )
 
-        # ----------------------------------------------------------------------
         # Réduction automatique en cas de manque de place
-        # ----------------------------------------------------------------------
-
         facteur = min(
             1.0,
             largeur_zone
@@ -596,15 +561,13 @@ class VoitureTGV:
 
         return resultat
 
-    # --------------------------------------------------------------------------
-    # Caisse
-    # --------------------------------------------------------------------------
+    # 1.6 -- Caisse ------------------------------------------------------------
 
     def _borne_haute_caisse(
         self,
         hauteur: float,
     ) -> float:
-
+        """Hauteur du haut de la caisse."""
         return hauteur * (0.185 if self.duplex else 0.300)
 
     def _chemin_caisse(
@@ -612,6 +575,7 @@ class VoitureTGV:
         largeur: float,
         hauteur: float,
     ) -> QPainterPath:
+        """Contour de la caisse."""
 
         y_haut = self._borne_haute_caisse(hauteur)
 
@@ -681,6 +645,7 @@ class VoitureTGV:
         largeur: float,
         hauteur: float,
     ) -> None:
+        """Dessine la caisse."""
 
         y_haut = self._borne_haute_caisse(hauteur)
 
@@ -725,9 +690,7 @@ class VoitureTGV:
             )
         )
 
-    # --------------------------------------------------------------------------
-    # Toit avec légère perspective
-    # --------------------------------------------------------------------------
+    # 1.7 -- Toit avec légère perspective --------------------------------------
 
     def _dessiner_toit(
         self,
@@ -736,6 +699,7 @@ class VoitureTGV:
         hauteur: float,
         perspective: float,
     ) -> None:
+        """Dessine le toit, vu un peu d'en haut selon la perspective."""
 
         y = self._borne_haute_caisse(hauteur)
 
@@ -798,9 +762,7 @@ class VoitureTGV:
 
         painter.drawPath(chemin)
 
-    # --------------------------------------------------------------------------
-    # Portes
-    # --------------------------------------------------------------------------
+    # 1.8 -- Portes ------------------------------------------------------------
 
     def _rect_porte(
         self,
@@ -808,6 +770,7 @@ class VoitureTGV:
         hauteur: float,
         gauche: bool,
     ) -> QRectF:
+        """Rectangle de la porte de gauche ou de droite."""
 
         largeur_porte = hauteur * 0.14
 
@@ -841,6 +804,7 @@ class VoitureTGV:
         rect: QRectF,
         hauteur_reference: float,
     ) -> None:
+        """Dessine une porte."""
 
         painter.setBrush(self.couleur_caisse.darker(104))
 
@@ -900,9 +864,7 @@ class VoitureTGV:
             ),
         )
 
-    # --------------------------------------------------------------------------
-    # Articulations
-    # --------------------------------------------------------------------------
+    # 1.9 -- Articulations -----------------------------------------------------
 
     def _dessiner_articulations(
         self,
@@ -910,6 +872,7 @@ class VoitureTGV:
         largeur: float,
         hauteur: float,
     ) -> None:
+        """Dessine les soufflets, aux deux bouts."""
 
         y_haut = self._borne_haute_caisse(hauteur)
 
@@ -961,9 +924,7 @@ class VoitureTGV:
                     ),
                 )
 
-    # --------------------------------------------------------------------------
-    # Bogies articulés
-    # --------------------------------------------------------------------------
+    # 1.10 -- Bogies articulés -------------------------------------------------
 
     def _dessiner_bogie_articule(
         self,
@@ -1033,9 +994,7 @@ class VoitureTGV:
                 rayon * 0.19,
             )
 
-    # --------------------------------------------------------------------------
-    # Bas de caisse
-    # --------------------------------------------------------------------------
+    # 1.11 -- Bas de caisse ----------------------------------------------------
 
     def _dessiner_bandeau_bas(
         self,
@@ -1043,6 +1002,7 @@ class VoitureTGV:
         largeur: float,
         hauteur: float,
     ) -> None:
+        """Dessine le bandeau du bas de la caisse."""
 
         couleur = QColor(self.couleur_secondaire)
 
@@ -1092,9 +1052,7 @@ class VoitureTGV:
 
         painter.drawPath(chemin)
 
-    # --------------------------------------------------------------------------
-    # Ombre
-    # --------------------------------------------------------------------------
+    # 1.12 -- Ombre ------------------------------------------------------------
 
     def _dessiner_ombre(
         self,
@@ -1102,6 +1060,7 @@ class VoitureTGV:
         largeur: float,
         hauteur: float,
     ) -> None:
+        """Dessine l'ombre au sol."""
 
         painter.setPen(Qt.PenStyle.NoPen)
 
@@ -1123,9 +1082,7 @@ class VoitureTGV:
             )
         )
 
-    # --------------------------------------------------------------------------
-    # Zones interactives
-    # --------------------------------------------------------------------------
+    # 1.13 -- Zones interactives -----------------------------------------------
 
     @staticmethod
     def _zone_locale_vers_globale(
@@ -1133,6 +1090,7 @@ class VoitureTGV:
         rect: QRectF,
         sens: int,
     ) -> QRectF:
+        """Convertit une zone de la voiture en zone du widget."""
 
         if zone.isEmpty():
             return QRectF()

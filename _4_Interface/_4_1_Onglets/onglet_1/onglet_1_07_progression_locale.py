@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
-# _4_Interface/_4_1_Onglets/onglet_1/                                          #
-# Onglet 1.07 – Choix entre la barre de progression et l'animation légère      #
+# _4_Interface/_4_1_Onglets/onglet_1                                           #
+# Onglet 1.7 – Choix entre la barre de progression et l'animation légère       #
 ################################################################################
 
 

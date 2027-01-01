@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
-# _4_Interface/_4_1_Onglets/onglet_1/                                          #
-# Onglet 1.05 – Barre de progression classique                                 #
+# _4_Interface/_4_1_Onglets/onglet_1                                           #
+# Onglet 1.5 – Barre de progression classique                                  #
 ################################################################################
 
 
@@ -102,6 +102,8 @@ def _y_itineraire(x: float, hauteur: float) -> float:
 
 
 def _itineraire(x1: float, x2: float, hauteur: float) -> QPainterPath:
+    """Chemin sinueux entre deux abscisses."""
+
     chemin = QPainterPath(QPointF(x1, _y_itineraire(x1, hauteur)))
     x = x1 + 3.0
     while x < x2:
@@ -409,6 +411,7 @@ class BarreProgressionVoyage(QWidget):
         self.update()
 
     def _lancer_minuterie(self):
+        """Lance l'animation, si elle ne tourne pas déjà."""
         if not self._minuterie.isActive():
             self._chronometre.start()
             self._minuterie.start()

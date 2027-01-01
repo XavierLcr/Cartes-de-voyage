@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_3_Dessins/_4_3_1_Icones                                      #
-# 4.3.1.15 – Script de création d'un icône de parchemin                        #
+# 4.3.1.15 – Icône de parchemin                                                #
 ################################################################################
 
 
@@ -19,6 +19,7 @@ from PyQt6.QtGui import (
     QPainterPath,
     QPen,
 )
+
 
 # 1 -- Classe de création de l'icône -------------------------------------------
 
@@ -55,10 +56,7 @@ def _dessiner_icone_parchemin(
         y_haut = cy - hauteur_corps / 2
         y_bas = cy + hauteur_corps / 2
 
-        # ------------------------------------------------------------------
         # 1. Parchemin
-        # ------------------------------------------------------------------
-
         painter.setPen(Qt.PenStyle.NoPen)
 
         painter.setBrush(QBrush(OMBRE))
@@ -72,10 +70,7 @@ def _dessiner_icone_parchemin(
         painter.drawEllipse(QPointF(cx, y_haut), rx_roul * 0.94, ry_roul_face)
         painter.drawEllipse(QPointF(cx, y_bas), rx_roul * 0.94, ry_roul_face)
 
-        # ------------------------------------------------------------------
         # 2. Écriture sur le parchemin
-        # ------------------------------------------------------------------
-
         lignes_largeur = [0.72, 0.82, 0.58, 0.68]
 
         y0 = y_haut + hauteur_corps * 0.30
@@ -97,10 +92,7 @@ def _dessiner_icone_parchemin(
 
         painter.setOpacity(1.0)
 
-        # ------------------------------------------------------------------
         # 3. Plume d'oie
-        # ------------------------------------------------------------------
-
         nib = QPointF(x_gauche + largeur * 0.22, y_bas - hauteur_corps * 0.14)
 
         angle_deg = 40.0
@@ -116,10 +108,7 @@ def _dessiner_icone_parchemin(
             L = longueur
             W = largeur_plume
 
-            # --------------------------------------------------------------
             # 3.1 Silhouette de la plume
-            # --------------------------------------------------------------
-
             pointe = QPointF(0, -L)
 
             contour = QPainterPath(pointe)
@@ -161,10 +150,7 @@ def _dessiner_icone_parchemin(
             painter.setBrush(QBrush(degrade))
             painter.drawPath(contour)
 
-            # --------------------------------------------------------------
             # 3.2 Barbes de la plume
-            # --------------------------------------------------------------
-
             pen_barbes = QPen(QColor("#C4A17A"))
             pen_barbes.setWidthF(max(taille * 0.004, 0.5))
             pen_barbes.setCapStyle(Qt.PenCapStyle.RoundCap)
@@ -194,10 +180,7 @@ def _dessiner_icone_parchemin(
 
                     painter.drawPath(barbe)
 
-            # --------------------------------------------------------------
             # 3.3 Nervure centrale
-            # --------------------------------------------------------------
-
             pen_nervure = QPen(NERVURE)
             pen_nervure.setWidthF(taille * 0.012)
             pen_nervure.setCapStyle(Qt.PenCapStyle.RoundCap)
@@ -214,10 +197,7 @@ def _dessiner_icone_parchemin(
 
             painter.drawPath(nervure)
 
-            # --------------------------------------------------------------
             # 3.4 Hampe et pointe d'écriture
-            # --------------------------------------------------------------
-
             pen_hampe = QPen(PLUME_FONCEE)
             pen_hampe.setWidthF(taille * 0.018)
             pen_hampe.setCapStyle(Qt.PenCapStyle.RoundCap)
@@ -229,10 +209,7 @@ def _dessiner_icone_parchemin(
         finally:
             painter.restore()
 
-        # ------------------------------------------------------------------
         # 4. Pointe d'encre sur le parchemin
-        # ------------------------------------------------------------------
-
         painter.setPen(Qt.PenStyle.NoPen)
         painter.setBrush(QBrush(ENCRE))
 

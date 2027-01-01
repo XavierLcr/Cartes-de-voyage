@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_3_Dessins/_4_3_1_Icones                                      #
-# 4.3.1.19 – Script de création de l'icône d'une bulle d'info                  #
+# 4.3.1.19 – Icône d'une bulle d'info                                          #
 ################################################################################
 
 
@@ -19,7 +19,8 @@ from PyQt6.QtGui import (
     QPen,
 )
 
-# 1 -- Fonction de création de l'icône ------------------------------------------
+
+# 1 -- Fonction de création de l'icône -----------------------------------------
 
 
 def _lerp_couleur(c1: QColor, c2: QColor, t: float) -> QColor:
@@ -51,16 +52,6 @@ def _dessiner_icone_information(
     angle_depart = 25.0  # extrémité "teal" de l'anneau (juste au-dessus de 3h)
     balayage = -300.0  # parcourt l'anneau dans le sens horaire
     angle_fin = angle_depart + balayage  # extrémité "violette" (= -275 -> 85°)
-
-    # # -- Ombre douce sous la composition -----------------------------------------
-    # painter.setPen(Qt.PenStyle.NoPen)
-    # ombre = QRadialGradient(QPointF(cx, cy + rayon_anneau * 0.85), taille * 0.36)
-    # ombre.setColorAt(0.0, QColor(0, 0, 0, 45))
-    # ombre.setColorAt(1.0, QColor(0, 0, 0, 0))
-    # painter.setBrush(QBrush(ombre))
-    # painter.drawEllipse(
-    #     QPointF(cx, cy + rayon_anneau * 0.82), taille * 0.30, taille * 0.07
-    # )
 
     # -- Anneau principal : dégradé conique violet -> teal ------------------------
     # Le dégradé conique démarre à l'angle de l'extrémité "violette" (angle_fin)

@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_3_Dessins/_4_3_4_Transports/_4_3_4_3_TGV                     #
-# 4.3.4.3.1 – Classe de création d'une motrice de TGV                          #
+# 4.3.4.3.1 – Motrice de TGV                                                   #
 ################################################################################
 
 
@@ -17,6 +17,7 @@ from PyQt6.QtGui import (
     QPainterPath,
     QPen,
 )
+
 
 # 1 -- Classe de création d'une motrice TGV ------------------------------------
 
@@ -78,9 +79,7 @@ class MotriceTGV:
         self.pantographe = pantographe
         self.feux = feux
 
-    # --------------------------------------------------------------------------
-    # Dessin principal
-    # --------------------------------------------------------------------------
+    # 1.1 -- Dessin principal --------------------------------------------------
 
     def peindre(
         self,
@@ -173,15 +172,14 @@ class MotriceTGV:
 
         painter.restore()
 
-    # --------------------------------------------------------------------------
-    # Géométrie de la caisse
-    # --------------------------------------------------------------------------
+    # 1.2 -- Géométrie de la caisse --------------------------------------------
 
     def _chemin_caisse(
         self,
         largeur: float,
         hauteur: float,
     ) -> QPainterPath:
+        """Contour de la caisse, avec son nez profilé."""
 
         # Le raccord arrière est plus haut avec une voiture Duplex.
         y_arriere = hauteur * (0.205 if self.duplex else 0.315)
@@ -272,9 +270,7 @@ class MotriceTGV:
 
         return chemin
 
-    # --------------------------------------------------------------------------
-    # Caisse
-    # --------------------------------------------------------------------------
+    # 1.3 -- Caisse ------------------------------------------------------------
 
     def _dessiner_caisse(
         self,
@@ -282,6 +278,7 @@ class MotriceTGV:
         largeur: float,
         hauteur: float,
     ) -> None:
+        """Dessine la caisse."""
 
         chemin = self._chemin_caisse(
             largeur=largeur,
@@ -318,9 +315,7 @@ class MotriceTGV:
 
         painter.drawPath(chemin)
 
-    # --------------------------------------------------------------------------
-    # Toit et perspective
-    # --------------------------------------------------------------------------
+    # 1.4 -- Toit et perspective -----------------------------------------------
 
     def _dessiner_toit(
         self,
@@ -329,6 +324,7 @@ class MotriceTGV:
         hauteur: float,
         perspective: float,
     ) -> None:
+        """Dessine le toit, vu un peu d'en haut selon la perspective."""
 
         decalage_y = hauteur * perspective
         decalage_x = decalage_y * 0.30
@@ -403,9 +399,7 @@ class MotriceTGV:
 
         painter.drawPath(chemin)
 
-    # --------------------------------------------------------------------------
-    # Bandeau inférieur
-    # --------------------------------------------------------------------------
+    # 1.5 -- Bandeau inférieur -------------------------------------------------
 
     def _dessiner_bandeau_bas(
         self,
@@ -413,6 +407,7 @@ class MotriceTGV:
         largeur: float,
         hauteur: float,
     ) -> None:
+        """Dessine le bandeau du bas de la caisse."""
 
         chemin = QPainterPath()
 
@@ -458,9 +453,7 @@ class MotriceTGV:
         painter.setBrush(couleur)
         painter.drawPath(chemin)
 
-    # --------------------------------------------------------------------------
-    # Cabine
-    # --------------------------------------------------------------------------
+    # 1.6 -- Cabine ------------------------------------------------------------
 
     def _dessiner_cabine(
         self,
@@ -468,6 +461,7 @@ class MotriceTGV:
         largeur: float,
         hauteur: float,
     ) -> None:
+        """Dessine la cabine et son pare-brise."""
 
         # Pare-brise latéral
         vitre = QPainterPath()
@@ -552,9 +546,7 @@ class MotriceTGV:
         )
         painter.drawPath(reflet)
 
-    # --------------------------------------------------------------------------
-    # Porte latérale
-    # --------------------------------------------------------------------------
+    # 1.7 -- Porte latérale ----------------------------------------------------
 
     def _dessiner_porte(
         self,
@@ -562,6 +554,7 @@ class MotriceTGV:
         largeur: float,
         hauteur: float,
     ) -> None:
+        """Dessine la porte du conducteur."""
 
         rect_porte = QRectF(
             largeur * 0.570,
@@ -618,9 +611,7 @@ class MotriceTGV:
             ),
         )
 
-    # --------------------------------------------------------------------------
-    # Grilles techniques
-    # --------------------------------------------------------------------------
+    # 1.8 -- Grilles techniques ------------------------------------------------
 
     def _dessiner_grilles(
         self,
@@ -628,6 +619,7 @@ class MotriceTGV:
         largeur: float,
         hauteur: float,
     ) -> None:
+        """Place les grilles d'aération."""
 
         positions = (
             (0.155, 0.355, 0.115, 0.180),
@@ -656,6 +648,7 @@ class MotriceTGV:
         rect: QRectF,
         hauteur_reference: float,
     ) -> None:
+        """Dessine une grille d'aération."""
 
         fond = QColor(self.couleur_secondaire)
         fond.setAlpha(115)
@@ -698,9 +691,7 @@ class MotriceTGV:
                 ),
             )
 
-    # --------------------------------------------------------------------------
-    # Bogies et roues
-    # --------------------------------------------------------------------------
+    # 1.9 -- Bogies et roues ---------------------------------------------------
 
     def _dessiner_bogies(
         self,
@@ -708,6 +699,7 @@ class MotriceTGV:
         largeur: float,
         hauteur: float,
     ) -> None:
+        """Dessine les bogies et leurs roues."""
 
         for centre_x in (largeur * 0.235, largeur * 0.735):
 
@@ -760,9 +752,7 @@ class MotriceTGV:
                     rayon * 0.22,
                 )
 
-    # --------------------------------------------------------------------------
-    # Pantographe
-    # --------------------------------------------------------------------------
+    # 1.10 -- Pantographe ------------------------------------------------------
 
     def _dessiner_pantographe(
         self,
@@ -771,6 +761,7 @@ class MotriceTGV:
         hauteur: float,
         perspective: float,
     ) -> None:
+        """Dessine le pantographe, sur le toit."""
 
         centre_x = largeur * 0.335
 
@@ -885,9 +876,7 @@ class MotriceTGV:
             ),
         )
 
-    # --------------------------------------------------------------------------
-    # Feux
-    # --------------------------------------------------------------------------
+    # 1.11 -- Feux -------------------------------------------------------------
 
     def _dessiner_feux(
         self,
@@ -895,6 +884,7 @@ class MotriceTGV:
         largeur: float,
         hauteur: float,
     ) -> None:
+        """Dessine les feux avant."""
 
         centre = QPointF(
             largeur * 0.931,
@@ -925,9 +915,7 @@ class MotriceTGV:
             rayon,
         )
 
-    # --------------------------------------------------------------------------
-    # Raccord arrière
-    # --------------------------------------------------------------------------
+    # 1.12 -- Raccord arrière --------------------------------------------------
 
     def _dessiner_joint_arriere(
         self,
@@ -935,6 +923,7 @@ class MotriceTGV:
         largeur: float,
         hauteur: float,
     ) -> None:
+        """Dessine le raccord avec la première voiture."""
 
         y_haut = hauteur * (0.205 if self.duplex else 0.315)
 
@@ -954,9 +943,7 @@ class MotriceTGV:
             hauteur * 0.008,
         )
 
-    # --------------------------------------------------------------------------
-    # Ombre
-    # --------------------------------------------------------------------------
+    # 1.13 -- Ombre ------------------------------------------------------------
 
     def _dessiner_ombre(
         self,
@@ -964,6 +951,7 @@ class MotriceTGV:
         largeur: float,
         hauteur: float,
     ) -> None:
+        """Dessine l'ombre au sol."""
 
         couleur = QColor(0, 0, 0, 50)
 

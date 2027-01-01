@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
-# _2_Préparation/_2_3_tests/                                                   #
-# 2.3.1 – Script de vérification de l'existance des drapeaux                   #
+# _2_Préparation/_2_3_tests_additionnels                                       #
+# 2.3.1 – Vérification de l'existence des drapeaux                             #
 ################################################################################
 
 
@@ -13,6 +13,7 @@ import os, sys
 sys.path.append(os.getcwd())
 
 from constantes import hierarchie_par_pays, direction_donnees_drapeaux
+
 
 # 1 -- Données -----------------------------------------------------------------
 

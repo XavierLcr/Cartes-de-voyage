@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
-# _4_Interface/_4_1_Onglets/onglet_1/                                          #
-# Onglet 1.08 – Animation de publication des cartes                            #
+# _4_Interface/_4_1_Onglets/onglet_1                                           #
+# Onglet 1.8 – Animation de publication des cartes                             #
 ################################################################################
 
 
@@ -43,7 +43,8 @@ from _4_Interface._4_3_Dessins._4_3_6_Paysages._4_3_6_4_paysage_maritime import 
     PaysageMaritime,
 )
 
-# 1 -- Génération des gares et paysages ---------------------------------------
+
+# 1 -- Génération des gares et paysages ----------------------------------------
 
 
 ### Paysages ------------------------------------------------------------------
@@ -306,10 +307,7 @@ class AnimationTrainPublication(QWidget):
 
         self.definir_vitesse(vitesse)
 
-        # ------------------------------------------------------------------
         # Éléments de la scène
-        # ------------------------------------------------------------------
-
         self.train = TrainRegional(
             avec_motrice=avec_motrice,
             nb_fenetres_wagon=4,
@@ -345,10 +343,7 @@ class AnimationTrainPublication(QWidget):
 
         self._initialiser_voyage()
 
-        # ------------------------------------------------------------------
         # Affichage
-        # ------------------------------------------------------------------
-
         self.setMinimumHeight(160)
 
         # Le paysage couvre toute la scène : inutile d'effacer le fond.
@@ -381,10 +376,7 @@ class AnimationTrainPublication(QWidget):
         self.bouton_retour.setCursor(Qt.CursorShape.PointingHandCursor)
         self.bouton_retour.clicked.connect(self.fini)
 
-        # ------------------------------------------------------------------
         # Horloge : 60 images par seconde
-        # ------------------------------------------------------------------
-
         self._instant = time.perf_counter()
 
         self._timer = QTimer(self)
@@ -424,9 +416,7 @@ class AnimationTrainPublication(QWidget):
         self._changer_etat("arret")
         self._definir_feu("rouge")
 
-    # --------------------------------------------------------------------------
-    # Contrôle de l'animation
-    # --------------------------------------------------------------------------
+    # 2.1 -- Contrôle de l'animation -------------------------------------------
 
     def demarrer(self) -> None:
         """Démarre ou reprend l'animation."""
@@ -481,9 +471,7 @@ class AnimationTrainPublication(QWidget):
 
         self.vitesse = max(0.0, float(vitesse))
 
-    # --------------------------------------------------------------------------
-    # Réception des signaux
-    # --------------------------------------------------------------------------
+    # 2.2 -- Réception des signaux ---------------------------------------------
 
     def recevoir_signal(self, i: int, nom_pays: str) -> None:
         """
@@ -528,9 +516,7 @@ class AnimationTrainPublication(QWidget):
         if len(self._file_signaux) > 2:
             self._file_signaux = deque((self._file_signaux[0], self._file_signaux[-1]))
 
-    # --------------------------------------------------------------------------
-    # Déroulement du voyage
-    # --------------------------------------------------------------------------
+    # 2.3 -- Déroulement du voyage ---------------------------------------------
 
     def _changer_etat(self, etat: str) -> None:
         """Passe à un nouvel état et remet son chronomètre à zéro."""
@@ -596,9 +582,7 @@ class AnimationTrainPublication(QWidget):
         self._positionner_bouton_retour()
         self.update()
 
-    # --------------------------------------------------------------------------
-    # Mouvement
-    # --------------------------------------------------------------------------
+    # 2.4 -- Mouvement ---------------------------------------------------------
 
     def _actualiser_animation(self) -> None:
         """Appelée par l'horloge : met à jour puis redessine la scène."""
@@ -727,9 +711,7 @@ class AnimationTrainPublication(QWidget):
         if self._ouverture_barriere >= 1.0:
             self._changer_etat("depart")
 
-    # --------------------------------------------------------------------------
-    # Préparation de la suite du voyage
-    # --------------------------------------------------------------------------
+    # 2.5 -- Préparation de la suite du voyage ---------------------------------
 
     def _preparer_suite(self) -> None:
         """
@@ -837,9 +819,7 @@ class AnimationTrainPublication(QWidget):
 
         return self._decors_gares[gare][1:]
 
-    # --------------------------------------------------------------------------
-    # Géométrie
-    # --------------------------------------------------------------------------
+    # 2.6 -- Géométrie ---------------------------------------------------------
 
     def _au_pixel(self, x: float) -> float:
         """Arrondit au pixel de l'écran, comme le font les plans du paysage."""
@@ -939,9 +919,7 @@ class AnimationTrainPublication(QWidget):
             42,
         )
 
-    # --------------------------------------------------------------------------
-    # Dessin
-    # --------------------------------------------------------------------------
+    # 2.7 -- Dessin ------------------------------------------------------------
 
     def _peindre_couche(
         self,

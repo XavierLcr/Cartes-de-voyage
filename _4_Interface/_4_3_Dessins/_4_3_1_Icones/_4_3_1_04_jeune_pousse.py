@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_3_Dessins/_4_3_1_Icones                                      #
-# 4.3.1.4 – Script de création de l'icône d'une jeune pousse                   #
+# 4.3.1.4 – Icône d'une jeune pousse                                           #
 ################################################################################
 
 
@@ -14,6 +14,7 @@ import math
 
 from PyQt6.QtCore import QPointF, Qt
 from PyQt6.QtGui import QBrush, QColor, QPainter, QPainterPath, QPen
+
 
 # 1 -- Fonction de création de la jeune pousse ---------------------------------
 

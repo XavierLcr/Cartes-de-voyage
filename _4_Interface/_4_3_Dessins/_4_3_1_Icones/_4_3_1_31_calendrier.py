@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_3_Dessins/_4_3_1_Icones                                      #
-# 4.3.1.31 – Script de création de l'icône d'un calendrier                     #
+# 4.3.1.31 – Icône d'un calendrier                                             #
 ################################################################################
 
 
@@ -11,7 +11,8 @@
 from PyQt6.QtCore import QPointF, QRectF, Qt
 from PyQt6.QtGui import QColor, QPainter, QPen
 
-# 1 -- Fonction de création de l'icône ------------------------------------------
+
+# 1 -- Fonction de création de l'icône -----------------------------------------
 
 
 def _dessiner_icone_calendrier(
@@ -29,10 +30,7 @@ def _dessiner_icone_calendrier(
     painter.save()
     painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
 
-    # ------------------------------------------------------------------
     # Dimensions
-    # ------------------------------------------------------------------
-
     largeur = taille * 0.78
     hauteur = taille * 0.70
 
@@ -43,10 +41,7 @@ def _dessiner_icone_calendrier(
 
     epaisseur = max(1.0, taille * 0.035)
 
-    # ------------------------------------------------------------------
     # Corps du calendrier
-    # ------------------------------------------------------------------
-
     painter.setPen(
         QPen(
             COULEUR_CORPS,
@@ -66,10 +61,7 @@ def _dessiner_icone_calendrier(
         rayon,
     )
 
-    # ------------------------------------------------------------------
     # Bandeau supérieur
-    # ------------------------------------------------------------------
-
     hauteur_bandeau = hauteur * 0.30
 
     painter.setPen(Qt.PenStyle.NoPen)
@@ -96,10 +88,7 @@ def _dessiner_icone_calendrier(
         )
     )
 
-    # ------------------------------------------------------------------
     # Attaches supérieures
-    # ------------------------------------------------------------------
-
     largeur_attache = taille * 0.075
     hauteur_attache = taille * 0.19
 
@@ -129,10 +118,7 @@ def _dessiner_icone_calendrier(
             largeur_attache / 2,
         )
 
-    # ------------------------------------------------------------------
     # Ligne de séparation
-    # ------------------------------------------------------------------
-
     painter.setPen(
         QPen(
             COULEUR_CORPS.lighter(130),
@@ -147,10 +133,7 @@ def _dessiner_icone_calendrier(
         QPointF(x + largeur - taille * 0.03, ligne_y),
     )
 
-    # ------------------------------------------------------------------
     # Lignes représentant les jours
-    # ------------------------------------------------------------------
-
     # 4 colonnes × 3 lignes.
     # On ne remplit volontairement pas toute la grille :
     # cela donne un aspect plus léger à petite taille.

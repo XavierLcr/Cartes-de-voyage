@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_3_Dessins/_4_3_1_Icones                                      #
-# 4.3.1.21 – Script de création de l'icône d'ajout d'un individu               #
+# 4.3.1.21 – Icône d'ajout d'un individu                                       #
 ################################################################################
 
 
@@ -18,7 +18,8 @@ from PyQt6.QtGui import (
     QRadialGradient,
 )
 
-# 1 -- Fonction de création de l'icône ------------------------------------------
+
+# 1 -- Fonction de création de l'icône -----------------------------------------
 
 
 def _dessiner_icone_ajout_profil(
@@ -42,9 +43,7 @@ def _dessiner_icone_ajout_profil(
     hauteur_buste = taille * 0.34
     y_buste = cy + taille * 0.10
 
-    # ============================================================
     # OMBRE PORTÉE UNIQUE (englobe toute la silhouette + badge)
-    # ============================================================
     painter.setPen(Qt.PenStyle.NoPen)
     ombre = QRadialGradient(QPointF(cx, cy + taille * 0.10), taille * 0.62)
     ombre.setColorAt(0.0, QColor(0, 0, 0, 40))
@@ -52,9 +51,7 @@ def _dessiner_icone_ajout_profil(
     painter.setBrush(QBrush(ombre))
     painter.drawEllipse(QPointF(cx, cy + taille * 0.10), taille * 0.55, taille * 0.55)
 
-    # ============================================================
     # BUSTE (dégradé simple, 2 stops)
-    # ============================================================
     chemin_buste = QPainterPath()
     chemin_buste.moveTo(cx - largeur_buste / 2, y_buste + hauteur_buste)
     chemin_buste.lineTo(cx - largeur_buste / 2, y_buste + hauteur_buste * 0.35)
@@ -81,9 +78,7 @@ def _dessiner_icone_ajout_profil(
     painter.setBrush(QBrush(degrade_buste))
     painter.drawPath(chemin_buste)
 
-    # ============================================================
     # TÊTE (même logique de dégradé simple)
-    # ============================================================
     degrade_tete = QRadialGradient(
         QPointF(cx, y_tete - rayon_tete * 0.15), rayon_tete * 1.6
     )
@@ -104,9 +99,7 @@ def _dessiner_icone_ajout_profil(
         rayon_tete * 0.18,
     )
 
-    # ============================================================
     # BADGE "+" — agrandi, plus lisible
-    # ============================================================
     rayon_badge = taille * 0.27  # avant : 0.20
     x_badge = cx + taille * 0.30
     y_badge = cy + taille * 0.30

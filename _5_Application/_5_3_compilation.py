@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
-# _5_Application/                                                              #
-# 5.3 – Création du .exe de l'application                                      #
+# _5_Application                                                               #
+# 5.3 – Création de l'exécutable de l'application                              #
 ################################################################################
 
 
@@ -27,7 +27,6 @@ from cx_Freeze import Executable, setup
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import constantes
-
 
 NOM_APPLICATION = "Mes Voyages"
 

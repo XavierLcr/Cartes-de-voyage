@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_3_Dessins/_4_3_1_Icones                                      #
-# 4.3.1.28 – Script de création de l'icône de voyage                           #
+# 4.3.1.28 – Icône de voyage                                                   #
 ################################################################################
 
 
@@ -17,6 +17,7 @@ from PyQt6.QtGui import (
     QPolygonF,
     QRadialGradient,
 )
+
 
 # 1 -- Pictogrammes internes aux panneaux --------------------------------------
 
@@ -131,7 +132,7 @@ GLYPHES = {
 }
 
 
-# 2 -- Fonction de création de l'icône ------------------------------------------
+# 2 -- Fonction de création de l'icône -----------------------------------------
 
 
 def _dessiner_icone_voyage(painter: QPainter, centre: QPointF, taille: float) -> None:

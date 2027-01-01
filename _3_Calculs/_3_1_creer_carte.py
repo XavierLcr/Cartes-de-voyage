@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
-# _3_Calculs/                                                                  #
-# 3.1 – Fichier de création de la base de données                              #
+# _3_Calculs                                                                   #
+# 3.1 – Création de la table des lieux visités                                 #
 ################################################################################
 
 
@@ -14,6 +14,7 @@ import numpy as np
 from shapely.geometry import LineString
 
 from _0_Utilitaires._0_05_isid import isid
+
 
 # 1 -- Fonctions de création de la table ---------------------------------------
 

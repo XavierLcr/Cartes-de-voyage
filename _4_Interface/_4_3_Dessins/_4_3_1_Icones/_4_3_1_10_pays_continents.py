@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_3_Dessins/_4_3_1_Icones                                      #
-# 4.3.1.10 – Script de création de l'icône des pays visités par continent      #
+# 4.3.1.10 – Icône des pays visités par continent                              #
 ################################################################################
 
 

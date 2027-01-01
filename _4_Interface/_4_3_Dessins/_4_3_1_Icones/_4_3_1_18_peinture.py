@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_3_Dessins/_4_3_1_Icones                                      #
-# 4.3.1.18 – Script de création de l'icône d'une peinture                      #
+# 4.3.1.18 – Icône d'une peinture                                              #
 ################################################################################
 
 
@@ -19,7 +19,8 @@ from PyQt6.QtGui import (
     QRadialGradient,
 )
 
-# 1 -- Fonction de création de l'icône ------------------------------------------
+
+# 1 -- Fonction de création de l'icône -----------------------------------------
 
 
 def _dessiner_icone_peinture(painter: QPainter, centre: QPointF, taille: float) -> None:

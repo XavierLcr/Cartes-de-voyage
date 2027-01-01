@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_3_Dessins/_4_3_4_Transports                                  #
-# 4.3.4.1 – Classe de création d'une fenêtre de train                          #
+# 4.3.4.1 – Fenêtre de train                                                   #
 ################################################################################
 
 
@@ -18,6 +18,7 @@ from PyQt6.QtGui import (
     QPen,
     QRadialGradient,
 )
+
 
 # 1 -- Classe de création d'une fenêtre ----------------------------------------
 
@@ -79,9 +80,7 @@ class FenetreTrain:
         self.zone_gauche = QRectF()
         self.zone_droite = QRectF()
 
-    # --------------------------------------------------------------------------
-    # États
-    # --------------------------------------------------------------------------
+    # 1.1 -- États -------------------------------------------------------------
 
     def set_etat(
         self,
@@ -97,9 +96,7 @@ class FenetreTrain:
         else:
             self.droite_allumee = False
 
-    # --------------------------------------------------------------------------
-    # Dessin principal
-    # --------------------------------------------------------------------------
+    # 1.2 -- Dessin principal --------------------------------------------------
 
     def peindre(
         self,
@@ -108,6 +105,8 @@ class FenetreTrain:
         survol_gauche: bool = False,
         survol_droite: bool = False,
     ) -> None:
+        """Dessine la fenêtre, et retient la place de ses deux vitres."""
+
         if rect.width() <= 0 or rect.height() <= 0:
             return
 
@@ -192,15 +191,15 @@ class FenetreTrain:
 
         painter.restore()
 
-    # --------------------------------------------------------------------------
-    # Cadre
-    # --------------------------------------------------------------------------
+    # 1.3 -- Cadre -------------------------------------------------------------
 
     def _dessiner_cadre(
         self,
         painter: QPainter,
         rect: QRectF,
     ) -> None:
+        """Dessine le cadre de la fenêtre."""
+
         rayon = rect.height() * 0.16
 
         degrade = QLinearGradient(
@@ -238,15 +237,15 @@ class FenetreTrain:
             rayon,
         )
 
-    # --------------------------------------------------------------------------
-    # Fond sombre de la vitre
-    # --------------------------------------------------------------------------
+    # 1.4 -- Fond sombre de la vitre -------------------------------------------
 
     def _dessiner_fond_vitre(
         self,
         painter: QPainter,
         rect: QRectF,
     ) -> None:
+        """Dessine le fond sombre de la vitre."""
+
         couleur_sombre = self._couleur_eteinte()
 
         degrade = QLinearGradient(
@@ -287,9 +286,7 @@ class FenetreTrain:
             rayon,
         )
 
-    # --------------------------------------------------------------------------
-    # Lumière
-    # --------------------------------------------------------------------------
+    # 1.5 -- Lumière -----------------------------------------------------------
 
     def _dessiner_lumiere(
         self,
@@ -414,6 +411,8 @@ class FenetreTrain:
         painter: QPainter,
         rect: QRectF,
     ) -> None:
+        """Dessine la lumière de l'intérieur du train."""
+
         couleur_haut = QColor(self.couleur)
         couleur_centre = QColor(self.couleur)
         couleur_bas = QColor(self.couleur)
@@ -452,15 +451,15 @@ class FenetreTrain:
 
         painter.drawRect(rect)
 
-    # --------------------------------------------------------------------------
-    # Halo extérieur
-    # --------------------------------------------------------------------------
+    # 1.6 -- Halo extérieur ----------------------------------------------------
 
     def _dessiner_halo(
         self,
         painter: QPainter,
         rect: QRectF,
     ) -> None:
+        """Dessine la lueur autour de la fenêtre."""
+
         nb_allumees = int(self.gauche_allumee)
 
         if self.double:
@@ -505,15 +504,15 @@ class FenetreTrain:
                 rect.height() * 0.19,
             )
 
-    # --------------------------------------------------------------------------
-    # Montant central
-    # --------------------------------------------------------------------------
+    # 1.7 -- Montant central ---------------------------------------------------
 
     def _dessiner_montant(
         self,
         painter: QPainter,
         rect: QRectF,
     ) -> None:
+        """Dessine le montant entre les deux vitres."""
+
         largeur = max(
             rect.width() * 0.026,
             rect.height() * 0.055,
@@ -581,15 +580,15 @@ class FenetreTrain:
             ),
         )
 
-    # --------------------------------------------------------------------------
-    # Reflets
-    # --------------------------------------------------------------------------
+    # 1.8 -- Reflets -----------------------------------------------------------
 
     def _dessiner_reflets(
         self,
         painter: QPainter,
         rect: QRectF,
     ) -> None:
+        """Dessine les reflets en diagonale."""
+
         chemin_vitre = QPainterPath()
 
         chemin_vitre.addRoundedRect(
@@ -601,10 +600,7 @@ class FenetreTrain:
         painter.save()
         painter.setClipPath(chemin_vitre)
 
-        # ----------------------------------------------------------------------
         # Grand reflet diagonal
-        # ----------------------------------------------------------------------
-
         reflet = QPainterPath()
 
         reflet.moveTo(
@@ -642,10 +638,7 @@ class FenetreTrain:
 
         painter.drawPath(reflet)
 
-        # ----------------------------------------------------------------------
         # Reflet secondaire beaucoup plus fin
-        # ----------------------------------------------------------------------
-
         reflet_fin = QPainterPath()
 
         reflet_fin.moveTo(
@@ -683,9 +676,7 @@ class FenetreTrain:
 
         painter.restore()
 
-    # --------------------------------------------------------------------------
-    # Profondeur du vitrage
-    # --------------------------------------------------------------------------
+    # 1.9 -- Profondeur du vitrage ---------------------------------------------
 
     def _dessiner_profondeur(
         self,
@@ -729,15 +720,15 @@ class FenetreTrain:
             rect.height() * 0.09,
         )
 
-    # --------------------------------------------------------------------------
-    # Survol
-    # --------------------------------------------------------------------------
+    # 1.10 -- Survol -----------------------------------------------------------
 
     def _dessiner_survol(
         self,
         painter: QPainter,
         rect: QRectF,
     ) -> None:
+        """Éclaire la fenêtre survolée."""
+
         if rect.isEmpty():
             return
 
@@ -776,14 +767,14 @@ class FenetreTrain:
             rect.height() * 0.08,
         )
 
-    # --------------------------------------------------------------------------
-    # Zones interactives
-    # --------------------------------------------------------------------------
+    # 1.11 -- Zones interactives -----------------------------------------------
 
     def _mettre_a_jour_zones(
         self,
         rect_vitre: QRectF,
     ) -> None:
+        """Retient la zone de chaque vitre, pour la souris."""
+
         if not self.double:
             self.zone_gauche = QRectF(rect_vitre)
 
@@ -826,9 +817,7 @@ class FenetreTrain:
 
         return None
 
-    # --------------------------------------------------------------------------
-    # Couleurs
-    # --------------------------------------------------------------------------
+    # 1.12 -- Couleurs ---------------------------------------------------------
 
     def _couleur_eteinte(
         self,

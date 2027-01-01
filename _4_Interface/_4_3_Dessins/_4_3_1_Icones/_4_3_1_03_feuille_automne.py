@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_3_Dessins/_4_3_1_Icones                                      #
-# 4.3.1.3 – Script de création de l'icône d'une feuille à l'automne            #
+# 4.3.1.3 – Icône d'une feuille à l'automne                                    #
 ################################################################################
 
 
@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from PyQt6.QtCore import QPointF, Qt
 from PyQt6.QtGui import QBrush, QColor, QPainter, QPainterPath, QPen
+
 
 # 1 -- Fonction de dessin d'une feuille isolée ---------------------------------
 
@@ -106,7 +107,7 @@ def _dessiner_forme_feuille(
     painter.restore()
 
 
-# 2 -- Fonction principale : scène de feuilles en train de tomber -------------
+# 2 -- Fonction principale : scène de feuilles en train de tomber --------------
 
 
 def _dessiner_icone_feuille(painter: QPainter, centre: QPointF, taille: float) -> None:

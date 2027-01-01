@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_3_Dessins/_4_3_1_Icones                                      #
-# 4.3.1.7 – Script de création d'un Soleil qui brille                          #
+# 4.3.1.7 – Soleil qui brille                                                  #
 ################################################################################
 
 
@@ -13,23 +13,20 @@ import math
 from PyQt6.QtCore import QPointF, Qt
 from PyQt6.QtGui import QColor, QPen, QRadialGradient
 
+
 # 1 -- Fonction de création du Soleil brillant ---------------------------------
 
 
 def _dessiner_soleil(painter, centre, taille):
-    # =========================================================
-    # PARAMÈTRES
-    # =========================================================
+    """Dessine un Soleil et ses rayons."""
 
+    # PARAMÈTRES
     rayon = taille * 0.18
 
     rayon_interieur = rayon + taille * 0.02
     rayon_exterieur = rayon + taille * 0.14
 
-    # =========================================================
     # GLOW (halo doux)
-    # =========================================================
-
     lueur = QRadialGradient(centre, taille * 0.45)
     lueur.setColorAt(0.0, QColor(255, 230, 80, 180))
     lueur.setColorAt(0.4, QColor(255, 200, 0, 80))
@@ -39,10 +36,7 @@ def _dessiner_soleil(painter, centre, taille):
     painter.setBrush(lueur)
     painter.drawEllipse(centre, taille * 0.45, taille * 0.45)
 
-    # =========================================================
     # RAYONS (douce variation d'épaisseur)
-    # =========================================================
-
     for i in range(12):
         angle = (2 * math.pi / 12) * i
 
@@ -58,10 +52,7 @@ def _dessiner_soleil(painter, centre, taille):
 
         painter.drawLine(QPointF(x1, y1), QPointF(x2, y2))
 
-    # =========================================================
     # CŒUR DU SOLEIL (gradient + léger relief)
-    # =========================================================
-
     gradient_coeur = QRadialGradient(centre, rayon * 1.2)
     gradient_coeur.setColorAt(0.0, QColor(255, 255, 140))
     gradient_coeur.setColorAt(0.6, QColor(255, 200, 0))
@@ -71,10 +62,7 @@ def _dessiner_soleil(painter, centre, taille):
     painter.setBrush(gradient_coeur)
     painter.drawEllipse(centre, rayon, rayon)
 
-    # =========================================================
     # BRILLANCE (petit reflet en haut à gauche)
-    # =========================================================
-
     reflet = QPointF(centre.x() - rayon * 0.4, centre.y() - rayon * 0.4)
 
     painter.setBrush(QColor(255, 255, 255, 120))

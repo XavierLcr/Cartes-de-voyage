@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_3_Dessins/_4_3_1_Icones                                      #
-# 4.3.1.29 – Script de création de l'icône adresse email                       #
+# 4.3.1.29 – Icône adresse email                                               #
 ################################################################################
 
 
@@ -20,7 +20,8 @@ from PyQt6.QtGui import (
     QRadialGradient,
 )
 
-# 1 -- Fonction de création de l'icône ------------------------------------------
+
+# 1 -- Fonction de création de l'icône -----------------------------------------
 
 
 def _dessiner_icone_email(
@@ -59,9 +60,7 @@ def _dessiner_icone_email(
     painter.setBrush(QBrush(ombre))
     painter.drawEllipse(QPointF(cx, y1 + taille * 0.05), largeur * 0.42, taille * 0.05)
 
-    # ============================================================
     # CORPS DE L'ENVELOPPE (rectangle arrondi)
-    # ============================================================
     chemin_corps = QPainterPath()
     chemin_corps.addRoundedRect(QRectF(x0, y0, largeur, hauteur), arrondi, arrondi)
 
@@ -76,9 +75,7 @@ def _dessiner_icone_email(
     painter.setBrush(QBrush(degrade_corps))
     painter.drawPath(chemin_corps)
 
-    # ============================================================
     # RABAT (triangle replié, en V, légèrement plus clair)
-    # ============================================================
     painter.save()
     painter.setClipPath(chemin_corps)
 
@@ -123,9 +120,7 @@ def _dessiner_icone_email(
     )
 
     if arobase:
-        # ============================================================
         # BADGE "@" (bas droite), glossy comme le reste du set
-        # ============================================================
         rayon_badge = taille * 0.22  # légèrement réduit pour mieux respirer
         marge_bord = taille * 0.04  # marge de sécurité par rapport au bord du canvas
 

@@ -27,7 +27,7 @@ from PyQt6.QtGui import (
 from _0_Utilitaires._0_02_couleurs import avec_alpha, degrade, degrade_vertical
 from _0_Utilitaires._0_03_fonctions_pyqt6 import _trouver_police_disponible
 from _0_Utilitaires._0_23_journal import journal
-from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_11_rose_des_vents import (
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_08_rose_des_vents import (
     _dessiner_icone_rose_vents,
 )
 

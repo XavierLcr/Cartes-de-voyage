@@ -104,7 +104,7 @@ from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_36_loupe import (
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_37_palette import (
     _dessiner_icone_palette,
 )
-from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_45_imprimante import (
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_38_imprimante import (
     _dessiner_icone_imprimante,
 )
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_46_teintes import (

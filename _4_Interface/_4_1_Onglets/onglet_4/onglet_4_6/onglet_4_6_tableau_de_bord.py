@@ -10,13 +10,14 @@
 
 from functools import partial
 
-from PyQt6.QtCore import QRectF
+from PyQt6.QtCore import QRectF, Qt, QTimer
 from PyQt6.QtGui import QPainter
 from PyQt6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout
 
 from _0_Utilitaires._0_01_fonctions_generales import voyages_vers_destinations
 from _0_Utilitaires._0_03_fonctions_pyqt6 import image_ombre_onglet_4_6
 from _0_Utilitaires._0_19_lieux_de_vie import garder_voyages
+from _0_Utilitaires._0_21_mouvement import Mouvement
 from _4_Interface._4_1_Onglets.onglet_2.onglet_2_01_dessin import charger_drapeau
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_1.onglet_4_6_1_pays_visites import (
     CompteurCirculaireWidget,
@@ -32,7 +33,97 @@ from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_4.onglet_4_6_4_sou
 )
 
 
-# 1 -- Onglet du portrait client -----------------------------------------------
+# 1 -- Arrivée des panneaux ----------------------------------------------------
+
+
+class ArriveeDesPanneaux(QWidget):
+    """
+    Fait arriver les panneaux l'un après l'autre, pour que l'œil suive chacun.
+
+    Posée devant eux sans gêner la souris, elle estompe ceux qui attendent leur tour.
+    """
+
+    OPACITE = 0.62  # du voile posé sur un panneau qui attend
+    DUREE_VOILE = 450  # pour qu'il se lève, en millisecondes
+    PREMIER_DELAI = 350  # les décors sont dessinés pendant ce temps
+    PART_ATTENDUE = 0.7  # part d'une arrivée qui s'est jouée avant la suivante
+
+    def __init__(self, panneaux: list, rayon, parent: QWidget):
+        """
+        panneaux : dans l'ordre de leur arrivée ;
+        rayon : fonction qui donne l'arrondi des coins selon la taille.
+        """
+
+        super().__init__(parent)
+        self.panneaux = panneaux
+        self.rayon = rayon
+        self.suite = []  # panneaux qui attendent encore
+
+        self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+        self.setStyleSheet("background: transparent;")
+        self.hide()
+
+        self._voiles = [Mouvement(self, self.DUREE_VOILE) for _ in panneaux]
+        self._timer = QTimer(self)
+        self._timer.setSingleShot(True)
+        self._timer.timeout.connect(self._suivant)
+
+    def lancer(self) -> None:
+        """Estompe les panneaux, puis commence par le premier."""
+
+        self._timer.stop()
+        self.suite = list(self.panneaux)
+        for panneau, voile in zip(self.panneaux, self._voiles):
+            panneau.preparer_arrivee()
+            voile.stop()
+            voile.valeur = voile.cible = 1.0
+
+        self.setGeometry(self.parentWidget().rect())
+        self.raise_()
+        self.show()
+        self._timer.start(self.PREMIER_DELAI)
+
+    def finir(self) -> None:
+        """Fait arriver ensemble tous ceux qui attendent encore."""
+
+        self._timer.stop()
+        while self.suite:
+            self._accueillir()
+        self._timer.start(self.DUREE_VOILE)  # le temps que les voiles se lèvent
+
+    def _accueillir(self) -> int:
+        """Éclaire et anime le prochain panneau ; renvoie la durée de son arrivée."""
+
+        panneau = self.suite.pop(0)
+        self._voiles[self.panneaux.index(panneau)].aller(0)
+        return panneau.jouer_arrivee()
+
+    def _suivant(self) -> None:
+        """Accueille un panneau, et prévoit le suivant."""
+
+        if self.suite:
+            duree = self._accueillir()
+            self._timer.start(max(self.DUREE_VOILE, round(duree * self.PART_ATTENDUE)))
+        else:
+            self.hide()
+
+    def paintEvent(self, event) -> None:
+        """Dessine les voiles, de la couleur de la page."""
+
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(self.parentWidget().palette().window())
+        for panneau, voile in zip(self.panneaux, self._voiles):
+            if voile.valeur > 0:
+                rayon = self.rayon(panneau.size())
+                painter.setOpacity(self.OPACITE * voile.valeur)
+                painter.drawRoundedRect(
+                    QRectF(panneau.geometry()).adjusted(2, 2, -2, -2), rayon, rayon
+                )
+
+
+# 2 -- Onglet du tableau de bord -----------------------------------------------
 
 
 class OngletTableauDeBord(QWidget):
@@ -104,6 +195,17 @@ class OngletTableauDeBord(QWidget):
 
         self.setLayout(layout)
 
+        self.arrivee = ArriveeDesPanneaux(
+            panneaux=[
+                self.n_voyages_histo,
+                self.n_jours_voyages,
+                self.compteur_pays,
+                self.souvenir_du_jour,
+            ],
+            rayon=self.souvenir_du_jour.rayon_des_coins,
+            parent=self,
+        )
+
     def set_langue(self, langue):
         """Traduit les textes des quatre panneaux."""
         self.langue = langue
@@ -148,11 +250,30 @@ class OngletTableauDeBord(QWidget):
         self.update()
 
     def update_widgets(self):
-        """Rejoue l'animation d'arrivée des quatre panneaux."""
-        self.compteur_pays.relancer_animation()
-        self.n_voyages_histo.relancer_animation()
-        self.n_jours_voyages.relancer_animation()
-        self.souvenir_du_jour.relancer_animation()
+        """Rejoue l'arrivée des quatre panneaux, l'un après l'autre."""
+
+        # Une page cachée n'a rien à montrer : elle sera relancée à son ouverture
+        if self.isVisible():
+            self.arrivee.lancer()
+
+    def mousePressEvent(self, event):
+        """Un clic fait arriver tout de suite les panneaux qui attendent."""
+
+        self.arrivee.finir()
+        super().mousePressEvent(event)
+
+    def hideEvent(self, event):
+        """Ne laisse aucun panneau en attente quand on quitte la page."""
+
+        self.arrivee.finir()
+        self.arrivee.hide()
+        super().hideEvent(event)
+
+    def resizeEvent(self, event):
+        """Le voile couvre toujours toute la page."""
+
+        self.arrivee.setGeometry(self.rect())
+        super().resizeEvent(event)
 
     def paintEvent(self, event):
         """

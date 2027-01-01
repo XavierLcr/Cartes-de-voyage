@@ -173,6 +173,28 @@ def test_souvenir_du_jour(camille):
         assert not carte.grab().isNull()
 
 
+def test_arrivee_des_panneaux(camille, qtbot):
+    """Les panneaux du tableau de bord arrivent un par un ; un clic lance la suite."""
+
+    def progressions() -> list[float]:
+        return [panneau._progression for panneau in arrivee.panneaux]
+
+    camille.liste_onglets.setCurrentWidget(camille.onglet_statistiques)
+    page = camille.onglet_statistiques.tableau_de_bord
+    arrivee = page.arrivee
+    cliquer(camille.onglet_statistiques.btn_tableau_de_bord)
+    debuts = progressions()
+    assert arrivee.isVisible() and len(arrivee.suite) == 4
+
+    qtbot.waitUntil(lambda: progressions()[0] > 0.1, timeout=5000)
+    assert progressions()[1:] == debuts[1:]
+
+    cliquer(page.n_jours_voyages)
+    assert arrivee.suite == []
+    qtbot.waitUntil(lambda: progressions() == [1.0] * 4, timeout=9000)
+    qtbot.waitUntil(lambda: not arrivee.isVisible(), timeout=3000)
+
+
 def test_decor_du_souvenir(camille):
     """Le décor de la boule à neige change avec la saison et avec l'heure."""
 

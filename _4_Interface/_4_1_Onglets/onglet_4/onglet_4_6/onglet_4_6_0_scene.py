@@ -14,7 +14,7 @@ import math
 import time
 from collections.abc import Callable
 
-from PyQt6.QtCore import QRectF, QSizeF, Qt, QTimer
+from PyQt6.QtCore import QAbstractAnimation, QRectF, QSizeF, Qt, QTimer
 from PyQt6.QtGui import QColor, QPainter, QPixmap
 from PyQt6.QtWidgets import QSizePolicy, QToolTip, QWidget
 
@@ -31,8 +31,9 @@ class SceneAnimee(QWidget):
     """
     Panneau dont la scène bouge sans cesse et suit l'heure qu'il est.
 
-    Chaque panneau définit ``_avancer`` et ``paintEvent``. Rien ne tourne quand
-    l'onglet est caché.
+    Chaque panneau définit ``_avancer``, ``paintEvent``, et son arrivée : l'animation
+    ``_anim``, que lance ``relancer_animation``. Rien ne tourne quand l'onglet est
+    caché.
     """
 
     INTERVALLE_ANIMATION_MS = 40
@@ -112,7 +113,29 @@ class SceneAnimee(QWidget):
         QToolTip.hideText()
         super().leaveEvent(event)
 
-    # 1.2 -- Couleurs ----------------------------------------------------------
+    # 1.2 -- Arrivée -----------------------------------------------------------
+
+    def relancer_animation(self) -> None:
+        """Rejoue l'arrivée du panneau depuis le début."""
+
+        raise NotImplementedError
+
+    def preparer_arrivee(self) -> None:
+        """Place le panneau au tout début de son arrivée, et l'y laisse."""
+
+        self.relancer_animation()
+        if self._anim.state() == QAbstractAnimation.State.Running:
+            self._anim.pause()
+
+    def jouer_arrivee(self) -> int:
+        """Joue l'arrivée préparée ; renvoie sa durée, 0 s'il n'y a rien à voir."""
+
+        if self._anim.state() != QAbstractAnimation.State.Paused:
+            return 0
+        self._anim.resume()
+        return self._anim.duration()
+
+    # 1.3 -- Couleurs ----------------------------------------------------------
 
     def _actualiser(self) -> None:
         """Prend les couleurs de l'heure qu'il est."""
@@ -128,7 +151,7 @@ class SceneAnimee(QWidget):
             self.setGraphicsEffect(ombre_onglet_4_6(style=style, parent=self))
         self.update()
 
-    # 1.3 -- Dessin ------------------------------------------------------------
+    # 1.4 -- Dessin ------------------------------------------------------------
 
     def _rect_carte(self) -> QRectF:
         """Place de la carte dans le widget."""

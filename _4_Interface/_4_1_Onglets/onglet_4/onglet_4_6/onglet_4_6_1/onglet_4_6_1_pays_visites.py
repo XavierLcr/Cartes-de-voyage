@@ -111,9 +111,9 @@ class CompteurCirculaireWidget(SceneAnimee):
         # Animations
         self._saluer = False
 
-        self._anim_versement = QPropertyAnimation(self, b"progression", self)
-        self._anim_versement.setStartValue(0.0)
-        self._anim_versement.setEndValue(1.0)
+        self._anim = QPropertyAnimation(self, b"progression", self)
+        self._anim.setStartValue(0.0)
+        self._anim.setEndValue(1.0)
 
         self._glow_anim = QPropertyAnimation(self, b"glowOpacity", self)
         self._glow_anim.setDuration(1400)
@@ -200,7 +200,7 @@ class CompteurCirculaireWidget(SceneAnimee):
     ) -> None:
         """Anime le niveau du sable de depart à arrivee."""
 
-        self._anim_versement.stop()
+        self._anim.stop()
         self._valeur_depart = float(depart)
         self.target_value = arrivee
         self._saluer = saluer
@@ -210,8 +210,8 @@ class CompteurCirculaireWidget(SceneAnimee):
             return
 
         facteur = self.FACTEUR_VERSEMENT if arrivee > depart else 1.0
-        self._anim_versement.setDuration(max(1, round(self.duree_animation * facteur)))
-        self._anim_versement.start()
+        self._anim.setDuration(max(1, round(self.duree_animation * facteur)))
+        self._anim.start()
 
     def set_maximum(self, maximum: int) -> None:
         self.maximum = max(1, maximum)

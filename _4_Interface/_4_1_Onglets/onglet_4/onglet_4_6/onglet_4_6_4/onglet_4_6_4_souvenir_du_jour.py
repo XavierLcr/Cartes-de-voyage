@@ -199,6 +199,14 @@ class SouvenirDuJourWidget(SceneAnimee):
         self._montrer_suivant()
         self._tourbillonner(self.CACHEE)
 
+    def jouer_arrivee(self) -> int:
+        """Secoue de nouveau la boule : ses flocons sont retombés en attendant."""
+
+        if not super().jouer_arrivee():
+            return 0
+        self.relancer_animation()
+        return self._anim.duration()
+
     def set_langue(self, langue: str = "français") -> None:
         """langue : nom français de la langue."""
 

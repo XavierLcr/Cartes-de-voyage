@@ -59,7 +59,7 @@ from _4_Interface._4_1_Onglets.onglet_2.onglet_2_01_dessin import (
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_15_ajout_profil import (
     _dessiner_icone_ajout_profil,
 )
-from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_23_balai import (
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_17_balai import (
     _dessiner_icone_balai,
 )
 from _4_Interface._4_3_Dessins._4_3_8_Fetes._4_3_8_1_objets_pendus import (

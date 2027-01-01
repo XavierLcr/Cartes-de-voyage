@@ -25,14 +25,14 @@ from PyQt6.QtGui import (
 
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_4.onglet_4_6_4_2_scene import (
     LumiereDuSalon,
-    poser_tache,
-    tache_floue,
 )
 from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import (
     courbe,
     crayon,
     degrade_haut_bas,
     melanger,
+    poser_tache,
+    tache_floue,
     translucide,
 )
 

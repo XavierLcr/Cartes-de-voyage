@@ -13,12 +13,20 @@ from datetime import date
 from itertools import combinations
 
 import pytest
-from PyQt6.QtCore import Qt
-from PyQt6.QtGui import QPixmap
+from PyQt6.QtCore import QEvent, QPointF, Qt
+from PyQt6.QtGui import QImage, QMouseEvent, QPainter, QPixmap
 from PyQt6.QtTest import QTest
+from PyQt6.QtWidgets import QApplication
 
 from _4_Interface._4_1_Onglets.onglet_2.onglet_2_ajout_voyage import CreerVoyage
 from _4_Interface._4_1_Onglets.onglet_2.onglet_2_dessin import couleurs_onglet
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_2.onglet_4_6_2_X_n_voyages import (
+    NombreVoyagesAnnu,
+)
+from _4_Interface._4_3_Dessins._4_3_8_Fetes._4_3_8_1_objets_pendus import (
+    OBJETS,
+    dessiner_objet_pendu,
+)
 from _5_Application._5_1_gestion_sauvegarde import lire_sauvegarde
 from conftest import choisir_profil
 
@@ -48,6 +56,23 @@ def cliquer(widget, position=None):
 
     QTest.mouseClick(
         widget, Qt.MouseButton.LeftButton, pos=position or widget.rect().center()
+    )
+
+
+def survoler(widget, position: QPointF):
+    """Passe la souris sur un point, sans cliquer."""
+
+    aucun = Qt.MouseButton.NoButton
+    QApplication.sendEvent(
+        widget,
+        QMouseEvent(
+            QEvent.Type.MouseMove,
+            position,
+            widget.mapToGlobal(position),
+            aucun,
+            aucun,
+            Qt.KeyboardModifier.NoModifier,
+        ),
     )
 
 
@@ -161,6 +186,27 @@ def test_decor_du_souvenir(camille):
     assert not any(a == b for a, b in combinations(vues, 2))
 
 
+@pytest.mark.parametrize("fete", ("feu d'artifice", "père Noël"))
+def test_port_les_jours_de_fete(qtbot, fete):
+    """Le ciel du port, la nuit, s'anime au Nouvel An et à Noël."""
+
+    port = NombreVoyagesAnnu(lambda clef, **_: clef, fete=fete)
+    qtbot.addWidget(port)
+    port.resize(484, 284)
+    port._PALETTE |= {"nuit": 1.0, "aube": 0.0, "jour": 0.0, "crepuscule": 0.0}
+    for _ in range(100):
+        port._avancer_ciel(0.05)
+
+    def photographier() -> QImage:
+        image = QPixmap(port.size())
+        port.render(image)
+        return image.toImage()
+
+    avec = photographier()
+    port._feu = port._pere_noel = None
+    assert avec != photographier()
+
+
 # 3 -- Barre du haut -----------------------------------------------------------
 
 
@@ -210,6 +256,49 @@ def test_clef_de_la_barre(camille, qtbot):
     # Dans une fenêtre étroite, toute la place revient aux plaques.
     camille.resize(1000, 640)
     qtbot.waitUntil(lambda: not clef.isVisible())
+
+
+@pytest.mark.parametrize("nuit", (0.0, 1.0))
+def test_objets_de_fete(nuit):
+    """Chaque objet se dessine sous son crochet, sans dépasser de la barre."""
+
+    for nom in OBJETS:
+        image = QImage(80, 60, QImage.Format.Format_ARGB32_Premultiplied)
+        image.fill(0)
+        painter = QPainter(image)
+        dessiner_objet_pendu(painter, nom, QPointF(40, 10), 0, nuit)
+        painter.end()
+        peints = [
+            (x, y)
+            for x in range(image.width())
+            for y in range(image.height())
+            if image.pixelColor(x, y).alpha() > 128
+        ]
+        assert len(peints) > 100, nom
+        assert min(x for x, _ in peints) >= 22 and max(x for x, _ in peints) <= 58, nom
+        assert max(y for _, y in peints) <= 44, nom
+
+
+def test_objet_pendu_a_cote_de_la_clef(camille, qtbot):
+    """L'objet d'une fête se balance quand on change de page ou qu'on l'effleure."""
+
+    pages, clef = camille.liste_onglets, camille.liste_onglets.clef
+    objet_du_jour, clef.objet = clef.objet, "boule"
+    camille.resize(1280, 640)
+    qtbot.waitUntil(clef.isVisible)
+    fete = clef.balancement_fete
+    qtbot.waitUntil(lambda: not fete.isActive())
+
+    pages.setCurrentIndex((pages.currentIndex() + 1) % 2)
+    qtbot.waitUntil(lambda: abs(fete.angle) > 2)
+    qtbot.waitUntil(lambda: not fete.isActive() and not clef.balancement.isActive())
+
+    _, crochet, _ = clef._crochets()
+    survoler(clef, QPointF(crochet + 3, clef.height() / 2))
+    qtbot.waitUntil(lambda: abs(fete.angle) > 2)
+    assert not clef.balancement.isActive()  # la clef, elle, reste immobile
+    qtbot.waitUntil(lambda: not fete.isActive())
+    clef.objet = objet_du_jour
 
 
 def test_pages_au_clavier(camille):

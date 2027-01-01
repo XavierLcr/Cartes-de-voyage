@@ -64,6 +64,9 @@ from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import translucide
 from _4_Interface._4_3_Dessins._4_3_4_Transports._4_3_4_7_voilier import (
     _dessiner_voilier,
 )
+from _4_Interface._4_3_Dessins._4_3_8_Fetes._4_3_8_2_feu_d_artifice import FeuDArtifice
+from _4_Interface._4_3_Dessins._4_3_8_Fetes._4_3_8_3_pere_noel import VolDuPereNoel
+
 
 # 1 -- Classe du nombre de voyages ---------------------------------------------
 
@@ -79,6 +82,8 @@ class NombreVoyagesAnnu(QWidget):
       voyages, rappelé par une pancarte suspendue au bout.
     - Deux bouées marquent l'entrée du port, et de temps en temps un poisson
       vient à la surface ou saute hors de l'eau.
+    - Au Nouvel An, un feu d'artifice est tiré la nuit derrière les collines. À
+      Noël, le père Noël traverse le ciel dans son traîneau.
 
     Le ciel et ses couleurs sont ceux de la plage voisine : ils suivent l'heure.
     Les mouvements sont lents, pour ne pas distraire de la lecture. La scène est
@@ -121,7 +126,10 @@ class NombreVoyagesAnnu(QWidget):
         parent: QWidget | None = None,
         duree_animation: int = 1000,
         n_annees: int = 6,
+        fete: str | None = None,
     ) -> None:
+        """fete : ce qui se passe dans le ciel ce jour-là, « port » des fêtes."""
+
         super().__init__(parent)
 
         self.fonction_traduction = fonction_traduction
@@ -145,6 +153,8 @@ class NombreVoyagesAnnu(QWidget):
         self._chenal = Chenal()
         self._pancarte = Pancarte()
         self._poissons = Poissons()
+        self._feu = FeuDArtifice() if fete == "feu d'artifice" else None
+        self._pere_noel = VolDuPereNoel() if fete == "père Noël" else None
 
         # Images des couches : nom -> (clé, image), et numéro de leur version
         self._couches = {}
@@ -253,6 +263,8 @@ class NombreVoyagesAnnu(QWidget):
         # À l'ouverture de l'onglet, le total est bien en vue
         self._route = self.DEPART
         self._poissons.reposer()
+        if self._pere_noel:
+            self._pere_noel.reposer()
         self._timer.start()
 
     def hideEvent(self, event) -> None:
@@ -271,7 +283,7 @@ class NombreVoyagesAnnu(QWidget):
             self._instant_couleurs = maintenant
             self._PALETTE = CompteurTheme()._PALETTE
 
-        self._ciel.avancer(delta_s)
+        self._avancer_ciel(delta_s)
         self._port.avancer(delta_s)
         self._cote.avancer(delta_s)
         self._mer.avancer(delta_s)
@@ -281,6 +293,21 @@ class NombreVoyagesAnnu(QWidget):
         self._tour = (self._tour + 1) % len(self.TOURS)
         self._versions[self.TOURS[self._tour]] += 1
         self.update()
+
+    def _avancer_ciel(self, delta_s: float) -> None:
+        """Fait avancer la mouette et, les jours de fête, ce qui partage le ciel."""
+
+        if self._pere_noel:
+            self._pere_noel.avancer(delta_s, libre=not self._ciel.mouette_en_vol)
+        self._ciel.avancer(
+            delta_s, libre=not (self._pere_noel and self._pere_noel.en_vol)
+        )
+        if self._feu:
+            # Les bouquets s'ouvrent à l'écart de l'endroit où sera la voile
+            rect = self._rect_carte()
+            x, taille, *_ = self._place_voilier(rect, dans_s=1.5)
+            x, demi = (x - rect.left()) / rect.width(), 0.42 * taille / rect.width()
+            self._feu.avancer(delta_s, cache=(x - demi, x + demi))
 
     # 1.4 -- Place du voilier et des poissons ----------------------------------
 
@@ -460,6 +487,14 @@ class NombreVoyagesAnnu(QWidget):
             palette,
         )
 
+        lumiere, nuit = Lumiere(palette), palette["nuit"]
+        # Le feu d'artifice attend que le ciel soit assez sombre
+        obscurite = min(1.0, max(0.0, (nuit - 0.25) / 0.45))
+        if self._feu and obscurite:
+            self._feu.dessiner(painter, rect, Port.HORIZON, obscurite)
+        if self._pere_noel:
+            self._pere_noel.dessiner(painter, rect, lumiere.toile, nuit)
+
         def poser(nom: str, dessin: Callable) -> None:
             cle = (self._versions.get(nom, 0),)
             painter.drawPixmap(
@@ -478,6 +513,8 @@ class NombreVoyagesAnnu(QWidget):
             x_astre=self.X_LUEUR,
             x_phare=(self._cote.lampe_phare(rect).x() - rect.left()) / rect.width(),
         )
+        if self._feu and obscurite:
+            self._feu.dessiner_reflets(painter, rect, Port.HORIZON, obscurite)
         # Un poisson passe derrière le voilier, ou devant lui
         cote = Port.cote(rect)
         self._poissons.dessiner(painter, rect, cote, palette, self._mer, "loin")

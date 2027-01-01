@@ -18,7 +18,9 @@ from datetime import date
 import pytest
 
 import constantes
+from _0_Utilitaires._0_1_fonctions_utiles_gen import ouvrir_fichier
 from _0_Utilitaires._0_15_dates import il_y_a, periode_en_lettres
+from _4_Interface._4_3_Dessins._4_3_8_Fetes._4_3_8_1_objets_pendus import OBJETS
 
 # Parties du projet utilisées par l'application
 DOSSIERS = ("_0_Utilitaires", "_3_Calculs", "_4_Interface", "_5_Application")
@@ -243,6 +245,19 @@ def test_drapeaux():
 
     drapeaux = os.listdir(constantes.direction_donnees_drapeaux)
     assert len(drapeaux) > 200
+
+
+def test_fetes():
+    """Chaque fête a un objet à pendre à côté de la clef, et chaque objet sert."""
+
+    fetes = ouvrir_fichier(
+        direction_fichier=constantes.direction_donnees_application,
+        nom_fichier="themes_temporaires.yaml",
+        defaut={},
+    )
+    ordinaire = fetes.pop("Défaut")["config"]
+    assert "objet" not in ordinaire and "port" not in ordinaire
+    assert {fete["config"]["objet"] for fete in fetes.values()} == set(OBJETS)
 
 
 def test_ecriture_des_dates():

@@ -65,7 +65,9 @@ class OngletTableauDeBord(QWidget):
 
         # Compteur de voyages
         self.n_voyages_histo = NombreVoyagesAnnu(
-            fonction_traduction=fct_traduction, duree_animation=duree_animation
+            fonction_traduction=fct_traduction,
+            duree_animation=duree_animation,
+            fete=constantes.dict_themes_temporaires.get("port"),
         )
 
         # Compteur de jours

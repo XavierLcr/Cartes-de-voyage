@@ -48,7 +48,6 @@ from _4_Interface._4_1_Onglets.onglet_4 import onglet_4
 from _4_Interface._4_1_Onglets.onglet_info import onglet_info
 from _4_Interface._4_1_Onglets.onglet_param_profil import onglet_param_profil
 from _4_Interface._4_2_Style._4_2_1_style_principal import style_dynamique_application
-from _4_Interface._4_2_Style._4_2_4_pluie_emojis import VuePluieEmojis
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_16_curseurs import (
     _dessiner_icone_curseurs,
 )
@@ -123,7 +122,9 @@ class MesVoyagesApplication(QWidget):
 
         # === Barre du haut : pages et profil sélectionné ===
 
-        self.liste_onglets = PagesApplication()
+        self.liste_onglets = PagesApplication(
+            objet_fete=self.constantes.dict_themes_temporaires.get("objet")
+        )
         self.nom_individu = self.liste_onglets.etiquette.liste
         self.nom_individu.addItems(self.sauvegarde.renvoyer_liste_profils())
 
@@ -256,16 +257,6 @@ class MesVoyagesApplication(QWidget):
         # À la première utilisation, l'application s'ouvre sur le mode d'emploi.
         if self.sauvegarde.sauvegarde_vide():
             self.liste_onglets.setCurrentWidget(self.onglet_description_application)
-
-        if "pluie_emojis" in self.constantes.dict_themes_temporaires.keys():
-            self.vue_pluie = VuePluieEmojis(
-                constantes=self.constantes,
-                duree_ms=5000,
-                intervalle_timer_ms=30,
-                force_vent_globale=1.5,
-                parent=self,
-            )
-            self.vue_pluie.show()
 
         # Enregistrement régulier des paramètres modifiés
         self.timer_enregistrement = QTimer(self)

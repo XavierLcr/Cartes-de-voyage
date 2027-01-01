@@ -77,8 +77,18 @@ class CielMarin:
 
     # 1.1 -- Animation ---------------------------------------------------------
 
-    def avancer(self, delta_s: float) -> None:
-        """Fait dériver les nuages et voler la mouette."""
+    @property
+    def mouette_en_vol(self) -> bool:
+        """Vrai pendant que la mouette traverse le ciel."""
+
+        return self._mouette is not None
+
+    def avancer(self, delta_s: float, libre: bool = True) -> None:
+        """
+        Fait dériver les nuages et voler la mouette.
+
+        libre : personne d'autre n'est dans le ciel ; sinon, la mouette attend.
+        """
 
         self._temps += delta_s
 
@@ -88,7 +98,7 @@ class CielMarin:
                 nuage["x"] = -0.25
 
         if self._mouette is None:
-            if self._temps >= self._prochain_vol:
+            if self._temps >= self._prochain_vol and libre:
                 self._mouette = {
                     "debut": self._temps,
                     "duree": self._rng.uniform(7.0, 10.0),

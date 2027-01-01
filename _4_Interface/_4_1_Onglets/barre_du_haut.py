@@ -30,6 +30,7 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
+from _0_Utilitaires._0_15_dates import poids_moments
 from _0_Utilitaires._0_18_liste_deroulante import ListeDeroulante
 from _0_Utilitaires._0_20_textes import ajuster_texte, ecrire_lignes
 from _0_Utilitaires._0_21_mouvement import Mouvement
@@ -60,6 +61,10 @@ from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_21_ajout_profil import (
 )
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_23_balai import (
     _dessiner_icone_balai,
+)
+from _4_Interface._4_3_Dessins._4_3_8_Fetes._4_3_8_1_objets_pendus import (
+    OBJETS,
+    dessiner_objet_pendu,
 )
 
 # Mur où sont vissées les plaques. Il s'aligne sur les panneaux des pages.
@@ -645,15 +650,20 @@ class EtiquetteProfil(QWidget):
 
 
 class Balancement(Mouvement):
-    """Inclinaison d'un objet pendu, qui oscille de moins en moins."""
+    """
+    Inclinaison d'un objet pendu, qui oscille de moins en moins.
 
-    AMPLITUDE = 15  # en degrés
-    PERIODE = 620  # en millisecondes
+    amplitude : en degrés, négative pour partir vers la gauche.
+    periode : durée d'un aller et retour, en millisecondes.
+    """
+
     AMORTI = 480
 
-    def __init__(self, widget: QWidget):
+    def __init__(self, widget: QWidget, amplitude: float = 15, periode: int = 620):
 
         super().__init__(widget, duree=2400)
+        self.amplitude = amplitude
+        self.periode = periode
         self._angle_depart = 0.0
 
     @property
@@ -662,14 +672,15 @@ class Balancement(Mouvement):
 
         if not self.isActive():
             return 0.0
-        phase = 2 * pi * self.temps / self.PERIODE
-        elan = self._angle_depart * cos(phase) + self.AMPLITUDE * sin(phase)
+        phase = 2 * pi * self.temps / self.periode
+        elan = self._angle_depart * cos(phase) + self.amplitude * sin(phase)
         return elan * exp(-self.temps / self.AMORTI)
 
     def pousser(self):
         """Donne un élan à l'objet, même s'il se balance encore."""
 
-        self._angle_depart = max(-self.AMPLITUDE, min(self.AMPLITUDE, self.angle))
+        limite = abs(self.amplitude)
+        self._angle_depart = max(-limite, min(limite, self.angle))
         self.valeur = self.cible = 0.0
         self.aller(1)
 
@@ -678,32 +689,92 @@ class ClefPendue(QWidget):
     """
     Clef pendue dans la place libre, entre deux crochets vides.
 
-    Elle se balance un instant quand la page change.
+    Les jours de fête, un petit objet occupe le crochet de gauche. La clef et lui se
+    balancent un instant quand la page change, ou quand la souris les touche.
     """
 
     ESPACEMENT = 44  # entre deux crochets
     LARGEUR_CLEF = 40  # place minimale, sans les crochets vides
     LARGEUR_CROCHETS = 116  # place minimale, avec eux
+    LARGEUR_FETE = 84  # place minimale pour la clef et l'objet de fête
     HAUTEUR_CROCHETS = 7
+    PRISE = 13  # distance à laquelle la souris touche un objet
 
-    def __init__(self, parent=None):
+    def __init__(self, parent=None, objet: str | None = None):
+        """objet : objet de fête du jour, parmi ``OBJETS``."""
 
         super().__init__(parent)
+        self.objet = objet if objet in OBJETS else None
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
-        self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+        self.setMouseTracking(True)
         self.balancement = Balancement(self)
 
+        # L'objet est moins vif que la clef, et part de l'autre côté.
+        self.balancement_fete = Balancement(self, amplitude=-11, periode=780)
+        self._touche = None
+
+    def pousser(self):
+        """Donne un élan à la clef et à l'objet de fête."""
+
+        self.balancement.pousser()
+        if self.objet:
+            self.balancement_fete.pousser()
+
+    def _crochets(self) -> tuple[float, float | None, list[float]]:
+        """Abscisses de la clef, de l'objet de fête, puis des crochets vides."""
+
+        milieu, ecart = self.width() / 2 - 2, self.ESPACEMENT
+        if self.width() >= self.LARGEUR_CROCHETS:
+            if self.objet:
+                return milieu, milieu - ecart, [milieu + ecart]
+            return milieu, None, [milieu - ecart, milieu + ecart]
+        if self.objet and self.width() >= self.LARGEUR_FETE:
+            return milieu + ecart / 2, milieu - ecart / 2, []
+        return milieu, None, []
+
+    def mouseMoveEvent(self, event):
+        """L'objet effleuré par la souris se balance."""
+
+        x_clef, x_objet, _ = self._crochets()
+        touche = None
+        for x, balancement in (
+            (x_clef, self.balancement),
+            (x_objet, self.balancement_fete),
+        ):
+            # Le creux du crochet est un peu à droite de sa vis.
+            if x is not None and abs(event.position().x() - x - 3) < self.PRISE:
+                touche = balancement
+        if touche is not None and touche is not self._touche:
+            touche.pousser()
+        self._touche = touche
+
+    def leaveEvent(self, event):
+        """La souris est repartie."""
+
+        self._touche = None
+        super().leaveEvent(event)
+
     def paintEvent(self, event):
-        """Dessine les crochets, puis la clef sur celui du milieu."""
+        """Dessine les crochets, la clef et l'objet de fête."""
 
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        milieu = QPointF(self.width() / 2 - 2, self.HAUTEUR_CROCHETS)
-        dessiner_crochet(painter, milieu)
-        dessiner_clef(painter, milieu, self.balancement.angle)
-        if self.width() >= self.LARGEUR_CROCHETS:
-            for decalage in (-self.ESPACEMENT, self.ESPACEMENT):
-                dessiner_crochet(painter, milieu + QPointF(decalage, 0))
+        x_clef, x_objet, vides = self._crochets()
+        vis = QPointF(x_clef, self.HAUTEUR_CROCHETS)
+        dessiner_crochet(painter, vis)
+        dessiner_clef(painter, vis, self.balancement.angle)
+        for x in vides:
+            dessiner_crochet(painter, QPointF(x, self.HAUTEUR_CROCHETS))
+        if x_objet is not None:
+            vis = QPointF(x_objet, self.HAUTEUR_CROCHETS)
+            dessiner_crochet(painter, vis)
+            dessiner_objet_pendu(
+                painter,
+                self.objet,
+                attache=vis + QPointF(3, 5),
+                angle=self.balancement_fete.angle,
+                nuit=poids_moments()["nuit"],
+            )
         painter.end()
 
 
@@ -713,7 +784,8 @@ class ClefPendue(QWidget):
 class PagesApplication(QTabWidget):
     """Pages de l'application, ouvertes par les plaques vissées au mur."""
 
-    def __init__(self, parent=None):
+    def __init__(self, parent=None, objet_fete: str | None = None):
+        """objet_fete : objet pendu à côté de la clef, les jours de fête."""
 
         super().__init__(parent)
         self.couleurs = couleurs_onglet(style=1)
@@ -723,8 +795,8 @@ class PagesApplication(QTabWidget):
         self.setUsesScrollButtons(False)
         self.setCornerWidget(self.etiquette, Qt.Corner.TopRightCorner)
 
-        self.clef = ClefPendue(self)
-        self.currentChanged.connect(self.clef.balancement.pousser)
+        self.clef = ClefPendue(self, objet=objet_fete)
+        self.currentChanged.connect(self.clef.pousser)
         self.plaques.installEventFilter(self)
         self.etiquette.installEventFilter(self)
 

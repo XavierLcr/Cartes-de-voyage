@@ -10,16 +10,11 @@
 
 from __future__ import annotations
 
-from functools import lru_cache
-
-from PyQt6.QtCore import QPointF, QRectF, Qt
-from PyQt6.QtGui import QColor, QImage, QPainter, QRadialGradient
+from PyQt6.QtCore import QPointF, QRectF
+from PyQt6.QtGui import QColor
 
 from _0_Utilitaires._0_2_fonctions_graphiques import interpoler_couleurs
-from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import (
-    melanger,
-    translucide,
-)
+from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import melanger
 
 
 # 1 -- Places ------------------------------------------------------------------
@@ -168,39 +163,3 @@ class LumiereDuSalon:
         """Ajoute la lumière chaude du matin et du soir."""
 
         return melanger(couleur, "#E88A5E", 0.13 * self.rasante)
-
-
-# 3 -- Taches floues -----------------------------------------------------------
-
-
-@lru_cache(maxsize=32)
-def tache_floue(rgb: int, milieu: float) -> QImage:
-    """
-    Tache ronde aux bords fondus, à étirer sur la place voulue.
-
-    milieu : opacité à mi-chemin du bord. L'image est gardée : la poser coûte bien
-    moins cher que de remplir un dégradé à chaque fois.
-    """
-
-    cote = 32
-    image = QImage(cote, cote, QImage.Format.Format_ARGB32_Premultiplied)
-    image.fill(Qt.GlobalColor.transparent)
-    degrade = QRadialGradient(cote / 2, cote / 2, cote / 2)
-    for part, reste in ((0, 1), (0.5, milieu), (0.75, 0.38 * milieu), (1, 0)):
-        degrade.setColorAt(part, translucide(QColor(rgb), round(255 * reste)))
-    painter = QPainter(image)
-    painter.fillRect(image.rect(), degrade)
-    painter.end()
-    return image
-
-
-def poser_tache(
-    painter: QPainter, image: QImage, centre: QPointF, rx: float, ry: float
-) -> None:
-    """Étire une tache floue autour de ce point."""
-
-    painter.drawImage(
-        QRectF(centre.x() - rx, centre.y() - ry, 2 * rx, 2 * ry),
-        image,
-        QRectF(image.rect()),
-    )

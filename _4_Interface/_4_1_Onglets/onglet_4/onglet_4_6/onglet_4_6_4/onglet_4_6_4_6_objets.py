@@ -28,8 +28,6 @@ from _0_Utilitaires._0_20_textes import ajuster_texte, ecrire_lignes
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_4.onglet_4_6_4_2_scene import (
     LumiereDuSalon,
     Places,
-    poser_tache,
-    tache_floue,
 )
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_4.onglet_4_6_4_7_bois import (
     dessiner_ombre_posee,
@@ -41,7 +39,9 @@ from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import (
     crayon,
     degrade_haut_bas,
     melanger,
+    poser_tache,
     ruban,
+    tache_floue,
     translucide,
 )
 

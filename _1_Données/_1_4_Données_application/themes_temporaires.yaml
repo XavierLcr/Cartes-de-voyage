@@ -12,11 +12,8 @@ Nouvel an:
     titre_police: "Monotype Corsiva"
     titre_police_coeff: 1.3
     emoji: " 🎆​​​"
-    pluie_emojis: 
-      - ✨
-      - 🎉
-      - 🥂
-      - 🍾
+    objet: "flûtes"
+    port: "feu d'artifice"
 
 Chandeleur:
   dates:
@@ -24,8 +21,7 @@ Chandeleur:
   config:
     titre_police: "Monotype Corsiva"
     titre_police_coeff: 1.3
-    pluie_emojis: 
-      - 🥞​
+    objet: "poêle"
 
 Saint-Valentin:
   dates:
@@ -34,12 +30,7 @@ Saint-Valentin:
     titre_police: "French Script MT"
     titre_police_coeff: 1
     emoji: " 💝​​​"
-    pluie_emojis: 
-      - 💘
-      - 💖
-      - 💌
-      - 🌹
-      - 💐​
+    objet: "coeur"
 
 Printemps:
   dates:
@@ -48,13 +39,7 @@ Printemps:
     titre_police: "Segoe Print"
     titre_police_coeff: 1.4
     emoji: " 🌷​​​"
-    pluie_emojis: 
-      - 🌼
-      - 🌼
-      - 🐝
-      - 🌸
-      - 🌱
-      - 🌿
+    objet: "nichoir"
 
 Automne:
   dates:
@@ -63,13 +48,7 @@ Automne:
     titre_police: "Constantia"
     titre_police_coeff: 1
     emoji: " 🍂​​​"
-    pluie_emojis: 
-      - 🍂
-      - 🍂
-      - 🍂
-      - 🌰
-      - ☕
-      - ☔
+    objet: "feuilles"
 
 Halloween:
   dates:
@@ -78,13 +57,7 @@ Halloween:
     titre_police: "Chiller"
     titre_police_coeff: 1.2
     emoji: " 🎃​"
-    pluie_emojis: 
-      - 👻
-      - 👻
-      - 👻
-      - 🍬​
-      - 🐈‍⬛​
-      - 🧟​
+    objet: "citrouille"
 
 Noël:
   dates:
@@ -93,12 +66,5 @@ Noël:
     titre_police: "Edwardian Script ITC"
     titre_police_coeff: 1.8
     emoji: " 🎄​​"
-    pluie_emojis: 
-      - ❄️
-      - ❄️
-      - ❄️
-      - ❄️
-      - 🌨️
-      - ⛄
-      - 🦌
-      - 🎁
+    objet: "boule"
+    port: "père Noël"

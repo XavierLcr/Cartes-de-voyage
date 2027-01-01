@@ -9,9 +9,18 @@
 
 
 import math
+from functools import lru_cache
 
-from PyQt6.QtCore import QPointF, Qt
-from PyQt6.QtGui import QColor, QLinearGradient, QPainter, QPainterPath, QPen
+from PyQt6.QtCore import QPointF, QRectF, Qt
+from PyQt6.QtGui import (
+    QColor,
+    QImage,
+    QLinearGradient,
+    QPainter,
+    QPainterPath,
+    QPen,
+    QRadialGradient,
+)
 
 # Tous les animaux sont décrits dans un repère où leur longueur vaut 1, tournés
 # vers la droite, avec la lumière qui vient du haut.
@@ -165,4 +174,40 @@ def dessiner_oeil(
         QPointF(x + rayon * (regard + 0.22), y - rayon * 0.26),
         rayon * 0.22,
         rayon * 0.22,
+    )
+
+
+# 4 -- Taches floues -----------------------------------------------------------
+
+
+@lru_cache(maxsize=32)
+def tache_floue(rgb: int, milieu: float) -> QImage:
+    """
+    Tache ronde aux bords fondus, à étirer sur la place voulue.
+
+    milieu : opacité à mi-chemin du bord. L'image est gardée : la poser coûte bien
+    moins cher que de remplir un dégradé à chaque fois.
+    """
+
+    cote = 32
+    image = QImage(cote, cote, QImage.Format.Format_ARGB32_Premultiplied)
+    image.fill(Qt.GlobalColor.transparent)
+    degrade = QRadialGradient(cote / 2, cote / 2, cote / 2)
+    for part, reste in ((0, 1), (0.5, milieu), (0.75, 0.38 * milieu), (1, 0)):
+        degrade.setColorAt(part, translucide(QColor(rgb), round(255 * reste)))
+    painter = QPainter(image)
+    painter.fillRect(image.rect(), degrade)
+    painter.end()
+    return image
+
+
+def poser_tache(
+    painter: QPainter, image: QImage, centre: QPointF, rx: float, ry: float
+) -> None:
+    """Étire une tache floue autour de ce point."""
+
+    painter.drawImage(
+        QRectF(centre.x() - rx, centre.y() - ry, 2 * rx, 2 * ry),
+        image,
+        QRectF(image.rect()),
     )

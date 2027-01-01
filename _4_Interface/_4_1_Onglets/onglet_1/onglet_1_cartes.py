@@ -113,7 +113,7 @@ from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_39_teintes import (
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_40_pinceau import (
     _dessiner_icone_pinceau,
 )
-from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_48_pot_de_peinture import (
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_41_pot_de_peinture import (
     _dessiner_icone_pot_de_peinture,
 )
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_49_fenetre_coloree import (

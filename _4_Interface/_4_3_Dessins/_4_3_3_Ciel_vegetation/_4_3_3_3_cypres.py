@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_3_Dessins/_4_3_3_Ciel_vegetation                             #
-# 4.3.3.3 – Classe de création des cyprès                                      #
+# 4.3.3.3 – Cyprès                                                             #
 ################################################################################
 
 
@@ -21,27 +21,13 @@ from PyQt6.QtGui import (
     QRadialGradient,
 )
 
+from _0_Utilitaires._0_02_couleurs import melanger
+
 
 # 1 -- Fonctions de dessin d'un cyprès -----------------------------------------
 
 
 ## 1.1 -- Couleurs et silhouette -----------------------------------------------
-
-
-def _melanger(
-    couleur_1: QColor,
-    couleur_2: QColor,
-    poids: float,
-) -> QColor:
-    """Mélange deux couleurs : 0 renvoie la première, 1 la seconde."""
-
-    poids = max(0.0, min(1.0, poids))
-
-    return QColor(
-        round(couleur_1.red() * (1 - poids) + couleur_2.red() * poids),
-        round(couleur_1.green() * (1 - poids) + couleur_2.green() * poids),
-        round(couleur_1.blue() * (1 - poids) + couleur_2.blue() * poids),
-    )
 
 
 def _profil(t: float) -> float:
@@ -85,9 +71,9 @@ def _dessiner_pied(painter: QPainter, rect: QRectF, couleur_tronc: QColor) -> No
     tronc.closeSubpath()
 
     bois = QLinearGradient(cx - l * 0.10, 0, cx + l * 0.10, 0)
-    bois.setColorAt(0.0, _melanger(couleur_tronc, QColor("#D1A875"), 0.30))
+    bois.setColorAt(0.0, melanger(couleur_tronc, QColor("#D1A875"), 0.30))
     bois.setColorAt(0.45, couleur_tronc)
-    bois.setColorAt(1.0, _melanger(couleur_tronc, QColor("#2C211A"), 0.55))
+    bois.setColorAt(1.0, melanger(couleur_tronc, QColor("#2C211A"), 0.55))
     painter.setBrush(bois)
     painter.drawPath(tronc)
 
@@ -113,8 +99,8 @@ def _dessiner_feuillage(
     y_haut, y_bas = rect.top(), rect.bottom() - h * 0.055
     demi = l * 0.46
 
-    sombre = _melanger(couleur_feuillage, QColor("#07170D"), 0.58)
-    clair = _melanger(couleur_feuillage, QColor("#C9D68A"), 0.42)
+    sombre = melanger(couleur_feuillage, QColor("#07170D"), 0.58)
+    clair = melanger(couleur_feuillage, QColor("#C9D68A"), 0.42)
 
     # -- Masse du feuillage ------------------------------------------------------
 
@@ -133,7 +119,7 @@ def _dessiner_feuillage(
 
     volume = QLinearGradient(cx - demi, 0, cx + demi, 0)
     volume.setColorAt(0.0, couleur_feuillage)
-    volume.setColorAt(0.35, _melanger(couleur_feuillage, sombre, 0.35))
+    volume.setColorAt(0.35, melanger(couleur_feuillage, sombre, 0.35))
     volume.setColorAt(1.0, sombre)
     painter.setPen(Qt.PenStyle.NoPen)
     painter.setBrush(volume)
@@ -167,9 +153,9 @@ def _dessiner_feuillage(
 
         lumiere = max(0.0, min(1.0, lumiere))
         teinte = (
-            _melanger(sombre, couleur_feuillage, lumiere * 2)
+            melanger(sombre, couleur_feuillage, lumiere * 2)
             if lumiere < 0.5
-            else _melanger(couleur_feuillage, clair, lumiere * 2 - 1)
+            else melanger(couleur_feuillage, clair, lumiere * 2 - 1)
         )
         teinte.setAlpha(215)
         painter.setBrush(teinte)
@@ -177,7 +163,7 @@ def _dessiner_feuillage(
 
     # -- Flèche du sommet ----------------------------------------------------------
 
-    stylo = QPen(_melanger(couleur_feuillage, sombre, 0.3), max(0.8, l * 0.035))
+    stylo = QPen(melanger(couleur_feuillage, sombre, 0.3), max(0.8, l * 0.035))
     stylo.setCapStyle(Qt.PenCapStyle.RoundCap)
     painter.setPen(stylo)
     painter.drawLine(QPointF(cx, y_haut + h * 0.05), QPointF(cx + l * 0.01, y_haut))

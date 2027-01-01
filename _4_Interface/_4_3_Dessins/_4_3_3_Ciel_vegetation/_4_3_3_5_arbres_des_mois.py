@@ -18,13 +18,8 @@ from dataclasses import dataclass
 from PyQt6.QtCore import QPointF, QRectF, Qt
 from PyQt6.QtGui import QColor, QLinearGradient, QPainter, QPainterPath
 
-from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import (
-    courbe,
-    crayon,
-    melanger,
-    ruban,
-    translucide,
-)
+from _0_Utilitaires._0_02_couleurs import avec_alpha, melanger
+from _4_Interface._4_3_Dessins._4_3_0_outils import courbe, crayon, ruban
 
 # Les arbres sont décrits dans un repère où le plus grand mesure 1, le pied en
 # (0, 0) et la cime vers le haut, avec la lumière qui vient de la gauche.
@@ -299,7 +294,7 @@ def _dessiner_amandier(p: _Pinceau) -> None:
         fond=0.30,
     )
     # Cœur rose des fleurs
-    p.painter.setBrush(translucide(p.eclairer("#D8618C"), 210))
+    p.painter.setBrush(avec_alpha(p.eclairer("#D8618C"), 210))
     for x, y, rx, ry in masses:
         for _ in range(round(2 + 6 * p.part)):
             p.painter.drawEllipse(
@@ -418,7 +413,7 @@ def _dessiner_pin_parasol(p: _Pinceau) -> None:
     _bois(p, fut, [e * 1.5, e, e * 0.86, e * 0.78], bois)
 
     # Écorce en plaques
-    painter.setPen(crayon(translucide(p.eclairer("#4E2A1E"), 130), 0.0045))
+    painter.setPen(crayon(avec_alpha(p.eclairer("#4E2A1E"), 130), 0.0045))
     for i in range(9):
         y = -h * (0.05 + 0.058 * i)
         x = 0.022 * math.sin(math.pi * min(1.0, -y / (h * 0.70)))
@@ -455,7 +450,7 @@ def _dessiner_pommier(p: _Pinceau) -> None:
     )
 
     rouge, ombre = p.eclairer("#E0342F"), p.eclairer("#97191F")
-    reflet = translucide(p.eclairer("#FFFFFF"), 200)
+    reflet = avec_alpha(p.eclairer("#FFFFFF"), 200)
     places = [
         (x + rx * u, y + ry * v)
         for x, y, rx, ry in masses
@@ -563,12 +558,12 @@ def _etages(
 
         # Ombre portée par l'étage du dessus
         ombre = QLinearGradient(0, y - epaisseur * 0.62, 0, y - epaisseur * 0.05)
-        ombre.setColorAt(0.0, translucide(teintes[0], 175))
-        ombre.setColorAt(1.0, translucide(teintes[0], 0))
+        ombre.setColorAt(0.0, avec_alpha(teintes[0], 175))
+        ombre.setColorAt(1.0, avec_alpha(teintes[0], 0))
         painter.fillPath(etage, ombre)
 
         # Aiguilles
-        painter.setPen(crayon(translucide(teintes[-1], 120), 0.0042))
+        painter.setPen(crayon(avec_alpha(teintes[-1], 120), 0.0042))
         for _ in range(round(4 + 26 * demi / 0.2 * 0.5)):
             u = hasard.uniform(-0.85, 0.55)
             yb = y + epaisseur * hasard.uniform(-0.22, 0.10)
@@ -661,7 +656,7 @@ def _dessiner_sapin_de_noel(p: _Pinceau) -> None:
         for j in range(n + 1):
             u = -0.82 + 1.64 * j / n
             pli = y - epaisseur * (0.26 - 0.20 * (1 - u * u))
-            painter.setBrush(translucide(dore, 70))
+            painter.setBrush(avec_alpha(dore, 70))
             painter.drawEllipse(QPointF(u * demi, pli), 0.0125, 0.0125)
             painter.setBrush(dore)
             painter.drawEllipse(QPointF(u * demi, pli), 0.0058, 0.0058)
@@ -679,7 +674,7 @@ def _dessiner_sapin_de_noel(p: _Pinceau) -> None:
 
     # Étoile
     centre = QPointF(0, -p.hauteur)
-    painter.setBrush(translucide(dore, 60))
+    painter.setBrush(avec_alpha(dore, 60))
     painter.drawEllipse(centre, 0.052, 0.052)
     etoile = QPainterPath()
     for i in range(10):
@@ -728,7 +723,7 @@ def _dessiner_bouleau(p: _Pinceau) -> None:
         painter.drawPath(courbe(points))
     for points in rameaux:
         chemin = courbe(points)
-        painter.setPen(crayon(translucide(givre[1], 190), 0.0062))
+        painter.setPen(crayon(avec_alpha(givre[1], 190), 0.0062))
         painter.drawPath(chemin.translated(-0.002, -0.004))
         painter.setPen(Qt.PenStyle.NoPen)
         for _ in range(round(16 + 22 * p.part)):
@@ -879,12 +874,6 @@ _ARBRES = {
     11: _dessiner_chene,
     12: _dessiner_sapin_de_noel,
 }
-
-
-def hauteur_arbre(part: float) -> float:
-    """Hauteur d'un arbre, 1 étant celle du plus grand ; un plant mesure 0,21."""
-
-    return 0.46 + 0.54 * min(1.0, part) if part > 0 else 0.21
 
 
 def dessiner_arbre_du_mois(

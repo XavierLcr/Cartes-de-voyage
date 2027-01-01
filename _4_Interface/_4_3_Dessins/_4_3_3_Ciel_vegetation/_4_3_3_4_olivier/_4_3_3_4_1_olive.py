@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_3_Dessins/_4_3_3_Ciel_vegetation/_4_3_3_4_olivier            #
-# 4.3.3.4.1 – Classe de création d'une olive                                   #
+# 4.3.3.4.1 – Olive                                                            #
 ################################################################################
 
 
@@ -19,7 +19,8 @@ from PyQt6.QtGui import (
     QRadialGradient,
 )
 
-from _0_Utilitaires._0_2_fonctions_graphiques import interpoler_couleurs
+from _0_Utilitaires._0_02_couleurs import interpoler_couleurs
+
 
 # 1 -- Classe Olive ------------------------------------------------------------
 
@@ -42,18 +43,7 @@ class Olive:
         self.maturite = max(0.0, min(1.0, maturite))
         self.inclinaison = inclinaison
 
-    # 1.1 -- Paramètres ---------------------------------------------------------
-
-    def set_maturite(
-        self,
-        maturite: float,
-    ) -> None:
-        self.maturite = max(
-            0.0,
-            min(1.0, maturite),
-        )
-
-    # 1.2 -- Couleur ------------------------------------------------------------
+    # 1.1 -- Couleur -----------------------------------------------------------
 
     def _couleur_olive(self) -> QColor:
         """
@@ -89,7 +79,7 @@ class Olive:
             retour="qcolor",
         )
 
-    # 1.3 -- Forme --------------------------------------------------------------
+    # 1.2 -- Forme -------------------------------------------------------------
 
     @staticmethod
     def _creer_forme(
@@ -162,7 +152,7 @@ class Olive:
 
         return path
 
-    # 1.4 -- Dessin -------------------------------------------------------------
+    # 1.3 -- Dessin ------------------------------------------------------------
 
     def dessiner(
         self,

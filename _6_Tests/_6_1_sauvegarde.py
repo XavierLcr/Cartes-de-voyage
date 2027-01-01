@@ -16,7 +16,12 @@ import pytest
 import yaml
 
 from _5_Application import _5_1_gestion_sauvegarde, _5_4_dossier_personnel
-from _5_Application._5_1_gestion_sauvegarde import CopiesSecours, Sauvegarde
+from _0_Utilitaires._0_23_journal import lire_erreurs
+from _5_Application._5_1_gestion_sauvegarde import (
+    CopiesSecours,
+    Sauvegarde,
+    lire_sauvegarde,
+)
 from _5_Application._5_4_dossier_personnel import (
     preparer_dossier_profils,
     verrouiller,
@@ -39,6 +44,18 @@ def lire(dossier: str) -> dict:
 
     with open(os.path.join(dossier, NOM_FICHIER), encoding="utf-8") as fichier:
         return yaml.safe_load(fichier)
+
+
+def contenus(dossier) -> dict:
+    """Contenu de tous les fichiers d'un dossier, selon leur chemin."""
+
+    return {
+        os.path.relpath(os.path.join(racine, nom), dossier): open(
+            os.path.join(racine, nom), "rb"
+        ).read()
+        for racine, _, noms in os.walk(dossier)
+        for nom in noms
+    }
 
 
 # 1 -- Lecture et écriture -----------------------------------------------------
@@ -254,19 +271,119 @@ def test_fichier_illisible_sans_copie(tmp_path):
     assert (tmp_path / nom).read_text(encoding="utf-8") == "Camille: {nom: ["
 
 
-# 4 -- Dossier personnel -------------------------------------------------------
+# 4 -- Profils exportés --------------------------------------------------------
 
 
-def contenus(dossier) -> dict:
-    """Contenu de tous les fichiers d'un dossier, selon leur chemin."""
+@pytest.fixture
+def cartes(tmp_path_factory) -> str:
+    """Dossier des cartes d'un profil."""
 
-    return {
-        os.path.relpath(os.path.join(racine, nom), dossier): open(
-            os.path.join(racine, nom), "rb"
-        ).read()
-        for racine, _, noms in os.walk(dossier)
-        for nom in noms
-    }
+    return str(tmp_path_factory.mktemp("cartes"))
+
+
+@pytest.fixture
+def exporte(dossier, profils, cartes) -> Sauvegarde:
+    """Sauvegarde où le profil complet vient de recevoir un dossier de cartes."""
+
+    sauvegarde = Sauvegarde(dossier)
+    sauvegarde.actualiser_profil(profils["Camille"] | {"dossier_stockage": cartes})
+    return sauvegarde
+
+
+def modifier_un_voyage(sauvegarde, nom: str, nouveau: str) -> dict:
+    """Change le nom d'un voyage, et renvoie le profil enregistré."""
+
+    profil = sauvegarde.renvoyer_profil(nom)
+    profil["dictionnaire_voyages"]["voyage_0000000003"]["nom"] = nouveau
+    sauvegarde.actualiser_profil(profil)
+    return sauvegarde.renvoyer_profil(nom)
+
+
+def test_profil_exporte(exporte, dossier, cartes):
+    """Le dossier des cartes reçoit le profil complet, puis ses voyages modifiés."""
+
+    chemin = os.path.join(cartes, "Camille – Mes Voyages.yaml")
+    assert os.listdir(cartes) == [os.path.basename(chemin)]
+    assert lire_sauvegarde(chemin) == exporte.renvoyer_profil("Camille")
+
+    # Dans la même session, puis après avoir fermé et rouvert l'application
+    for ouvrir in (lambda: exporte, lambda: Sauvegarde(dossier)):
+        sauvegarde = ouvrir()
+        attendu = modifier_un_voyage(sauvegarde, "Camille", f"Japon {id(sauvegarde)}")
+        assert lire_sauvegarde(chemin) == attendu
+    assert os.listdir(cartes) == [os.path.basename(chemin)]
+
+
+def test_pas_d_export_sans_raison(exporte, cartes, profils, journal_vide):
+    """Un simple réglage, un profil vidé ou un dossier absent n'écrivent rien."""
+
+    avant = contenus(cartes)
+    profil = exporte.renvoyer_profil("Camille")
+    exporte.actualiser_profil(profil | {"couleur": "Océan"})
+    exporte.actualiser_profil(profil | {"dictionnaire_voyages": {}})
+    assert contenus(cartes) == avant
+
+    absent = os.path.join(cartes, "disque débranché")
+    exporte.actualiser_profil(profil | {"dossier_stockage": absent})
+    assert not os.path.exists(absent) and not lire_erreurs() and not journal_vide()
+
+
+def test_export_qui_attend_d_etre_importe(dossier, profils, cartes):
+    """Un profil à peine créé n'efface pas le fichier venu d'un autre ordinateur."""
+
+    chemin = os.path.join(cartes, "Camille – Mes Voyages.yaml")
+    with open(chemin, "w", encoding="utf-8") as fichier:
+        yaml.safe_dump(profils["Camille"], fichier, allow_unicode=True)
+
+    voyage = {"nom": "Essai", "granu_1": {"Peru": ["Cusco"]}, "granu_2": {}}
+    sauvegarde = Sauvegarde(dossier)
+    sauvegarde.supprimer_profil("Camille")
+    for nom in ("Essai", "Essai 2"):
+        sauvegarde.actualiser_profil(
+            {
+                "nom": "Camille",
+                "dossier_stockage": cartes,
+                "dictionnaire_voyages": {"voyage_0000000001": voyage | {"nom": nom}},
+            }
+        )
+
+    assert lire_sauvegarde(chemin) == sauvegarde.renvoyer_profil("Camille")
+    (mis_de_cote,) = set(os.listdir(cartes)) - {os.path.basename(chemin)}
+    assert lire_sauvegarde(os.path.join(cartes, mis_de_cote)) == profils["Camille"]
+
+
+@pytest.mark.parametrize("nouveau", ["Domi & Co", "camille", "Cam/ille ?"])
+def test_export_d_un_profil_renomme(exporte, cartes, nouveau):
+    """Le fichier suit le nom du profil, même avec des signes interdits."""
+
+    assert exporte.renommer_profil(ancien="Camille", nouveau=nouveau)
+    nom = nouveau.replace("/", "_").replace("?", "_")
+    assert os.listdir(cartes) == [f"{nom} – Mes Voyages.yaml"]
+    assert lire_sauvegarde(os.path.join(cartes, os.listdir(cartes)[0]))["nom"] == (
+        nouveau
+    )
+
+
+def test_export_impossible(exporte, cartes, dossier, monkeypatch, journal_vide):
+    """Un dossier de cartes bloqué n'empêche pas d'enregistrer le voyage."""
+
+    ecrire = _5_1_gestion_sauvegarde.exporter_fichier
+
+    def refuser(direction_fichier, **parametres):
+        if direction_fichier == cartes:
+            raise PermissionError("Dossier protégé")
+        ecrire(direction_fichier=direction_fichier, **parametres)
+
+    monkeypatch.setattr(_5_1_gestion_sauvegarde, "exporter_fichier", refuser)
+    for nom in ("Japon", "Japon 2"):
+        modifier_un_voyage(exporte, "Camille", nom)
+
+    voyages = lire(dossier)["Camille"]["dictionnaire_voyages"]
+    assert voyages["voyage_0000000003"]["nom"] == "Japon 2"
+    assert list(lire_erreurs()) == [("export_pas_fonctionnel", ("erreur_dossier",))]
+
+
+# 5 -- Dossier personnel -------------------------------------------------------
 
 
 @pytest.fixture

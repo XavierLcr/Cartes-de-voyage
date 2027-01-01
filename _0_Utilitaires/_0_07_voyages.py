@@ -171,7 +171,24 @@ def detecter_type_yaml(dictionnaire: dict):
     return "granu_1"
 
 
-## 2.2 -- Voyages des anciennes versions ---------------------------------------
+## 2.2 -- Profil complet -------------------------------------------------------
+
+
+def separer_profil(contenu: dict) -> tuple[dict, dict]:
+    """
+    Sépare les voyages d'un fichier des réglages du profil.
+
+    Les réglages sont vides si le fichier ne contient que des voyages.
+    """
+
+    if "dictionnaire_voyages" not in (contenu or {}):
+        return contenu, {}
+
+    reglages = dict(contenu)
+    return reglages.pop("dictionnaire_voyages") or {}, reglages
+
+
+## 2.3 -- Voyages des anciennes versions ---------------------------------------
 
 
 def moderniser_voyages(voyages: dict) -> dict:

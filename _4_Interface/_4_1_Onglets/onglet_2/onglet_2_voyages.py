@@ -24,24 +24,20 @@ from PyQt6.QtWidgets import (
     QToolBar,
 )
 
-from _0_Utilitaires._0_01_fonctions_generales import (
-    exporter_fichier,
-    voyages_vers_destinations,
-)
+from _0_Utilitaires._0_01_fonctions_generales import voyages_vers_destinations
 from _0_Utilitaires._0_03_fonctions_pyqt6 import reset_combo
 from _0_Utilitaires._0_07_voyages import (
     detecter_type_yaml,
     voyage_id,
     creer_voyage,
     moderniser_voyages,
+    separer_profil,
     separer_voyages,
     trier_voyages,
 )
-from _0_Utilitaires._0_11_pop_up import PopupInfo
 from _0_Utilitaires._0_14_bouton_icone import (
     QPushButtonIcone,
 )
-from _0_Utilitaires._0_15_dates import formater_temps_actuel
 from _0_Utilitaires._0_18_liste_deroulante import ListeDeroulante
 from _0_Utilitaires._0_23_journal import journal, signaler_erreur
 from _4_Interface._4_1_Onglets.onglet_2.onglet_2_03_ajout_voyage import CreerVoyage
@@ -97,14 +93,15 @@ class OngletVoyages(QWidget):
     # Signal de modification des lieux visités
     dict_modif = pyqtSignal(dict)
 
+    # Réglages trouvés dans un fichier importé, avant l'ajout de ses voyages
+    reglages_importes = pyqtSignal(dict)
+
     def __init__(self, constantes, fct_traduire, longueur=10):
         super().__init__()
 
         # Variables globales de la classe
         self.voyages = {}
-        self.dossier_stockage = None
         self.langue = "français"
-        self.nom_individu = ""
         self.couleurs = couleurs_onglet(style=1)
         self.longueur = longueur
 
@@ -148,13 +145,6 @@ class OngletVoyages(QWidget):
         self.options_tri = ListeDeroulante()
         self.options_tri.currentTextChanged.connect(lambda x: self.afficher_voyages())
 
-        # Bouton d'export des YAML
-        self.telecharger_lieux_visites = QPushButtonIcone(
-            fonction_dessin=partial(_dessiner_icone_telechargement, export=True),
-            taille=40,
-        )
-        self.telecharger_lieux_visites.clicked.connect(self.exporter_yamls_visites)
-
         # Bouton d'import d'un YAML
         self.chargement_yaml_bouton = QPushButtonIcone(
             fonction_dessin=partial(_dessiner_icone_telechargement, export=False),
@@ -181,7 +171,6 @@ class OngletVoyages(QWidget):
         toolbar_temp.setFloatable(False)
         toolbar_temp.setStyleSheet("QToolBar { padding: 0px; }")
         toolbar_temp.addWidget(self.ajouter_voyage_bouton)
-        toolbar_temp.addWidget(self.telecharger_lieux_visites)
         toolbar_temp.addWidget(self.chargement_yaml_bouton)
         toolbar_temp.addWidget(spacer)
         toolbar_temp.addWidget(self.options_tri)
@@ -242,7 +231,7 @@ class OngletVoyages(QWidget):
         self.setLayout(layout)
 
     def charger_yaml(self):
-        """Importe un fichier YAML de voyages ou d'anciennes destinations.
+        """Importe le fichier YAML d'un profil, de voyages ou d'anciens lieux.
 
         Le format est détecté avant l'ajout ; chaque voyage importé reçoit un
         identifiant automatique. L'interface est actualisée après l'import.
@@ -259,7 +248,7 @@ class OngletVoyages(QWidget):
 
             try:
                 with open(chemin_yaml, "r", encoding="utf-8") as file:
-                    data = yaml.safe_load(file)
+                    data, reglages = separer_profil(yaml.safe_load(file))
                 type_yaml = detecter_type_yaml(dictionnaire=data)
                 if not type_yaml:
                     raise ValueError("Aucun voyage dans le fichier")
@@ -269,6 +258,9 @@ class OngletVoyages(QWidget):
                     "erreur_import", precision=os.path.basename(chemin_yaml)
                 )
                 return
+
+            if reglages:
+                self.reglages_importes.emit(reglages)
 
             # Ce sont des voyages
             if type_yaml is True:
@@ -294,60 +286,7 @@ class OngletVoyages(QWidget):
 
             self.dict_modif.emit(self.voyages)
             self.set_langue(langue=None)
-
-    def exporter_yamls_visites(self):
-        """Exporte les voyages dans le dossier de stockage du profil.
-
-        Un nom de fichier basé sur la date est utilisé si le profil n'a pas de
-        nom. Les erreurs d'export sont signalées sans interrompre l'application.
-        """
-
-        if self.dossier_stockage is None:
-
-            PopupInfo(parent=self).montrer(
-                contenu=self.fonction_traduire(
-                    "pop_up_pas_de_dossier_de_stockage",
-                    suffixe=".",
-                ),
-                titre=self.fonction_traduire("pop_up_probleme_titre", suffixe="."),
-                temps_max=10000,
-            )
-
-        else:
-
-            nom = self.nom_individu
-            if not nom:
-                nom = formater_temps_actuel()
-
-            nom = (
-                f"{nom}{' – '}{self.fonction_traduire(clef='titre_liste_voyages')}.yaml"
-            )
-
-            try:
-
-                # Export des régions
-                if self.voyages:
-                    exporter_fichier(
-                        objet=self.voyages,
-                        direction_fichier=self.dossier_stockage,
-                        nom_fichier=nom,
-                        sort_keys=True,
-                    )
-
-                self.telecharger_lieux_visites.valider_temporairement(temps_ms=3000)
-
-            except Exception:
-
-                journal.exception("Export des voyages impossible")
-                signaler_erreur("export_pas_fonctionnel", "erreur_dossier")
-
-    def set_dossier(self, dossier):
-        """Définit le dossier utilisé pour les exports YAML."""
-        self.dossier_stockage = dossier
-
-    def set_nom_individu(self, nom):
-        """Définit le nom du profil utilisé dans le nom des exports."""
-        self.nom_individu = nom
+            self.chargement_yaml_bouton.valider_temporairement(temps_ms=3000)
 
     def set_voyages(self, dictionnaire: dict):
         """Remplace le dictionnaire des voyages et actualise les arbres."""
@@ -377,10 +316,6 @@ class OngletVoyages(QWidget):
         # Boutons
         self.ajouter_voyage_bouton.setToolTip(
             self.fonction_traduire("bouton_ajouter_voyage")
-        )
-
-        self.telecharger_lieux_visites.setToolTip(
-            self.fonction_traduire("telecharger_lieux_visites", suffixe=".")
         )
 
         # Chargement des YAMLs
@@ -420,12 +355,6 @@ class OngletVoyages(QWidget):
 
         for element in self.elements_colores:
             element.set_couleurs(self.couleurs)
-
-    def initialiser_onglet(self, nom: str | None):
-        """Initialise les informations propres au profil sélectionné."""
-
-        # Mise à jour du nom
-        self.set_nom_individu(nom=nom or "")
 
     def ajouter_voyage(self, voyage: dict, clef: str | None):
         """Ajoute un voyage en conservant ou en générant son identifiant."""

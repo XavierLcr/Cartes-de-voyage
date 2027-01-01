@@ -134,7 +134,6 @@ class OngletParametresProfil(QWidget):
     """Page des paramètres du profil : langue, dossier, e-mail et animations."""
 
     # Signaux
-    signal_dossier = pyqtSignal(str)
     signal_langue = pyqtSignal(str)
     signal_theme_application = pyqtSignal(bool)
 
@@ -523,10 +522,9 @@ class OngletParametresProfil(QWidget):
         return self.dossier_stockage
 
     def set_dossier(self, dossier):
-        """Change le dossier des cartes, et l'annonce à l'application."""
+        """Change le dossier des cartes."""
         self.dossier_stockage = dossier
         self.set_langue()
-        self.signal_dossier.emit(self.dossier_stockage)
 
     def choisir_dossier(self):
         """Demande un dossier à l'utilisateur."""

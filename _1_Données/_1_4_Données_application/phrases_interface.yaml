@@ -115,7 +115,6 @@ animation_immersive_fin : Toutes les cartes ont été ajoutées
 animation_immersive_retour : Revenir aux paramètres de carte
 
 # Onglet 2
-telecharger_lieux_visites : Exporter le fichier YAML des voyages
 bouton_ajouter_voyage : Ajouter un voyage
 bouton_modifier_voyage : Modifier ce voyage
 titre_liste_voyages : Liste des voyages
@@ -220,7 +219,7 @@ info_etape_statistiques_vide : Disponible dès votre premier voyage
 info_sauvegarde_titre : Tout est enregistré automatiquement
 info_sauvegarde_continu : Avec un profil choisi, voyages et réglages sont enregistrés en continu
 info_sauvegarde_copies : Chaque voyage modifié crée une copie de secours, reprise en cas de problème
-info_sauvegarde_export : Dans le deuxième onglet, exportez vos voyages pour les importer sur un autre ordinateur
+info_sauvegarde_export : Une copie du profil est gardée avec vos cartes, pour l'importer sur un autre ordinateur
 info_sauvegarde_dossier : Ouvrir le dossier
 info_sauvegarde_dossier_tooltip : Affiche le fichier qui contient tous vos profils. Copiez-le ailleurs pour vous protéger d'une panne
 info_contact_titre : Une question, une idée, un problème ?

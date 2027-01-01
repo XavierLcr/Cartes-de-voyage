@@ -48,6 +48,15 @@ def lire_sauvegarde(chemin: str) -> dict | None:
     return contenu if isinstance(contenu, dict) else None
 
 
+def lire_dossiers(sauvegarde: dict) -> dict:
+    """Renvoie le dossier des cartes de chaque profil."""
+
+    return {
+        nom: (profil or {}).get("dossier_stockage")
+        for nom, profil in sauvegarde.items()
+    }
+
+
 def extraire_voyages(sauvegarde: dict) -> dict:
     """Renvoie une copie des profils et de leurs voyages, sans les paramètres."""
 
@@ -150,7 +159,111 @@ class CopiesSecours:
         return None, None
 
 
-# 3 -- Classe de sauvegarde ----------------------------------------------------
+# 3 -- Classe des profils exportés ---------------------------------------------
+
+
+class ProfilsExportes:
+    """
+    Garde le profil complet de chacun dans son dossier de cartes.
+
+    Ce fichier sert à retrouver le profil sur un autre ordinateur. Il est écrit en
+    même temps que les copies de secours, si le dossier existe.
+    """
+
+    def __init__(self):
+        # Fichiers écrits depuis l'ouverture, à remplacer sans les relire
+        self.ecrits = set()
+        self.echec_signale = False
+
+    @staticmethod
+    def chemin(profil: dict) -> str | None:
+        """Donne la place du fichier d'un profil, ou None sans dossier de cartes."""
+
+        dossier = profil.get("dossier_stockage")
+        if not dossier or not os.path.isdir(dossier):
+            return None
+
+        # Caractères que Windows refuse dans un nom de fichier
+        nom = re.sub(r'[\\/:*?"<>|]', "_", profil["nom"])
+        return os.path.join(dossier, f"{nom} – Mes Voyages.yaml")
+
+    def exporter(self, profil: dict, avant: dict):
+        """
+        Écrit le profil. Un échec ne doit pas empêcher de sauvegarder.
+
+        avant : voyages de ce profil lors de l'enregistrement précédent.
+        """
+
+        # Un profil vidé garde son dernier fichier
+        chemin = self.chemin(profil)
+        if chemin is None or not profil.get("dictionnaire_voyages"):
+            return
+
+        try:
+            self._proteger(chemin, avant)
+            exporter_fichier(
+                objet=profil,
+                direction_fichier=os.path.dirname(chemin),
+                nom_fichier=os.path.basename(chemin),
+                sort_keys=True,
+            )
+        except OSError:
+            journal.exception("Export du profil impossible")
+            if not self.echec_signale:
+                self.echec_signale = True
+                signaler_erreur("export_pas_fonctionnel", "erreur_dossier")
+            return
+
+        self.ecrits.add(chemin)
+        self.echec_signale = False
+
+    def renommer(self, ancien: dict, nouveau: dict):
+        """Renomme le fichier d'un profil qui change de nom."""
+
+        source, destination = self.chemin(ancien), self.chemin(nouveau)
+        if (
+            source is None
+            or not os.path.exists(source)
+            or (
+                os.path.exists(destination)
+                # Seules les majuscules changent : c'est le même fichier
+                and os.path.normcase(source) != os.path.normcase(destination)
+            )
+            or not self._est_celui(source, ancien.get("dictionnaire_voyages"))
+        ):
+            return
+
+        try:
+            os.replace(source, destination)
+        except OSError:
+            journal.exception("Profil exporté impossible à renommer")
+            return
+        self.ecrits.add(destination)
+
+    def _est_celui(self, chemin: str, voyages: dict | None) -> bool:
+        """Indique si un fichier contient bien ces voyages."""
+
+        if chemin in self.ecrits:
+            return True
+        contenu = lire_sauvegarde(chemin) or {}
+        return contenu.get("dictionnaire_voyages") == voyages
+
+    def _proteger(self, chemin: str, avant: dict):
+        """
+        Met de côté un fichier qui contient d'autres voyages.
+
+        Sur un nouvel ordinateur, un profil à peine créé remplacerait sinon le
+        fichier complet qui attend d'être importé.
+        """
+
+        if os.path.exists(chemin) and not self._est_celui(chemin, avant):
+            racine, extension = os.path.splitext(chemin)
+            os.replace(
+                chemin, f"{racine} ({datetime.now():%Y-%m-%d %Hh%M %S}){extension}"
+            )
+
+
+# 4 -- Classe de sauvegarde ----------------------------------------------------
 
 
 class Sauvegarde(dict):
@@ -166,6 +279,7 @@ class Sauvegarde(dict):
         self.copies = CopiesSecours(
             dossier=os.path.join(chemin_sauvegarde, "Sauvegardes")
         )
+        self.exports = ProfilsExportes()
 
         # Vrai tant que le dernier enregistrement n'a pas pu être écrit
         self.en_attente = False
@@ -200,6 +314,11 @@ class Sauvegarde(dict):
             or self.profil_existant(nouveau)
         ):
             return False
+
+        profil = self.sauvegarde[ancien]
+        self.exports.renommer(
+            ancien=profil | {"nom": ancien}, nouveau=profil | {"nom": nouveau}
+        )
 
         self.sauvegarde = {
             nouveau if nom == ancien else nom: profil
@@ -252,6 +371,7 @@ class Sauvegarde(dict):
                     profil["dictionnaire_voyages"]
                 )
         self.voyages_enregistres = extraire_voyages(self.sauvegarde)
+        self.dossiers_enregistres = lire_dossiers(self.sauvegarde)
 
         # Les profils récupérés redeviennent la sauvegarde principale.
         if recuperation and self.sauvegarde:
@@ -291,10 +411,25 @@ class Sauvegarde(dict):
         self.en_attente = False
 
         # Les simples changements de paramètres ne sont pas copiés.
-        voyages = extraire_voyages(self.sauvegarde)
+        voyages, dossiers = (
+            extraire_voyages(self.sauvegarde),
+            lire_dossiers(self.sauvegarde),
+        )
         if voyages != self.voyages_enregistres:
             self.copies.creer(chemin=self.chemin_fichier)
-            self.voyages_enregistres = voyages
+
+        # Un nouveau dossier de cartes reçoit aussitôt le profil.
+        for nom, profil in self.sauvegarde.items():
+            avant = self.voyages_enregistres.get(nom)
+            if voyages[nom] != avant or dossiers[nom] != self.dossiers_enregistres.get(
+                nom
+            ):
+                self.exports.exporter(
+                    profil=profil, avant=(avant or {}).get("dictionnaire_voyages")
+                )
+
+        self.voyages_enregistres = voyages
+        self.dossiers_enregistres = dossiers
 
     def sauvegarde_vide(self):
         return self.sauvegarde == {}

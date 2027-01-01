@@ -556,7 +556,6 @@ def test_renommer_un_profil(ouvrir_application, profils, fenetres):
     bouton.click()
     assert ouverte.nom_individu.currentIndex() == place
     assert ouverte.nom_individu.currentText() == "Camille la voyageuse"
-    assert ouverte.onglet_voyages.nom_individu == "Camille la voyageuse"
 
     # Les enregistrements suivants vont au nouveau nom, sans recréer l'ancien.
     ouverte.onglet_param_profil.set_email("nouvelle@exemple.fr")
@@ -679,6 +678,38 @@ def test_importer_un_ancien_fichier(camille, tmp_path, monkeypatch, fenetres):
     assert camille.grab().isNull() is False
 
     camille.modifier_voyages(avant)
+
+
+def test_importer_un_profil(ouvrir_application, profils, tmp_path, monkeypatch):
+    """Un profil vide reprend tout ; un profil rempli garde ses réglages."""
+
+    camille = profils["Camille"]
+    importe = camille | {"langue": "anglais", "dossier_stockage": "Z:/absent"}
+    chemin = tmp_path / "Camille – Mes Voyages.yaml"
+    chemin.write_text(yaml.safe_dump(importe, allow_unicode=True), encoding="utf-8")
+    monkeypatch.setattr(QFileDialog, "getOpenFileName", lambda *args: (str(chemin), ""))
+
+    vide = {"nom": "Alix", "langue": "français", "dictionnaire_voyages": {}}
+    autre = ouvrir_application({"Alix": vide, "Camille": camille})
+
+    choisir_profil(autre, "Alix")
+    autre.onglet_voyages.charger_yaml()
+    alix = lire_disque(autre)["Alix"]
+    assert alix["nom"] == "Alix" and alix["dossier_stockage"] is None
+    assert autre.langue == "anglais"
+    for clef in ("langue", "couleur", "theme", "format", "qualite", "adresse_email"):
+        assert alix[clef] == importe[clef], clef
+    assert [v["nom"] for v in alix["dictionnaire_voyages"].values()] == [
+        v["nom"] for v in camille["dictionnaire_voyages"].values()
+    ]
+
+    choisir_profil(autre, "Camille")
+    autre.onglet_voyages.charger_yaml()
+    complet = lire_disque(autre)["Camille"]
+    assert complet["langue"] == "français"
+    assert len(complet["dictionnaire_voyages"]) == 2 * len(
+        camille["dictionnaire_voyages"]
+    )
 
 
 def test_note_et_commentaire(camille, monkeypatch):

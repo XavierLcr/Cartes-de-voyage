@@ -170,6 +170,7 @@ class MesVoyagesApplication(QWidget):
             longueur=self.longueur_id_voyage,
         )
         self.onglet_voyages.dict_modif.connect(self.modifier_voyages)
+        self.onglet_voyages.reglages_importes.connect(self.reprendre_reglages)
 
         # Page : Statistiques
         self.onglet_statistiques = OngletStatistiques(
@@ -192,9 +193,6 @@ class MesVoyagesApplication(QWidget):
 
         # Thème de l'application
         self.onglet_param_profil.signal_theme_application.connect(self.set_style)
-
-        # Dossier de stockage
-        self.onglet_param_profil.signal_dossier.connect(self.set_dossier)
 
         # Changement de nom d'un individu
         self.onglet_param_profil.renommer_profil.clicked.connect(self.renommer_profil)
@@ -576,9 +574,6 @@ class MesVoyagesApplication(QWidget):
 
         self.etat_enregistre = self.lire_etat()
 
-        # Gestion des autres onglets
-        self.onglet_voyages.set_nom_individu(nom=parametres["nom"])
-
     def lire_etat(self) -> dict:
         """Renvoie une copie de l'état actuel du profil affiché."""
 
@@ -726,8 +721,7 @@ class MesVoyagesApplication(QWidget):
             nom = self.nom_individu.currentText()
             sauv = self.sauvegarde.renvoyer_profil(nom=nom)
         else:
-            nom = ""
-            self.nom_individu.setCurrentText(nom)
+            self.nom_individu.setCurrentText("")
             self.nom_individu.blockSignals(True)
             self.nom_individu.setCurrentIndex(-1)
             self.nom_individu.blockSignals(False)
@@ -737,19 +731,7 @@ class MesVoyagesApplication(QWidget):
             self.liste_onglets.indexOf(self.onglet_cartes)
         )
 
-        # Onglet des paramètres du profil
-        self.onglet_param_profil.initialiser_param_profil(**sauv)
-
-        self.set_langue_interface()
-
-        # Onglet des paramètres de cartes
-        self.onglet_cartes.initialiser_onglet(**sauv)
-
-        # Onglet de sélection des destinations
-        self.onglet_voyages.initialiser_onglet(nom=nom)
-
-        # Onglet de statistiques
-        self.onglet_statistiques.initialiser_onglet(**sauv)
+        self.afficher_reglages(sauv)
 
         # Récupération des destinations
         if "dictionnaire_voyages" in list(sauv.keys()):
@@ -772,6 +754,44 @@ class MesVoyagesApplication(QWidget):
             )
 
         self.set_style()
+
+    def afficher_reglages(self, sauv: dict):
+        """Place les réglages d'un profil dans toutes les pages."""
+
+        # Onglet des paramètres du profil
+        self.onglet_param_profil.initialiser_param_profil(**sauv)
+
+        self.set_langue_interface()
+
+        # Onglet des paramètres de cartes
+        self.onglet_cartes.initialiser_onglet(**sauv)
+
+        # Onglet de statistiques
+        self.onglet_statistiques.initialiser_onglet(**sauv)
+
+    def reprendre_reglages(self, reglages: dict):
+        """
+        Reprend les réglages d'un profil importé, si celui affiché est encore vide.
+
+        Un profil qui a déjà des voyages reçoit ceux du fichier, mais garde ses
+        propres réglages.
+        """
+
+        if self.voyages:
+            return
+
+        # Le dossier de l'autre ordinateur n'existe peut-être pas sur celui-ci
+        dossier = self.onglet_param_profil.get_dossier()
+        importe = reglages.get("dossier_stockage")
+        if dossier is None and importe and os.path.isdir(importe):
+            dossier = importe
+
+        self.chargement_en_cours = True
+        try:
+            self.afficher_reglages(reglages | {"dossier_stockage": dossier})
+            self.set_style()
+        finally:
+            self.chargement_en_cours = False
 
     def supprimer_clef(self, clef):
         """Supprime un profil, après confirmation."""
@@ -799,10 +819,6 @@ class MesVoyagesApplication(QWidget):
 
             # Réinitialisation des paramètres
             self.initialiser_sauvegarde(reinitialiser=True)
-
-    def set_dossier(self, dossier):
-        self.dossier = dossier
-        self.onglet_voyages.set_dossier(dossier=dossier)
 
     def ajouter_profil(self):
         """Demande un nom, puis crée le profil."""
@@ -888,7 +904,6 @@ class MesVoyagesApplication(QWidget):
         self.profil_actif = self.etat_enregistre["nom"] = nouveau
         self.nom_individu.setItemText(self.nom_individu.findText(ancien), nouveau)
         self.nom_individu.updateGeometry()  # L'étiquette suit la longueur du nom.
-        self.onglet_voyages.set_nom_individu(nom=nouveau)
 
     # 1.6 -- Pages -------------------------------------------------------------
 

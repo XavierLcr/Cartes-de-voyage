@@ -1,6 +1,6 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
-# _X_Autres/                                                                   #
+# _X_Autres                                                                    #
 # X.1 – Ancien script de création de cartes (SVG) avec la bibliothèque wordmap #
 ################################################################################
 
@@ -14,6 +14,7 @@ sys.path.append(os.getcwd())
 
 import worldmap as wm
 from translate import Translator
+
 
 # 1 -- Paramétrisation et import des données -----------------------------------
 

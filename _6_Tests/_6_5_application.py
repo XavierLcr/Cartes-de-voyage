@@ -19,15 +19,16 @@ from PyQt6.QtTest import QTest
 from PyQt6.QtWidgets import QApplication
 
 import constantes
+from _0_Utilitaires._0_13_modele_local import LLMClient
 from _3_Calculs._3_6_coloriage import COLORIAGES
-from _4_Interface._4_1_Onglets.onglet_2.onglet_2_ajout_voyage import CreerVoyage
-from _4_Interface._4_1_Onglets.onglet_2.onglet_2_arbre_cartes import (
+from _4_Interface._4_1_Onglets.onglet_2.onglet_2_03_ajout_voyage import CreerVoyage
+from _4_Interface._4_1_Onglets.onglet_2.onglet_2_08_arbre_cartes import (
     ROLE_CONTENU,
     ROLE_IDENTIFIANT,
 )
-from _4_Interface._4_1_Onglets.onglet_2.onglet_2_dessin import couleurs_onglet
-from _4_Interface._4_1_Onglets.onglet_2.onglet_2_souvenir import NoteEtoiles
-from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_2.onglet_4_6_2_X_n_voyages import (
+from _4_Interface._4_1_Onglets.onglet_2.onglet_2_01_dessin import couleurs_onglet
+from _4_Interface._4_1_Onglets.onglet_2.onglet_2_07_souvenir import NoteEtoiles
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_2.onglet_4_6_2_nombre_voyages import (
     NombreVoyagesAnnu,
 )
 from _4_Interface._4_3_Dessins._4_3_8_Fetes._4_3_8_1_objets_pendus import (
@@ -41,15 +42,15 @@ from conftest import choisir_profil
 pytestmark = pytest.mark.usefixtures("sans_erreur")
 
 PAGES = (
-    "onglet_parametres",
-    "onglet_selection_destinations",
+    "onglet_cartes",
+    "onglet_voyages",
     "onglet_statistiques",
     "onglet_param_profil",
-    "onglet_description_application",
+    "onglet_informations",
 )
 STATISTIQUES = (
     "btn_tableau_de_bord",
-    "btn_hemicycle",
+    "btn_continents",
     "btn_top_pays",
     "btn_recommandations",
     "btn_pays_souvent_visites",
@@ -101,7 +102,7 @@ def test_ouverture(application, profils):
     ]
     assert noms == sorted(profils)
     assert application.nom_individu.currentText() == ""
-    assert application.liste_onglets.currentWidget() is application.onglet_parametres
+    assert application.liste_onglets.currentWidget() is application.onglet_cartes
 
 
 def test_premiere_utilisation(ouvrir_application):
@@ -109,7 +110,7 @@ def test_premiere_utilisation(ouvrir_application):
 
     neuve = ouvrir_application({})
     pages = neuve.liste_onglets
-    assert pages.currentWidget() is neuve.onglet_description_application
+    assert pages.currentWidget() is neuve.onglet_informations
     assert not pages.isTabVisible(pages.indexOf(neuve.onglet_statistiques))
 
 
@@ -121,7 +122,7 @@ def test_premiere_utilisation(ouvrir_application):
 def test_pages(camille, qtbot, page, apparence):
     """Chaque page se dessine sans erreur, dans chaque apparence."""
 
-    camille.onglet_parametres.utiliser_theme.setChecked(apparence.startswith("thème"))
+    camille.onglet_cartes.utiliser_theme.setChecked(apparence.startswith("thème"))
     camille.set_style(theme_application=apparence != "sombre")
     camille.liste_onglets.setCurrentWidget(getattr(camille, page))
     qtbot.wait(60)
@@ -193,6 +194,29 @@ def test_decor_du_souvenir(camille):
     assert not any(a == b for a, b in combinations(vues, 2))
 
 
+@pytest.mark.parametrize(
+    "reponses, contenu",
+    [
+        (["", " \n", "Vous aimez la mer."], ("portrait", "Vous aimez la mer.")),
+        (["", "", ""], ("message", "probleme_label_4_7_vide")),
+    ],
+)
+def test_portrait(camille, qtbot, monkeypatch, journal_vide, reponses, contenu):
+    """Un modèle qui n'écrit rien est relancé, puis l'onglet le dit."""
+
+    reponses = list(reponses)
+    monkeypatch.setattr(LLMClient, "generate", lambda self: reponses.pop(0))
+    onglet = camille.onglet_statistiques.portrait_IA
+    monkeypatch.setattr(onglet, "fonction_traduction", lambda clef, **_: clef)
+
+    onglet.creer_descriptif()
+    qtbot.waitUntil(lambda: onglet.thread_profil is None, timeout=5000)
+
+    assert onglet.scene._contenu[:2] == contenu
+    assert reponses == []
+    assert ("Portrait vide" in journal_vide()) == (contenu[0] == "message")
+
+
 @pytest.mark.parametrize("fete", ("feu d'artifice", "père Noël"))
 def test_port_les_jours_de_fete(qtbot, fete):
     """Le ciel du port, la nuit, s'anime au Nouvel An et à Noël."""
@@ -217,11 +241,11 @@ def test_port_les_jours_de_fete(qtbot, fete):
 def test_voyage_a_venir(camille, profils, monkeypatch):
     """Un voyage à venir se voit dans la liste, mais pas dans les statistiques."""
 
-    liste = camille.onglet_selection_destinations
+    liste = camille.onglet_voyages
     port = camille.onglet_statistiques.tableau_de_bord.n_voyages_histo
 
     def observer() -> tuple:
-        pays = camille.onglet_parametres.pays_visites
+        pays = camille.onglet_cartes.pays_visites
         return list(port._cibles), list(pays), len(port._bagages.departs)
 
     def cartes(arbre) -> dict:
@@ -373,10 +397,10 @@ def test_pages_au_clavier(camille):
 def test_etapes_du_mode_d_emploi(camille, qtbot):
     """Chaque étape ouvre son onglet, et la route se trace jusqu'à celle survolée."""
 
-    pages, informations = camille.liste_onglets, camille.onglet_description_application
+    pages, informations = camille.liste_onglets, camille.onglet_informations
     onglets = {
-        "voyages": camille.onglet_selection_destinations,
-        "cartes": camille.onglet_parametres,
+        "voyages": camille.onglet_voyages,
+        "cartes": camille.onglet_cartes,
         "statistiques": camille.onglet_statistiques,
     }
     for nom, onglet in onglets.items():
@@ -400,7 +424,7 @@ def test_changer_de_profil(application, profils):
 
     choisir_profil(application, "Camille")
     assert len(application.voyages) == 7
-    assert application.onglet_parametres.format_cartes.currentText() == "png"
+    assert application.onglet_cartes.format_cartes.currentText() == "png"
     assert application.langue == "français"
 
     choisir_profil(application, "Dominique")
@@ -460,7 +484,7 @@ def test_renommer_un_profil(ouvrir_application, profils, fenetres):
     bouton.click()
     assert ouverte.nom_individu.currentIndex() == place
     assert ouverte.nom_individu.currentText() == "Camille la voyageuse"
-    assert ouverte.onglet_selection_destinations.nom_individu == "Camille la voyageuse"
+    assert ouverte.onglet_voyages.nom_individu == "Camille la voyageuse"
 
     # Les enregistrements suivants vont au nouveau nom, sans recréer l'ancien.
     ouverte.onglet_param_profil.set_email("nouvelle@exemple.fr")
@@ -506,7 +530,7 @@ def test_bouton_de_reinitialisation(camille):
 def test_ajouter_modifier_supprimer_un_voyage(camille, fenetres, monkeypatch):
     """Un voyage passe de la fenêtre d'ajout au fichier, sans autre bouton."""
 
-    onglet = camille.onglet_selection_destinations
+    onglet = camille.onglet_voyages
     gestes = {}
     monkeypatch.setattr(
         CreerVoyage, "exec", lambda self: gestes["a_faire"](self) or self.result()
@@ -560,7 +584,7 @@ def test_ajouter_modifier_supprimer_un_voyage(camille, fenetres, monkeypatch):
 def test_note_et_commentaire(camille, monkeypatch):
     """Note et commentaire vont de la fenêtre au fichier, puis sur le billet."""
 
-    onglet = camille.onglet_selection_destinations
+    onglet = camille.onglet_voyages
     clef = "voyage_0000000003"
     gestes = {}
     monkeypatch.setattr(
@@ -641,9 +665,9 @@ def test_note_au_clavier(qtbot):
 def test_reglage_enregistre_tout_seul(camille, qtbot):
     """Un réglage changé est écrit au bout de deux secondes."""
 
-    case = camille.onglet_parametres.utiliser_theme
+    case = camille.onglet_cartes.utiliser_theme
     case.setChecked(False)
-    couleurs = camille.onglet_parametres.color_combo
+    couleurs = camille.onglet_cartes.color_combo
     avant = lire_disque(camille)["Camille"]["couleur"]
     couleurs.setCurrentIndex((couleurs.currentIndex() + 1) % couleurs.count())
     qtbot.waitUntil(
@@ -655,7 +679,7 @@ def test_reglage_enregistre_tout_seul(camille, qtbot):
 def test_ordre_des_teintes(camille, langue):
     """Les teintes spéciales viennent en tête, suivies d'une séparation."""
 
-    onglet = camille.onglet_parametres
+    onglet = camille.onglet_cartes
     onglet.set_langue(langue)
     noms = constantes.parametres_traduits["teintes_couleurs"][langue]
     liste = onglet.color_combo
@@ -692,8 +716,8 @@ def test_fermeture(ouvrir_application, profils):
 
     autre = ouvrir_application(profils)
     choisir_profil(autre, "Camille")
-    case = autre.onglet_parametres.creer_dict_parametres()["format"]
+    case = autre.onglet_cartes.creer_dict_parametres()["format"]
     assert case == "png"
-    autre.onglet_parametres.format_cartes.setCurrentText("pdf")
+    autre.onglet_cartes.format_cartes.setCurrentText("pdf")
     autre.close()
     assert lire_disque(autre)["Camille"]["format"] == "pdf"

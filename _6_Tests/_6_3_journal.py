@@ -11,12 +11,16 @@
 import os
 import sys
 
-from _0_Utilitaires._0_1_fonctions_utiles_gen import ouvrir_fichier
+from PyQt6.QtCore import qInstallMessageHandler
+from PyQt6.QtGui import QImage, QPainter
+
+from _0_Utilitaires._0_01_fonctions_generales import ouvrir_fichier
 from _0_Utilitaires._0_23_journal import (
     journal,
     lire_erreurs,
     masquer_donnees_privees,
     noter_erreur_imprevue,
+    noter_message_qt,
     signaler_erreur,
 )
 
@@ -59,6 +63,20 @@ def test_erreur_imprevue(journal_vide):
 
     assert "KeyError" in journal_vide()
     assert len(lire_erreurs()) == 1
+
+
+def test_message_de_qt(qapp, journal_vide):
+    """Un dessin impossible est noté avec la fonction qui l'a tenté."""
+
+    precedent = qInstallMessageHandler(noter_message_qt)
+    try:
+        QPainter(QImage()).end()
+    finally:
+        qInstallMessageHandler(precedent)
+
+    contenu = journal_vide()
+    assert "QPainter::begin" in contenu
+    assert "test_message_de_qt" in contenu
 
 
 # 2 -- Messages à l'écran ------------------------------------------------------

@@ -19,7 +19,7 @@ from matplotlib.figure import Figure
 from PIL import Image
 
 import constantes
-from _0_Utilitaires._0_2_fonctions_graphiques import COULEURS_CONTINENTS
+from _0_Utilitaires._0_02_couleurs import COULEURS_CONTINENTS
 from _3_Calculs._3_2_creer_graphique import creer_nom_fichier
 from _3_Calculs._3_5_projection import Projection, _recoller, cadrer
 from _3_Calculs._3_6_coloriage import (
@@ -45,7 +45,7 @@ from _3_Calculs._3_7_reperes import (
     placer_nom,
     reperer_petites_iles,
 )
-from _4_Interface._4_1_Onglets.onglet_1.onglet_1 import CARTES_A_PUBLIER
+from _4_Interface._4_1_Onglets.onglet_1.onglet_1_cartes import CARTES_A_PUBLIER
 from _4_Interface._4_1_Onglets.onglet_1.onglet_1_04_publication_cartes import (
     CreerCartes,
 )
@@ -136,7 +136,7 @@ def test_cartes_a_publier(profils):
 def test_aucune_carte(camille, fenetres, tmp_path, zone, explication):
     """Sans carte à créer, un message en donne la raison et rien ne se lance."""
 
-    onglet = camille.onglet_parametres
+    onglet = camille.onglet_cartes
     choix = dict.fromkeys(CARTES_A_PUBLIER, False) | {"dossier_stockage": str(tmp_path)}
     if zone is not None:
         choix[zone] = True

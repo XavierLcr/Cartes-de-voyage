@@ -13,7 +13,7 @@ from datetime import date, timedelta
 import pytest
 
 import constantes
-from _0_Utilitaires._0_07_fonctions_voyages import (
+from _0_Utilitaires._0_07_voyages import (
     creer_voyage,
     date_fin_effective,
     destinations_vers_voyages,
@@ -26,14 +26,16 @@ from _0_Utilitaires._0_07_fonctions_voyages import (
     trier_voyages,
     voyage_id,
 )
-from _0_Utilitaires._0_1_fonctions_utiles_gen import voyages_vers_destinations
+from _0_Utilitaires._0_01_fonctions_generales import voyages_vers_destinations
 from _0_Utilitaires._0_19_lieux_de_vie import (
     actualiser_references,
     choisir_lieu_de_vie,
     garder_voyages,
     lieux_du_voyage,
 )
-from _4_Interface._4_1_Onglets.onglet_2.onglet_2_recherche_lieux import RechercheLieux
+from _4_Interface._4_1_Onglets.onglet_2.onglet_2_04_recherche_lieux import (
+    RechercheLieux,
+)
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_2.onglet_4_6_2_1_calculs import (
     departs_proches,
 )

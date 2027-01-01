@@ -19,7 +19,7 @@ import pytest
 
 import constantes
 from _0_Utilitaires import _0_15_dates
-from _0_Utilitaires._0_1_fonctions_utiles_gen import ouvrir_fichier
+from _0_Utilitaires._0_01_fonctions_generales import ouvrir_fichier
 from _0_Utilitaires._0_15_dates import dans, il_y_a, periode_en_lettres
 from _4_Interface._4_3_Dessins._4_3_8_Fetes._4_3_8_1_objets_pendus import OBJETS
 
@@ -33,6 +33,9 @@ SCRIPTS_A_PART = (
     "_4_2_3_musique.py",
     "_5_3_compilation.py",
 )
+
+# Fichiers principaux, dont le nom ne suit pas de série
+SANS_NUMERO = ("constantes.py", "PyQt_application.py", "conftest.py")
 
 # Fonctions qui traduisent une phrase à partir de sa clef
 TRADUCTEURS = ("traduire_depuis_id", "fct_traduire", "fct_traduction")
@@ -87,6 +90,26 @@ def codes() -> dict:
     return {chemin: lire_code(chemin) for chemin in lister_modules()}
 
 
+@pytest.fixture(scope="module")
+def scripts() -> dict:
+    """Lignes de tous les scripts du projet, y compris ceux lancés à la main."""
+
+    chemins = glob.glob("*.py", root_dir=constantes.direction_base)
+    for dossier in ("_[0-9]_*", "_X_*"):
+        chemins += glob.glob(
+            os.path.join(dossier, "**", "*.py"),
+            root_dir=constantes.direction_base,
+            recursive=True,
+        )
+    textes = {}
+    for chemin in chemins:
+        if os.path.basename(chemin) != f"{MODULE_SECRETS}.py":
+            entier = os.path.join(constantes.direction_base, chemin)
+            with open(entier, encoding="utf-8") as fichier:
+                textes[chemin] = fichier.read().split("\n")
+    return textes
+
+
 # 1 -- Code --------------------------------------------------------------------
 
 
@@ -117,6 +140,104 @@ def test_secrets_jamais_importes(codes):
             if any(MODULE_SECRETS in nom for nom in noms):
                 fautifs.append(chemin)
     assert not fautifs
+
+
+def test_noms_et_numeros_des_fichiers(scripts):
+    """
+    Un fichier s'écrit en minuscules, avec le numéro de son dossier.
+
+    Sous ce numéro viennent un seul nom par numéro, et toujours autant de chiffres.
+    """
+
+    fautifs, series = [], {}
+    for chemin in scripts:
+        dossier, nom = os.path.split(chemin)
+        if nom in SANS_NUMERO or dossier in ("", "_6_Tests") and nom[0] != "_":
+            continue
+        if not re.fullmatch(r"(_(\d+|X)|onglet|barre)_[a-z0-9_]+\.py", nom):
+            fautifs.append(f"{chemin} : nom mal formé")
+        numero = re.match(r"_(?:(?:\d+|X)_)*", os.path.basename(dossier))
+        if numero and nom[0] == "_" and not nom.startswith(numero[0]):
+            fautifs.append(f"{chemin} : numéro d'un autre dossier")
+        rang = re.match(r"(\D*(?:\d+_)*?)(\d+)_(?!\d)", nom)
+        if rang:
+            series.setdefault((dossier, rang[1]), []).append(rang[2])
+
+    for (dossier, debut), rangs in series.items():
+        if len({len(rang) for rang in rangs}) > 1 or len(set(rangs)) < len(rangs):
+            fautifs.append(f"{dossier}/{debut}… : {sorted(rangs)}")
+    assert not fautifs
+
+
+def test_en_tetes(scripts):
+    """Chaque fichier s'ouvre sur un cadre : le projet, le dossier et le titre."""
+
+    fautifs = []
+    for chemin, lignes in scripts.items():
+        dossier, nom = os.path.split(chemin)
+        attendu = ["Projet de cartes de voyage"] + [dossier.replace(os.sep, "/")] * (
+            dossier != ""
+        )
+        fin = len(attendu) + 2
+        cadre = [ligne[1:-1].strip() for ligne in lignes[1:fin]]
+        numero = re.match(r"(?:onglet)?_((?:\d+_)+)", nom)
+        if (
+            lignes[0] != "#" * 80
+            or lignes[fin] != "#" * 80
+            or {len(ligne) for ligne in lignes[: fin + 1]} != {80}
+            or cadre[:-1] != attendu
+        ):
+            fautifs.append(f"{chemin} : cadre")
+        elif numero:
+            rangs = numero[1].strip("_").split("_")
+            ecrit = ".".join(r if len(r) == 3 else str(int(r)) for r in rangs)
+            if not re.match(rf"(Onglet )?{re.escape(ecrit)} – \S", cadre[-1]):
+                fautifs.append(f"{chemin} : « {cadre[-1]} » au lieu de {ecrit}")
+    assert not fautifs
+
+
+def test_parties_numerotees(scripts):
+    """Les parties se suivent sans trou, et leur titre remplit 80 colonnes."""
+
+    fautifs = []
+    for chemin, lignes in scripts.items():
+        dernier = None
+        for ligne in lignes:
+            titre = re.match(r"\s*#+ (\d+(?:\.\d+)*) -- ", ligne)
+            if not titre:
+                continue
+            rangs = [int(rang) for rang in titre[1].split(".")]
+            n = len(rangs)
+            if dernier is None:
+                suite = rangs in ([0], [1])
+            elif n > len(dernier):
+                suite = rangs == dernier + [1]
+            else:
+                suite = rangs == dernier[: n - 1] + [dernier[n - 1] + 1]
+            if not suite or len(ligne) != 80:
+                fautifs.append(f"{chemin} : {ligne.strip(' -')}")
+            dernier = rangs
+    assert not fautifs
+
+
+def test_parties_remplies(scripts):
+    """Un titre ne reste pas seul quand le code de sa partie est retiré."""
+
+    vides = []
+    for chemin, lignes in scripts.items():
+        # Les brouillons peuvent attendre leur code
+        if chemin.startswith("_X_"):
+            continue
+        precedent = None
+        for ligne in [*lignes, "# 0 -- Fin"]:
+            titre = re.match(r"\s*#+ (\d+(?:\.\d+)*) -- ", ligne)
+            if titre:
+                if precedent and not titre[1].startswith(f"{precedent}."):
+                    vides.append(f"{chemin} : partie {precedent}")
+                precedent = titre[1]
+            elif ligne.strip():
+                precedent = None
+    assert not vides
 
 
 # 2 -- Phrases de l'interface --------------------------------------------------
@@ -188,7 +309,7 @@ def test_phrases_restant_a_traduire():
     ]
     if restantes:
         pytest.xfail(
-            f"{len(restantes)} phrase(s) à traduire avec 2_2_1_2_pays_interface.py : "
+            f"{len(restantes)} phrase(s) à traduire avec _2_2_1_2_pays_interface.py : "
             + ", ".join(restantes)
         )
 

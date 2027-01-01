@@ -15,8 +15,12 @@ from datetime import datetime, timedelta
 import pytest
 import yaml
 
-from _5_Application import _5_1_gestion_sauvegarde
+from _5_Application import _5_1_gestion_sauvegarde, _5_4_dossier_personnel
 from _5_Application._5_1_gestion_sauvegarde import CopiesSecours, Sauvegarde
+from _5_Application._5_4_dossier_personnel import (
+    preparer_dossier_profils,
+    verrouiller,
+)
 
 NOM_FICHIER = "sauvegarde_utilisateurs.yaml"
 
@@ -257,3 +261,104 @@ def test_fichier_illisible_sans_copie(tmp_path):
     clef, nom = sauvegarde.probleme_ouverture
     assert clef == "sauvegarde_non_recuperee"
     assert (tmp_path / nom).read_text(encoding="utf-8") == "Camille: {nom: ["
+
+
+# 4 -- Dossier personnel -------------------------------------------------------
+
+
+def contenus(dossier) -> dict:
+    """Contenu de tous les fichiers d'un dossier, selon leur chemin."""
+
+    return {
+        os.path.relpath(os.path.join(racine, nom), dossier): open(
+            os.path.join(racine, nom), "rb"
+        ).read()
+        for racine, _, noms in os.walk(dossier)
+        for nom in noms
+    }
+
+
+@pytest.fixture
+def ancien(dossier, profils) -> str:
+    """Ancien dossier des profils, avec des copies de secours et d'autres fichiers."""
+
+    sauvegarde = Sauvegarde(dossier)
+    sauvegarde.supprimer_profil("Dominique")
+    with open(os.path.join(dossier, "emojis_pays.yaml"), "w") as fichier:
+        fichier.write("France: F")
+    assert len(sauvegarde.copies.lister()) == 2
+    return dossier
+
+
+def test_demenagement(ancien, tmp_path_factory):
+    """Les profils et leurs copies sont copiés ; l'ancien dossier ne change pas."""
+
+    nouveau = str(tmp_path_factory.mktemp("personnel") / "Mes Voyages" / "Profils")
+    avant = contenus(ancien)
+    assert preparer_dossier_profils(ancien=ancien, nouveau=nouveau) == nouveau
+
+    assert contenus(ancien) == avant
+    del avant["emojis_pays.yaml"]
+    assert contenus(nouveau) == avant
+    assert sorted(os.listdir(nouveau)) == ["Sauvegardes", NOM_FICHIER]
+    assert Sauvegarde(nouveau).renvoyer_liste_profils() == ["Camille", "Zoé"]
+
+
+def test_demenagement_une_seule_fois(ancien, tmp_path_factory):
+    """L'ancienne sauvegarde ne remplace jamais la nouvelle, même effacée."""
+
+    nouveau = str(tmp_path_factory.mktemp("personnel"))
+    preparer_dossier_profils(ancien=ancien, nouveau=nouveau)
+    Sauvegarde(nouveau).renommer_profil(ancien="Camille", nouveau="Alix")
+
+    for _ in range(2):
+        assert preparer_dossier_profils(ancien=ancien, nouveau=nouveau) == nouveau
+        assert Sauvegarde(nouveau).renvoyer_liste_profils() == ["Alix", "Zoé"]
+        os.remove(os.path.join(nouveau, NOM_FICHIER))
+
+
+def test_demenagement_sans_ancien_profil(tmp_path):
+    """Une première utilisation commence directement dans le nouveau dossier."""
+
+    nouveau = str(tmp_path / "Profils")
+    assert preparer_dossier_profils(ancien=str(tmp_path), nouveau=nouveau) == nouveau
+    assert Sauvegarde(nouveau).sauvegarde_vide()
+
+
+@pytest.mark.parametrize("n_reussies", [0, 1, 2])
+def test_demenagement_interrompu(
+    ancien, profils, tmp_path_factory, monkeypatch, journal_vide, n_reussies
+):
+    """Un disque plein ne fait rien perdre, et la copie reprend la fois suivante."""
+
+    nouveau = str(tmp_path_factory.mktemp("personnel"))
+    copier, faites = _5_4_dossier_personnel.shutil.copy2, []
+
+    def copier_puis_echouer(source, destination):
+        if len(faites) == n_reussies:
+            raise OSError("Disque plein")
+        faites.append(source)
+        return copier(source, destination)
+
+    with monkeypatch.context() as remplacement:
+        remplacement.setattr(
+            _5_4_dossier_personnel.shutil, "copy2", copier_puis_echouer
+        )
+        assert preparer_dossier_profils(ancien=ancien, nouveau=nouveau) == ancien
+    if n_reussies == 0:  # la même erreur n'est notée qu'une fois par minute
+        assert "Disque plein" in journal_vide()
+
+    assert preparer_dossier_profils(ancien=ancien, nouveau=nouveau) == nouveau
+    attendus = contenus(ancien)
+    del attendus["emojis_pays.yaml"]
+    assert contenus(nouveau) == attendus
+
+
+def test_une_seule_application_ouverte(qapp, tmp_path):
+    """Une deuxième application est refusée, tant que la première est ouverte."""
+
+    dossier = str(tmp_path / "Mes Voyages")
+    premiere = verrouiller(dossier)
+    assert premiere is not None and verrouiller(dossier) is None
+    premiere.unlock()
+    assert verrouiller(dossier) is not None

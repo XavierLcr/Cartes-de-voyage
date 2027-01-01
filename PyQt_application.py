@@ -17,7 +17,7 @@ from PyQt6.QtCore import Qt, qInstallMessageHandler
 # Scripts et fonctions du projet
 import constantes
 from _0_Utilitaires import _0_01_fonctions_generales
-from _0_Utilitaires._0_11_pop_up import PopupErreur
+from _0_Utilitaires._0_11_pop_up import PopupErreur, PopupInfo
 from _0_Utilitaires._0_23_journal import (
     journal,
     lire_erreurs,
@@ -25,6 +25,10 @@ from _0_Utilitaires._0_23_journal import (
     noter_message_qt,
 )
 from _5_Application._5_2_classe_principale import MesVoyagesApplication
+from _5_Application._5_4_dossier_personnel import (
+    preparer_dossier_profils,
+    verrouiller,
+)
 
 # Suppression d'alertes, d'avis et de messages additionnels
 warnings.filterwarnings("ignore")
@@ -45,14 +49,17 @@ df_superficie = _0_01_fonctions_generales.ouvrir_fichier(
 )
 
 
-# 2 -- Échec de l'ouverture ----------------------------------------------------
+# 2 -- Ouverture impossible ----------------------------------------------------
 
 
 def phrase_ouverture(clef: str, suffixe: str = "") -> str:
     """Donne une phrase en français : la langue du profil n'est pas encore connue."""
 
     # Les phrases peuvent elles-mêmes être le fichier introuvable
-    secours = {"erreur_ouverture": "L'application n'a pas pu s'ouvrir"}
+    secours = {
+        "erreur_ouverture": "L'application n'a pas pu s'ouvrir",
+        "application_deja_ouverte": "L'application est déjà ouverte",
+    }
     return constantes.phrases_interface.get(clef, secours.get(clef, clef)) + suffixe
 
 
@@ -82,6 +89,16 @@ if __name__ == "__main__":
 
     app = QApplication(sys.argv)
 
+    # Deux applications ouvertes effaceraient les modifications l'une de l'autre
+    verrou = verrouiller(constantes.direction_personnelle)
+    if verrou is None:
+        PopupInfo().montrer(
+            titre=phrase_ouverture("pop_up_attention_titre"),
+            contenu=phrase_ouverture("application_deja_ouverte", suffixe="."),
+            temps_max=None,
+        )
+        sys.exit(0)
+
     # Affichage du logo en splash screen
     splash = QSplashScreen(
         QPixmap(
@@ -97,7 +114,12 @@ if __name__ == "__main__":
     # Lancement de la fenêtre principale
     try:
         window = MesVoyagesApplication(
-            constantes=constantes, df_superficie=df_superficie
+            constantes=constantes,
+            direction_profils=preparer_dossier_profils(
+                ancien=constantes.direction_donnees_application,
+                nouveau=constantes.direction_profils,
+            ),
+            df_superficie=df_superficie,
         )
     except Exception:
         journal.exception("L'application n'a pas pu s'ouvrir")
@@ -110,4 +132,6 @@ if __name__ == "__main__":
     # Fermeture du splash
     splash.finish(window)
 
-    sys.exit(app.exec())
+    resultat = app.exec()
+    verrou.unlock()
+    sys.exit(resultat)

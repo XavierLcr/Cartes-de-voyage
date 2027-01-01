@@ -89,7 +89,7 @@ class MesVoyagesApplication(QWidget):
     # Une erreur est à montrer. Le signal peut venir d'un autre fil.
     signal_erreur = pyqtSignal()
 
-    def __init__(self, constantes, df_superficie=None):
+    def __init__(self, constantes, direction_profils: str, df_superficie=None):
 
         super().__init__()
 
@@ -122,9 +122,7 @@ class MesVoyagesApplication(QWidget):
         self.echecs_enregistrement = 0
 
         # Sauvegarde
-        self.sauvegarde = Sauvegarde(
-            chemin_sauvegarde=constantes.direction_donnees_application
-        )
+        self.sauvegarde = Sauvegarde(chemin_sauvegarde=direction_profils)
 
         # Barre du haut : pages et profil sélectionné
         self.liste_onglets = PagesApplication(

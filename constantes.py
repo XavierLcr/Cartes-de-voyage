@@ -29,7 +29,6 @@ if getattr(sys, "frozen", False):
     )
     direction_donnees_drapeaux = os.path.join(direction_donnees_application, "Drapeaux")
     direction_donnees_traductions = os.path.join(direction_donnees, "3 – Traductions")
-    direction_journal = os.path.join(direction_donnees, "4 – Journal")
     chemin_licence = os.path.join(direction_base, "LICENSE – MesVoyages.md")
     compilation = True
 else:
@@ -47,7 +46,6 @@ else:
     )
     direction_donnees_drapeaux = os.path.join(direction_donnees_application, "Drapeaux")
     direction_donnees_traductions = os.path.join(direction_donnees, "_1_5_Traductions")
-    direction_journal = os.path.join(direction_donnees, "_1_6_Journal")
     direction_donnees_autres = os.path.join(direction_donnees, "_1_X_Autres")
     chemin_licence = os.path.join(direction_donnees_autres, "LICENSE – MesVoyages.md")
     # Applications compilées, rangées à côté du dossier Code
@@ -55,6 +53,14 @@ else:
         os.path.dirname(os.path.dirname(direction_base)), "Application"
     )
     compilation = False
+
+# Fichiers de l'utilisateur, à l'abri des changements de version. Ce dossier est le
+# même pour l'application compilée et pour celle lancée depuis le code.
+direction_personnelle = os.path.join(
+    os.environ.get("APPDATA") or os.path.expanduser("~"), "Mes Voyages"
+)
+direction_profils = os.path.join(direction_personnelle, "Profils")
+direction_journal = os.path.join(direction_personnelle, "Journal")
 
 
 # 2 -- Version du logiciel -----------------------------------------------------

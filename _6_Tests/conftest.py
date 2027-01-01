@@ -15,6 +15,12 @@
 import copy
 import os
 import socket
+import tempfile
+
+# Dossier personnel de Windows pendant les tests, pour tous les programmes lancés. À
+# choisir avant d'importer les constantes, qui en déduisent leurs chemins.
+DOSSIER_WINDOWS = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+os.environ["APPDATA"] = DOSSIER_WINDOWS.name
 
 import pytest
 import yaml
@@ -212,7 +218,7 @@ def ouvrir_application(qapp, tmp_path_factory):
 
     from PyQt6.QtCore import Qt
 
-    from _5_Application import _5_2_classe_principale
+    from _5_Application._5_2_classe_principale import MesVoyagesApplication
 
     ouvertes = []
     superficies = ouvrir_fichier(
@@ -221,35 +227,30 @@ def ouvrir_application(qapp, tmp_path_factory):
         defaut=None,
     )
 
-    with pytest.MonkeyPatch.context() as remplacement:
+    def ouvrir(profils: dict):
+        dossier = tmp_path_factory.mktemp("sauvegarde")
+        if profils:
+            with open(
+                dossier / "sauvegarde_utilisateurs.yaml", "w", encoding="utf-8"
+            ) as fichier:
+                yaml.safe_dump(profils, fichier, allow_unicode=True)
 
-        def ouvrir(profils: dict):
-            dossier = tmp_path_factory.mktemp("sauvegarde")
-            if profils:
-                with open(
-                    dossier / "sauvegarde_utilisateurs.yaml", "w", encoding="utf-8"
-                ) as fichier:
-                    yaml.safe_dump(profils, fichier, allow_unicode=True)
+        application = MesVoyagesApplication(
+            constantes=constantes,
+            direction_profils=str(dossier),
+            df_superficie=superficies,
+        )
+        application.setAttribute(Qt.WidgetAttribute.WA_DontShowOnScreen)
+        application.resize(LARGEUR, HAUTEUR)
+        application.show()
+        qapp.processEvents()
+        ouvertes.append(application)
+        return application
 
-            remplacement.setattr(
-                _5_2_classe_principale,
-                "Sauvegarde",
-                lambda chemin_sauvegarde: Sauvegarde(str(dossier)),
-            )
-            application = _5_2_classe_principale.MesVoyagesApplication(
-                constantes=constantes, df_superficie=superficies
-            )
-            application.setAttribute(Qt.WidgetAttribute.WA_DontShowOnScreen)
-            application.resize(LARGEUR, HAUTEUR)
-            application.show()
-            qapp.processEvents()
-            ouvertes.append(application)
-            return application
+    yield ouvrir
 
-        yield ouvrir
-
-        for application in ouvertes:
-            application.close()
+    for application in ouvertes:
+        application.close()
 
 
 @pytest.fixture(scope="module")

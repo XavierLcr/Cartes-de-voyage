@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_1_Onglets/onglet_4/onglet_4_6/onglet_4_6_4                   #
-# Onglet 4.6.4.X – Souvenir du jour                                            #
+# Onglet 4.6.4 – Souvenir du jour                                              #
 ################################################################################
 
 
@@ -11,7 +11,6 @@
 from __future__ import annotations
 
 import math
-import time
 from collections.abc import Callable
 from datetime import date
 
@@ -21,17 +20,15 @@ from PyQt6.QtCore import (
     QRectF,
     QSize,
     Qt,
-    QTimer,
     pyqtProperty,
 )
 from PyQt6.QtGui import QColor, QPainter, QPainterPath, QPen, QPixmap, QRadialGradient
-from PyQt6.QtWidgets import QSizePolicy, QToolTip, QWidget
+from PyQt6.QtWidgets import QToolTip, QWidget
 
+from _0_Utilitaires._0_02_couleurs import avec_alpha
 from _0_Utilitaires._0_15_dates import il_y_a, periode_en_lettres
-from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_1.onglet_4_6_1_1_theme import (
-    CompteurTheme,
-)
-from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_3.onglet_4_6_3_1_calculs import (
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_0_scene import SceneAnimee
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_3.onglet_4_6_3_01_calculs import (
     saison_du_mois,
 )
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_4.onglet_4_6_4_1_choix import (
@@ -68,13 +65,12 @@ from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_4.onglet_4_6_4_7_b
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_4.onglet_4_6_4_8_rideaux import (
     dessiner_rideaux,
 )
-from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import translucide
 
 
 # 1 -- Classe du souvenir du jour ----------------------------------------------
 
 
-class SouvenirDuJourWidget(QWidget):
+class SouvenirDuJourWidget(SceneAnimee):
     """
     Un voyage à se rappeler chaque jour, dans une boule à neige.
 
@@ -88,14 +84,7 @@ class SouvenirDuJourWidget(QWidget):
     tourbillon de neige.
     """
 
-    INTERVALLE_ANIMATION_MS = 40
-
-    # Les couleurs suivent l'heure : elles sont recalculées toutes les minutes
-    INTERVALLE_COULEURS_S = 60
-
-    # Pendant un redimensionnement, les images sont étirées ; elles ne sont
-    # refaites qu'une fois la fenêtre immobile
-    ATTENTE_TAILLE_MS = 140
+    AVEC_OMBRE = False  # l'onglet pose l'ombre lui-même
 
     # Le tourbillon dure plus longtemps que ne défile un nombre
     FACTEUR_TOURBILLON = 2.4
@@ -111,9 +100,8 @@ class SouvenirDuJourWidget(QWidget):
         parent: QWidget | None = None,
         duree_animation: int = 1000,
     ) -> None:
-        super().__init__(parent)
+        super().__init__(fonction_traduction, parent)
 
-        self.fonction_traduction = fonction_traduction
         self.noms_pays = constantes.pays_differentes_langues
         self.noms_langues = constantes.dict_langues_dispo
         self.ecritures = constantes.ecriture_des_dates
@@ -126,32 +114,18 @@ class SouvenirDuJourWidget(QWidget):
 
         self._flocons = Flocons()
         self._chute = Chute()
-        self._temps = 0.0
         self._progression = 1.0
-        self._images = {}
         self._retouche_possible = True
 
         self.setMouseTracking(True)
         self.setMinimumSize(320, 180)
-        self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Preferred)
-        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
 
         # Animations
-        self._timer = QTimer(self)
-        self._timer.setInterval(self.INTERVALLE_ANIMATION_MS)
-        self._timer.timeout.connect(self._animer)
-        self._instant = self._instant_couleurs = time.monotonic()
-
-        self._timer_taille = QTimer(self)
-        self._timer_taille.setSingleShot(True)
-        self._timer_taille.setInterval(self.ATTENTE_TAILLE_MS)
-        self._timer_taille.timeout.connect(self.update)
 
         self._duree = max(1, round(duree_animation * self.FACTEUR_TOURBILLON))
         self._anim = QPropertyAnimation(self, b"progression", self)
         self._anim.setEndValue(1.0)
 
-        self._PALETTE = CompteurTheme()._PALETTE
         self.set_langue()
 
     # 1.1 -- Tourbillon --------------------------------------------------------
@@ -160,6 +134,7 @@ class SouvenirDuJourWidget(QWidget):
         return self._progression
 
     def _set_progression(self, progression: float) -> None:
+        """Avance le tourbillon, et change de souvenir quand la neige cache tout."""
         # L'image est rafraîchie par l'animation continue
         self._progression = progression
         if progression >= self.CACHEE:
@@ -253,53 +228,22 @@ class SouvenirDuJourWidget(QWidget):
             self.textes = (pays, entete, titre, detail)
         self.update()
 
-    def set_style(self, style: int | None = None, nuances=None, teintes=None) -> None:
-        """La scène suit l'heure, et non le thème choisi."""
-
-        self._PALETTE = CompteurTheme()._PALETTE
-        self.update()
-
     def sizeHint(self) -> QSize:
         return QSize(320, 180)
 
     # 1.3 -- Animation continue ------------------------------------------------
 
-    def showEvent(self, event) -> None:
-        super().showEvent(event)
-        self._actualiser()
-        self._instant = time.monotonic()
-        self._timer.start()
-
-    def hideEvent(self, event) -> None:
-        self._timer.stop()
-        super().hideEvent(event)
-
-    def resizeEvent(self, event) -> None:
-        if self._images:
-            self._timer_taille.start()
-        super().resizeEvent(event)
-
     def _actualiser(self) -> None:
         """Suit l'heure et, après minuit, change de souvenir."""
 
-        self._instant_couleurs = time.monotonic()
-        self._PALETTE = CompteurTheme()._PALETTE
+        super()._actualiser()
         if self.jour != date.today():
             self._choisir()
 
-    def _animer(self) -> None:
-        """Fait avancer la scène du temps réellement écoulé."""
-
-        maintenant = time.monotonic()
-        delta_s = min(0.1, maintenant - self._instant)
-        self._instant = maintenant
-        self._temps += delta_s
-
-        if maintenant - self._instant_couleurs > self.INTERVALLE_COULEURS_S:
-            self._actualiser()
+    def _avancer(self, delta_s: float) -> None:
+        """Fait tomber les flocons."""
 
         self._flocons.avancer(delta_s)
-        self.update()
 
     # 1.4 -- Souris ------------------------------------------------------------
 
@@ -319,14 +263,7 @@ class SouvenirDuJourWidget(QWidget):
         else:
             QToolTip.hideText()
 
-    def leaveEvent(self, event) -> None:
-        QToolTip.hideText()
-        super().leaveEvent(event)
-
     # 1.5 -- Images gardées ----------------------------------------------------
-
-    def _rect_carte(self) -> QRectF:
-        return QRectF(self.rect()).adjusted(2, 2, -2, -2)
 
     @staticmethod
     def rayon_des_coins(taille: QSize) -> float:
@@ -520,8 +457,8 @@ class SouvenirDuJourWidget(QWidget):
 
         # La nuit, la pièce n'est éclairée qu'autour de la boule
         ombre = QRadialGradient(places.boule, rect.width() * 0.85)
-        ombre.setColorAt(0.25, translucide("#0B1034", 0))
-        ombre.setColorAt(1, translucide("#0B1034", round(105 * lumiere.nuit)))
+        ombre.setColorAt(0.25, avec_alpha("#0B1034", 0))
+        ombre.setColorAt(1, avec_alpha("#0B1034", round(105 * lumiere.nuit)))
         painter.fillRect(rect, ombre)
 
     def _dessiner_textes(
@@ -539,5 +476,5 @@ class SouvenirDuJourWidget(QWidget):
             18.5 * u,
             QColor("#3A2509"),
             gras=True,
-            relief=translucide("#FFF6DC", 170),
+            relief=avec_alpha("#FFF6DC", 170),
         )

@@ -13,8 +13,7 @@ from __future__ import annotations
 from PyQt6.QtCore import QPointF, QRectF
 from PyQt6.QtGui import QColor
 
-from _0_Utilitaires._0_2_fonctions_graphiques import interpoler_couleurs
-from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import melanger
+from _0_Utilitaires._0_02_couleurs import interpoler_couleurs, melanger
 
 
 # 1 -- Places ------------------------------------------------------------------

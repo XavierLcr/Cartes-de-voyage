@@ -23,17 +23,15 @@ from PyQt6.QtGui import (
     QRadialGradient,
 )
 
+from _0_Utilitaires._0_02_couleurs import avec_alpha, degrade_haut_bas, melanger
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_4.onglet_4_6_4_2_scene import (
     LumiereDuSalon,
 )
-from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import (
+from _4_Interface._4_3_Dessins._4_3_0_outils import (
     courbe,
     crayon,
-    degrade_haut_bas,
-    melanger,
     poser_tache,
     tache_floue,
-    translucide,
 )
 
 # Couleurs de plein jour. « prés » : du plus lointain au plus proche ; « champs » :
@@ -168,9 +166,9 @@ class Paysage:
         """Lueur ronde et douce."""
 
         degrade = QRadialGradient(centre, rayon)
-        degrade.setColorAt(0, translucide(couleur, round(alpha)))
-        degrade.setColorAt(0.35, translucide(couleur, round(alpha * 0.42)))
-        degrade.setColorAt(1, translucide(couleur, 0))
+        degrade.setColorAt(0, avec_alpha(couleur, round(alpha)))
+        degrade.setColorAt(0.35, avec_alpha(couleur, round(alpha * 0.42)))
+        degrade.setColorAt(1, avec_alpha(couleur, 0))
         p.setBrush(degrade)
         p.drawEllipse(centre, rayon, rayon)
 
@@ -188,18 +186,18 @@ class Paysage:
         for _ in range(60):
             x, y = hasard.uniform(0, l), hasard.uniform(0, h * 0.45)
             eclat, r = hasard.uniform(90, 240), hasard.uniform(0.5, 1.2)
-            p.setBrush(translucide("#FFFFFF", round(eclat * nuit)))
+            p.setBrush(avec_alpha("#FFFFFF", round(eclat * nuit)))
             p.drawEllipse(QPointF(x, y), r, r)
 
         astre = QPointF(l * 0.80, h * 0.155)
         jour = 1 - nuit - 0.55 * self.lumiere.rasante
         self._halo(p, astre, 72, "#FFF3CF", 230 * jour)
         self._halo(p, astre, 80, "#FFF3D0", 150 * nuit)
-        p.setBrush(translucide("#FFF6DE", round(255 * nuit)))
+        p.setBrush(avec_alpha("#FFF6DE", round(255 * nuit)))
         p.drawEllipse(astre, 11, 11)
 
         blanc = self.lumiere.dehors("#FFFFFF", 0.75)
-        p.setBrush(translucide(blanc, round(190 - 110 * nuit)))
+        p.setBrush(avec_alpha(blanc, round(190 - 110 * nuit)))
         for x, y, taille in ((0.10, 0.20, 1.0), (0.60, 0.15, 0.8), (0.40, 0.34, 0.7)):
             for dx, dy, r in ((-16, 2, 9), (0, -2, 13), (15, 2, 10), (28, 4, 7)):
                 centre = QPointF(l * x + dx * taille, h * y + dy * taille)
@@ -242,7 +240,7 @@ class Paysage:
             p.setBrush(melanger(haie, couleur, hasard.uniform(0, 0.25)))
             p.drawEllipse(QPointF(x, crete - 0.3 * r), 1.35 * r, r)
             if self.enneige:
-                p.setBrush(translucide(self.lumiere.dehors("#FFFFFF"), 200))
+                p.setBrush(avec_alpha(self.lumiere.dehors("#FFFFFF"), 200))
                 p.drawEllipse(QPointF(x, crete - 0.95 * r), 1.1 * r, 0.42 * r)
             x += 1.7 * r
         for _ in range((15, 12, 0)[rang]):
@@ -268,7 +266,7 @@ class Paysage:
         """Parcelles bordées de haies, sur le flanc de la colline du fond."""
 
         hasard, couleurs = random.Random(9), self.reglages["champs"]
-        haie = translucide(self._teinte(self.reglages["haies"], 0), 190)
+        haie = avec_alpha(self._teinte(self.reglages["haies"], 0), 190)
         n = 13
         for i in range(-1, n + 1):
             gauche, droite = self.l * i / n, self.l * (i + 1) / n
@@ -285,7 +283,7 @@ class Paysage:
                 champ.lineTo(gauche + penche * fin / 40, haut_g + fin)
                 champ.closeSubpath()
                 teinte = self.lumiere.dehors(couleurs[(i + 2 * rang) % len(couleurs)])
-                p.fillPath(champ, translucide(teinte, 210))
+                p.fillPath(champ, avec_alpha(teinte, 210))
                 p.setPen(crayon(haie, 1.3))
                 p.setBrush(Qt.BrushStyle.NoBrush)
                 p.drawPath(champ)
@@ -336,7 +334,7 @@ class Paysage:
     ) -> None:
         """Arbre d'hiver : ses branches, poudrées de neige."""
 
-        blanc = translucide(self.lumiere.dehors("#FFFFFF", 0.55), 215)
+        blanc = avec_alpha(self.lumiere.dehors("#FFFFFF", 0.55), 215)
 
         def branche(depart: QPointF, angle: float, longueur: float, rang: int) -> None:
             bout = depart + QPointF(math.cos(angle), math.sin(angle)) * longueur
@@ -515,7 +513,7 @@ class Paysage:
             x, y = part * self.l, hasard.triangular(8, limite + 3, limite - 3)
             self._feuille(p, x, y, hasard.uniform(2.6, 4.3), hasard, feuilles)
             if self.enneige and hasard.random() < 0.75:
-                p.setBrush(translucide(self.lumiere.dehors("#FFFFFF", 0.45), 235))
+                p.setBrush(avec_alpha(self.lumiere.dehors("#FFFFFF", 0.45), 235))
                 p.drawEllipse(QPointF(x, y - 1.5), hasard.uniform(2.4, 4.2), 1.6)
 
         for i in range(round(19 * self.l / 480)):

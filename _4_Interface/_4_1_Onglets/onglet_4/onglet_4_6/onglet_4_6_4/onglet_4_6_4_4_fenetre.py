@@ -16,6 +16,7 @@ import random
 from PyQt6.QtCore import QPointF, QRectF, Qt
 from PyQt6.QtGui import QLinearGradient, QPainter, QPainterPath, QRadialGradient
 
+from _0_Utilitaires._0_02_couleurs import avec_alpha, degrade_haut_bas, melanger
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_4.onglet_4_6_4_2_scene import (
     LumiereDuSalon,
     Places,
@@ -26,13 +27,7 @@ from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_4.onglet_4_6_4_7_b
     planche,
     veiner_bois,
 )
-from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import (
-    courbe,
-    crayon,
-    degrade_haut_bas,
-    melanger,
-    translucide,
-)
+from _4_Interface._4_3_Dessins._4_3_0_outils import courbe, crayon
 
 
 # 1 -- Fenêtre -----------------------------------------------------------------
@@ -101,7 +96,7 @@ class Fenetre:
             # Teinte légère, puis un ou deux reflets ondulés
             teinte = hasard.choice(("#FFFFFF", "#CFE3FF", "#BFD9F2"))
             painter.fillRect(
-                carreau, translucide(teinte, round(hasard.uniform(6, 30) * jour))
+                carreau, avec_alpha(teinte, round(hasard.uniform(6, 30) * jour))
             )
             for _ in range(hasard.choice((0, 1, 1, 2))):
                 x = carreau.left() + hasard.uniform(0.15, 0.95) * carreau.width()
@@ -122,7 +117,7 @@ class Fenetre:
                 reflet.connectPath(courbe(bords[1][::-1]))
                 reflet.closeSubpath()
                 alpha = hasard.uniform(22, 48) * jour
-                painter.fillPath(reflet, translucide("#FFFFFF", round(alpha)))
+                painter.fillPath(reflet, avec_alpha("#FFFFFF", round(alpha)))
 
             if self.saison == "hiver":
                 self._neige_du_carreau(painter, carreau, hasard)
@@ -139,7 +134,7 @@ class Fenetre:
         givre = QRadialGradient(QPointF(0, 0), 1)
         force = 135 - 60 * nuit
         for part, reste in ((0, 1), (0.35, 0.5), (0.7, 0.13), (1, 0)):
-            givre.setColorAt(part, translucide("#FFFFFF", round(force * reste)))
+            givre.setColorAt(part, avec_alpha("#FFFFFF", round(force * reste)))
         painter.setPen(Qt.PenStyle.NoPen)
         painter.setBrush(givre)
         for x in (carreau.left(), carreau.right()):
@@ -165,7 +160,7 @@ class Fenetre:
         tas.closeSubpath()
         blanc = self.lumiere.dehors("#FFFFFF", 0.42)
         ombre = self.lumiere.dehors("#A3BAE4", 0.50)
-        painter.fillPath(tas.translated(0, -1.1 * u), translucide(ombre, 70))
+        painter.fillPath(tas.translated(0, -1.1 * u), avec_alpha(ombre, 70))
         painter.fillPath(
             tas, degrade_haut_bas(bas - 9 * u, bas + u, (0, blanc), (1, ombre))
         )
@@ -181,7 +176,7 @@ class Fenetre:
         debout = zone.height() > zone.width()
         clair, sombre = self.lumiere["cadre"], self.lumiere["cadre_ombre"]
         forme = planche(zone, ecart * u, graine, pas=17 * u)
-        painter.fillPath(forme.translated(1.3 * u, 1.7 * u), translucide("#1A2350", 52))
+        painter.fillPath(forme.translated(1.3 * u, 1.7 * u), avec_alpha("#1A2350", 52))
         degrade = QLinearGradient(
             zone.topLeft(), zone.topRight() if debout else zone.bottomLeft()
         )
@@ -278,16 +273,16 @@ class Fenetre:
 
             trait = courbe([(x + a * u, y + b * u) for a, b in points])
             painter.setBrush(Qt.BrushStyle.NoBrush)
-            painter.setPen(crayon(translucide("#1A2350", 80), epaisseur * u))
+            painter.setPen(crayon(avec_alpha("#1A2350", 80), epaisseur * u))
             painter.drawPath(trait.translated(1.2 * u, 1.6 * u))
             painter.setPen(crayon(fer, epaisseur * u))
             painter.drawPath(trait)
-            painter.setPen(crayon(translucide(reflet, 190), 0.28 * epaisseur * u))
+            painter.setPen(crayon(avec_alpha(reflet, 190), 0.28 * epaisseur * u))
             painter.drawPath(trait.translated(-0.25 * u, -0.45 * u))
 
         platine = QPainterPath()
         platine.addRoundedRect(QRectF(x - 2.6 * u, y - 7 * u, 5.2 * u, 14 * u), u, u)
-        painter.fillPath(platine.translated(u, 1.3 * u), translucide("#1A2350", 70))
+        painter.fillPath(platine.translated(u, 1.3 * u), avec_alpha("#1A2350", 70))
         painter.fillPath(platine, fer)
         spirale = [(0, 0), (-1.2, 5), (-3.2, 11), (-5.4, 16)]
         for i in range(9):
@@ -325,7 +320,7 @@ class Fenetre:
         forme = planche(zone, 1.5 * u, 14, pas=34 * u)
         for decalage, alpha in ((1.5, 60), (4, 38), (7.5, 20)):
             painter.fillPath(
-                forme.translated(0, decalage * u), translucide("#141A3C", alpha)
+                forme.translated(0, decalage * u), avec_alpha("#141A3C", alpha)
             )
         painter.fillPath(
             forme,
@@ -364,7 +359,7 @@ class Fenetre:
         # Chevilles de l'assemblage
         for part in (0.505, 0.535):
             centre = QPointF(rect.left() + part * rect.width(), y + 9 * u)
-            painter.setPen(crayon(translucide("#160B0A", 190), 0.8 * u))
+            painter.setPen(crayon(avec_alpha("#160B0A", 190), 0.8 * u))
             painter.setBrush(melanger(clair, "#FFFFFF", 0.08))
             painter.drawEllipse(centre, 2.1 * u, 2.1 * u)
         painter.restore()

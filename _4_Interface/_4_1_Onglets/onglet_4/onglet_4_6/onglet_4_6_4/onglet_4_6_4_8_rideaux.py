@@ -16,18 +16,12 @@ import random
 from PyQt6.QtCore import QPointF, QRectF, Qt
 from PyQt6.QtGui import QPainter, QPainterPath
 
+from _0_Utilitaires._0_02_couleurs import avec_alpha, degrade_haut_bas, melanger
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_4.onglet_4_6_4_2_scene import (
     LumiereDuSalon,
     Places,
 )
-from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import (
-    courbe,
-    crayon,
-    degrade_haut_bas,
-    melanger,
-    ruban,
-    translucide,
-)
+from _4_Interface._4_3_Dessins._4_3_0_outils import courbe, crayon, ruban
 
 
 # 1 -- Un rideau ---------------------------------------------------------------
@@ -134,7 +128,7 @@ class Rideau:
         for decalage, alpha in ((1.5, 34), (3.5, 22), (6, 12)):
             painter.fillPath(
                 tissu.translated(sens * decalage * u, 0.6 * decalage * u),
-                translucide("#1A2350", alpha),
+                avec_alpha("#1A2350", alpha),
             )
         self._volant(painter)
         painter.fillPath(
@@ -170,7 +164,7 @@ class Rideau:
             for epaisseur, alpha in ((7.5, 30), (4.4, 42), (1.8, 62)):
                 largeurs = [epaisseur * u * s * force for s in serre]
                 painter.fillPath(
-                    ruban(ligne, largeurs), translucide(sombre, round(alpha * force))
+                    ruban(ligne, largeurs), avec_alpha(sombre, round(alpha * force))
                 )
             clairs = [
                 (x + sens * 3.6 * u * s, y)
@@ -180,7 +174,7 @@ class Rideau:
                 largeurs = [epaisseur * u * s for s in serre]
                 painter.fillPath(
                     ruban(clairs, largeurs),
-                    translucide("#FFFFFF", round(lueur * part_lueur)),
+                    avec_alpha("#FFFFFF", round(lueur * part_lueur)),
                 )
         painter.restore()
 
@@ -192,7 +186,7 @@ class Rideau:
         u, y, i = self.u, self.haut + 2 * self.u, 0
         blanc = self.lumiere("#FBFAFF", 0.55)
         creux = self.lumiere("#B5B0DE", 0.55)
-        painter.setPen(crayon(translucide(creux, 170), 0.5 * u))
+        painter.setPen(crayon(avec_alpha(creux, 170), 0.5 * u))
         while y < self.bas - u:
             # Les festons se resserrent près de l'embrasse
             place = self.point(1.0, y)
@@ -265,14 +259,14 @@ class Rideau:
             (libre.x() + sens * 1.5 * u, libre.y() - 1.5 * u),
         ]
         bande = ruban(points, [6.5 * u, 7.6 * u, 6.0 * u])
-        painter.fillPath(bande.translated(0, 1.8 * u), translucide("#1A2350", 70))
+        painter.fillPath(bande.translated(0, 1.8 * u), avec_alpha("#1A2350", 70))
         painter.fillPath(bande, clair)
         painter.setBrush(Qt.BrushStyle.NoBrush)
         for dy, couleur, alpha in (
             (-2.4, "#FFFFFF", round(120 - 80 * self.lumiere.nuit)),
             (2.5, sombre, 170),
         ):
-            painter.setPen(crayon(translucide(couleur, alpha), 0.9 * u))
+            painter.setPen(crayon(avec_alpha(couleur, alpha), 0.9 * u))
             painter.drawPath(courbe([(x, y + dy * u) for x, y in points]))
         painter.setPen(Qt.PenStyle.NoPen)
 
@@ -307,7 +301,7 @@ def _dessiner_tringles(
         bout = rideau.bord + rideau.sens * (1.32 * rideau.largeur + 12 * u)
         gauche, droite = sorted((rideau.bord - rideau.sens * 6 * u, bout))
         barre = QRectF(gauche, y - 1.5 * u, droite - gauche, 3 * u)
-        painter.fillRect(barre.translated(0.8 * u, 2.2 * u), translucide("#120B14", 90))
+        painter.fillRect(barre.translated(0.8 * u, 2.2 * u), avec_alpha("#120B14", 90))
         painter.fillRect(
             barre,
             degrade_haut_bas(
@@ -341,7 +335,7 @@ def _dessiner_tringles(
         degrade_haut_bas(
             rect.top(),
             rect.top() + 5 * u,
-            (0, translucide("#120B14", 80)),
-            (1, translucide("#120B14", 0)),
+            (0, avec_alpha("#120B14", 80)),
+            (1, avec_alpha("#120B14", 0)),
         ),
     )

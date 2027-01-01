@@ -23,6 +23,7 @@ from PyQt6.QtGui import (
     QRadialGradient,
 )
 
+from _0_Utilitaires._0_02_couleurs import avec_alpha, degrade_haut_bas, melanger
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_4.onglet_4_6_4_2_scene import (
     LumiereDuSalon,
     Places,
@@ -33,12 +34,7 @@ from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_4.onglet_4_6_4_3_d
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_4.onglet_4_6_4_7_bois import (
     dessiner_ombre_posee,
 )
-from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import (
-    crayon,
-    degrade_haut_bas,
-    melanger,
-    translucide,
-)
+from _4_Interface._4_3_Dessins._4_3_0_outils import crayon
 from _4_Interface._4_4_Icones_pays._4_4_000_charger_icone_pays import (
     charger_icone_pays,
     dessiner_icone_pays,
@@ -83,8 +79,8 @@ def image_du_pays(pays: str | None, cote: int) -> QImage:
         coin = QPointF(n * 0.17, n * 0.10)
         voile = QRadialGradient(coin, n * 0.24)
         voile.setColorAt(0, ciel)
-        voile.setColorAt(0.62, translucide(ciel, 250))
-        voile.setColorAt(1, translucide(ciel, 0))
+        voile.setColorAt(0.62, avec_alpha(ciel, 250))
+        voile.setColorAt(1, avec_alpha(ciel, 0))
         painter.setPen(Qt.PenStyle.NoPen)
         painter.setBrush(voile)
         painter.drawEllipse(coin, n * 0.24, n * 0.24)
@@ -128,9 +124,9 @@ class Boule:
 
         nuit = self.lumiere.nuit
         lueur = QRadialGradient(c, 1.75 * r)
-        lueur.setColorAt(0, translucide("#FFDDA0", round(120 * nuit)))
-        lueur.setColorAt(0.55, translucide("#FFD08A", round(66 * nuit)))
-        lueur.setColorAt(1, translucide("#FFD08A", 0))
+        lueur.setColorAt(0, avec_alpha("#FFDDA0", round(120 * nuit)))
+        lueur.setColorAt(0.55, avec_alpha("#FFD08A", round(66 * nuit)))
+        lueur.setColorAt(1, avec_alpha("#FFD08A", 0))
         painter.setPen(Qt.PenStyle.NoPen)
         painter.setBrush(lueur)
         painter.drawEllipse(c, 1.75 * r, 1.75 * r)
@@ -158,12 +154,12 @@ class Boule:
             (0.97, "#5F79B5", 120),
             (1.0, "#3F568F", 175),
         ):
-            bord.setColorAt(part, translucide(couleur, alpha))
+            bord.setColorAt(part, avec_alpha(couleur, alpha))
         painter.fillPath(rond, bord)
 
         haut = QRadialGradient(c + QPointF(0, 0.25 * r), 1.25 * r)
-        haut.setColorAt(0.62, translucide("#0F1B45", 0))
-        haut.setColorAt(1, translucide("#0F1B45", round(95 - 25 * nuit)))
+        haut.setColorAt(0.62, avec_alpha("#0F1B45", 0))
+        haut.setColorAt(1, avec_alpha("#0F1B45", round(95 - 25 * nuit)))
         painter.fillPath(rond, haut)
 
         # Deux carreaux de la fenêtre se reflètent, courbés par le verre
@@ -173,8 +169,8 @@ class Boule:
         painter.rotate(-38)
         grand, petit = 0.90 * r, 0.60 * r
         reflet = QLinearGradient(0, -grand, 0, -petit)
-        reflet.setColorAt(0, translucide("#FFFFFF", 175))
-        reflet.setColorAt(1, translucide("#FFFFFF", 45))
+        reflet.setColorAt(0, avec_alpha("#FFFFFF", 175))
+        reflet.setColorAt(1, avec_alpha("#FFFFFF", 45))
         for gauche, droite in ((-0.34, -0.035), (0.035, 0.34)):
             depart, arrivee = (
                 90 - math.degrees(math.asin(x / 0.75)) * 1.15 for x in (gauche, droite)
@@ -196,7 +192,7 @@ class Boule:
             (0.993, 0.010 * r, 150, 60, 110),
         ):
             cote = part * r
-            painter.setPen(crayon(translucide("#FFFFFF", alpha), epaisseur))
+            painter.setPen(crayon(avec_alpha("#FFFFFF", alpha), epaisseur))
             painter.drawArc(
                 QRectF(c.x() - cote, c.y() - cote, 2 * cote, 2 * cote),
                 depart * 16,
@@ -259,7 +255,7 @@ class Boule:
             self._anneau(0.76, 0.95, 0.92, 0.95), self._tourne(0.95, *etapes)
         )
         painter.setBrush(Qt.BrushStyle.NoBrush)
-        painter.setPen(crayon(translucide("#FFE4C4", 70), 0.009 * self.r))
+        painter.setPen(crayon(avec_alpha("#FFE4C4", 70), 0.009 * self.r))
         painter.drawPath(self._anneau(0.77, 0.77, 0.915, 0.915))
 
         ombre, laiton, lueur = (self.lumiere(c, 0.12) for c in LAITON)
@@ -276,13 +272,13 @@ class Boule:
                 (1, ombre),
             ),
         )
-        painter.setPen(crayon(translucide("#5B3413", 160), 0.008 * self.r))
+        painter.setPen(crayon(avec_alpha("#5B3413", 160), 0.008 * self.r))
         painter.drawPath(bague)
 
         zone, u = self.places.plaque(), self.places.unite
         plaque = QPainterPath()
         plaque.addRoundedRect(zone, 3 * u, 3 * u)
-        painter.fillPath(plaque.translated(0, 1.2 * u), translucide("#1A0C08", 110))
+        painter.fillPath(plaque.translated(0, 1.2 * u), avec_alpha("#1A0C08", 110))
         painter.fillPath(
             plaque,
             degrade_haut_bas(
@@ -446,7 +442,7 @@ def dessiner_voile(
     voile = QRadialGradient(centre, rayon)
     for part, blanc in ((0, "#F7FAFF"), (0.80, "#E6EEFC"), (1, "#C3D2EE")):
         teinte = melanger(blanc, "#7F8CC8", 0.50 * nuit)
-        voile.setColorAt(part, translucide(teinte, round(255 * force)))
+        voile.setColorAt(part, avec_alpha(teinte, round(255 * force)))
     painter.setPen(Qt.PenStyle.NoPen)
     painter.setBrush(voile)
     painter.drawEllipse(centre, rayon, rayon)

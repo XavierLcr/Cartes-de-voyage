@@ -18,17 +18,12 @@ from functools import lru_cache
 from PyQt6.QtCore import QPointF, QRectF, Qt
 from PyQt6.QtGui import QColor, QPainter, QPainterPath, QPen, QRadialGradient
 
+from _0_Utilitaires._0_02_couleurs import avec_alpha, degrade_haut_bas, melanger
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_4.onglet_4_6_4_2_scene import (
     LumiereDuSalon,
     Places,
 )
-from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import (
-    courbe,
-    crayon,
-    degrade_haut_bas,
-    melanger,
-    translucide,
-)
+from _4_Interface._4_3_Dessins._4_3_0_outils import courbe, crayon
 
 
 # 1 -- Outils ------------------------------------------------------------------
@@ -40,9 +35,9 @@ def dessiner_ombre_posee(
     """Ombre douce d'un objet posé sur le rebord."""
 
     degrade = QRadialGradient(QPointF(0, 0), 1)
-    degrade.setColorAt(0, translucide("#1A1030", alpha))
-    degrade.setColorAt(0.65, translucide("#1A1030", round(alpha * 0.55)))
-    degrade.setColorAt(1, translucide("#1A1030", 0))
+    degrade.setColorAt(0, avec_alpha("#1A1030", alpha))
+    degrade.setColorAt(0.65, avec_alpha("#1A1030", round(alpha * 0.55)))
+    degrade.setColorAt(1, avec_alpha("#1A1030", 0))
 
     painter.save()
     painter.translate(centre)
@@ -141,7 +136,7 @@ def veiner_bois(
     for veine, alpha, epaisseur in _tracer_veines(
         zone.getRect(), unite, graine, noeuds
     ):
-        painter.setPen(crayon(translucide(couleur, alpha), epaisseur))
+        painter.setPen(crayon(avec_alpha(couleur, alpha), epaisseur))
         painter.drawPath(veine)
     for noeud in noeuds:
         _dessiner_noeud(painter, noeud, couleur, unite)
@@ -211,15 +206,15 @@ def _dessiner_noeud(
     painter.translate(noeud.x, noeud.y)
     painter.scale(1.5, 0.62)
     coeur = QRadialGradient(QPointF(0, 0), r)
-    coeur.setColorAt(0, translucide(couleur, 190))
-    coeur.setColorAt(0.45, translucide(couleur, 120))
-    coeur.setColorAt(1, translucide(couleur, 0))
+    coeur.setColorAt(0, avec_alpha(couleur, 190))
+    coeur.setColorAt(0.45, avec_alpha(couleur, 120))
+    coeur.setColorAt(1, avec_alpha(couleur, 0))
     painter.setPen(Qt.PenStyle.NoPen)
     painter.setBrush(coeur)
     painter.drawEllipse(QPointF(0, 0), r, r)
     painter.setBrush(Qt.BrushStyle.NoBrush)
     for part, alpha in ((0.35, 150), (0.62, 105), (0.92, 70)):
-        painter.setPen(crayon(translucide(couleur, alpha), 0.7 * unite))
+        painter.setPen(crayon(avec_alpha(couleur, alpha), 0.7 * unite))
         painter.drawEllipse(QPointF(0.05 * r, 0), part * r, part * r * 0.94)
     painter.restore()
 
@@ -241,8 +236,8 @@ def dessiner_fente(
     fente = courbe(haut)
     fente.connectPath(courbe(bas[::-1]))
     fente.closeSubpath()
-    painter.fillPath(fente.translated(0, epaisseur * 0.55), translucide(eclat, 95))
-    painter.fillPath(fente, translucide("#25120E", 205))
+    painter.fillPath(fente.translated(0, epaisseur * 0.55), avec_alpha(eclat, 95))
+    painter.fillPath(fente, avec_alpha("#25120E", 205))
 
 
 # 3 -- Rebord de la fenêtre ----------------------------------------------------
@@ -335,8 +330,8 @@ class Rebord:
             centre = self._place(hasard.random(), hasard.uniform(0.15, 1.0))
             degrade = QRadialGradient(QPointF(0, 0), 1)
             alpha = hasard.randint(16, 42) * (1 - 0.45 * nuit)
-            degrade.setColorAt(0, translucide(tache, round(alpha)))
-            degrade.setColorAt(1, translucide(tache, 0))
+            degrade.setColorAt(0, avec_alpha(tache, round(alpha)))
+            degrade.setColorAt(1, avec_alpha(tache, 0))
             painter.save()
             painter.translate(centre)
             painter.scale(hasard.uniform(24, 70) * u, hasard.uniform(4, 11) * u)
@@ -372,9 +367,9 @@ class Rebord:
         reflet = melanger(clair, "#FFFFFF", 0.35 - 0.25 * nuit)
         ligne = courbe(self.joint)
         painter.setBrush(Qt.BrushStyle.NoBrush)
-        painter.setPen(crayon(translucide(reflet, 130), 1.3 * u))
+        painter.setPen(crayon(avec_alpha(reflet, 130), 1.3 * u))
         painter.drawPath(ligne.translated(0, 1.5 * u))
-        painter.setPen(crayon(translucide("#25120E", 200), 1.5 * u))
+        painter.setPen(crayon(avec_alpha("#25120E", 200), 1.5 * u))
         painter.drawPath(ligne)
         for part, longueur in ((0.10, 46), (0.47, 60), (0.80, 38)):
             place = self._place(part, 0.40)
@@ -404,15 +399,15 @@ class Rebord:
         # Chevilles de bois
         for part, profondeur in ((0.045, 0.20), (0.055, 0.86), (0.745, 0.19)):
             centre = self._place(part, profondeur)
-            painter.setPen(crayon(translucide("#25120E", 170), 0.8 * u))
-            painter.setBrush(translucide(melanger(moyen, "#3A2018", 0.35), 235))
+            painter.setPen(crayon(avec_alpha("#25120E", 170), 0.8 * u))
+            painter.setBrush(avec_alpha(melanger(moyen, "#3A2018", 0.35), 235))
             painter.drawEllipse(centre, 3.0 * u, 1.6 * u)
 
         # Rond laissé par une tasse
         rond = self._place(0.555, 0.67)
         painter.setBrush(Qt.BrushStyle.NoBrush)
         for decalage, alpha, epaisseur in ((0, 58, 1.7), (0.8, 34, 0.8)):
-            trait = QPen(translucide("#3A1A12", alpha), epaisseur * u)
+            trait = QPen(avec_alpha("#3A1A12", alpha), epaisseur * u)
             painter.setPen(trait)
             cadre = QRectF(0, 0, 40 * u, 10.5 * u)
             cadre.moveCenter(rond + QPointF(decalage, decalage) * u)
@@ -424,8 +419,8 @@ class Rebord:
             degrade_haut_bas(
                 zone.top(),
                 zone.top() + 8 * u,
-                (0, translucide("#2A1626", 105)),
-                (1, translucide("#2A1626", 0)),
+                (0, avec_alpha("#2A1626", 105)),
+                (1, avec_alpha("#2A1626", 0)),
             ),
         )
 
@@ -474,7 +469,7 @@ class Rebord:
                 Noeud(self._place(0.79, 0).x(), self.bas - 6 * u, 3.6 * u),
             ),
         )
-        painter.setPen(crayon(translucide("#1C0B0A", 80), 3.4 * u))
+        painter.setPen(crayon(avec_alpha("#1C0B0A", 80), 3.4 * u))
         painter.setBrush(Qt.BrushStyle.NoBrush)
         painter.drawPath(arete.translated(0, 2.6 * u))
         painter.restore()
@@ -482,7 +477,7 @@ class Rebord:
         # Arête polie par les mains, entaillée à quelques endroits
         painter.setBrush(Qt.BrushStyle.NoBrush)
         poli = melanger(clair, "#FFFFFF", 0.42 - 0.24 * nuit)
-        painter.setPen(crayon(translucide(poli, 215), 1.9 * u))
+        painter.setPen(crayon(avec_alpha(poli, 215), 1.9 * u))
         painter.drawPath(arete)
         for part, penche, longueur in (
             (0.17, 1.5, 4.2),
@@ -506,7 +501,7 @@ class Rebord:
         force = 1 - self.lumiere.nuit
         if force < 0.02:
             return
-        lueur = translucide("#FFF3CF", round(62 * force))
+        lueur = avec_alpha("#FFF3CF", round(62 * force))
         for gauche in (0.535, 0.625, 0.715):
             for haut, bas in ((0.04, 0.44), (0.50, 0.95)):
                 # Les rayons partent vers la gauche en s'éloignant de la fenêtre

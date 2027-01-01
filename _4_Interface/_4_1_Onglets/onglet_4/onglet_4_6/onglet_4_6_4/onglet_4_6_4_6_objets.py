@@ -24,6 +24,7 @@ from PyQt6.QtGui import (
     QRadialGradient,
 )
 
+from _0_Utilitaires._0_02_couleurs import avec_alpha, degrade_haut_bas, melanger
 from _0_Utilitaires._0_20_textes import ajuster_texte, ecrire_lignes
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_4.onglet_4_6_4_2_scene import (
     LumiereDuSalon,
@@ -34,15 +35,12 @@ from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_4.onglet_4_6_4_7_b
     planche,
     veiner_bois,
 )
-from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import (
+from _4_Interface._4_3_Dessins._4_3_0_outils import (
     courbe,
     crayon,
-    degrade_haut_bas,
-    melanger,
     poser_tache,
     ruban,
     tache_floue,
-    translucide,
 )
 
 POLICE = "Palatino Linotype"
@@ -148,9 +146,7 @@ class Ardoise:
                 points.append((x + hasard.uniform(-0.8, 0.8) * u, y))
             largeurs = [hasard.uniform(5.2, 6.8) * u for _ in points]
             pied = ruban(points, largeurs)
-            painter.fillPath(
-                pied.translated(3 * u, 1.5 * u), translucide("#1A1030", 60)
-            )
+            painter.fillPath(pied.translated(3 * u, 1.5 * u), avec_alpha("#1A1030", 60))
             painter.fillPath(pied, sombre)
             face = ruban(
                 [(x - 0.9 * u, y) for x, y in points], [0.55 * l for l in largeurs]
@@ -164,7 +160,7 @@ class Ardoise:
         for decalage, alpha in ((2, 60), (4, 34), (7, 18)):
             painter.fillRect(
                 cadre.translated(0.6 * decalage * u, decalage * u),
-                translucide("#1A1030", alpha),
+                avec_alpha("#1A1030", alpha),
             )
         large, deborde = 9.5 * u, 2.5 * u
         for graine, x in ((52, cadre.left()), (53, cadre.right() - large)):
@@ -177,7 +173,7 @@ class Ardoise:
             self._planche(painter, traverse, graine, 0.65)
         for x in (cadre.left() + 0.5 * large, cadre.right() - 0.5 * large):
             for y in (cadre.top() + 0.5 * large, cadre.bottom() - 0.5 * large):
-                painter.setPen(crayon(translucide("#2A1710", 150), 0.6 * u))
+                painter.setPen(crayon(avec_alpha("#2A1710", 150), 0.6 * u))
                 painter.setBrush(melanger(clair, sombre, 0.55))
                 painter.drawEllipse(QPointF(x, y), 1.5 * u, 1.5 * u)
         painter.setPen(Qt.PenStyle.NoPen)
@@ -185,7 +181,7 @@ class Ardoise:
         # Ardoise, et traces laissées par l'éponge
         painter.fillRect(
             fond.adjusted(-1.2 * u, -1.2 * u, 1.2 * u, 1.2 * u),
-            translucide("#2A1710", 150),
+            avec_alpha("#2A1710", 150),
         )
         pierre = QLinearGradient(fond.topLeft(), fond.bottomRight())
         pierre.setColorAt(0, self.lumiere("#3C4C60", 0.15))
@@ -196,7 +192,7 @@ class Ardoise:
         painter.setClipRect(fond, Qt.ClipOperation.IntersectClip)
         for _ in range(16):
             y = hasard.uniform(fond.top(), fond.bottom())
-            trace = translucide("#FFFFFF", hasard.randint(4, 11))
+            trace = avec_alpha("#FFFFFF", hasard.randint(4, 11))
             painter.setPen(crayon(trace, hasard.uniform(6, 15) * u))
             painter.drawLine(
                 QPointF(fond.left() + hasard.uniform(-10, 60) * u, y),
@@ -216,7 +212,7 @@ class Ardoise:
         sombre = self.lumiere["chevalet_ombre"]
         debout = zone.height() > zone.width()
         forme = planche(zone, ecart * u, graine, pas=22 * u)
-        painter.fillPath(forme.translated(0.7 * u, 1.1 * u), translucide("#1A1030", 80))
+        painter.fillPath(forme.translated(0.7 * u, 1.1 * u), avec_alpha("#1A1030", 80))
         bois = QLinearGradient(
             zone.topLeft(), zone.topRight() if debout else zone.bottomLeft()
         )
@@ -252,15 +248,15 @@ class Ardoise:
 
         # Petit filet de craie dorée
         y = fond.top() + 0.315 * fond.height()
-        painter.setPen(crayon(translucide("#F2D79A", 170), 1.1 * u))
+        painter.setPen(crayon(avec_alpha("#F2D79A", 170), 1.1 * u))
         for sens in (-1, 1):
             painter.drawLine(QPointF(sens * 24 * u, y), QPointF(sens * 6 * u, y))
         painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(translucide("#F2D79A", 220))
+        painter.setBrush(avec_alpha("#F2D79A", 220))
         painter.drawEllipse(QPointF(0, y), 1.7 * u, 1.7 * u)
 
         bas = 0.67 if detail else 0.94
-        blanc = translucide("#FFFFFF", 242)
+        blanc = avec_alpha("#FFFFFF", 242)
         ecrire(painter, zone(0.35, bas), titre, 27 * u, blanc, gras=True)
         ecrire(painter, zone(0.67, 0.94), detail, 13 * u, QColor("#DDE6F8"))
 
@@ -271,7 +267,7 @@ class Ardoise:
         painter.setPen(Qt.PenStyle.NoPen)
         hasard = random.Random(8)
         for _ in range(330):
-            painter.setBrush(translucide("#000000", hasard.randint(60, 150)))
+            painter.setBrush(avec_alpha("#000000", hasard.randint(60, 150)))
             r = hasard.uniform(0.3, 0.65) * u
             painter.drawEllipse(
                 QPointF(
@@ -384,7 +380,7 @@ def dessiner_tasse(
     painter.drawEllipse(QPointF(0, -5.8), 25.6, 5.6)
     painter.setBrush(porcelaine(25))
     painter.drawEllipse(QPointF(0, -6.1), 24.8, 5.1)
-    painter.setBrush(translucide(lumiere("#7F8BB8"), 95))
+    painter.setBrush(avec_alpha(lumiere("#7F8BB8"), 95))
     painter.drawEllipse(QPointF(1.5, -5.6), 14.5, 2.9)
 
     # Sablé posé au bord
@@ -456,7 +452,7 @@ def dessiner_tasse(
     the.setColorAt(1, lumiere("#A95C2B"))
     painter.setBrush(the)
     painter.drawEllipse(QPointF(0, -25.3), 13.2, 2.6)
-    painter.setBrush(translucide("#FFE7C4", 120))
+    painter.setBrush(avec_alpha("#FFE7C4", 120))
     painter.drawEllipse(QPointF(-4.5, -25.8), 4.2, 0.8)
     painter.restore()
 
@@ -554,6 +550,6 @@ def dessiner_appareil_photo(
     verre.setColorAt(1, lumiere("#151C38"))
     painter.setBrush(verre)
     painter.drawEllipse(centre, 7.6, 7.6)
-    painter.setBrush(translucide("#FFFFFF", 200))
+    painter.setBrush(avec_alpha("#FFFFFF", 200))
     painter.drawEllipse(centre + QPointF(-2.7, -2.9), 1.7, 1.4)
     painter.restore()

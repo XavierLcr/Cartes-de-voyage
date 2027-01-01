@@ -1,6 +1,6 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
-# _X_Autres/                                                                   #
+# _X_Autres                                                                    #
 # X.7 – Test autonome des cartes de classement                                 #
 ################################################################################
 
@@ -28,7 +28,8 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-# 1 -- Paramètres ---------------------------------------------------------------
+
+# 1 -- Paramètres --------------------------------------------------------------
 
 RACINE_PROJET = Path(__file__).resolve().parents[1]
 
@@ -199,7 +200,7 @@ def creer_illustration(motif: str, couleur: str):
     return dessiner
 
 
-# 4 -- Fenêtre de test ----------------------------------------------------------
+# 4 -- Fenêtre de test ---------------------------------------------------------
 
 
 class FenetreTest(QMainWindow):
@@ -328,7 +329,7 @@ class FenetreTest(QMainWindow):
             carte._animer_rotation(0)
 
 
-# 5 -- Lancement ----------------------------------------------------------------
+# 5 -- Lancement ---------------------------------------------------------------
 
 
 def main():

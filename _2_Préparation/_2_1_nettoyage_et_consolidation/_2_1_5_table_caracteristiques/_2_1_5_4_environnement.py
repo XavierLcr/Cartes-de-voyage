@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
-# _2_Préparation/_2_1_nettoyage_et_considation/_2_1_5_table_caracteristiques/  #
-# 2.1.5.4 – Script de nettoyage des données environnementales                  #
+# _2_Préparation/_2_1_nettoyage_et_consolidation/_2_1_5_table_caracteristiques #
+# 2.1.5.4 – Nettoyage des données environnementales                            #
 ################################################################################
 
 
@@ -16,11 +16,11 @@ from constantes import (
     direction_donnees_brutes,
     direction_donnees_geographiques,
 )
-from _0_Utilitaires._0_1_fonctions_utiles_gen import (
+from _0_Utilitaires._0_01_fonctions_generales import (
     ouvrir_fichier,
     exporter_fichier,
 )
-from _0_Utilitaires._0_04_fonctions_utiles_nettoyage import (
+from _0_Utilitaires._0_04_nettoyage_donnees import (
     mapping_pays,
     remplacer_valeurs_colonne,
     valeurs_contenues,
@@ -28,6 +28,7 @@ from _0_Utilitaires._0_04_fonctions_utiles_nettoyage import (
     derniere_valeur_valide_par_ligne,
 )
 from _0_Utilitaires._0_05_isid import isid
+
 
 # 1 -- Fonctions ---------------------------------------------------------------
 
@@ -38,6 +39,7 @@ from _0_Utilitaires._0_05_isid import isid
 def importer_table_environnement(
     direction: str, nom: str, suffixe: str
 ) -> pd.DataFrame:
+    """Importe une table, réduite au pays et à sa dernière valeur connue."""
 
     df_temp = remplacer_valeurs_colonne(
         df=pd.read_csv(
@@ -62,6 +64,7 @@ def importer_table_environnement(
 
 
 def importer_tables_environnement(direction: str, prefixes: list):
+    """Réunit les tables dont le nom commence par l'un des préfixes."""
 
     # Création de la liste des fichiers à ouvir
     fichiers = {}

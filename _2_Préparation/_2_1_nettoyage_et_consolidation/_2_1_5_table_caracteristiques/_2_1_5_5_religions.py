@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
-# _2_Préparation/_2_1_nettoyage_et_considation/_2_1_5_table_caracteristiques/  #
-# 2.1.5.5 – Script de nettoyage des données religieuses                        #
+# _2_Préparation/_2_1_nettoyage_et_consolidation/_2_1_5_table_caracteristiques #
+# 2.1.5.5 – Nettoyage des données religieuses                                  #
 ################################################################################
 
 
@@ -16,16 +16,17 @@ from constantes import (
     direction_donnees_brutes,
     direction_donnees_geographiques,
 )
-from _0_Utilitaires._0_1_fonctions_utiles_gen import (
+from _0_Utilitaires._0_01_fonctions_generales import (
     ouvrir_fichier,
     exporter_fichier,
 )
-from _0_Utilitaires._0_04_fonctions_utiles_nettoyage import (
+from _0_Utilitaires._0_04_nettoyage_donnees import (
     mapping_pays,
     remplacer_valeurs_colonne,
     valeurs_contenues,
 )
 from _0_Utilitaires._0_05_isid import isid
+
 
 # 1 -- Import des données ------------------------------------------------------
 

@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
-# _2_Préparation/_2_2_application/                                             #
-# 2.2.4 – Fichier de création du YAML de l'écriture des dates                  #
+# _2_Préparation/_2_2_application                                              #
+# 2.2.4 – Création du YAML de l'écriture des dates                             #
 ################################################################################
 
 
@@ -27,7 +27,7 @@ from _0_Utilitaires._0_15_dates import _locale_de_la_langue
 from babel import Locale
 
 ENTETE = """\
-# Écriture des dates et des durées, créée par 2_2_4_creer_yaml_dates.py.
+# Écriture des dates et des durées, créée par _2_2_4_creer_yaml_dates.py.
 #
 # - jour et periode : formats de date de Qt. Ceux d'une période dépendent de ce qui
 #   change entre ses deux dates : l'année, le mois ou seulement le jour.

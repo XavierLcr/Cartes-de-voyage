@@ -1,14 +1,14 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
-# _X_Autres/                                                                   #
+# _X_Autres                                                                    #
 # X.6 – Visualisation des icônes des pays                                      #
 ################################################################################
 
 # Utilisation, depuis la racine du projet :
-#   python _X_Autres/X_6_icones_pays.py                     fenêtre de visualisation
-#   python _X_Autres/X_6_icones_pays.py --test              test de chargement
-#   python _X_Autres/X_6_icones_pays.py --export DOSSIER    export en PNG
-#   python _X_Autres/X_6_icones_pays.py --export DOSSIER --pays venezuela italy
+#   python _X_Autres/_X_6_visualiser_icones_pays.py                     fenêtre de visualisation
+#   python _X_Autres/_X_6_visualiser_icones_pays.py --test              test de chargement
+#   python _X_Autres/_X_6_visualiser_icones_pays.py --export DOSSIER    export en PNG
+#   python _X_Autres/_X_6_visualiser_icones_pays.py --export DOSSIER --pays venezuela italy
 
 
 # 0 -- Initialisation ----------------------------------------------------------
@@ -45,7 +45,7 @@ from _4_Interface._4_4_Icones_pays._4_4_000_charger_icone_pays import (
 )
 
 
-# 1 -- Paramètres ---------------------------------------------------------------
+# 1 -- Paramètres --------------------------------------------------------------
 
 
 # Taille réelle du pixmap : les icônes sont sensiblement plus grandes qu'avant.
@@ -69,7 +69,7 @@ COULEUR_TEXTE_SECONDAIRE = "#89929D"
 COULEUR_ERREUR = "#C65B5B"
 
 
-# 2 -- Chargement des icônes ----------------------------------------------------
+# 2 -- Chargement des icônes ---------------------------------------------------
 
 
 def normaliser_texte(texte: str) -> str:
@@ -126,7 +126,7 @@ def charger_icones() -> list[dict]:
     return sorted(icones, key=lambda x: normaliser_texte(x["nom"]))
 
 
-# 3 -- Création des aperçus -----------------------------------------------------
+# 3 -- Création des aperçus ----------------------------------------------------
 
 
 def creer_pixmap(
@@ -204,7 +204,7 @@ class CarteIcone(QFrame):
         self.apercu.setObjectName("erreur_icone")
 
 
-# 5 -- Fenêtre principale -------------------------------------------------------
+# 5 -- Fenêtre principale ------------------------------------------------------
 
 
 class FenetreTestIcones(QWidget):
@@ -479,7 +479,7 @@ class FenetreTestIcones(QWidget):
             self.showMaximized()
 
 
-# 6 -- Test de chargement et export PNG -----------------------------------------
+# 6 -- Test de chargement et export PNG ----------------------------------------
 
 
 def tester_chargement() -> bool:
@@ -545,7 +545,7 @@ def exporter_png(dossier: str, pays: list[str] | None = None) -> bool:
     return succes
 
 
-# 7 -- Lancement ----------------------------------------------------------------
+# 7 -- Lancement ---------------------------------------------------------------
 
 
 if __name__ == "__main__":

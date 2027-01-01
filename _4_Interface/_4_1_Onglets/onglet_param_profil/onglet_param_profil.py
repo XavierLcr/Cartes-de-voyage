@@ -67,7 +67,7 @@ from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_21_panneaux_destination impo
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_22_email import (
     _dessiner_icone_email,
 )
-from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_33_copies_secours import (
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_26_copies_secours import (
     _dessiner_icone_copies_secours,
 )
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_37_dossier import (

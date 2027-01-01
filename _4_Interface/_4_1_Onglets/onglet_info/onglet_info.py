@@ -67,7 +67,7 @@ from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_22_email import (
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_25_enregistrement_auto import (
     _dessiner_icone_enregistrement_auto,
 )
-from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_33_copies_secours import (
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_26_copies_secours import (
     _dessiner_icone_copies_secours,
 )
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_34_cadenas import (

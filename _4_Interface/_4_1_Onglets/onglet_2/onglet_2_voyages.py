@@ -62,7 +62,7 @@ from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_11_valise import (
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_16_telecharger import (
     _dessiner_icone_telechargement,
 )
-from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_24_eventail import (
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_18_eventail import (
     _dessiner_icone_arbre_deplier,
     _dessiner_icone_arbre_replier,
 )

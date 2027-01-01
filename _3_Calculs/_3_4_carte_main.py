@@ -20,6 +20,7 @@ from _0_Utilitaires._0_1_fonctions_utiles_gen import (
     voyages_vers_destinations_une_granu,
 )
 from _0_Utilitaires._0_06_fonctions_utiles_traductions import traduire_pays
+from _3_Calculs._3_6_coloriage import VISITES, compter_visites
 from _0_Utilitaires._0_23_journal import journal
 
 
@@ -192,8 +193,8 @@ def creer_une_carte(
         gdf_1 (pd.DataFrame | None): Données des régions, ou None.
         gdf_eau (pd.DataFrame | None): Données des plans d’eau, ou None.
         direction_dossier (str): Dossier de destination de l’image.
-        **kwargs: Options de nommage, de style, d’affichage, de reprojection
-            et d’envoi transmises à la création graphique.
+        **kwargs: Options de nommage, de style, d’affichage et
+            d’envoi transmises à la création graphique.
 
     Returns:
         Exception | None: Erreur rencontrée lors de l’envoi par e-mail.
@@ -207,7 +208,7 @@ def creer_une_carte(
     individu_nom = kwargs.get("individu_nom", "")
     format = kwargs.get("format", "png")
     qualite = kwargs.get("qualite", 200)
-    reprojeter = kwargs.get("reprojeter", False)
+    monde = kwargs.get("monde", False)
     limite_n_cartes = kwargs.get(
         "limite_n_cartes",
         10,
@@ -233,7 +234,8 @@ def creer_une_carte(
     )
     teinte = kwargs.get("teinte", None)
     chemin_drapeaux = kwargs.get("chemin_drapeaux", "")
-    couleur_pays = kwargs.get("couleur_pays", 0)
+    coloriage = kwargs.get("coloriage", None)
+    titre_legende = kwargs.get("titre_legende", "")
     couleur_non_visites = kwargs.get(
         "couleur_non_visites",
         "#ECEBED",
@@ -290,12 +292,13 @@ def creer_une_carte(
         limite_n_cartes=limite_n_cartes,
         afficher_nom_lieu=afficher_nom_lieu,
         marge_carte=0.03,
-        reprojeter=reprojeter,
+        monde=monde,
         adresse_email=adresse_email,
         langue=langue,
         dict_trad_pays=dict_trad_pays,
         chemin_drapeaux=chemin_drapeaux,
-        couleur_pays=couleur_pays,
+        coloriage=coloriage,
+        titre_legende=titre_legende,
     )
 
 
@@ -310,6 +313,7 @@ def creer_multiples_cartes(
     granularite_reste: int,
     dict_cartes: dict,
     direction_dossier,
+    voyages: dict | None = None,
     **kwargs,
 ):
     """Crée successivement les cartes décrites dans ``dict_cartes``.
@@ -326,6 +330,7 @@ def creer_multiples_cartes(
         granularite_reste (int): Granularité du reste des données.
         dict_cartes (dict): Cartes à produire et leurs listes de pays.
         direction_dossier: Dossier racine de destination.
+        voyages (dict | None): Voyages, pour colorier selon le nombre de visites.
         **kwargs: Options transmises à ``creer_une_carte``. Les options
             ``tracker`` (avec une méthode ``notify``) et
             ``ouvrir_dossier_stockage`` pilotent respectivement les notifications
@@ -343,12 +348,17 @@ def creer_multiples_cartes(
         granularite_reste=granularite_reste,
     )
 
+    # Nombre de visites de chaque territoire
+    if kwargs.get("coloriage") == VISITES:
+        compteur = compter_visites(voyages=voyages or {}, departements=liste_dfs[-1])
+        df_temp["visites"] = [
+            compteur[clef]
+            for clef in zip(df_temp["Pays"], df_temp["Granu"], df_temp["subdivision"])
+        ]
+
     # Récupération des arguments
     tracker = kwargs.get("tracker", None)
     ouvrir_dossier_stockage = kwargs.get("ouvrir_dossier_stockage", False)
-
-    # Pays pour lesquels la reprojection est activée automatiquement.
-    pays_reprojection = ["Russia", "United States"]
 
     cartes_non_envoyees = {}
 
@@ -372,9 +382,7 @@ def creer_multiples_cartes(
             ),
             carte_nom=nom,
             carte_liste_pays=liste_pays,
-            # Reprojeter si la carte contient l’un de ces pays ; la liste vide
-            # gère le cas de la carte du monde.
-            reprojeter=not set(liste_pays or []).isdisjoint(pays_reprojection),
+            monde=liste_pays is None,
             **kwargs,
         )
         if erreur_email is not None:

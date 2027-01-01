@@ -13,6 +13,7 @@ from functools import partial
 from queue import Empty
 
 from PyQt6.QtCore import QTimer
+from PyQt6.QtGui import QColor
 from PyQt6.QtWidgets import (
     QWidget,
     QHBoxLayout,
@@ -38,6 +39,14 @@ from _0_Utilitaires._0_17_compte_email import lire_compte_email
 from _0_Utilitaires._0_18_liste_deroulante import ListeDeroulante
 from _0_Utilitaires._0_20_textes import TexteAjuste
 from _0_Utilitaires._0_23_journal import journal, signaler_erreur
+from _3_Calculs._3_6_coloriage import (
+    COLORIAGES,
+    DESSINS,
+    DRAPEAUX,
+    PALIERS_VISITES,
+    TEINTE_DRAPEAU,
+    VISITES,
+)
 from _4_Interface._4_1_Onglets.onglet_1.onglet_1_01_godets import ChoixFond
 from _4_Interface._4_1_Onglets.onglet_1.onglet_1_02_vignettes import (
     CADRAGES,
@@ -47,7 +56,6 @@ from _4_Interface._4_1_Onglets.onglet_1.onglet_1_02_vignettes import (
 )
 from _4_Interface._4_1_Onglets.onglet_1.onglet_1_03_bouton import BoutonCreationCartes
 from _4_Interface._4_1_Onglets.onglet_1.onglet_1_04_publication_cartes import (
-    TEINTES_DRAPEAUX,
     CreerCartes,
     executer_creation_cartes,
 )
@@ -66,6 +74,7 @@ from _4_Interface._4_1_Onglets.onglet_1.onglet_1_10_nuancier import (
     Nuancier,
     couleurs_des_drapeaux,
     couleurs_des_teintes,
+    images_des_pays,
 )
 from _4_Interface._4_1_Onglets.onglet_1.onglet_1_11_curseur import (
     CurseurQualite,
@@ -73,7 +82,6 @@ from _4_Interface._4_1_Onglets.onglet_1.onglet_1_11_curseur import (
 )
 from _4_Interface._4_1_Onglets.onglet_2.onglet_2_bloc import Bloc, Fiche, Panneau
 from _4_Interface._4_1_Onglets.onglet_2.onglet_2_dessin import (
-    charger_drapeau,
     couleur_element,
     couleurs_onglet,
 )
@@ -650,30 +658,34 @@ class OngletParametres(QWidget):
         )
         teintes = self.constantes.liste_couleurs.get(teinte)
         nuances = self.constantes.liste_ambiances.get(theme) or {}
-        drapeaux = TEINTES_DRAPEAUX.get(teinte)
+        par_pays = teinte in COLORIAGES and teinte != VISITES
 
-        contenu = (teinte, theme, self.pays_visites if drapeaux else None)
+        contenu = (teinte, theme, self.pays_visites if par_pays else None)
         if contenu == self.contenu_nuancier:
             return
         self.contenu_nuancier = contenu
 
-        nombre = Nuancier.NOMBRE
+        nombre, images = Nuancier.NOMBRE, []
         if teintes:
             couleurs = couleurs_des_teintes(teintes, nuances, nombre)
-        elif drapeaux:
+        elif teinte == VISITES:
+            couleurs = [QColor(couleur) for couleur in PALIERS_VISITES.values()]
+        elif par_pays:
             pays = self.pays_visites or PAYS_EXEMPLE
+            pays = random.sample(pays, min(DRAPEAUX_MAX, len(pays)))
+            chemin = self.constantes.direction_donnees_drapeaux
             couleurs = couleurs_des_drapeaux(
-                drapeaux=[
-                    charger_drapeau(self.constantes.direction_donnees_drapeaux, x)
-                    for x in random.sample(pays, min(DRAPEAUX_MAX, len(pays)))
-                ],
-                nuances=nuances if drapeaux == 2 else None,
+                chemin=chemin,
+                pays=pays,
+                nuances=nuances if teinte == TEINTE_DRAPEAU else None,
                 nombre=nombre,
             )
+            if teinte in (DRAPEAUX, DESSINS):
+                images = images_des_pays(teinte, chemin=chemin, pays=pays)
         else:
             couleurs = []
 
-        self.nuancier.afficher(couleurs)
+        self.nuancier.afficher(couleurs, images)
         self._colorier_vignettes()
 
     def set_style(self, style, preset, teintes, sombre=False):

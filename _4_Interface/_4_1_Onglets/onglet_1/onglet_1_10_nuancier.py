@@ -10,11 +10,12 @@
 
 import random
 
-from PyQt6.QtCore import QPointF, QRectF
+from PyQt6.QtCore import QPointF, QRectF, Qt
 from PyQt6.QtGui import QColor, QImage, QPainter, QPainterPath, QPen, QPixmap
 from PyQt6.QtWidgets import QSizePolicy, QWidget
 
 from _0_Utilitaires._0_2_fonctions_graphiques import generer_couleur_aleatoire_hex
+from _3_Calculs._3_6_coloriage import couleurs_drapeau, image_du_pays
 
 # Pays donnés en exemple lorsque le profil n'a encore aucun voyage
 PAYS_EXEMPLE = ["France", "Brazil", "Japan", "Senegal", "Canada", "Australia"]
@@ -41,27 +42,28 @@ def couleurs_des_teintes(teintes: list, nuances: dict, nombre: int) -> list:
     ]
 
 
-def couleurs_des_drapeaux(drapeaux: list, nuances: dict | None, nombre: int) -> list:
+def couleurs_des_drapeaux(
+    chemin: str, pays: list, nuances: dict | None, nombre: int
+) -> list:
     """
     Tire des couleurs dans des drapeaux, comme le font les cartes.
 
+    chemin : dossier des drapeaux.
     nuances : si elles sont données, seule la teinte du drapeau est gardée.
     """
 
-    images = [
-        drapeau.toImage().convertToFormat(QImage.Format.Format_RGB32)
-        for drapeau in drapeaux
-        if isinstance(drapeau, QPixmap) and not drapeau.isNull()
-    ]
-    if not images:
+    listes = []
+    for nom in pays:
+        couleurs, vives = couleurs_drapeau(chemin, nom)
+        choix = (vives or couleurs) if nuances is not None else couleurs
+        if choix:
+            listes.append(choix)
+    if not listes:
         return []
 
     couleurs = []
     for i in range(nombre):
-        image = images[i % len(images)]
-        couleur = image.pixelColor(
-            random.randrange(image.width()), random.randrange(image.height())
-        )
+        couleur = QColor(*random.choice(listes[i % len(listes)]))
         if nuances is not None:
             couleur = QColor(
                 generer_couleur_aleatoire_hex(
@@ -71,6 +73,28 @@ def couleurs_des_drapeaux(drapeaux: list, nuances: dict | None, nombre: int) -> 
         couleurs.append(couleur)
 
     return couleurs
+
+
+def images_des_pays(coloriage: str, chemin: str, pays: list) -> list[QPixmap]:
+    """Donne les drapeaux ou les dessins de quelques pays, en petit."""
+
+    images = []
+    for nom in pays:
+        image = image_du_pays(coloriage, nom, chemin_drapeaux=chemin, cote=256)
+        if image is not None:
+            image = image.resize((image.width * 128 // image.height, 128))
+            octets = image.convert("RGBA").tobytes()
+            images.append(
+                QPixmap.fromImage(
+                    QImage(
+                        octets,
+                        image.width,
+                        image.height,
+                        QImage.Format.Format_RGBA8888,
+                    )
+                )
+            )
+    return images
 
 
 # 2 -- Nuancier ----------------------------------------------------------------
@@ -90,14 +114,20 @@ class Nuancier(QWidget):
         super().__init__(parent)
 
         self.couleurs = []
+        self.images = []
         self.setFixedHeight(19)
         self.setMinimumWidth(self.NOMBRE * 20)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
 
-    def afficher(self, couleurs: list):
-        """Remplace les couleurs montrées."""
+    def afficher(self, couleurs: list, images: list | None = None):
+        """
+        Remplace les couleurs montrées.
+
+        images : drapeaux ou dessins à imprimer sur les timbres, à la place.
+        """
 
         self.couleurs = couleurs
+        self.images = images or []
         self.update()
 
     def _contour_timbre(self) -> QPainterPath:
@@ -118,6 +148,16 @@ class Nuancier(QWidget):
                     )
 
         return timbre.subtracted(dents)
+
+    @staticmethod
+    def _imprimer(painter: QPainter, zone: QRectF, image: QPixmap):
+        """Remplit une zone avec le milieu d'une image, sans la déformer."""
+
+        largeur = min(image.width(), image.height() * zone.width() / zone.height())
+        source = QRectF(0, 0, largeur, largeur * zone.height() / zone.width())
+        source.moveCenter(QPointF(image.width() / 2, image.height() / 2))
+        painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
+        painter.drawPixmap(zone, image, source)
 
     def paintEvent(self, event):
         """Dessine les timbres, répartis sur toute la largeur."""
@@ -145,7 +185,11 @@ class Nuancier(QWidget):
             painter.setBrush(QColor("#FBFCFF"))
             painter.drawPath(contour)
             painter.setPen(QPen(QColor(60, 70, 110, 70), 0.5))
-            painter.setBrush(couleur)
+            if self.images:
+                self._imprimer(painter, interieur, self.images[i % len(self.images)])
+                painter.setBrush(Qt.BrushStyle.NoBrush)
+            else:
+                painter.setBrush(couleur)
             painter.drawRect(interieur)
             painter.restore()
 

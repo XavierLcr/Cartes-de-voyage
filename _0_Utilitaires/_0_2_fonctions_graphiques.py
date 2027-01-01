@@ -153,22 +153,7 @@ def recuperer_drapeau(chemin: str, pays: str):
         return None
 
 
-## 5.2 -- Exctraction d'une couleur --------------------------------------------
-
-
-def couleur_depuis_drapeau(drapeau):
-    """Choisit aléatoirement une couleur parmi les pixels d'un drapeau.
-
-    Retourne None si `drapeau` est None.
-    """
-
-    if drapeau is not None:
-        return random.choice(list(drapeau.getdata()))
-    else:
-        return None
-
-
-## 5.3 -- Image en QIcon -------------------------------------------------------
+## 5.2 -- Image en QIcon -------------------------------------------------------
 
 
 def recuperer_drapeau_icon(
@@ -213,7 +198,7 @@ def recuperer_drapeau_icon(
     return None
 
 
-## 5.4 -- Dictionnaire des drapeaux --------------------------------------------
+## 5.3 -- Dictionnaire des drapeaux --------------------------------------------
 
 
 class Drapeaux(Mapping):

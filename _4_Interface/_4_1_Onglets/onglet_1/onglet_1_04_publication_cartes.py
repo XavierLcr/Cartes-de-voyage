@@ -17,6 +17,7 @@ from _3_Calculs._3_4_carte_main import (
     creer_multiples_cartes,
     lister_cartes_a_publier,
 )
+from _3_Calculs._3_6_coloriage import COLORIAGES
 from _0_Utilitaires._0_1_fonctions_utiles_gen import (
     charger_gdfs,
     ouvrir_fichier,
@@ -28,12 +29,6 @@ from _0_Utilitaires._0_07_fonctions_voyages import (
     trier_voyages,
 )
 from _0_Utilitaires._0_23_journal import journal
-
-# Teintes tirées des drapeaux : leur couleur exacte (1), ou leur seule teinte (2)
-TEINTES_DRAPEAUX = {
-    "Couleurs du drapeau": 1,
-    "Couleurs du drapeau (nuances)": 2,
-}
 
 
 # 1 -- Classe de suivi de l'avancement de la publication des cartes ------------
@@ -94,10 +89,11 @@ class CreerCartes(QObject):
             perimetre_geo=self.recuperer_pays(),
         )
 
-        # Gestion du cas "couleur du pays"
-        self.couleur_pays = TEINTES_DRAPEAUX.get(self.parametres.get("couleur"), 0)
+        # Drapeaux, dessins ou nombre de visites, à la place d'une liste de teintes
+        couleur = self.parametres.get("couleur")
+        self.coloriage = couleur if couleur in COLORIAGES else None
 
-        if self.couleur_pays:
+        if self.coloriage is not None:
             self.parametres["couleur"] = "Multicolore"
 
     def recuperer_granularite_visite(self, clef: str):
@@ -274,9 +270,15 @@ class CreerCartes(QObject):
             tracker=tracker,
             langue=self.parametres.get("langue", "defaut"),
             dict_trad_pays=self.constantes.pays_differentes_langues,
-            # Couleurs du pays
+            # Drapeaux, dessins et nombre de visites
             chemin_drapeaux=self.constantes.direction_donnees_drapeaux,
-            couleur_pays=self.couleur_pays,
+            coloriage=self.coloriage,
+            voyages=self.parametres.get("dictionnaire_voyages", {}),
+            titre_legende=self.constantes.parametres_traduits.get(
+                "teintes_couleurs", {}
+            )
+            .get(self.parametres.get("langue"), {})
+            .get(self.coloriage, ""),
         )
 
         self.finished.emit(

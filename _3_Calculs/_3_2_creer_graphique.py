@@ -11,122 +11,44 @@
 import colorsys
 import json
 import os
+import random
 import textwrap
 
 import numpy as np
-import matplotlib.pyplot as plt
-from shapely.geometry import box
-from PIL import Image
+from matplotlib.figure import Figure
+from matplotlib.patheffects import withStroke
 from shapely.ops import polylabel
 
 from _0_Utilitaires._0_15_dates import formater_temps_actuel
 from _0_Utilitaires._0_2_fonctions_graphiques import (
     generer_couleur_aleatoire_hex,
     transformer_couleur_texte,
-    recuperer_drapeau,
-    couleur_depuis_drapeau,
     rgb_to_hex,
 )
 from _0_Utilitaires._0_06_fonctions_utiles_traductions import traduire_pays
 from _3_Calculs._3_3_envoyer_email import envoyer_email_avec_piece_jointe_smtp
+from _3_Calculs._3_5_projection import Projection, cadrer
+from _3_Calculs._3_6_coloriage import (
+    COULEUR_DRAPEAU,
+    DESSINS,
+    DRAPEAUX,
+    PALIERS_VISITES,
+    TEINTE_DRAPEAU,
+    VISITES,
+    couleur_du_pays,
+    couleurs_drapeau,
+    dessiner_legende,
+    palier_visites,
+    placer_legende,
+    remplir_territoires,
+)
+
+# Largeur de l'image, et hauteur à ne pas dépasser, en pouces
+LARGEUR_IMAGE = 7.75
+HAUTEUR_MAX_IMAGE = 15
 
 
-# 1 -- Renvoyer les marges les limites de la carte -----------------------------
-
-
-def renvoyer_limites_carte(gdf, marge):
-    """Calcule les limites de la carte en élargissant les bornes du GeoDataFrame.
-
-    La marge est exprimée en fraction de la largeur ou de la hauteur totale.
-    Le retour est dans l'ordre ``(xmin, xmax, ymin, ymax)``.
-    """
-
-    xmin_temp, ymin_temp, xmax_temp, ymax_temp = gdf.total_bounds
-    xmin = xmin_temp - marge * (xmax_temp - xmin_temp)
-    xmax = xmax_temp + marge * (xmax_temp - xmin_temp)
-    ymin = ymin_temp - marge * (ymax_temp - ymin_temp)
-    ymax = ymax_temp + marge * (ymax_temp - ymin_temp)
-
-    return xmin, xmax, ymin, ymax
-
-
-# 2 -- Fonction de limitation des tables complémentaires -----------------------
-
-
-### Fonction de gestion des cas extrêmes ---------------------------------------
-
-
-def minmax_lon_wrap(gdf, minimum):
-    """
-    Pour un GeoDataFrame, renvoie :
-    - le min positif > 0 si disponible
-    - sinon le max négatif < 0
-
-    Prend en compte toutes les géométries du GeoDataFrame.
-    """
-    # Exploser les géométries multipolygones pour traiter chaque partie séparément
-    gdf_exp = gdf.explode(index_parts=False)
-
-    # Récupérer toutes les longitudes
-    longitudes = []
-    for geom in gdf_exp.geometry:
-        try:
-            # Pour polygones et multipoints
-            coords = getattr(geom, "exterior", geom).coords
-        except AttributeError:
-            # Pour points simples
-            coords = [geom.coords[0]]
-        for x, y in coords:
-            longitudes.append(x)
-
-    # Filtrer longitudes positives et négatives
-    pos_lon = [x for x in longitudes if x > 0]
-    neg_lon = [x for x in longitudes if x < 0]
-
-    if minimum and pos_lon:
-        return min(pos_lon)
-    elif minimum:
-        return -180
-    elif (not minimum) and neg_lon:
-        return max(neg_lon)
-    else:
-        return 180
-
-
-### Fonction générique ---------------------------------------------------------
-
-
-def selectionner_lieux(gdf, gdf_ref, extreme, marge):
-    """Filtre les géométries selon la zone visible de la carte de référence.
-
-    Si ``gdf`` est ``None``, le résultat est inchangé. Si ``extreme`` est vrai,
-    deux zones sont conservées de part et d'autre de la ligne de changement de date.
-    """
-
-    minx, maxx, miny, maxy = renvoyer_limites_carte(gdf=gdf_ref, marge=marge)
-
-    if gdf is None:
-        return gdf
-    elif extreme:
-
-        return gdf[
-            (
-                gdf.intersects(
-                    box(minmax_lon_wrap(gdf=gdf_ref, minimum=True), miny, 180, maxy)
-                )
-            )
-            | (
-                gdf.intersects(
-                    box(-180, miny, minmax_lon_wrap(gdf=gdf_ref, minimum=False), maxy)
-                )
-            )
-        ]
-
-    else:
-        return gdf[gdf.intersects(box(minx, miny, maxx, maxy))]
-
-
-# 3 -- Fonction de création de la carte ----------------------------------------
+# 1 -- Nom du fichier ----------------------------------------------------------
 
 
 def creer_nom_fichier(chemin: str, nom: str, max_cartes: int | None):
@@ -182,7 +104,7 @@ def creer_nom_fichier(chemin: str, nom: str, max_cartes: int | None):
     return nom
 
 
-# 4 -- Fonction de création des métadonnées ------------------------------------
+# 2 -- Métadonnées -------------------------------------------------------------
 
 
 def renvoyer_metadonnees(nom: str, **kwargs) -> dict | None:
@@ -227,91 +149,10 @@ def renvoyer_metadonnees(nom: str, **kwargs) -> dict | None:
     return metadonnees
 
 
-# 5 -- Recentrer la longitude d'une table --------------------------------------
+# 3 -- Ajout des noms des territoires ------------------------------------------
 
 
-## 5.1 -- Fonction de calcul des coordonnées du centre -------------------------
-
-
-def calculer_centre(gdf):
-    """
-    Calcule le centre géographique (longitude, latitude) d'un GeoDataFrame.
-
-    Retour :
-    - tuple (lon_centre, lat_centre)
-    """
-
-    def ligne_valide(geom):
-        # Récupérer toutes les coordonnées
-        coords = []
-        if geom.geom_type == "Polygon":
-            coords = list(geom.exterior.coords)
-        elif geom.geom_type == "MultiPolygon":
-            for poly in geom.geoms:
-                coords.extend(list(poly.exterior.coords))
-        # Vérifier si une longitude est trop proche de ±180
-        return not any(abs(x) >= 179.75 for x, y in coords)
-
-    gdf_filtre = gdf[gdf.geometry.apply(ligne_valide)]
-
-    if gdf_filtre.empty:
-        # fallback si toutes les lignes sont filtrées
-        return (0, 0)
-
-    minx, miny, maxx, maxy = gdf_filtre.total_bounds
-    return (minx + maxx) / 2, (miny + maxy) / 2
-
-
-## 5.2 -- Calcul de reprojection d'une carte -----------------------------------
-
-
-def reprojeter_gdf(gdf, type_proj: str, centre=None):
-    """
-    Reprojette un GeoDataFrame selon le type de projection choisi.
-
-    Paramètres :
-    - gdf : GeoDataFrame à reprojeter
-    - type_proj : type de projection. Options disponibles :
-        "laea"   : Lambert Azimuthal Equal-Area
-        "lcc"    : Lambert Conformal Conic
-        "mercator" : Mercator
-        "robinson" : Robinson
-        "wgs84"  : lat/lon WGS84 (EPSG:4326)
-        "auto"   : choisit automatiquement selon la latitude
-        None     : ne fait rien, renvoie le GeoDataFrame tel quel
-    - centre : tuple (lon, lat) pour centrer la projection. Si None, centre calculé automatiquement.
-
-    Retour :
-    - GeoDataFrame reprojeté
-    """
-
-    # Si le gdf est None, on renvoie None
-    if gdf is None:
-        return gdf
-
-    # Si type_proj est None, on renvoie le GeoDataFrame sans modification
-    if type_proj is None:
-        return gdf.copy()
-
-    # Calcul du centre si nécessaire
-    lon, lat = centre if centre is not None else calculer_centre(gdf)
-
-    # Dictionnaire des projections statiques
-    projections = {
-        "mercator": "EPSG:3395",
-        "wgs84": "EPSG:4326",
-        "arctic_ps": "EPSG:3995",
-        "antarctic_ps": "EPSG:3786",
-    }
-
-    # Reprojeter et renvoyer ; WGS84 sert de valeur par défaut si la clé est absente
-    return gdf.copy().to_crs(projections.get(type_proj, "wgs84"))
-
-
-# 6 -- Ajout des noms des territoires ------------------------------------------
-
-
-## 6.1 -- Fonction de séparation des exclaves ----------------------------------
+## 3.1 -- Fonction de séparation des exclaves ----------------------------------
 
 
 def point_isolement(geom):
@@ -325,7 +166,7 @@ def point_isolement(geom):
     return polylabel(geom)
 
 
-## 6.2 -- Fonction d'ajout des noms des territoires ----------------------------
+## 3.2 -- Fonction d'ajout des noms des territoires ----------------------------
 
 
 def ajouter_labels_carte(
@@ -340,6 +181,7 @@ def ajouter_labels_carte(
     seuil_superficie: float = 0.3,
     langue: None | str = None,
     dict_trad_pays: dict = {},
+    sur_image: bool = False,
 ):
     """
     Ajoute automatiquement des labels centrés sur une carte GeoPandas.
@@ -369,6 +211,10 @@ def ajouter_labels_carte(
 
     facteur_taille : float
         Facteur de taille du texte.
+
+    sur_image : bool
+        Écrit en blanc, avec un contour foncé, pour rester lisible sur un drapeau
+        ou un dessin.
 
     """
 
@@ -419,75 +265,65 @@ def ajouter_labels_carte(
             fontfamily=["Lucida Handwriting", "Arial", "sans-serif"],
             ha="center",
             va="center",
-            color=transformer_couleur_texte(couleur),
+            color="#FFFFFF" if sur_image else transformer_couleur_texte(couleur),
+            path_effects=(
+                [withStroke(linewidth=taille * 0.3, foreground="#1F2433")]
+                if sur_image
+                else None
+            ),
             linespacing=espacement_lignes,
             zorder=5,
         )
 
 
-# 7 -- Fonction d'ajout des couleurs -------------------------------------------
+# 4 -- Fonction d'ajout des couleurs -------------------------------------------
 
 
-## 7.1 -- Attribution de la couleur à une ligne donnée -------------------------
+## 4.1 -- Attribution de la couleur à une ligne donnée -------------------------
 
 
 def attribuer_couleur_une_ligne(
     ligne,
-    couleur_pays: int,
+    coloriage: str | None,
     theme: dict,
     teintes: list | None,
     couleur_non_visites: str,
     chemin: str,
 ):
-    """Détermine la couleur d'une ligne selon sa visite et son drapeau.
+    """Détermine la couleur d'une ligne selon sa visite et le coloriage choisi.
 
-    Les territoires non visités utilisent ``couleur_non_visites``. Pour les
-    territoires visités, ``couleur_pays`` sélectionne la règle de couleur.
+    Les territoires non visités utilisent ``couleur_non_visites``. Sans drapeau, un
+    territoire visité prend une couleur tirée au hasard parmi les teintes.
     """
 
     # Territoire non visité
-    if ligne["visite"] == False:
+    if not ligne["visite"]:
         return couleur_non_visites
 
-    # Récupération de l'image si possible
-    drapeau = recuperer_drapeau(chemin=chemin, pays=ligne["Pays"])
-    couleur = couleur_depuis_drapeau(drapeau)
+    if coloriage == VISITES:
+        return PALIERS_VISITES[palier_visites(ligne["visites"])]
 
-    # On évite le blanc
-    if couleur is not None:
-        # Bornage des tentatives lorsque la couleur extraite est blanche
-        i = 0
-        while couleur == "#FFFFFF" and i < 100:
-            couleur = couleur_depuis_drapeau(drapeau)
-            i = i + 1
-            if couleur is None:
-                break
+    if coloriage in (DRAPEAUX, DESSINS):
+        couleur = couleur_du_pays(coloriage, ligne["Pays"], chemin)
+        if couleur is not None:
+            return couleur
 
-    if couleur is None:
-        couleur_pays = 0
+    if coloriage in (COULEUR_DRAPEAU, TEINTE_DRAPEAU):
+        couleurs, vives = couleurs_drapeau(chemin, ligne["Pays"])
 
-    # Couleur avec la même teinte
-    if couleur_pays == 2:
-        r, g, b = couleur
-        h, s, v = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
-        return generer_couleur_aleatoire_hex(
-            preset=theme,
-            teintes_autorisees=[h],
-        )
+        # Couleur exacte du drapeau
+        if coloriage == COULEUR_DRAPEAU and couleurs:
+            return rgb_to_hex(random.choice(couleurs))
 
-    # Cas d'utilisation de la couleur directe du pays
-    if couleur_pays == 1:
-        return rgb_to_hex(couleur)
+        # Couleur de la même teinte
+        if coloriage == TEINTE_DRAPEAU and (vives or couleurs):
+            r, g, b = random.choice(vives or couleurs)
+            teintes = [colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)[0]]
 
-    else:
-        # Pas de règle de couleur de pays
-        return generer_couleur_aleatoire_hex(
-            preset=theme,
-            teintes_autorisees=teintes,
-        )
+    return generer_couleur_aleatoire_hex(preset=theme, teintes_autorisees=teintes)
 
 
-## 7.2 -- Fonction d'application à toute la table ------------------------------
+## 4.2 -- Fonction d'application à toute la table ------------------------------
 
 
 def ajouter_couleurs(
@@ -496,7 +332,7 @@ def ajouter_couleurs(
     teintes: list | None,
     couleur_non_visites: str,
     couleur_de_fond: str,
-    couleur_pays: int,
+    coloriage: str | None,
     chemin: str,
 ):
     """Ajoute la colonne ``couleur`` à chaque ligne du GeoDataFrame.
@@ -510,7 +346,7 @@ def ajouter_couleurs(
         lambda x: (
             attribuer_couleur_une_ligne(
                 ligne=x,
-                couleur_pays=couleur_pays,
+                coloriage=coloriage,
                 theme=theme,
                 teintes=teintes,
                 couleur_non_visites=couleur_non_visites,
@@ -527,7 +363,7 @@ def ajouter_couleurs(
     return gdf
 
 
-# 8 -- Fonction de création de la carte ----------------------------------------
+# 5 -- Fonction de création de la carte ----------------------------------------
 
 
 def creer_image_carte(
@@ -553,12 +389,13 @@ def creer_image_carte(
     limite_n_cartes: int | None = 10,
     afficher_nom_lieu: bool = True,
     marge_carte=0.03,
-    reprojeter: bool = True,
+    monde: bool = False,
     adresse_email: str | None = None,
     langue: None | str = None,
     dict_trad_pays: dict = {},
     chemin_drapeaux: str = "",
-    couleur_pays: int = 0,
+    coloriage: str | None = None,
+    titre_legende: str = "",
 ):
     r"""
     Crée une image de carte à partir d'un GeoDataFrame et l'exporte dans un fichier d'image.
@@ -581,6 +418,9 @@ def creer_image_carte(
     – qualite (int) : La qualité de l'image exportée, exprimée en DPI (points par pouce). Par défaut, 400 DPI.
     – blabla (bool, optionnel) : Un paramètre booléen permettant l'affichage du suivi d'éxecution de la fonction. Par défaut, `True`.
     – limite_n_cartes (int, optionnel) : Le nombre maximum de cartes additionnelles à générer. Par défaut, `10`.
+    – monde (bool) : Indique s'il s'agit de la carte du monde, qui a sa propre projection. Par défaut, `False`.
+    – coloriage (str, optionnel) : Ce qui colorie les lieux visités à la place des teintes : drapeaux, dessins, nombre de visites... Par défaut, `None`.
+    – titre_legende (str) : Le titre de la légende du nombre de visites.
 
     Retourne :
     – L'exception rencontrée si l'envoi par e-mail a échoué, sinon None. L'image est enregistrée à l'emplacement spécifié dans chemin_impression.
@@ -596,46 +436,68 @@ def creer_image_carte(
         teintes=teintes_autorisees,
         couleur_non_visites=couleur_non_visites,
         couleur_de_fond=couleur_de_fond,
-        couleur_pays=couleur_pays,
+        coloriage=coloriage,
         chemin=chemin_drapeaux,
     )
 
-    # Limitation des tables complémentaires
-    gdf_monde = selectionner_lieux(
-        gdf=gdf_monde, gdf_ref=gdf, extreme=reprojeter, marge=marge_carte
-    )
-    gdf_eau = selectionner_lieux(
-        gdf=gdf_eau, gdf_ref=gdf, extreme=reprojeter, marge=marge_carte
-    )
-
-    # Reprojection des cartes si néessaire
-    if reprojeter:
-        centre = calculer_centre(gdf)
-        type_proj = "antarctic_ps" if centre[1] < 0 else "arctic_ps"
-        gdf = reprojeter_gdf(gdf=gdf, type_proj=type_proj, centre=centre)
-        gdf_eau = reprojeter_gdf(gdf=gdf_eau, type_proj=type_proj, centre=centre)
-        gdf_monde = reprojeter_gdf(gdf=gdf_monde, type_proj=type_proj, centre=centre)
-        gdf_regions = reprojeter_gdf(
-            gdf=gdf_regions, type_proj=type_proj, centre=centre
+    # Centrage de la carte sur ses territoires, et coordonnées correspondantes
+    dpi = max(min(qualite, 4500), 100)
+    projection = Projection(gdf=gdf, monde=monde, pixels=LARGEUR_IMAGE * dpi)
+    gdf = projection.appliquer(gdf=gdf, colonne_pays="Pays")
+    limites = cadrer(gdf=gdf, marge=marge_carte)
+    gdf_monde, gdf_regions, gdf_eau = (
+        projection.appliquer(gdf=table, colonne_pays=colonne, limites=limites)
+        for table, colonne in (
+            (gdf_monde, "name_0"),
+            (gdf_regions, "name_0"),
+            (gdf_eau, None),
         )
-        marge_carte = 0.75 * marge_carte
+    )
 
     # Crée le graphique
     if blabla:
         print("Création du graphique.", end=" ")
 
     # Sélection du périmètre – Ajout des pays aux alentours
-    xmin, xmax, ymin, ymax = renvoyer_limites_carte(gdf=gdf, marge=marge_carte)
-    fig, ax = plt.subplots(figsize=(10, 10 / ((xmax - xmin) / (ymax - ymin))))
-    ax.set_xlim(xmin, xmax)
-    ax.set_ylim(ymin, ymax)
-
+    xmin, xmax, ymin, ymax = limites
+    proportion = (ymax - ymin) / (xmax - xmin)
+    largeur = min(LARGEUR_IMAGE, HAUTEUR_MAX_IMAGE / proportion)
+    pixel = (xmax - xmin) / (largeur * dpi)
+    # Sans pyplot : une carte n'a pas besoin d'une fenêtre, même cachée
+    fig = Figure(figsize=(largeur, largeur * proportion))
+    ax = fig.add_axes((0, 0, 1, 1))
     ax.set_axis_off()
-    ax.margins(0)
     fig.patch.set_facecolor(couleur_de_fond)
 
     # Ajout de la carte principale
-    gdf.plot(ax=ax, color=gdf["couleur"], edgecolor="black", linewidth=0.008, zorder=1)
+    gdf.plot(
+        ax=ax,
+        color=gdf["couleur"],
+        edgecolor="black",
+        linewidth=0.008,
+        zorder=1,
+        aspect=None,
+    )
+
+    # Drapeaux et dessins ; un trait sépare deux territoires du même pays
+    sur_image = coloriage in (DRAPEAUX, DESSINS)
+    if sur_image:
+        visites = gdf[gdf["visite"].astype(bool)]
+        remplir_territoires(
+            ax=ax,
+            gdf=visites,
+            coloriage=coloriage,
+            chemin_drapeaux=chemin_drapeaux,
+            pixel=pixel,
+        )
+        visites.plot(
+            ax=ax,
+            color="none",
+            edgecolor="#2B3350",
+            linewidth=0.25,
+            zorder=1.6,
+            aspect=None,
+        )
 
     if gdf_monde is not None:
 
@@ -657,6 +519,7 @@ def creer_image_carte(
             ),
             linewidth=0.04,
             zorder=3,
+            aspect=None,
         )
 
     if gdf_regions is not None:
@@ -673,7 +536,12 @@ def creer_image_carte(
                 print(", des régions", end="")
 
             gdf_regions.plot(
-                ax=ax, color="none", edgecolor="black", linewidth=0.017, zorder=2
+                ax=ax,
+                color="none",
+                edgecolor="black",
+                linewidth=0.017,
+                zorder=2,
+                aspect=None,
             )
 
     if gdf_eau is not None:
@@ -682,7 +550,14 @@ def creer_image_carte(
             print(", des lacs", end="")
 
         if len(gdf_eau) > 0:
-            gdf_eau.plot(ax=ax, color=couleur_lacs, edgecolor="none", alpha=1, zorder=4)
+            gdf_eau.plot(
+                ax=ax,
+                color=couleur_lacs,
+                edgecolor="none",
+                alpha=1,
+                zorder=4,
+                aspect=None,
+            )
 
     # Affichage du nom de la région
     if afficher_nom_lieu:
@@ -697,7 +572,26 @@ def creer_image_carte(
             facteur_taille=0.5,
             langue=langue,
             dict_trad_pays=dict_trad_pays,
+            sur_image=sur_image,
         )
+
+    # Légende du nombre de visites
+    if coloriage == VISITES:
+        placer_legende(
+            ax=ax,
+            image=dessiner_legende(
+                titre=titre_legende,
+                maximum=int(gdf["visites"].max()),
+                largeur=max(300, min(3000, round(0.2 * largeur * dpi))),
+            ),
+            limites=limites,
+            gdf=gdf,
+            gdf_monde=gdf_monde,
+        )
+
+    # Les images ajoutées ont pu changer les limites
+    ax.set_xlim(xmin, xmax)
+    ax.set_ylim(ymin, ymax)
 
     # Enregistrer la carte dans un fichier sans l'afficher
     if blabla:
@@ -706,10 +600,9 @@ def creer_image_carte(
     nom_fig = creer_nom_fichier(
         chemin=chemin_impression, nom=nom, max_cartes=limite_n_cartes
     )
-    plt.savefig(
+    fig.savefig(
         nom_fig,
-        dpi=max(min(qualite, 4500), 100),
-        bbox_inches="tight",
+        dpi=dpi,
         metadata=renvoyer_metadonnees(
             nom=nom,
             theme=theme,
@@ -717,15 +610,7 @@ def creer_image_carte(
             qualite=qualite,
             granularite=max(gdf["Granu"]),
         ),
-        pad_inches=0,
     )
-    plt.close(fig)
-
-    if reprojeter:
-        image = Image.open(nom_fig)
-        # Choisit le sens de rotation à partir de la longitude centrale
-        image = image.rotate(90 * (2 * (centre[0] < 0) - 1), expand=True)
-        image.save(nom_fig)
 
     erreur_email = None
     if adresse_email is not None:

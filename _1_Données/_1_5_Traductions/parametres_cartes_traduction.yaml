@@ -1060,11 +1060,14 @@ teintes_couleurs:
     Couleurs du drapeau: Vlagkleure
     Couleurs du drapeau (nuances): Vlagkleure (skakerings)
     Crépuscule: Skemering
+    Dessins des pays: Landtekeninge
+    Drapeaux des pays: Landsvlae
     Fantaisie: Fantasie
     Jungle: Jungle
     Mer: See
     Montagne: Berg
     Multicolore: Veelkleurig
+    Nombre de visites: Aantal besoeke
     Nuit d’encre: Inkagtige nag
     Plage: Strand
     Printemps: Lente
@@ -1084,11 +1087,14 @@ teintes_couleurs:
     Couleurs du drapeau: Ngjyrat e flamurit
     Couleurs du drapeau (nuances): Ngjyrat e flamurit (nuancat)
     Crépuscule: Muzg
+    Dessins des pays: Vizatimet e vendeve
+    Drapeaux des pays: Flamujt e vendeve
     Fantaisie: Fantazi
     Jungle: Xhungël
     Mer: Deti
     Montagne: Mal
     Multicolore: Shumëngjyrësh
+    Nombre de visites: Numri i vizitave
     Nuit d’encre: Natë e zezë
     Plage: Plazh
     Printemps: Pranverë
@@ -1108,11 +1114,14 @@ teintes_couleurs:
     Couleurs du drapeau: Flaggenfarben
     Couleurs du drapeau (nuances): Flaggenfarben (Nuancen)
     Crépuscule: Dämmerung
+    Dessins des pays: Länderzeichnungen
+    Drapeaux des pays: Länderflaggen
     Fantaisie: Fantasie
     Jungle: Dschungel
     Mer: Meer
     Montagne: Berg
     Multicolore: Mehrfarbig
+    Nombre de visites: Anzahl der Besuche
     Nuit d’encre: Tintenacht
     Plage: Strand
     Printemps: Frühling
@@ -1132,11 +1141,14 @@ teintes_couleurs:
     Couleurs du drapeau: Flag colors
     Couleurs du drapeau (nuances): Flag colors (shades)
     Crépuscule: Twilight
+    Dessins des pays: Country drawings
+    Drapeaux des pays: Country flags
     Fantaisie: Fantasy
     Jungle: Jungle
     Mer: Sea
     Montagne: Mountain
     Multicolore: Multicoloured
+    Nombre de visites: Number of visits
     Nuit d’encre: Ink Night
     Plage: Beach
     Printemps: Spring
@@ -1156,11 +1168,14 @@ teintes_couleurs:
     Couleurs du drapeau: ألوان العلم
     Couleurs du drapeau (nuances): ألوان العلم (درجات)
     Crépuscule: غسق
+    Dessins des pays: رسومات الدول
+    Drapeaux des pays: أعلام الدول
     Fantaisie: خيال
     Jungle: غابة
     Mer: بحر
     Montagne: جبل
     Multicolore: متعدد الألوان
+    Nombre de visites: عدد الزيارات
     Nuit d’encre: ليلة حبر
     Plage: شاطئ
     Printemps: الربيع
@@ -1180,11 +1195,14 @@ teintes_couleurs:
     Couleurs du drapeau: Դրոշի գույները
     Couleurs du drapeau (nuances): Դրոշի գույները (երանգները)
     Crépuscule: Մթնշաղ
+    Dessins des pays: Երկրների նկարները
+    Drapeaux des pays: Երկրների դրոշները
     Fantaisie: Երևակայություն
     Jungle: Ջունգլի
     Mer: Ծով
     Montagne: Սար
     Multicolore: Բազմագույն
+    Nombre de visites: Այցելությունների քանակը
     Nuit d’encre: Թանաքագույն գիշեր
     Plage: Լողափ
     Printemps: Գարուն
@@ -1204,11 +1222,14 @@ teintes_couleurs:
     Couleurs du drapeau: Banderaren koloreak
     Couleurs du drapeau (nuances): Bandera koloreak (tonuak)
     Crépuscule: Ilunabar
+    Dessins des pays: Herrialdeen marrazkiak
+    Drapeaux des pays: Herrialdeen banderak
     Fantaisie: Irudimena
     Jungle: Oihan
     Mer: Itsasoa
     Montagne: Mendia
     Multicolore: Kolore anitzeko
+    Nombre de visites: Bisita kopurua
     Nuit d’encre: Tintazko gaua
     Plage: Hondartza
     Printemps: Udaberri
@@ -1228,11 +1249,14 @@ teintes_couleurs:
     Couleurs du drapeau: পতাকার রং
     Couleurs du drapeau (nuances): পতাকার রং (আভা)
     Crépuscule: গোধূলি
+    Dessins des pays: দেশের চিত্র
+    Drapeaux des pays: দেশের পতাকা
     Fantaisie: কল্পনা
     Jungle: জঙ্গল
     Mer: সাগর
     Montagne: পাহাড়
     Multicolore: বহুরঙা
+    Nombre de visites: ভ্রমণের সংখ্যা
     Nuit d’encre: ঘোর কালো রাত
     Plage: সৈকত
     Printemps: বসন্ত
@@ -1252,11 +1276,14 @@ teintes_couleurs:
     Couleurs du drapeau: အလံအရောင်များ
     Couleurs du drapeau (nuances): အလံအရောင်များ (အနုအရင့်)
     Crépuscule: ဆည်းဆာ
+    Dessins des pays: နိုင်ငံများ၏ ပုံများ
+    Drapeaux des pays: နိုင်ငံများ၏ အလံများ
     Fantaisie: စိတ်ကူးယဉ်
     Jungle: တော
     Mer: ပင်လယ်
     Montagne: တောင်
     Multicolore: အရောင်စုံ
+    Nombre de visites: လည်ပတ်မှု အရေအတွက်
     Nuit d’encre: မှင်ရောင်ည
     Plage: ကမ်းခြေ
     Printemps: နွေဦး
@@ -1276,11 +1303,14 @@ teintes_couleurs:
     Couleurs du drapeau: Livioù ar banniel
     Couleurs du drapeau (nuances): Livioù ar banniel (arlivioù)
     Crépuscule: Serr-noz
+    Dessins des pays: Tresadennoù ar broioù
+    Drapeaux des pays: Bannieloù ar broioù
     Fantaisie: Faltazi
     Jungle: Jungl
     Mer: Mor
     Montagne: Menez
     Multicolore: Liesliv
+    Nombre de visites: Niver a weladennoù
     Nuit d’encre: Noz du-pod
     Plage: Traezhenn
     Printemps: Nevez-amzer
@@ -1300,11 +1330,14 @@ teintes_couleurs:
     Couleurs du drapeau: Цветове на флага
     Couleurs du drapeau (nuances): Цветове на флага (нюанси)
     Crépuscule: Здрач
+    Dessins des pays: Рисунки на държавите
+    Drapeaux des pays: Знамена на държавите
     Fantaisie: Фантазия
     Jungle: Джунгла
     Mer: Море
     Montagne: Планина
     Multicolore: Многоцветен
+    Nombre de visites: Брой посещения
     Nuit d’encre: Мастилена нощ
     Plage: Плаж
     Printemps: Пролет
@@ -1324,11 +1357,14 @@ teintes_couleurs:
     Couleurs du drapeau: Colors de la bandera
     Couleurs du drapeau (nuances): Colors de la bandera (matisos)
     Crépuscule: Crepuscle
+    Dessins des pays: Dibuixos dels països
+    Drapeaux des pays: Banderes dels països
     Fantaisie: Fantasia
     Jungle: Selva
     Mer: Mar
     Montagne: Muntanya
     Multicolore: Multicolor
+    Nombre de visites: Nombre de visites
     Nuit d’encre: Nit de tinta
     Plage: Platja
     Printemps: Primavera
@@ -1348,11 +1384,14 @@ teintes_couleurs:
     Couleurs du drapeau: Culori di a bandera
     Couleurs du drapeau (nuances): Culori di a bandera (sfumature)
     Crépuscule: Crepusculu
+    Dessins des pays: Disegni di i paesi
+    Drapeaux des pays: Bandere di i paesi
     Fantaisie: Fantasia
     Jungle: Ghjungla
     Mer: Mare
     Montagne: Muntagna
     Multicolore: Multicolore
+    Nombre de visites: Numeru di visite
     Nuit d’encre: Nottu d'inchiostru
     Plage: Spiaghja
     Printemps: Primavera
@@ -1372,11 +1411,14 @@ teintes_couleurs:
     Couleurs du drapeau: 국기 색상
     Couleurs du drapeau (nuances): 국기 색상 (색조)
     Crépuscule: 황혼
+    Dessins des pays: 국가별 그림
+    Drapeaux des pays: 국가별 국기
     Fantaisie: 판타지
     Jungle: 정글
     Mer: 바다
     Montagne: 산
     Multicolore: 다채로운
+    Nombre de visites: 방문 횟수
     Nuit d’encre: 칠흑 같은 밤
     Plage: 해변
     Printemps: 봄
@@ -1396,11 +1438,14 @@ teintes_couleurs:
     Couleurs du drapeau: Flagfarver
     Couleurs du drapeau (nuances): Flagfarver (nuancer)
     Crépuscule: Skumring
+    Dessins des pays: Tegninger af landene
+    Drapeaux des pays: Landenes flag
     Fantaisie: Fantasi
     Jungle: Jungle
     Mer: Hav
     Montagne: Bjerg
     Multicolore: Flerfarvet
+    Nombre de visites: Antal besøg
     Nuit d’encre: Blæksort Nat
     Plage: Strand
     Printemps: Forår
@@ -1420,11 +1465,14 @@ teintes_couleurs:
     Couleurs du drapeau: Colores de la bandera
     Couleurs du drapeau (nuances): Colores de la bandera (tonos)
     Crépuscule: Crepúsculo
+    Dessins des pays: Dibujos de los países
+    Drapeaux des pays: Banderas de los países
     Fantaisie: Fantasía
     Jungle: Selva
     Mer: Mar
     Montagne: Montaña
     Multicolore: Multicolor
+    Nombre de visites: Número de visitas
     Nuit d’encre: Noche de tinta
     Plage: Playa
     Printemps: Primavera
@@ -1444,11 +1492,14 @@ teintes_couleurs:
     Couleurs du drapeau: Flagkoloroj
     Couleurs du drapeau (nuances): Flagkoloroj (nuancoj)
     Crépuscule: Krepusko
+    Dessins des pays: Desegnaĵoj de la landoj
+    Drapeaux des pays: Flagoj de la landoj
     Fantaisie: Fantazio
     Jungle: Ĝangalo
     Mer: Maro
     Montagne: Monto
     Multicolore: Multkolora
+    Nombre de visites: Nombro de vizitoj
     Nuit d’encre: Inka nokto
     Plage: Strando
     Printemps: Printempo
@@ -1468,11 +1519,14 @@ teintes_couleurs:
     Couleurs du drapeau: Lipu värvid
     Couleurs du drapeau (nuances): Lipu värvid (toonid)
     Crépuscule: Videvik
+    Dessins des pays: Riikide joonistused
+    Drapeaux des pays: Riikide lipud
     Fantaisie: Fantaasia
     Jungle: Džungel
     Mer: Meri
     Montagne: Mägi
     Multicolore: Mitmevärviline
+    Nombre de visites: Külastuste arv
     Nuit d’encre: Tindimust öö
     Plage: Rand
     Printemps: Kevad
@@ -1492,11 +1546,14 @@ teintes_couleurs:
     Couleurs du drapeau: Lippuvärit
     Couleurs du drapeau (nuances): Lippuvärit (sävyt)
     Crépuscule: Hämärä
+    Dessins des pays: Maiden piirrokset
+    Drapeaux des pays: Maiden liput
     Fantaisie: Fantasia
     Jungle: Viidakko
     Mer: Meri
     Montagne: Vuori
     Multicolore: Monivärinen
+    Nombre de visites: Käyntien määrä
     Nuit d’encre: Musta yö
     Plage: Ranta
     Printemps: Kevät
@@ -1516,11 +1573,14 @@ teintes_couleurs:
     Couleurs du drapeau: Couleurs du drapeau
     Couleurs du drapeau (nuances): Couleurs du drapeau (nuances)
     Crépuscule: Crépuscule
+    Dessins des pays: Dessins des pays
+    Drapeaux des pays: Drapeaux des pays
     Fantaisie: Fantaisie
     Jungle: Jungle
     Mer: Mer
     Montagne: Montagne
     Multicolore: Multicolore
+    Nombre de visites: Nombre de visites
     Nuit d’encre: Nuit d’encre
     Plage: Plage
     Printemps: Printemps
@@ -1540,11 +1600,14 @@ teintes_couleurs:
     Couleurs du drapeau: Lliwiau'r faner
     Couleurs du drapeau (nuances): Lliwiau'r faner (arlliwiau)
     Crépuscule: Cyfnos
+    Dessins des pays: Darluniau'r gwledydd
+    Drapeaux des pays: Baneri'r gwledydd
     Fantaisie: Dychymyg
     Jungle: Jyngl
     Mer: Môr
     Montagne: Mynydd
     Multicolore: Amryliw
+    Nombre de visites: Nifer yr ymweliadau
     Nuit d’encre: Noson inc
     Plage: Traeth
     Printemps: Gwanwyn
@@ -1564,11 +1627,14 @@ teintes_couleurs:
     Couleurs du drapeau: Χρώματα της σημαίας
     Couleurs du drapeau (nuances): Χρώματα σημαίας (αποχρώσεις)
     Crépuscule: Λυκόφως
+    Dessins des pays: Σχέδια των χωρών
+    Drapeaux des pays: Σημαίες των χωρών
     Fantaisie: Φαντασία
     Jungle: Ζούγκλα
     Mer: Θάλασσα
     Montagne: Βουνό
     Multicolore: Πολύχρωμο
+    Nombre de visites: Αριθμός επισκέψεων
     Nuit d’encre: Νύχτα μελάνι
     Plage: Παραλία
     Printemps: Άνοιξη
@@ -1588,11 +1654,14 @@ teintes_couleurs:
     Couleurs du drapeau: Χρώματα σημαίας
     Couleurs du drapeau (nuances): Χρώματα σημαίας (ἀποχρώσεις)
     Crépuscule: Λυκόφως
+    Dessins des pays: Γραφαὶ τῶν χωρῶν
+    Drapeaux des pays: Σημαῖαι τῶν χωρῶν
     Fantaisie: Φαντασία
     Jungle: Ὕλη
     Mer: Θάλασσα
     Montagne: Ὄρος
     Multicolore: Πολύχρωμον
+    Nombre de visites: Ἀριθμὸς τῶν ἐπισκέψεων
     Nuit d’encre: Μέλαινα νύξ
     Plage: Αἰγιαλός
     Printemps: Ἔαρ
@@ -1612,11 +1681,14 @@ teintes_couleurs:
     Couleurs du drapeau: დროშის ფერები
     Couleurs du drapeau (nuances): დროშის ფერები (ელფერები)
     Crépuscule: ბინდი
+    Dessins des pays: ქვეყნების ნახატები
+    Drapeaux des pays: ქვეყნების დროშები
     Fantaisie: ფანტაზია
     Jungle: ჯუნგლები
     Mer: ზღვა
     Montagne: მთა
     Multicolore: მრავალფერი
+    Nombre de visites: ვიზიტების რაოდენობა
     Nuit d’encre: მელნის ღამე
     Plage: პლაჟი
     Printemps: გაზაფხული
@@ -1636,11 +1708,14 @@ teintes_couleurs:
     Couleurs du drapeau: झंडे के रंग
     Couleurs du drapeau (nuances): झंडे के रंग (शेड्स)
     Crépuscule: गोधूलि
+    Dessins des pays: देशों के चित्र
+    Drapeaux des pays: देशों के झंडे
     Fantaisie: कल्पना
     Jungle: जंगल
     Mer: समुद्र
     Montagne: पहाड़
     Multicolore: बहुरंगी
+    Nombre de visites: यात्राओं की संख्या
     Nuit d’encre: गहरी रात
     Plage: समुद्र तट
     Printemps: वसंत
@@ -1660,11 +1735,14 @@ teintes_couleurs:
     Couleurs du drapeau: Zászló színei
     Couleurs du drapeau (nuances): Zászló színei (árnyalatok)
     Crépuscule: Alkonyat
+    Dessins des pays: Országok rajzai
+    Drapeaux des pays: Országok zászlói
     Fantaisie: Fantázia
     Jungle: Dzsungel
     Mer: Tenger
     Montagne: Hegy
     Multicolore: Többszínű
+    Nombre de visites: Látogatások száma
     Nuit d’encre: Tinta éj
     Plage: Strand
     Printemps: Tavasz
@@ -1684,11 +1762,14 @@ teintes_couleurs:
     Couleurs du drapeau: Warna bendera
     Couleurs du drapeau (nuances): Warna bendera (nuansa)
     Crépuscule: Senja
+    Dessins des pays: Gambar negara
+    Drapeaux des pays: Bendera negara
     Fantaisie: Fantasi
     Jungle: Rimba
     Mer: Laut
     Montagne: Gunung
     Multicolore: Aneka warna
+    Nombre de visites: Jumlah kunjungan
     Nuit d’encre: Malam Pekat
     Plage: Pantai
     Printemps: Musim semi
@@ -1708,11 +1789,14 @@ teintes_couleurs:
     Couleurs du drapeau: Dathanna an bhrata
     Couleurs du drapeau (nuances): Dathanna an bhrata (scáileanna)
     Crépuscule: Clapsholas
+    Dessins des pays: Líníochtaí na dtíortha
+    Drapeaux des pays: Bratacha na dtíortha
     Fantaisie: Samhailteachas
     Jungle: Dufair
     Mer: An Mhuir
     Montagne: Sliabh
     Multicolore: Ilbhréitheach
+    Nombre de visites: Líon na gcuairteanna
     Nuit d’encre: Oíche dhubh
     Plage: Trá
     Printemps: An tEarrach
@@ -1732,11 +1816,14 @@ teintes_couleurs:
     Couleurs du drapeau: Fánalitir
     Couleurs du drapeau (nuances): Fánalitir (blæbrigði)
     Crépuscule: Rökkur
+    Dessins des pays: Teikningar af löndunum
+    Drapeaux des pays: Fánar landanna
     Fantaisie: Fantasía
     Jungle: Frumskógur
     Mer: Haf
     Montagne: Fjall
     Multicolore: Marglitur
+    Nombre de visites: Fjöldi heimsókna
     Nuit d’encre: Bleksvartanótt
     Plage: Strönd
     Printemps: Vor
@@ -1756,11 +1843,14 @@ teintes_couleurs:
     Couleurs du drapeau: Colori della bandiera
     Couleurs du drapeau (nuances): Colori della bandiera (sfumature)
     Crépuscule: Crepuscolo
+    Dessins des pays: Disegni dei paesi
+    Drapeaux des pays: Bandiere dei paesi
     Fantaisie: Fantasia
     Jungle: Giungla
     Mer: Mare
     Montagne: Montagna
     Multicolore: Multicolore
+    Nombre de visites: Numero di visite
     Nuit d’encre: Notte d'inchiostro
     Plage: Spiaggia
     Printemps: Primavera
@@ -1780,11 +1870,14 @@ teintes_couleurs:
     Couleurs du drapeau: 国旗の色
     Couleurs du drapeau (nuances): 国旗の色（濃淡）
     Crépuscule: 夕暮れ
+    Dessins des pays: 各国のイラスト
+    Drapeaux des pays: 各国の国旗
     Fantaisie: ファンタジー
     Jungle: ジャングル
     Mer: 海
     Montagne: 山
     Multicolore: マルチカラー
+    Nombre de visites: 訪問回数
     Nuit d’encre: 墨夜
     Plage: 浜辺
     Printemps: 春
@@ -1804,11 +1897,14 @@ teintes_couleurs:
     Couleurs du drapeau: Ту түстері
     Couleurs du drapeau (nuances): Ту түстері (реңктері)
     Crépuscule: Ымырт
+    Dessins des pays: Елдердің суреттері
+    Drapeaux des pays: Елдердің тулары
     Fantaisie: Қиял
     Jungle: Джунгли
     Mer: Теңіз
     Montagne: Тау
     Multicolore: Көптүсті
+    Nombre de visites: Сапарлар саны
     Nuit d’encre: Қара түн
     Plage: Жағажай
     Printemps: Көктем
@@ -1828,11 +1924,14 @@ teintes_couleurs:
     Couleurs du drapeau: Желектин түстөрү
     Couleurs du drapeau (nuances): Желектин түстөрү (реңктери)
     Crépuscule: Күүгүм
+    Dessins des pays: Өлкөлөрдүн сүрөттөрү
+    Drapeaux des pays: Өлкөлөрдүн желектери
     Fantaisie: Кыял
     Jungle: Джунгли
     Mer: Деңиз
     Montagne: Тоо
     Multicolore: Көп түстүү
+    Nombre de visites: Баруулардын саны
     Nuit d’encre: Капкараңгы түн
     Plage: Жээк
     Printemps: Жаз мезгили
@@ -1852,11 +1951,14 @@ teintes_couleurs:
     Couleurs du drapeau: Rengên alayê
     Couleurs du drapeau (nuances): Rengên alayê (tonên wan)
     Crépuscule: Tarîgewrik
+    Dessins des pays: Wêneyên welatan
+    Drapeaux des pays: Alayên welatan
     Fantaisie: Xeyal
     Jungle: Daristan
     Mer: Derya
     Montagne: Çiya
     Multicolore: Pirrengî
+    Nombre de visites: Hejmara serdanan
     Nuit d’encre: Şeva tarî
     Plage: Peravê
     Printemps: Bihar
@@ -1876,11 +1978,14 @@ teintes_couleurs:
     Couleurs du drapeau: Colores vexilli
     Couleurs du drapeau (nuances): Colores vexilli (varietates)
     Crépuscule: Crepusculum
+    Dessins des pays: Picturae civitatum
+    Drapeaux des pays: Vexilla civitatum
     Fantaisie: Phantasia
     Jungle: Silva densa
     Mer: Mare
     Montagne: Mons
     Multicolore: Multicolor
+    Nombre de visites: Numerus visitationum
     Nuit d’encre: Nox atra
     Plage: Litus
     Printemps: Ver
@@ -1900,11 +2005,14 @@ teintes_couleurs:
     Couleurs du drapeau: Karoga krāsas
     Couleurs du drapeau (nuances): Karoga krāsas (toņi)
     Crépuscule: Krēsla
+    Dessins des pays: Valstu zīmējumi
+    Drapeaux des pays: Valstu karogi
     Fantaisie: Fantāzija
     Jungle: Džungļi
     Mer: Jūra
     Montagne: Kalns
     Multicolore: Dažādu krāsu
+    Nombre de visites: Apmeklējumu skaits
     Nuit d’encre: Tintes nakts
     Plage: Pludmale
     Printemps: Pavasaris
@@ -1924,11 +2032,14 @@ teintes_couleurs:
     Couleurs du drapeau: Vėliavos spalvos
     Couleurs du drapeau (nuances): Vėliavos spalvos (atspalviai)
     Crépuscule: Prieblanda
+    Dessins des pays: Šalių piešiniai
+    Drapeaux des pays: Šalių vėliavos
     Fantaisie: Fantazija
     Jungle: Džiunglės
     Mer: Jūra
     Montagne: Kalnas
     Multicolore: Daugiaspalvis
+    Nombre de visites: Apsilankymų skaičius
     Nuit d’encre: Juodo rašalo naktis
     Plage: Paplūdimys
     Printemps: Pavasaris
@@ -1948,11 +2059,14 @@ teintes_couleurs:
     Couleurs du drapeau: Flaggfaarwen
     Couleurs du drapeau (nuances): Flaggefaarwen (Nuancen)
     Crépuscule: Dämmerung
+    Dessins des pays: Zeechnunge vun de Länner
+    Drapeaux des pays: Fändele vun de Länner
     Fantaisie: Fantasie
     Jungle: Dschungel
     Mer: Mier
     Montagne: Bierg
     Multicolore: Villfaarweg
+    Nombre de visites: Zuel vun de Visitten
     Nuit d’encre: Déifschwaarz Nuecht
     Plage: Strand
     Printemps: Fréijoer
@@ -1972,11 +2086,14 @@ teintes_couleurs:
     Couleurs du drapeau: Бои на знамето
     Couleurs du drapeau (nuances): Бои на знамето (нијанси)
     Crépuscule: Самрак
+    Dessins des pays: Цртежи на земјите
+    Drapeaux des pays: Знамиња на земјите
     Fantaisie: Фантазија
     Jungle: Џунгла
     Mer: Море
     Montagne: Планина
     Multicolore: Мултиколор
+    Nombre de visites: Број на посети
     Nuit d’encre: Мастилена ноќ
     Plage: Плажа
     Printemps: Пролет
@@ -1996,11 +2113,14 @@ teintes_couleurs:
     Couleurs du drapeau: Warna bendera
     Couleurs du drapeau (nuances): Warna bendera (rona)
     Crépuscule: Senja
+    Dessins des pays: Lukisan negara
+    Drapeaux des pays: Bendera negara
     Fantaisie: Fantasi
     Jungle: Rimba
     Mer: Laut
     Montagne: Gunung
     Multicolore: Berwarna-warni
+    Nombre de visites: Bilangan lawatan
     Nuit d’encre: Malam Dakwat
     Plage: Pantai
     Printemps: Musim bunga
@@ -2020,11 +2140,14 @@ teintes_couleurs:
     Couleurs du drapeau: Lokon'ny saina
     Couleurs du drapeau (nuances): Lokon'ny saina (karazany)
     Crépuscule: Fisosorana
+    Dessins des pays: Sarin'ny firenena
+    Drapeaux des pays: Sainan'ny firenena
     Fantaisie: Nofinofy
     Jungle: Ala mikitroka
     Mer: Ranomasina
     Montagne: Tendrombohitra
     Multicolore: Loko maro
+    Nombre de visites: Isan'ny fitsidihana
     Nuit d’encre: Alina mainty
     Plage: Torapasika
     Printemps: Lohataona
@@ -2044,11 +2167,14 @@ teintes_couleurs:
     Couleurs du drapeau: Kuluri tal-bandiera
     Couleurs du drapeau (nuances): Kuluri tal-bandiera (sfumaturi)
     Crépuscule: Għabex
+    Dessins des pays: Tpinġijiet tal-pajjiżi
+    Drapeaux des pays: Bnadar tal-pajjiżi
     Fantaisie: Fantasija
     Jungle: Ġungla
     Mer: Baħar
     Montagne: Muntanja
     Multicolore: Multikolor
+    Nombre de visites: Għadd ta' żjarat
     Nuit d’encre: Lejl iswed linka
     Plage: Bajja
     Printemps: Rebbiegħa
@@ -2068,11 +2194,14 @@ teintes_couleurs:
     Couleurs du drapeau: 国旗颜色
     Couleurs du drapeau (nuances): 国旗颜色（深浅）
     Crépuscule: 暮光
+    Dessins des pays: 各国插画
+    Drapeaux des pays: 各国国旗
     Fantaisie: 幻想
     Jungle: 丛林
     Mer: 大海
     Montagne: 山
     Multicolore: 五彩缤纷
+    Nombre de visites: 访问次数
     Nuit d’encre: 墨夜
     Plage: 海滩
     Printemps: 春天
@@ -2092,11 +2221,14 @@ teintes_couleurs:
     Couleurs du drapeau: Тугийн өнгө
     Couleurs du drapeau (nuances): Тугийн өнгө (өнгөний ялгаа)
     Crépuscule: Үдшийн бүрий
+    Dessins des pays: Улс орнуудын зураг
+    Drapeaux des pays: Улс орнуудын туг
     Fantaisie: Уран зөгнөл
     Jungle: Ширэнгэн ой
     Mer: Далай
     Montagne: Уул
     Multicolore: Олон өнгөтэй
+    Nombre de visites: Зочилсон тоо
     Nuit d’encre: Бэхэн шөнө
     Plage: Далайн эрэг
     Printemps: Хавар
@@ -2116,11 +2248,14 @@ teintes_couleurs:
     Couleurs du drapeau: Flaggfarger
     Couleurs du drapeau (nuances): Flaggfarger (nyanser)
     Crépuscule: Skumring
+    Dessins des pays: Tegninger av landene
+    Drapeaux des pays: Landenes flagg
     Fantaisie: Fantasi
     Jungle: Jungel
     Mer: Hav
     Montagne: Fjell
     Multicolore: Flerfarget
+    Nombre de visites: Antall besøk
     Nuit d’encre: Blekksvart natt
     Plage: Strand
     Printemps: Vår
@@ -2140,11 +2275,14 @@ teintes_couleurs:
     Couleurs du drapeau: Vlagkleuren
     Couleurs du drapeau (nuances): Vlagkleuren (nuances)
     Crépuscule: Schemering
+    Dessins des pays: Tekeningen van de landen
+    Drapeaux des pays: Vlaggen van de landen
     Fantaisie: Fantasie
     Jungle: Jungle
     Mer: Zee
     Montagne: Berg
     Multicolore: Veelkleurig
+    Nombre de visites: Aantal bezoeken
     Nuit d’encre: Inktzwarte Nacht
     Plage: Strand
     Printemps: Lente
@@ -2164,11 +2302,14 @@ teintes_couleurs:
     Couleurs du drapeau: झण्डाको रङ
     Couleurs du drapeau (nuances): झण्डाका रङ्गहरू (शेड्स)
     Crépuscule: गोधुली
+    Dessins des pays: देशहरूका चित्र
+    Drapeaux des pays: देशहरूका झन्डा
     Fantaisie: कल्पना
     Jungle: जङ्गल
     Mer: समुद्र
     Montagne: पहाड
     Multicolore: रंगबिरंगी
+    Nombre de visites: भ्रमणको सङ्ख्या
     Nuit d’encre: कालो रात
     Plage: समुद्र तट
     Printemps: वसन्त
@@ -2188,11 +2329,14 @@ teintes_couleurs:
     Couleurs du drapeau: جھنڈے کے رنگ
     Couleurs du drapeau (nuances): جھنڈے کے رنگ (شیڈز)
     Crépuscule: شفق شام
+    Dessins des pays: ممالک کی تصاویر
+    Drapeaux des pays: ممالک کے جھنڈے
     Fantaisie: خیال
     Jungle: جنگل
     Mer: سمندر
     Montagne: پہاڑ
     Multicolore: رنگ برنگ
+    Nombre de visites: دوروں کی تعداد
     Nuit d’encre: سیاہ رات
     Plage: ساحل
     Printemps: بہار
@@ -2212,11 +2356,14 @@ teintes_couleurs:
     Couleurs du drapeau: Bayroq ranglari
     Couleurs du drapeau (nuances): Bayroq ranglari (tonlari)
     Crépuscule: Shom
+    Dessins des pays: Davlatlar rasmlari
+    Drapeaux des pays: Davlatlar bayroqlari
     Fantaisie: Xayol
     Jungle: Jungli
     Mer: Dengiz
     Montagne: Togʻ
     Multicolore: Rang-barang
+    Nombre de visites: Tashriflar soni
     Nuit d’encre: Qora tun
     Plage: Sohil
     Printemps: Bahor
@@ -2236,11 +2383,14 @@ teintes_couleurs:
     Couleurs du drapeau: د بیرغ رنګونه
     Couleurs du drapeau (nuances): د بیرغ رنګونه (سیوري)
     Crépuscule: ماښام
+    Dessins des pays: د هېوادونو انځورونه
+    Drapeaux des pays: د هېوادونو بیرغونه
     Fantaisie: خیال
     Jungle: ځنګل
     Mer: سمندر
     Montagne: غر
     Multicolore: رنګارنګ
+    Nombre de visites: د لیدنو شمېر
     Nuit d’encre: توره شپه
     Plage: ساحل
     Printemps: پسرلی
@@ -2260,11 +2410,14 @@ teintes_couleurs:
     Couleurs du drapeau: رنگ‌های پرچم
     Couleurs du drapeau (nuances): رنگ‌های پرچم (طیف‌ها)
     Crépuscule: گرگ‌ومیش
+    Dessins des pays: نقاشی کشورها
+    Drapeaux des pays: پرچم کشورها
     Fantaisie: خیال‌پردازی
     Jungle: جنگل
     Mer: دریا
     Montagne: کوه
     Multicolore: رنگارنگ
+    Nombre de visites: تعداد بازدیدها
     Nuit d’encre: شبِ جوهری
     Plage: ساحل
     Printemps: بهار
@@ -2284,11 +2437,14 @@ teintes_couleurs:
     Couleurs du drapeau: Kolory flagi
     Couleurs du drapeau (nuances): Kolory flagi (odcienie)
     Crépuscule: Zmierzch
+    Dessins des pays: Rysunki krajów
+    Drapeaux des pays: Flagi krajów
     Fantaisie: Fantazja
     Jungle: Dżungla
     Mer: Morze
     Montagne: Góra
     Multicolore: Wielokolorowy
+    Nombre de visites: Liczba wizyt
     Nuit d’encre: Atramentowa noc
     Plage: Plaża
     Printemps: Wiosna
@@ -2308,11 +2464,14 @@ teintes_couleurs:
     Couleurs du drapeau: Cores da bandeira
     Couleurs du drapeau (nuances): Cores da bandeira (tons)
     Crépuscule: Crepúsculo
+    Dessins des pays: Desenhos dos países
+    Drapeaux des pays: Bandeiras dos países
     Fantaisie: Fantasia
     Jungle: Selva
     Mer: Mar
     Montagne: Montanha
     Multicolore: Multicolor
+    Nombre de visites: Número de visitas
     Nuit d’encre: Noite de Tinta
     Plage: Praia
     Printemps: Primavera
@@ -2332,11 +2491,14 @@ teintes_couleurs:
     Couleurs du drapeau: Culorile steagului
     Couleurs du drapeau (nuances): Culorile steagului (nuanțe)
     Crépuscule: Amurg
+    Dessins des pays: Desenele țărilor
+    Drapeaux des pays: Drapelele țărilor
     Fantaisie: Fantezie
     Jungle: Junglă
     Mer: Mare
     Montagne: Munte
     Multicolore: Multicolor
+    Nombre de visites: Numărul de vizite
     Nuit d’encre: Noapte de cerneală
     Plage: Plajă
     Printemps: Primăvară
@@ -2356,11 +2518,14 @@ teintes_couleurs:
     Couleurs du drapeau: Цвета флага
     Couleurs du drapeau (nuances): Цвета флага (оттенки)
     Crépuscule: Сумерки
+    Dessins des pays: Рисунки стран
+    Drapeaux des pays: Флаги стран
     Fantaisie: Фантазия
     Jungle: Джунгли
     Mer: Море
     Montagne: Гора
     Multicolore: Многоцветный
+    Nombre de visites: Количество посещений
     Nuit d’encre: Чернильная ночь
     Plage: Пляж
     Printemps: Весна
@@ -2380,11 +2545,14 @@ teintes_couleurs:
     Couleurs du drapeau: Boje zastave
     Couleurs du drapeau (nuances): Boje zastave (nijanse)
     Crépuscule: Sumrak
+    Dessins des pays: Crteži zemalja
+    Drapeaux des pays: Zastave zemalja
     Fantaisie: Fantazija
     Jungle: Džungla
     Mer: More
     Montagne: Planina
     Multicolore: Višebojan
+    Nombre de visites: Broj posjeta
     Nuit d’encre: Noć mastila
     Plage: Plaža
     Printemps: Proleće
@@ -2404,11 +2572,14 @@ teintes_couleurs:
     Couleurs du drapeau: Farby vlajky
     Couleurs du drapeau (nuances): Farby vlajky (odtiene)
     Crépuscule: Súmrak
+    Dessins des pays: Kresby krajín
+    Drapeaux des pays: Vlajky krajín
     Fantaisie: Fantázia
     Jungle: Džungľa
     Mer: More
     Montagne: Hora
     Multicolore: Viacfarebný
+    Nombre de visites: Počet návštev
     Nuit d’encre: Atramentová noc
     Plage: Pláž
     Printemps: Jar
@@ -2428,11 +2599,14 @@ teintes_couleurs:
     Couleurs du drapeau: Barve zastave
     Couleurs du drapeau (nuances): Barve zastave (odtenki)
     Crépuscule: Somrak
+    Dessins des pays: Risbe držav
+    Drapeaux des pays: Zastave držav
     Fantaisie: Domišljija
     Jungle: Džungla
     Mer: Morje
     Montagne: Gora
     Multicolore: Večbarven
+    Nombre de visites: Število obiskov
     Nuit d’encre: Črnilna noč
     Plage: Plaža
     Printemps: Pomlad
@@ -2452,11 +2626,14 @@ teintes_couleurs:
     Couleurs du drapeau: Flaggfärger
     Couleurs du drapeau (nuances): Flaggfärger (nyanser)
     Crépuscule: Skymning
+    Dessins des pays: Teckningar av länderna
+    Drapeaux des pays: Ländernas flaggor
     Fantaisie: Fantasi
     Jungle: Djungel
     Mer: Hav
     Montagne: Berg
     Multicolore: Flerfärgad
+    Nombre de visites: Antal besök
     Nuit d’encre: Bläcksvart natt
     Plage: Strand
     Printemps: Vår
@@ -2476,11 +2653,14 @@ teintes_couleurs:
     Couleurs du drapeau: Rangi za bendera
     Couleurs du drapeau (nuances): Rangi za bendera (vivuli)
     Crépuscule: Machweo
+    Dessins des pays: Michoro ya nchi
+    Drapeaux des pays: Bendera za nchi
     Fantaisie: Ubunifu
     Jungle: Msitu
     Mer: Bahari
     Montagne: Mlima
     Multicolore: Rangi nyingi
+    Nombre de visites: Idadi ya ziara
     Nuit d’encre: Usiku wa Wino
     Plage: Ufukwe
     Printemps: Majira ya kuchipua
@@ -2500,11 +2680,14 @@ teintes_couleurs:
     Couleurs du drapeau: Рангҳои парчам
     Couleurs du drapeau (nuances): Рангҳои парчам (тобишҳо)
     Crépuscule: Шом
+    Dessins des pays: Расмҳои кишварҳо
+    Drapeaux des pays: Парчамҳои кишварҳо
     Fantaisie: Хайёл
     Jungle: Ҷангал
     Mer: Баҳр
     Montagne: Кӯҳ
     Multicolore: Рангоранг
+    Nombre de visites: Шумораи боздидҳо
     Nuit d’encre: Шаби сиёҳ
     Plage: Соҳил
     Printemps: Баҳор
@@ -2524,11 +2707,14 @@ teintes_couleurs:
     Couleurs du drapeau: கொடி நிறங்கள்
     Couleurs du drapeau (nuances): கொடி நிறங்கள் (சாயல்கள்)
     Crépuscule: அந்திவேளை
+    Dessins des pays: நாடுகளின் ஓவியங்கள்
+    Drapeaux des pays: நாடுகளின் கொடிகள்
     Fantaisie: கற்பனை
     Jungle: காடு
     Mer: கடல்
     Montagne: மலை
     Multicolore: பலவர்ண
+    Nombre de visites: வருகைகளின் எண்ணிக்கை
     Nuit d’encre: மையிருள் இரவு
     Plage: கடற்கரை
     Printemps: வசந்த காலம்
@@ -2548,11 +2734,14 @@ teintes_couleurs:
     Couleurs du drapeau: Barvy vlajky
     Couleurs du drapeau (nuances): Barvy vlajky (odstíny)
     Crépuscule: Soumrak
+    Dessins des pays: Kresby zemí
+    Drapeaux des pays: Vlajky zemí
     Fantaisie: Fantazie
     Jungle: Džungle
     Mer: Moře
     Montagne: Hora
     Multicolore: Vícebarevný
+    Nombre de visites: Počet návštěv
     Nuit d’encre: Inkoustová noc
     Plage: Pláž
     Printemps: Jaro
@@ -2572,11 +2761,14 @@ teintes_couleurs:
     Couleurs du drapeau: สีธง
     Couleurs du drapeau (nuances): สีธง (เฉดสี)
     Crépuscule: สนธยา
+    Dessins des pays: ภาพวาดของประเทศ
+    Drapeaux des pays: ธงชาติของประเทศ
     Fantaisie: แฟนตาซี
     Jungle: ป่า
     Mer: ทะเล
     Montagne: ภูเขา
     Multicolore: หลากสี
+    Nombre de visites: จำนวนครั้งที่ไปเยือน
     Nuit d’encre: ราตรีหมึก
     Plage: หาดทราย
     Printemps: ฤดูใบไม้ผลิ
@@ -2596,11 +2788,14 @@ teintes_couleurs:
     Couleurs du drapeau: དར་ལྕོག་གི་ཚོན་མདོག
     Couleurs du drapeau (nuances): དར་ལྕོག་གི་ཚོན་མདོག (རིམ་པ།)
     Crépuscule: ས་སྲོས།
+    Dessins des pays: རྒྱལ་ཁབ་ཀྱི་རི་མོ།
+    Drapeaux des pays: རྒྱལ་ཁབ་ཀྱི་རྒྱལ་དར།
     Fantaisie: ཡིད་འཆར།
     Jungle: ནགས་ཚལ།
     Mer: རྒྱ་མཚོ།
     Montagne: རི་བོ།
     Multicolore: ཁྲ་ཆེམ་ཆེམ།
+    Nombre de visites: ལྟ་སྐོར་གྱི་ཐེངས་གྲངས།
     Nuit d’encre: མཚན་མོ་ནག་པོ།
     Plage: མཚོ་འགྲམ་བྱེ་ཐང་།
     Printemps: དཔྱིད་ཀ
@@ -2620,11 +2815,14 @@ teintes_couleurs:
     Couleurs du drapeau: Bayrak renkleri
     Couleurs du drapeau (nuances): Bayrak renkleri (tonlar)
     Crépuscule: Alacakaranlık
+    Dessins des pays: Ülke çizimleri
+    Drapeaux des pays: Ülke bayrakları
     Fantaisie: Fantezi
     Jungle: Cangıl
     Mer: Deniz
     Montagne: Dağ
     Multicolore: Çok renkli
+    Nombre de visites: Ziyaret sayısı
     Nuit d’encre: Mürekkep gecesi
     Plage: Plaj
     Printemps: İlkbahar
@@ -2644,11 +2842,14 @@ teintes_couleurs:
     Couleurs du drapeau: Baýdagyň reňkleri
     Couleurs du drapeau (nuances): Baýdagyň reňkleri (öwüşginler)
     Crépuscule: Iňrik
+    Dessins des pays: Ýurtlaryň suratlary
+    Drapeaux des pays: Ýurtlaryň baýdaklary
     Fantaisie: Hyýal
     Jungle: Jeňňel
     Mer: Deňiz
     Montagne: Dag
     Multicolore: Köpreňkli
+    Nombre de visites: Saparlaryň sany
     Nuit d’encre: Gara Gije
     Plage: Kenarýaka
     Printemps: Ýaz
@@ -2668,11 +2869,14 @@ teintes_couleurs:
     Couleurs du drapeau: Кольори прапора
     Couleurs du drapeau (nuances): Кольори прапора (відтінки)
     Crépuscule: Сутінки
+    Dessins des pays: Малюнки країн
+    Drapeaux des pays: Прапори країн
     Fantaisie: Фантазія
     Jungle: Джунглі
     Mer: Море
     Montagne: Гора
     Multicolore: Багатобарвний
+    Nombre de visites: Кількість відвідувань
     Nuit d’encre: Чорнильна ніч
     Plage: Пляж
     Printemps: Весна
@@ -2692,11 +2896,14 @@ teintes_couleurs:
     Couleurs du drapeau: Màu sắc lá cờ
     Couleurs du drapeau (nuances): Màu sắc lá cờ (sắc độ)
     Crépuscule: Hoàng hôn
+    Dessins des pays: Tranh vẽ các nước
+    Drapeaux des pays: Quốc kỳ các nước
     Fantaisie: Ngẫu hứng
     Jungle: Rừng rậm
     Mer: Biển
     Montagne: Núi
     Multicolore: Đa sắc màu
+    Nombre de visites: Số lần đến thăm
     Nuit d’encre: Đêm đen như mực
     Plage: Bãi biển
     Printemps: Mùa Xuân
@@ -2716,11 +2923,14 @@ teintes_couleurs:
     Couleurs du drapeau: Imibala yefulegi
     Couleurs du drapeau (nuances): Imibala yefulegi (imithunzi)
     Crépuscule: Ukuhwalala
+    Dessins des pays: Imidwebo yamazwe
+    Drapeaux des pays: Amafulegi amazwe
     Fantaisie: Umcabango
     Jungle: Ihlathi
     Mer: Ulwandle
     Montagne: Intaba
     Multicolore: Onemibala eminingi
+    Nombre de visites: Inani lokuvakasha
     Nuit d’encre: Ubusuku obumnyama
     Plage: Ibhishi
     Printemps: Intwasahlobo

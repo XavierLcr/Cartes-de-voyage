@@ -10,11 +10,25 @@
 
 import os
 
+import numpy as np
 import pytest
+import shapely
 from PIL import Image
 
 import constantes
 from _3_Calculs._3_2_creer_graphique import creer_nom_fichier
+from _3_Calculs._3_5_projection import Projection, cadrer
+from _3_Calculs._3_6_coloriage import (
+    COLORIAGES,
+    DESSINS,
+    DRAPEAUX,
+    VISITES,
+    compter_visites,
+    couleurs_drapeau,
+    palier_visites,
+    regrouper_morceaux,
+    rogner_image,
+)
 from _4_Interface._4_1_Onglets.onglet_1.onglet_1 import CARTES_A_PUBLIER
 from _4_Interface._4_1_Onglets.onglet_1.onglet_1_04_publication_cartes import (
     CreerCartes,
@@ -130,7 +144,130 @@ def test_cartes_gardees(tmp_path):
     assert os.listdir(tmp_path) == ["b.png"]
 
 
-# 2 -- Création ----------------------------------------------------------------
+# 2 -- Coordonnées -------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "pays, largeur",
+    [
+        ("Russia", 80),
+        ("United States", 80),
+        ("New Zealand", 25),
+        ("Kiribati", 50),
+        ("Fiji", 10),
+    ],
+)
+def test_pays_de_part_et_d_autre(tables, pays, largeur):
+    """Un pays coupé par la ligne de changement de date est centré, sans trou."""
+
+    monde = tables[0][0]
+    table = monde[monde["name_0"] == pays].assign(visite=True)
+    projection = Projection(gdf=table, monde=False, pixels=1000)
+    xmin, xmax, ymin, ymax = cadrer(projection.appliquer(table), marge=0)
+    assert 0 < xmax - xmin < largeur  # 360 auparavant
+    assert ymax > ymin
+
+
+@pytest.mark.parametrize("monde", [False, True])
+def test_tchouktchie_entiere(tables, monde):
+    """Les deux moitiés de la Tchouktchie se touchent, sans frontière entre elles."""
+
+    pays = tables[0][0]
+    russie = pays[pays["name_0"] == "Russia"]
+    projection = Projection(gdf=russie, monde=monde, pixels=1000)
+    morceaux = shapely.get_parts(
+        np.array(projection.appliquer(russie, colonne_pays="name_0").geometry)
+    )
+    principal = morceaux[np.argmax(shapely.area(morceaux))]
+
+    # De chaque côté de la ligne, puis Moscou. La carte du monde compte les
+    # longitudes au-delà de 180 degrés.
+    ouest = 185 if monde else -175
+    points = projection._transformer.transform([178, ouest, 38], [67, 66.5, 55.5])
+    assert shapely.contains_xy(principal, *points).all()
+
+
+def test_monde_sans_coupure(tables):
+    """Sur la carte du monde, l'Alaska est à gauche et la Russie à droite."""
+
+    pays = tables[0][0]
+    choix = pays[pays["name_0"].isin(["Russia", "United States", "Antarctica"])]
+    projection = Projection(gdf=pays, monde=True, pixels=1000)
+    carte = projection.appliquer(choix, colonne_pays="name_0")
+    bornes = carte.set_index("name_0").bounds
+    assert bornes.loc["United States", "maxx"] < bornes.loc["Russia", "minx"]
+    assert bornes["maxx"].max() - bornes["minx"].min() < 360
+
+
+# 3 -- Coloriages --------------------------------------------------------------
+
+
+def test_choix_des_coloriages():
+    """Chaque coloriage est proposé dans la liste des teintes."""
+
+    assert {constantes.liste_couleurs[nom] for nom in COLORIAGES} == {None}
+
+
+def test_compter_visites(tables):
+    """Un voyage compte une fois par lieu, et un département compte pour sa région."""
+
+    departements = tables[0][1].assign(name_2=lambda x: x["name_1"] + " (ville)")
+    compteur = compter_visites(
+        {
+            "a": {"granu_1": {"France": ["Bretagne", "Corse"]}, "granu_2": {}},
+            "b": {"granu_1": {"France": ["Bretagne"]}},
+            "c": {"granu_2": {"Italy": ["Lazio (ville)", "Toscana (ville)"]}},
+        },
+        departements=departements,
+    )
+    assert compteur["France", 0, "France"] == 2
+    assert compteur["France", 1, "Bretagne"] == 2
+    assert compteur["France", 1, "Corse"] == 1
+    assert compteur["Italy", 0, "Italy"] == 1
+    assert compteur["Italy", 1, "Lazio"] == compteur["Italy", 2, "Lazio (ville)"] == 1
+    assert [palier_visites(n) for n in (0, 1, 2, 4, 9, 50)] == [1, 1, 2, 3, 5, 10]
+
+
+def test_couleurs_de_drapeau_sans_blanc():
+    """Le blanc d'un drapeau ne sert pas : il serait invisible sur la carte."""
+
+    couleurs, vives = couleurs_drapeau(constantes.direction_donnees_drapeaux, "Japan")
+    assert couleurs and vives
+    assert all(min(couleur) < 235 for couleur in couleurs)
+
+
+def test_image_d_un_territoire():
+    """Les îles proches partagent une image, qui a la forme du territoire."""
+
+    continent, corse, hawai = shapely.box(
+        [0, 11, 60], [0, 0, 0], [10, 12, 61], [10, 2, 1]
+    )
+    groupes = regrouper_morceaux(np.array([corse, hawai, continent]))
+    assert sorted(len(groupe) for groupe in groupes) == [1, 2]
+
+    drapeau = Image.new("RGB", (300, 200))
+    for souplesse in (0, 0.5, 1):
+        assert rogner_image(drapeau, 1, 4, 50, souplesse).size == (50, 200)
+
+
+@pytest.mark.parametrize("coloriage", [DRAPEAUX, DESSINS, VISITES])
+def test_carte_coloriee(parametres, tables, coloriage):
+    """Les drapeaux, les dessins et le nombre de visites colorient la carte."""
+
+    fichiers, _ = publier(parametres | {"couleur": coloriage}, tables)
+    assert fichiers
+    with Image.open(fichiers[0]) as image:
+        pixels = np.asarray(image.convert("RGB").resize((150, 150))).reshape(-1, 3)
+    if coloriage == DRAPEAUX:
+        # Jaune et rouge de la Belgique
+        for couleur in ((253, 218, 36), (239, 51, 64)):
+            ecarts = np.abs(pixels.astype(int) - couleur).max(axis=1)
+            assert (ecarts < 30).mean() > 0.02, couleur
+    else:
+        assert (np.ptp(pixels, axis=1) > 30).mean() > 0.15
+
+
+# 4 -- Création ----------------------------------------------------------------
 
 
 @pytest.mark.parametrize("granularite", [0, 1])
@@ -163,13 +300,23 @@ def test_formats(parametres, tables, extension):
         assert os.path.getsize(fichier) > 2_000  # une carte vide en fait 400
 
 
-def test_noms_sur_la_carte(parametres, tables):
+@pytest.mark.parametrize("couleur", ["Multicolore", DRAPEAUX])
+def test_noms_sur_la_carte(parametres, tables, couleur):
     """Les noms des lieux s'écrivent, même dans un autre alphabet."""
 
-    fichiers, _ = publier(
-        parametres | {"labelliser_territoires": True, "langue": "japonais"}, tables
-    )
+    choix = {"labelliser_territoires": True, "langue": "japonais", "couleur": couleur}
+    fichiers, _ = publier(parametres | choix, tables)
     assert fichiers
+
+
+@pytest.mark.parametrize("extension", ["svg", "pdf", "raw", "ps"])
+def test_formats_pays_coupe(parametres, tables, extension):
+    """Un pays coupé par la ligne de changement de date existe dans tous les formats."""
+
+    voyage = {"granu_1": {"Fiji": ["Eastern"]}, "granu_2": {}}
+    choix = {"dictionnaire_voyages": {"a": voyage}, "format": extension}
+    fichiers, _ = publier(parametres | choix, tables)
+    assert [os.path.splitext(fichier)[1] for fichier in fichiers] == [f".{extension}"]
 
 
 def test_carte_gardee_si_email_impossible(parametres, tables, journal_vide):

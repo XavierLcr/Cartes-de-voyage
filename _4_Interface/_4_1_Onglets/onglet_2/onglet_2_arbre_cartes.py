@@ -33,6 +33,7 @@ from _4_Interface._4_1_Onglets.onglet_2.onglet_2_dessin import (
     melanger,
     police,
 )
+from _4_Interface._4_1_Onglets.onglet_2.onglet_2_souvenir import dessiner_commentaire
 
 # Identifiant de la carte, et contenu à dessiner
 ROLE_IDENTIFIANT = Qt.ItemDataRole.UserRole
@@ -306,7 +307,7 @@ class ArbreCartes(QTreeWidget):
                 QPointF(volet.right() - self.MARGE_DETAIL, volet.top()),
             )
 
-        # -- Titre : drapeau ou silhouettes, nom, puis précision à droite ------
+        # -- Titre : drapeau ou icône, nom, puis précision à droite ------------
         ligne = volet.adjusted(self.MARGE_DETAIL, 3, -self.MARGE_DETAIL, 0)
         ligne.setHeight(21)
         gras, normal = self._polices_detail()
@@ -317,6 +318,11 @@ class ArbreCartes(QTreeWidget):
                 painter,
                 QRectF(ligne.left(), ligne.top() + 3, 22, 15),
                 self.drapeau(detail["pays"]),
+            )
+            retrait = 28
+        elif detail.get("commentaire"):
+            dessiner_commentaire(
+                painter, QPointF(ligne.left() + 10, ligne.center().y()), 20
             )
             retrait = 28
         elif detail.get("compagnons"):
@@ -346,7 +352,7 @@ class ArbreCartes(QTreeWidget):
             self.couleurs["texte_doux"],
         )
 
-        # -- Lieux, à la ligne si besoin ---------------------------------------
+        # -- Lieux ou commentaire, à la ligne si besoin ------------------------
         if detail["texte"]:
             painter.setFont(normal)
             painter.setPen(self.couleurs["texte_doux"])

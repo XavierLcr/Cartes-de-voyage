@@ -19,6 +19,9 @@ from _0_Utilitaires._0_05_isid import isid
 from _0_Utilitaires._0_06_fonctions_utiles_traductions import traduire_pays
 from constantes import hierarchie_par_pays, pays_differentes_langues
 
+# Nombre d'étoiles de la meilleure note d'un voyage
+NOTE_MAX = 5
+
 
 # 1 -- Création d'un voyage ----------------------------------------------------
 
@@ -33,12 +36,16 @@ def creer_voyage(
     langue: str,
     referentiel: dict = pays_differentes_langues,
     lieu_de_vie: bool = False,
+    note: int | None = None,
+    commentaire: str = "",
 ):
     """
     Crée le dictionnaire décrivant un voyage, ou un lieu de vie.
 
     Convertit un compagnon unique en liste et génère un nom à partir des
     destinations lorsque le nom est absent.
+
+    note : nombre d'étoiles, de 1 à 5, ou None si le voyage n'est pas noté.
     """
 
     # Gestion des compagnons
@@ -55,6 +62,8 @@ def creer_voyage(
         "granu_1": regions,
         "granu_2": departements,
         "lieu_de_vie": lieu_de_vie,
+        "note": note,
+        "commentaire": commentaire,
     }
 
     # Nom automatique s'il est inexistant
@@ -98,6 +107,25 @@ def est_a_venir(voyage: dict, jour: date | None = None) -> bool:
 
     debut = voyage.get("date_debut")
     return bool(debut) and str(debut)[:10] > (jour or date.today()).isoformat()
+
+
+def lire_note(voyage: dict) -> int:
+    """
+    Donne la note d'un voyage, de 1 à 5 étoiles, ou 0 s'il n'en a pas.
+
+    Un voyage à venir ne peut pas encore être noté. Une note impossible, venue d'un
+    fichier importé, est ignorée.
+    """
+
+    note = voyage.get("note")
+    valable = note in range(1, NOTE_MAX + 1) and not est_a_venir(voyage)
+    return int(note) if valable else 0
+
+
+def lire_commentaire(voyage: dict) -> str:
+    """Donne le commentaire d'un voyage, ou un texte vide."""
+
+    return str(voyage.get("commentaire") or "").strip()
 
 
 def separer_voyages(voyages: dict, jour: date | None = None) -> tuple[dict, dict]:

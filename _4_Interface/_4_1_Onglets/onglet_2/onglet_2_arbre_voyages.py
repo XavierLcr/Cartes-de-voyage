@@ -15,7 +15,12 @@ from PyQt6.QtCore import QEvent, QPointF, QRectF, Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import QFont, QFontMetricsF, QPainter, QPen
 from PyQt6.QtWidgets import QToolTip
 
-from _0_Utilitaires._0_07_fonctions_voyages import est_a_venir, trier_noms
+from _0_Utilitaires._0_07_fonctions_voyages import (
+    est_a_venir,
+    lire_commentaire,
+    lire_note,
+    trier_noms,
+)
 from _0_Utilitaires._0_19_lieux_de_vie import est_lieu_de_vie
 from _4_Interface._4_1_Onglets.onglet_2.onglet_2_arbre_cartes import (
     ROLE_IDENTIFIANT,
@@ -32,9 +37,14 @@ from _4_Interface._4_1_Onglets.onglet_2.onglet_2_dessin import (
     dessiner_drapeau,
     dessiner_place_cachet,
     ecrire,
+    melanger,
     pencher_talon,
     police,
     teinter_a_venir,
+)
+from _4_Interface._4_1_Onglets.onglet_2.onglet_2_souvenir import (
+    dessiner_etoiles,
+    largeur_etoiles,
 )
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_35_crayon import (
     _dessiner_icone_crayon,
@@ -91,6 +101,7 @@ class ArbreVoyages(ArbreCartes):
     LARGEUR_OUTILS = 30
     TAILLE_CRAYON = 15
     TAILLE_MAISON = 18
+    TAILLE_ETOILE = 11.5
 
     # Drapeaux affichés au plus sur le talon
     DRAPEAUX_MAX = 3
@@ -139,6 +150,7 @@ class ArbreVoyages(ArbreCartes):
             "lieu_de_vie": est_lieu_de_vie(voyage),
             "a_venir": a_venir,
             "delai": self.delai(voyage) if a_venir else "",
+            "note": lire_note(voyage),
         }
 
         details = [
@@ -160,6 +172,17 @@ class ArbreVoyages(ArbreCartes):
                     "texte": SEPARATEUR.join(
                         sorted(voyage["compagnons"], key=trier_noms)
                     ),
+                },
+            )
+
+        commentaire = lire_commentaire(voyage)
+        if commentaire:
+            details.insert(
+                0,
+                {
+                    "titre": self.fonction_traduire("voyage_commentaire"),
+                    "commentaire": True,
+                    "texte": commentaire,
                 },
             )
 
@@ -250,6 +273,17 @@ class ArbreVoyages(ArbreCartes):
             couleurs["texte"],
         )
         ligne = texte.translated(0, 20)
+        if contenu["note"]:
+            largeur = largeur_etoiles(self.TAILLE_ETOILE)
+            dessiner_etoiles(
+                painter,
+                QPointF(ligne.right() - largeur, ligne.center().y()),
+                self.TAILLE_ETOILE,
+                contenu["note"],
+                couleurs["etoiles"],
+                melanger(couleurs["papier"], couleurs["texte"], 0.16),
+            )
+            ligne.setRight(ligne.right() - largeur - 10)
         if a_venir:
             grasse = police(self.font(), 11.5, QFont.Weight.Bold)
             ecrire(painter, ligne, contenu["delai"], grasse, couleurs["texte"])

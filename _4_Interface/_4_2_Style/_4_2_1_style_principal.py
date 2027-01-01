@@ -282,7 +282,7 @@ def style_dynamique_application(
                 color: {couleur_push_hover_texte};
             }}
 
-            QLineEdit {{
+            QLineEdit, QPlainTextEdit {{
                 background-color: {couleur_line};
                 color: {couleur_line_texte};
                 border: 1px solid {couleur_line_bord};
@@ -292,6 +292,13 @@ def style_dynamique_application(
             }}
             QLineEdit::placeholder {{
                 color: {couleur_line_placeholder};
+            }}
+            QPlainTextEdit {{
+                padding: 8px 14px;  /* le même retrait que sur une ligne */
+                placeholder-text-color: {couleur_line_placeholder};
+            }}
+            QPlainTextEdit > QWidget {{
+                background: transparent;
             }}
 
             QSlider::groove:horizontal {{

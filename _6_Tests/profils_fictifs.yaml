@@ -37,6 +37,7 @@ Camille:
       compagnons: []
       date_debut: '2014-09-01'
       date_fin: '2018-06-30'
+      note: 4
       granu_1: {}
       granu_2:
         France: [Ille-et-Vilaine]
@@ -92,6 +93,10 @@ Camille:
       compagnons: []
       date_debut: '2022-05-10'
       date_fin: '2022-05-28'
+      note: 5
+      commentaire: |-
+        Le Machu Picchu dans la brume, puis le soleil d'un coup.
+        Prévoir un jour de repos à Cusco pour l'altitude.
       granu_1:
         Peru: [Cusco, Arequipa]
       granu_2: {}

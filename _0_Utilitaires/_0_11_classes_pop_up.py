@@ -117,7 +117,7 @@ class PopupOuiNon:
 
 
 class PopupSaisieTexte:
-    """Pop-up modale avec champ de texte et bouton de validation."""
+    """Pop-up modale avec champ de texte, validation et annulation."""
 
     def __init__(self, traducteur, parent=None):
         """
@@ -136,15 +136,17 @@ class PopupSaisieTexte:
         texte: str,
         placeholder: str = "",
         largeur: int = 250,
+        valeur: str = "",
     ) -> str | None:
         """
-        Affiche une pop-up avec un champ de saisie et un bouton Valider.
+        Affiche une pop-up avec un champ de saisie, à valider ou à annuler.
 
         Args:
             titre: Titre de la pop-up.
             texte: Texte affiché dans la pop-up.
             placeholder: Texte d'aide dans le champ de saisie.
             largeur: Largeur du champ de saisie.
+            valeur: Texte déjà présent dans le champ, sélectionné à l'ouverture.
 
         Returns:
             Le texte saisi par l'utilisateur, ou None si annulé.
@@ -159,6 +161,8 @@ class PopupSaisieTexte:
         line_edit = QLineEdit()
         line_edit.setPlaceholderText(placeholder)
         line_edit.setFixedWidth(largeur)
+        line_edit.setText(valeur)
+        line_edit.selectAll()
 
         # Widget pour intégrer le champ de saisie
         widget = QWidget()
@@ -176,8 +180,19 @@ class PopupSaisieTexte:
             QMessageBox.ButtonRole.AcceptRole,
         )
 
+        # Sans ce bouton, Échap et la croix compteraient comme une validation.
+        bouton_annuler = msg_box.addButton(
+            self.traducteur(clef="compte_email_annuler"),
+            QMessageBox.ButtonRole.RejectRole,
+        )
+        msg_box.setDefaultButton(bouton_valider)
+        msg_box.setEscapeButton(bouton_annuler)
+
+        # Le champ est prêt à écrire, une fois la pop-up affichée
+        QTimer.singleShot(0, line_edit.setFocus)
+
         # Affichage et récupération du résultat
-        result = msg_box.exec()
+        msg_box.exec()
 
         # Si l'utilisateur clique sur Valider, retourne le texte saisi
         if msg_box.clickedButton() == bouton_valider:

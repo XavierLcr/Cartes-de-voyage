@@ -202,6 +202,9 @@ class MesVoyagesApplication(QWidget):
         # Dossier de stockage
         self.onglet_param_profil.signal_dossier.connect(self.set_dossier)
 
+        # Changement de nom d'un individu
+        self.onglet_param_profil.renommer_profil.clicked.connect(self.renommer_profil)
+
         # Suppression d'un individu
         self.onglet_param_profil.suppression_profil.clicked.connect(
             lambda: self.supprimer_clef(self.nom_individu.currentText())
@@ -570,6 +573,7 @@ class MesVoyagesApplication(QWidget):
             self.nom_individu.setCurrentText(parametres["nom"])
             self.nom_individu.blockSignals(False)
             self.profil_actif = parametres["nom"]
+            self.onglet_param_profil.set_profil_choisi(True)
 
         self.etat_enregistre = self.lire_etat()
 
@@ -709,6 +713,7 @@ class MesVoyagesApplication(QWidget):
 
         nom = self.nom_individu.currentText()
         self.profil_actif = nom if self.sauvegarde.profil_existant(nom) else None
+        self.onglet_param_profil.set_profil_choisi(self.profil_actif is not None)
         self.etat_enregistre = self.lire_etat()
 
     def charger_profil(self, reinitialiser: bool):
@@ -810,8 +815,12 @@ class MesVoyagesApplication(QWidget):
         # Valeur cohérente
         if nouveau_profil:
 
+            # Valeur existante
+            if self.sauvegarde.profil_existant(profil=nouveau_profil):
+                self.signaler_nom_pris()
+
             # Valeur non existante
-            if not self.sauvegarde.profil_existant(profil=nouveau_profil):
+            else:
 
                 # Ajout du nom à la liste existante
                 self.nom_individu.addItem(nouveau_profil)
@@ -835,6 +844,47 @@ class MesVoyagesApplication(QWidget):
                 # Utilisation du profil en question
                 self.nom_individu.setCurrentText(nouveau_profil)
                 self.initialiser_sauvegarde(reinitialiser=False)
+
+    def signaler_nom_pris(self):
+        """Prévient qu'un autre profil porte déjà le nom saisi."""
+
+        PopupInfo(parent=self).montrer(
+            titre=self.traduire_depuis_id("pop_up_probleme_titre"),
+            contenu=self.traduire_depuis_id("nom_individu_deja_pris", suffixe="."),
+            temps_max=10000,
+        )
+
+    def renommer_profil(self):
+        """Demande un nouveau nom pour le profil affiché, et le lui donne."""
+
+        ancien = self.profil_actif
+        nouveau = PopupSaisieTexte(
+            traducteur=self.traduire_depuis_id, parent=self
+        ).montrer(
+            titre=self.traduire_depuis_id("renommer_profil"),
+            texte=self.traduire_depuis_id("nom_individu_pop_up_texte", suffixe=" :"),
+            placeholder=self.traduire_depuis_id(
+                "nom_individu_pop_up_placeholder", suffixe="..."
+            ),
+            largeur=250,
+            valeur=ancien,
+        )
+        if not nouveau or nouveau == ancien:
+            return
+
+        if self.sauvegarde.profil_existant(profil=nouveau):
+            self.signaler_nom_pris()
+            return
+
+        # Les derniers réglages sont enregistrés avant de changer de nom.
+        self.enregistrer_si_modifie()
+        if not self.sauvegarde.renommer_profil(ancien=ancien, nouveau=nouveau):
+            return
+
+        self.profil_actif = self.etat_enregistre["nom"] = nouveau
+        self.nom_individu.setItemText(self.nom_individu.findText(ancien), nouveau)
+        self.nom_individu.updateGeometry()  # L'étiquette suit la longueur du nom.
+        self.onglet_selection_destinations.set_nom_individu(nom=nouveau)
 
     def ouvrir_etape(self, etape: str):
         """Ouvre l'onglet d'une étape du mode d'emploi."""

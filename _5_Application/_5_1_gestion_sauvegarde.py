@@ -184,6 +184,29 @@ class Sauvegarde(dict):
         else:
             return False
 
+    def renommer_profil(self, ancien: str, nouveau: str) -> bool:
+        """
+        Change le nom d'un profil, sans toucher au reste ni à sa place.
+
+        Renvoie False, sans rien changer, si ce profil n'existe pas, si le nouveau
+        nom est vide ou s'il appartient déjà à un profil.
+        """
+
+        if (
+            not nouveau
+            or not self.profil_existant(ancien)
+            or self.profil_existant(nouveau)
+        ):
+            return False
+
+        self.sauvegarde = {
+            nouveau if nom == ancien else nom: profil
+            for nom, profil in self.sauvegarde.items()
+        }
+        self.sauvegarde[nouveau]["nom"] = nouveau
+        self.exporter_sauvegarde()
+        return True
+
     def renvoyer_liste_profils(self):
         """Renvoie tous les profils existants, par ordre alphabétique"""
         return list(self.sauvegarde.keys())

@@ -13,7 +13,7 @@ from datetime import date, timedelta
 from itertools import combinations
 
 import pytest
-from PyQt6.QtCore import QEvent, QPointF, Qt
+from PyQt6.QtCore import QDate, QEvent, QPoint, QPointF, Qt
 from PyQt6.QtGui import QImage, QMouseEvent, QPainter, QPixmap
 from PyQt6.QtTest import QTest
 from PyQt6.QtWidgets import QApplication
@@ -26,6 +26,7 @@ from _4_Interface._4_1_Onglets.onglet_2.onglet_2_arbre_cartes import (
     ROLE_IDENTIFIANT,
 )
 from _4_Interface._4_1_Onglets.onglet_2.onglet_2_dessin import couleurs_onglet
+from _4_Interface._4_1_Onglets.onglet_2.onglet_2_souvenir import NoteEtoiles
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_2.onglet_4_6_2_X_n_voyages import (
     NombreVoyagesAnnu,
 )
@@ -439,6 +440,54 @@ def test_creer_puis_supprimer_un_profil(application, fenetres):
     assert set(lire_disque(application)) == {"Camille", "Dominique", "Zoé"}
 
 
+def test_renommer_un_profil(ouvrir_application, profils, fenetres):
+    """Un nouveau nom suit partout, et un nom déjà pris est refusé."""
+
+    ouverte = ouvrir_application(profils)
+    choisir_profil(ouverte, "Camille")
+    bouton = ouverte.onglet_param_profil.renommer_profil
+
+    # Fenêtre annulée, vide, même nom, puis nom d'un autre profil
+    for texte in (None, "", "Camille", "Zoé"):
+        fenetres.texte = texte
+        bouton.click()
+        assert ouverte.nom_individu.currentText() == ouverte.profil_actif == "Camille"
+        assert set(lire_disque(ouverte)) == {"Camille", "Dominique", "Zoé"}
+    assert fenetres.noms().count("PopupInfo") == 1
+
+    place = ouverte.nom_individu.currentIndex()
+    fenetres.texte = "Camille la voyageuse"
+    bouton.click()
+    assert ouverte.nom_individu.currentIndex() == place
+    assert ouverte.nom_individu.currentText() == "Camille la voyageuse"
+    assert ouverte.onglet_selection_destinations.nom_individu == "Camille la voyageuse"
+
+    # Les enregistrements suivants vont au nouveau nom, sans recréer l'ancien.
+    ouverte.onglet_param_profil.set_email("nouvelle@exemple.fr")
+    ouverte.enregistrer_si_modifie()
+    enregistres = lire_disque(ouverte)
+    assert set(enregistres) == {"Camille la voyageuse", "Dominique", "Zoé"}
+    renomme = enregistres["Camille la voyageuse"]
+    assert renomme["adresse_email"] == "nouvelle@exemple.fr"
+    for clef, voyage in profils["Camille"]["dictionnaire_voyages"].items():
+        assert voyage.items() <= renomme["dictionnaire_voyages"][clef].items()
+
+    # Passer à un autre profil puis revenir retrouve tout.
+    choisir_profil(ouverte, "Zoé")
+    choisir_profil(ouverte, "Camille la voyageuse")
+    assert len(ouverte.voyages) == len(profils["Camille"]["dictionnaire_voyages"])
+
+
+def test_boutons_du_profil(application):
+    """Sans profil choisi, il n'y a rien à renommer ni à supprimer."""
+
+    boutons = application.onglet_param_profil.actions_profil
+    cliquer(application.reinit_parametres)
+    assert boutons.isHidden()
+    choisir_profil(application, "Camille")
+    assert not boutons.isHidden()
+
+
 def test_bouton_de_reinitialisation(camille):
     """Le balai vide l'interface, mais ne touche pas aux profils."""
 
@@ -506,6 +555,87 @@ def test_ajouter_modifier_supprimer_un_voyage(camille, fenetres, monkeypatch):
     fenetres.oui = True
     onglet.creer_voyage_ui(clef=clef)
     assert clef not in voyages() and len(voyages()) == 7
+
+
+def test_note_et_commentaire(camille, monkeypatch):
+    """Note et commentaire vont de la fenêtre au fichier, puis sur le billet."""
+
+    onglet = camille.onglet_selection_destinations
+    clef = "voyage_0000000003"
+    gestes = {}
+    monkeypatch.setattr(
+        CreerVoyage, "exec", lambda self: gestes["a_faire"](self) or self.result()
+    )
+
+    def ouvrir(geste) -> dict:
+        gestes["a_faire"] = geste
+        onglet.creer_voyage_ui(clef=clef)
+        return lire_disque(camille)["Camille"]["dictionnaire_voyages"][clef]
+
+    def clic_etoile(fenetre, numero):
+        note = fenetre.note
+        x = note.MARGE + note.TAILLE * (0.5 + 1.18 * (numero - 1))
+        cliquer(note, QPoint(round(x), note.height() // 2))
+
+    # -- Quatre étoiles et deux lignes -----------------------------------------
+    def remplir(fenetre):
+        assert fenetre.note.note == 0 and not fenetre.note.isHidden()
+        hauteur = fenetre.commentaire.height()
+        clic_etoile(fenetre, 2)
+        clic_etoile(fenetre, 4)
+        fenetre.commentaire.setPlainText("  Des cerisiers partout.\nÀ refaire 🌸 !\n")
+        assert fenetre.commentaire.height() > hauteur
+        fenetre.valider()
+
+    voyage = ouvrir(remplir)
+    assert voyage["note"] == 4
+    assert voyage["commentaire"] == "Des cerisiers partout.\nÀ refaire 🌸 !"
+
+    arbre = onglet.arbre_voyages
+    billet = next(
+        arbre.topLevelItem(i)
+        for i in range(arbre.topLevelItemCount())
+        if arbre.topLevelItem(i).data(0, ROLE_IDENTIFIANT) == clef
+    )
+    assert billet.data(0, ROLE_CONTENU)["note"] == 4
+    assert billet.child(0).data(0, ROLE_CONTENU)["texte"] == voyage["commentaire"]
+
+    # -- Un second clic retire la note -----------------------------------------
+    def retirer(fenetre):
+        assert fenetre.note.note == 4
+        assert fenetre.commentaire.obtenir_texte() == voyage["commentaire"]
+        clic_etoile(fenetre, 4)
+        fenetre.valider()
+
+    assert ouvrir(retirer)["note"] is None
+
+    # -- Un voyage à venir ne se note pas encore -------------------------------
+    def reporter(fenetre):
+        clic_etoile(fenetre, 5)
+        fenetre.debut_voyage.setDate(QDate.currentDate().addDays(20))
+        assert fenetre.note.isHidden() and not fenetre.commentaire.isHidden()
+        fenetre.valider()
+
+    voyage = ouvrir(reporter)
+    assert voyage["note"] is None and voyage["commentaire"]
+
+
+def test_note_au_clavier(qtbot):
+    """Les flèches et les chiffres changent la note, sans en sortir."""
+
+    etoiles = NoteEtoiles(couleurs_onglet(style=1), note=4)
+    qtbot.addWidget(etoiles)
+    for touche, attendu in (
+        (Qt.Key.Key_Right, 5),
+        (Qt.Key.Key_Right, 5),
+        (Qt.Key.Key_2, 2),
+        (Qt.Key.Key_Left, 1),
+        (Qt.Key.Key_0, 0),
+        (Qt.Key.Key_Left, 0),
+        (Qt.Key.Key_6, 0),
+    ):
+        QTest.keyClick(etoiles, touche)
+        assert etoiles.note == attendu
 
 
 def test_reglage_enregistre_tout_seul(camille, qtbot):

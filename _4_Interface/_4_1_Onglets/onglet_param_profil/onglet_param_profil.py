@@ -161,9 +161,20 @@ class OngletParametresProfil(QWidget):
         layout.addLayout(ligne)
         layout.addWidget(self._creer_panneau_animation(), stretch=1)
 
-        # Suppression du profil
+        # Nouveau nom et suppression, pour le profil choisi
+        self.renommer_profil = QPushButton()
+        self.renommer_profil.setStyleSheet(
+            "QPushButton { font-size: 12px; padding: 6px 16px; }"
+        )
         self.suppression_profil = QPushButton()
-        layout.addWidget(self.suppression_profil, alignment=Qt.AlignmentFlag.AlignRight)
+        self.actions_profil = QWidget()
+        actions = QHBoxLayout(self.actions_profil)
+        actions.setContentsMargins(0, 0, 0, 0)
+        actions.setSpacing(8)
+        actions.addStretch(1)
+        actions.addWidget(self.renommer_profil)
+        actions.addWidget(self.suppression_profil)
+        layout.addWidget(self.actions_profil)
 
         self.signal_theme_application.emit(self.theme_application)
 
@@ -453,7 +464,8 @@ class OngletParametresProfil(QWidget):
         self.vignettes[2].setToolTip(trad("type_animation_tooltip", suffixe="."))
         self._renouveler_vignettes(0, 1)
 
-        # Bouton de suppression
+        # Nom et suppression du profil
+        self.renommer_profil.setText(trad("renommer_profil"))
         self.suppression_profil.setText(trad("supprimer_profil"))
 
     def set_style(self, style: int, teinte=None, nuances=None, sombre=False):
@@ -498,6 +510,11 @@ class OngletParametresProfil(QWidget):
             self._renouveler_vignettes(0)
 
     # 2.4 -- Valeurs des paramètres --------------------------------------------
+
+    def set_profil_choisi(self, choisi: bool):
+        """Cache les boutons qui agissent sur un profil quand il n'y en a pas."""
+
+        self.actions_profil.setVisible(choisi)
 
     def get_dossier(self):
         return self.dossier_stockage

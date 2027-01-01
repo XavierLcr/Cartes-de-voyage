@@ -87,6 +87,34 @@ def test_date_de_publication(dossier, profils):
     assert len(lire(dossier)["Camille"]["date_publication"]) == 2
 
 
+def test_changement_de_nom(dossier, profils):
+    """Un profil renommé garde tout, à la même place, et l'ancien nom disparaît."""
+
+    sauvegarde = Sauvegarde(dossier)
+    noms = sauvegarde.renvoyer_liste_profils()
+    copies = len(sauvegarde.copies.lister())
+    assert sauvegarde.renommer_profil(ancien="Dominique", nouveau="Domi & Co")
+
+    assert sauvegarde.renvoyer_liste_profils() == [
+        "Domi & Co" if nom == "Dominique" else nom for nom in noms
+    ]
+    enregistres = lire(dossier)
+    assert set(enregistres) == (set(profils) - {"Dominique"}) | {"Domi & Co"}
+    assert enregistres["Domi & Co"] == profils["Dominique"] | {"nom": "Domi & Co"}
+    assert enregistres["Camille"] == profils["Camille"]
+    assert len(sauvegarde.copies.lister()) == copies + 1
+
+
+@pytest.mark.parametrize(
+    "ancien, nouveau", [("Camille", "Zoé"), ("Camille", ""), ("Inconnu", "Alix")]
+)
+def test_changement_de_nom_refuse(dossier, profils, ancien, nouveau):
+    """Un nom vide ou déjà pris n'efface aucun profil."""
+
+    assert not Sauvegarde(dossier).renommer_profil(ancien=ancien, nouveau=nouveau)
+    assert lire(dossier) == profils
+
+
 def test_suppression(dossier):
     """Un profil supprimé disparaît du fichier, mais reste dans les copies."""
 

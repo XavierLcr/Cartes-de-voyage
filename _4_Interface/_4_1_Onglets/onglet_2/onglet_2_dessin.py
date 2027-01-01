@@ -45,6 +45,9 @@ COULEURS_INTERFACE = {
     "alerte": "#D9657F",
 }
 
+# Étoiles de la note d'un voyage
+LAITON = QColor("#DDA43A")
+
 # Inclinaison du talon détaché d'un voyage effectué, en degrés
 ANGLE_TALON = -4.0
 
@@ -512,6 +515,7 @@ def couleurs_billet(couleurs: dict, clef, continent: str, plein: bool) -> dict:
             "texte": couleurs["texte"],
             "texte_doux": couleurs["texte_doux"],
             "cachet": encre,
+            "etoiles": encre if couleurs["theme"] else LAITON,
             "jauge": vive,
             "jauge_vide": couleurs["douces"][continent],
         }
@@ -526,6 +530,7 @@ def couleurs_billet(couleurs: dict, clef, continent: str, plein: bool) -> dict:
         "texte": texte,
         "texte_doux": melanger(texte, vive, 0.08),
         "cachet": texte,
+        "etoiles": texte,
         "jauge": texte,
         "jauge_vide": melanger(vive, texte, 0.3),
     }

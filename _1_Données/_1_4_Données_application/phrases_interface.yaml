@@ -18,6 +18,7 @@ nom_individu_pop_up_titre : Ajout d'un nouveau profil
 nom_individu_pop_up_texte : Nom de profil
 nom_individu_pop_up_placeholder : Saisir le nom de profil souhaité
 nom_individu_pop_up_reussite : Nouveau profil ajouté avec succès
+nom_individu_deja_pris : Ce nom est déjà utilisé par un autre profil
 
 # Paramètres individuels
 dossier_stockage_titre : Dossier de stockage des cartes
@@ -39,6 +40,7 @@ type_animation_avion : Animation légère
 type_animation_train : Animation immersive
 type_animation_tooltip : L’animation immersive sollicite davantage de ressources et peut ralentir la génération des cartes
 
+renommer_profil : Renommer ce profil
 supprimer_profil : Supprimer ce profil
 titre_pop_up_suppression : Suppression du profil
 contenu_pop_up_suppression : Souhaitez-vous vraiment supprimer ce profil ? Cette opération est définitive
@@ -123,6 +125,8 @@ lieux_sans_correspondance : Certains lieux provenant de votre fichier n'ont pas 
 voyage_date_debut : Date de début
 voyage_date_fin : Date de fin
 voyage_compagnons : Compagnon(s) de voyage
+voyage_note : Note (de 1 à 5 étoiles)
+voyage_commentaire : Commentaire
 tri_ordre_creation_voyages : Trier par ordre de création des voyages
 tri_nom_voyages : Trier par nom des voyages
 tri_dates_debut_voyages : Trier par date des voyages

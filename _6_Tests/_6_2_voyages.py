@@ -19,6 +19,8 @@ from _0_Utilitaires._0_07_fonctions_voyages import (
     destinations_vers_voyages,
     detecter_type_yaml,
     est_a_venir,
+    lire_commentaire,
+    lire_note,
     separer_voyages,
     trier_noms,
     trier_voyages,
@@ -65,6 +67,25 @@ def test_nom_automatique():
     )
     assert voyage["nom"] == "Japon"
     assert voyage["compagnons"] == ["Alix"]
+
+
+@pytest.mark.parametrize(
+    "note, attendu",
+    [(1, 1), (5, 5), (None, 0), (0, 0), (6, 0), (-1, 0), ("4", 0), (2.5, 0), ([], 0)],
+)
+def test_note(note, attendu):
+    """Seules les notes de 1 à 5 étoiles comptent, et pas avant le départ."""
+
+    assert lire_note({"note": note}) == attendu
+    assert lire_note({"note": note, "date_debut": "2999-01-01"}) == 0
+    assert lire_note({}) == 0
+
+
+def test_commentaire():
+    """Le commentaire est facultatif, même dans un ancien voyage."""
+
+    assert lire_commentaire({"commentaire": " Superbe !\n"}) == "Superbe !"
+    assert lire_commentaire({"commentaire": None}) == lire_commentaire({}) == ""
 
 
 def test_identifiants():

@@ -21,13 +21,15 @@ from PyQt6.QtWidgets import (
     QLineEdit,
     QStyleOptionViewItem,
 )
-from PyQt6.QtCore import QRectF, Qt, QSize, QTimer
+from PyQt6.QtCore import QDate, QRectF, Qt, QSize, QTimer
 from PyQt6.QtGui import QIcon
 
 from _0_Utilitaires._0_10_selecteur_date import SelecteurDate
 from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import ajuster_fenetre_a_ecran
 from _0_Utilitaires._0_07_fonctions_voyages import (
     creer_voyage,
+    lire_commentaire,
+    lire_note,
     trier_noms,
     voyage_id,
 )
@@ -50,6 +52,11 @@ from _4_Interface._4_1_Onglets.onglet_2.onglet_2_liste_lieux import (
     ListeLieux,
 )
 from _4_Interface._4_1_Onglets.onglet_2.onglet_2_recherche_lieux import RechercheLieux
+from _4_Interface._4_1_Onglets.onglet_2.onglet_2_souvenir import (
+    ChampCommentaire,
+    NoteEtoiles,
+    dessiner_commentaire,
+)
 from _4_Interface._4_2_Style._4_2_2_styles_complementaires import (
     style_bouton_de_suppression,
 )
@@ -130,7 +137,9 @@ class CreerVoyage(QDialog):
     ):
         super().__init__(parent)
 
-        ajuster_fenetre_a_ecran(self, largeur=1080, hauteur=600, parent=parent)
+        ajuster_fenetre_a_ecran(
+            self, largeur=1080, hauteur=640, parent=parent, part=0.92
+        )
 
         self.granularite_traductions = constantes.parametres_traduits.get(
             "granularite", {}
@@ -199,6 +208,7 @@ class CreerVoyage(QDialog):
                 index=PERIODE if self.visite_temp.get("date_fin") else EN_COURS
             )
         self.choix_dates.valeur_changee.connect(self.afficher_dates)
+        self.debut_voyage.dateChanged.connect(self.afficher_note)
 
         # Ajout de compagnons de voyages
         self.compagnons_liste = SaisieTags(
@@ -206,6 +216,10 @@ class CreerVoyage(QDialog):
             tags_initiaux=self.visite_temp.get("compagnons"),
             couleurs=couleurs,
         )
+
+        # Note et commentaire
+        self.note = NoteEtoiles(couleurs, note=lire_note(self.visite_temp))
+        self.commentaire = ChampCommentaire(lire_commentaire(self.visite_temp))
 
         # --- Ligne 1 : Voyage ou lieu de vie, et nom ---
         self.bloc_type = Bloc(couleurs, icone=_dessiner_icone_valise)
@@ -231,6 +245,11 @@ class CreerVoyage(QDialog):
         bloc_dates.ajouter(self.fin_voyage)
         bloc_dates.ligne.addStretch()  # pousse tout à gauche proprement
 
+        # --- Ligne 3 : Note et commentaire ---
+        bloc_souvenir = Bloc(couleurs, icone=dessiner_commentaire)
+        bloc_souvenir.ajouter(self.note)
+        bloc_souvenir.ajouter(self.commentaire, stretch=1)
+
         # Ajout au layout principal
         ligne_nom = QHBoxLayout()
         ligne_nom.setSpacing(8)
@@ -240,6 +259,7 @@ class CreerVoyage(QDialog):
         layout.addWidget(self.titre_voyage)
         layout.addLayout(ligne_nom)
         layout.addWidget(bloc_dates)
+        layout.addWidget(bloc_souvenir)
         self.montrer_type()
         self.afficher_dates()
 
@@ -391,6 +411,20 @@ class CreerVoyage(QDialog):
             widget.setVisible(choix != SANS_DATE)
         for widget in (self.fin_voyage_label, self.fin_voyage):
             widget.setVisible(choix == PERIODE)
+        self.afficher_note()
+
+    def est_a_venir(self) -> bool:
+        """Indique si la date de début choisie n'est pas encore passée."""
+
+        return (
+            self.choix_dates.obtenir_valeur(index=True) != SANS_DATE
+            and self.debut_voyage.date() > QDate.currentDate()
+        )
+
+    def afficher_note(self, *_):
+        """Montre les étoiles, sauf pour un voyage qui n'a pas encore eu lieu."""
+
+        self.note.setVisible(not self.est_a_venir())
 
     def nommer_choix(self, selecteur: SelecteurValeurs, clefs: tuple):
         """Traduit les choix d'un sélecteur, et ajuste sa largeur à leur texte."""
@@ -431,6 +465,16 @@ class CreerVoyage(QDialog):
         )
         self.nommer_choix(
             self.choix_dates, ("dates_aucune", "dates_periode", "dates_en_cours")
+        )
+
+        # Note et commentaire
+        self.note.setToolTip(self.fct_traduction("voyage_note"))
+        self.note.setAccessibleName(self.fct_traduction("voyage_note"))
+        self.commentaire.setPlaceholderText(
+            self.fct_traduction("voyage_commentaire", suffixe="...")
+        )
+        self.commentaire.setToolTip(
+            self.fct_traduction("compagnons_liste_tooltip", suffixe=".")
         )
 
         # Compagnons de voyage
@@ -645,6 +689,8 @@ class CreerVoyage(QDialog):
             departements=self.dicts_granu.get("granu_2", {}),
             langue=self.langue,
             lieu_de_vie=self.choix_type.obtenir_valeur(index=True) == 1,
+            note=None if self.est_a_venir() else self.note.note or None,
+            commentaire=self.commentaire.obtenir_texte(),
         )
 
         # Renvoi

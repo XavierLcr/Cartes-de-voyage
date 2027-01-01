@@ -1,6 +1,6 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
-# _3_Calculs/                                                                  #
+# _3_Calculs                                                                   #
 # 3.6 – Coloriage des lieux visités : drapeaux, dessins et nombre de visites   #
 ################################################################################
 
@@ -30,8 +30,9 @@ from PyQt6.QtGui import (
     QPen,
 )
 
-from _0_Utilitaires._0_07_fonctions_voyages import table_pays_visites
-from _0_Utilitaires._0_2_fonctions_graphiques import recuperer_drapeau, rgb_to_hex
+from _0_Utilitaires._0_07_voyages import table_pays_visites
+from _0_Utilitaires._0_02_couleurs import rgb_to_hex
+from _0_Utilitaires._0_24_images import recuperer_drapeau
 from _4_Interface._4_4_Icones_pays._4_4_000_charger_icone_pays import (
     charger_icone_pays,
     dessiner_icone_pays,

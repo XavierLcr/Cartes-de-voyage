@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
-# _3_Calculs/                                                                  #
-# 3.2 – Fichier de création des graphiques cartes                              #
+# _3_Calculs                                                                   #
+# 3.2 – Création du graphique d'une carte                                      #
 ################################################################################
 
 
@@ -16,11 +16,11 @@ import random
 from matplotlib.figure import Figure
 
 from _0_Utilitaires._0_15_dates import formater_temps_actuel
-from _0_Utilitaires._0_2_fonctions_graphiques import (
+from _0_Utilitaires._0_02_couleurs import (
     generer_couleur_aleatoire_hex,
     rgb_to_hex,
 )
-from _0_Utilitaires._0_06_fonctions_utiles_traductions import traduire_pays
+from _0_Utilitaires._0_06_traductions import traduire_pays
 from _3_Calculs._3_3_envoyer_email import envoyer_email_avec_piece_jointe_smtp
 from _3_Calculs._3_5_projection import Projection, cadrer
 from _3_Calculs._3_6_coloriage import (

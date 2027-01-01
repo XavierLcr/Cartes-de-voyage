@@ -1,6 +1,6 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
-# _3_Calculs/                                                                  #
+# _3_Calculs                                                                   #
 # 3.7 – Repères posés sur les cartes : noms et cercles des petites îles        #
 ################################################################################
 
@@ -20,7 +20,7 @@ from matplotlib.path import Path
 from PyQt6.QtCore import QPointF
 from PyQt6.QtGui import QFont, QFontMetricsF, QPainterPath
 
-from _0_Utilitaires._0_2_fonctions_graphiques import (
+from _0_Utilitaires._0_02_couleurs import (
     ENCRE,
     transformer_couleur_texte,
 )

@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_3_Dessins/_4_3_1_Icones                                      #
-# 4.3.1.32 – Icône de l'enregistrement automatique                             #
+# 4.3.1.25 – Icône de l'enregistrement automatique                             #
 ################################################################################
 
 

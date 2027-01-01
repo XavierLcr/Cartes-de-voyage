@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_3_Dessins/_4_3_1_Icones                                      #
-# 4.3.1.41 – Badge de la saison (petit calendrier)                             #
+# 4.3.1.34 – Badge de la saison (petit calendrier)                             #
 ################################################################################
 
 

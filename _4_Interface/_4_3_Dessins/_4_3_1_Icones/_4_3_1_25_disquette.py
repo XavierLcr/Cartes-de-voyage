@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_3_Dessins/_4_3_1_Icones                                      #
-# 4.3.1.25 – Script de création de l'icône de sauvegarde (disquette)           #
+# 4.3.1.25 – Icône de sauvegarde (disquette)                                   #
 ################################################################################
 
 
@@ -17,9 +17,10 @@ from PyQt6.QtGui import (
     QPen,
 )
 
-from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import _dessiner_badge_validation
+from _0_Utilitaires._0_03_fonctions_pyqt6 import _dessiner_badge_validation
 
-# 1 -- Fonction de création de l'icône -------------------------------------------
+
+# 1 -- Fonction de création de l'icône -----------------------------------------
 
 
 def _dessiner_icone_disquette(
@@ -77,9 +78,7 @@ def _dessiner_icone_disquette(
     painter.setBrush(QBrush(COULEUR_CORPS))
     painter.drawPath(chemin_corps)
 
-    # ============================================================
     # VOLET (bande supérieure, à plat)
-    # ============================================================
     largeur_volet = taille_corps * 0.60
     hauteur_volet = taille_corps * 0.26
     x_volet = cx - largeur_volet / 2
@@ -103,9 +102,7 @@ def _dessiner_icone_disquette(
     painter.setBrush(QBrush(COULEUR_ACCENT))
     painter.drawEllipse(QPointF(x_repere, y_repere), rayon_repere, rayon_repere)
 
-    # ============================================================
     # ÉTIQUETTE (rectangle clair, bas de la disquette, à plat)
-    # ============================================================
     largeur_label = taille_corps * 0.70
     hauteur_label = taille_corps * 0.34
     x_label = cx - largeur_label / 2

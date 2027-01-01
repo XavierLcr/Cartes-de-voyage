@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_3_Dessins/_4_3_1_Icones                                      #
-# 4.3.1.22 – Script de création de l'icône d'export / import                   #
+# 4.3.1.22 – Icône d'export / import                                           #
 ################################################################################
 
 
@@ -20,7 +20,7 @@ from PyQt6.QtGui import (
     QRadialGradient,
 )
 
-from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import _dessiner_badge_validation
+from _0_Utilitaires._0_03_fonctions_pyqt6 import _dessiner_badge_validation
 
 # Carnet : haut et bas de la couverture, puis tranche
 COULEURS_EXPORT = ("#6FD0C6", "#2B9C97", "#1E7673")

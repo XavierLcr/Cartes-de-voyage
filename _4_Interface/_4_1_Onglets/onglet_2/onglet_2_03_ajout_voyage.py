@@ -65,7 +65,7 @@ from _4_Interface._4_2_Style._4_2_2_styles_complementaires import (
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_11_valise import (
     _dessiner_icone_valise,
 )
-from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_28_panneaux_destination import (
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_21_panneaux_destination import (
     _dessiner_icone_voyage,
 )
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_30_stylo import (

@@ -61,7 +61,7 @@ from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_07_pays_continents import (
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_12_peinture import (
     _dessiner_icone_peinture,
 )
-from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_28_panneaux_destination import (
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_21_panneaux_destination import (
     _dessiner_icone_voyage,
 )
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_29_email import (

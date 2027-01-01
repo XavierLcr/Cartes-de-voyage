@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
-# _4_Interface/_4_1_Onglets/onglet_4/                                          #
-# Onglet 4 – Création de l'onglet complet                                      #
+# _4_Interface/_4_1_Onglets/onglet_4                                           #
+# Onglet 4 – Statistiques : onglet complet                                     #
 ################################################################################
 
 
@@ -12,19 +12,31 @@ import copy
 
 from PyQt6.QtWidgets import QWidget, QHBoxLayout, QStackedWidget
 
-from _0_Utilitaires._0_07_fonctions_voyages import separer_voyages
-from _0_Utilitaires._0_1_fonctions_utiles_gen import voyages_vers_destinations
-from _0_Utilitaires._0_2_fonctions_graphiques import Drapeaux
-from _4_Interface._4_1_Onglets.onglet_2.onglet_2_dessin import couleurs_onglet
-from _4_Interface._4_1_Onglets.onglet_4 import onglet_4_0_vignettes as vignettes
-from _4_Interface._4_1_Onglets.onglet_4.onglet_4_0_menu import CarnetNav
-from _4_Interface._4_1_Onglets.onglet_4.onglet_4_1.onglet_4_1 import OngletHemicycle
-from _4_Interface._4_1_Onglets.onglet_4.onglet_4_2 import onglet_4_2_classement
-from _4_Interface._4_1_Onglets.onglet_4.onglet_4_3 import onglet_4_3_X_recommendations
-from _4_Interface._4_1_Onglets.onglet_4.onglet_4_4 import onglet_4_4_X
-from _4_Interface._4_1_Onglets.onglet_4.onglet_4_5 import onglet_4_5_X_calendrier
-from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6 import onglet_4_6
-from _4_Interface._4_1_Onglets.onglet_4.onglet_4_7.onglet_4_7_portrait_IA import (
+from _0_Utilitaires._0_07_voyages import separer_voyages
+from _0_Utilitaires._0_01_fonctions_generales import voyages_vers_destinations
+from _0_Utilitaires._0_24_images import Drapeaux
+from _4_Interface._4_1_Onglets.onglet_2.onglet_2_01_dessin import couleurs_onglet
+from _4_Interface._4_1_Onglets.onglet_4 import onglet_4_0_2_vignettes as vignettes
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_0_1_menu import CarnetNav
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_1.onglet_4_1_continents import (
+    OngletContinents,
+)
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_2.onglet_4_2_classement import (
+    ClassementPays,
+)
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_3.onglet_4_3_recommandations import (
+    PaysAVisiter,
+)
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_4.onglet_4_4_predilection import (
+    PaysLesPlusVisites,
+)
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_5.onglet_4_5_calendrier import (
+    CalendrierVisite,
+)
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_tableau_de_bord import (
+    OngletTableauDeBord,
+)
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_7.onglet_4_7_portrait import (
     ProfilVoyageurIA,
 )
 
@@ -32,7 +44,8 @@ from _4_Interface._4_1_Onglets.onglet_4.onglet_4_7.onglet_4_7_portrait_IA import
 # 1 -- Classe de l'onglet contenant les statistiques ---------------------------
 
 
-class OngletTopPays(QWidget):
+class OngletStatistiques(QWidget):
+    """Page des statistiques : le menu, et une page par statistique."""
 
     dict_voyages = {}
 
@@ -54,15 +67,15 @@ class OngletTopPays(QWidget):
             liste_pays=list(constantes.granularite_max_pays.keys()),
         )
 
-        # Hémicycle
-        self.hemicycle = OngletHemicycle(
+        # Pays visités par continent
+        self.continents = OngletContinents(
             constantes=constantes,
             fonction_traduction=fct_traduction,
             drapeaux=self.drapeaux_dict,
         )
 
         # Pays les plus visités (en %)
-        self.classement_widget = onglet_4_2_classement.ClassementPays(
+        self.classement_widget = ClassementPays(
             constantes=constantes,
             table_superficie=table_superficie,
             fct_traduction=self.fonction_traduction,
@@ -70,7 +83,7 @@ class OngletTopPays(QWidget):
         )
 
         # Recommandations de voyage
-        self.recommandations = onglet_4_3_X_recommendations.PaysAVisiter(
+        self.recommandations = PaysAVisiter(
             constantes=constantes,
             table_superficie=table_superficie,
             fct_traduire=fct_traduction,
@@ -78,17 +91,17 @@ class OngletTopPays(QWidget):
         )
 
         # Pays visités les plus de fois
-        self.pays_souvent_visites = onglet_4_4_X.PaysLesPlusVisites(
+        self.pays_souvent_visites = PaysLesPlusVisites(
             constantes=constantes, fct_traduction=fct_traduction, parent=None
         )
 
         # Calendrier des visites
-        self.calendrier_visites = onglet_4_5_X_calendrier.CalendrierVisite(
+        self.calendrier_visites = CalendrierVisite(
             constantes=constantes, fct_traduction=fct_traduction, parent=None
         )
 
         # Tableau de bord
-        self.tableau_de_bord = onglet_4_6.OngletTableauDeBord(
+        self.tableau_de_bord = OngletTableauDeBord(
             fct_traduction=fct_traduction,
             parent=None,
             constantes=constantes,
@@ -106,7 +119,7 @@ class OngletTopPays(QWidget):
         # Pages
         self.pages = QStackedWidget()
         self.pages.addWidget(self.tableau_de_bord)
-        self.pages.addWidget(self.hemicycle)
+        self.pages.addWidget(self.continents)
         self.pages.addWidget(self.classement_widget)
         self.pages.addWidget(self.recommandations)
         self.pages.addWidget(self.pays_souvent_visites)
@@ -118,7 +131,7 @@ class OngletTopPays(QWidget):
         self.btn_tableau_de_bord = self.menu.ajouter_billet(
             vignettes.vignette_tableau_de_bord
         )
-        self.btn_hemicycle = self.menu.ajouter_billet(vignettes.vignette_continents)
+        self.btn_continents = self.menu.ajouter_billet(vignettes.vignette_continents)
         self.btn_top_pays = self.menu.ajouter_billet(vignettes.vignette_podium)
         self.btn_recommandations = self.menu.ajouter_billet(vignettes.vignette_quai)
         self.btn_pays_souvent_visites = self.menu.ajouter_billet(
@@ -131,7 +144,7 @@ class OngletTopPays(QWidget):
         # bon billet quand une page s'ouvre sans clic (ex. : initialiser_onglet)
         self._boutons_pages = [
             (self.tableau_de_bord, self.btn_tableau_de_bord),
-            (self.hemicycle, self.btn_hemicycle),
+            (self.continents, self.btn_continents),
             (self.classement_widget, self.btn_top_pays),
             (self.recommandations, self.btn_recommandations),
             (self.pays_souvent_visites, self.btn_pays_souvent_visites),
@@ -150,7 +163,9 @@ class OngletTopPays(QWidget):
         layout.addWidget(self.pages, stretch=4)
 
     def set_langue(self, nouvelle_langue):
-        self.hemicycle.set_langue(langue=nouvelle_langue)
+        """Traduit le menu et toutes les pages."""
+
+        self.continents.set_langue(langue=nouvelle_langue)
         self.classement_widget.set_langue(nouvelle_langue)
         self.recommandations.set_langue(langue=nouvelle_langue)
         self.pays_souvent_visites.set_langue(langue=nouvelle_langue)
@@ -166,7 +181,7 @@ class OngletTopPays(QWidget):
         texte_onglet_6 = self.fonction_traduction("titre_sous_onglet_4_6")
         texte_onglet_7 = self.fonction_traduction("titre_sous_onglet_4_7")
 
-        self.btn_hemicycle.set_texte(texte_onglet_1)
+        self.btn_continents.set_texte(texte_onglet_1)
         self.btn_top_pays.set_texte(texte_onglet_2)
         self.btn_top_pays.setToolTip(
             self.fonction_traduction("description_onglet_4", suffixe=".")
@@ -184,8 +199,8 @@ class OngletTopPays(QWidget):
         sombre : indique si l'application est sombre, sous le thème des cartes.
         """
 
-        # Style de l'hémicycle
-        self.hemicycle.set_style(style=style, teinte=teinte, nuances=nuances)
+        # Carte des continents
+        self.continents.set_style(style=style, teinte=teinte, nuances=nuances)
 
         # Style du menu
         self.menu.set_couleurs(
@@ -221,17 +236,20 @@ class OngletTopPays(QWidget):
 
         faits, a_venir = separer_voyages(dict_copy)
         dict_temp = voyages_vers_destinations(faits)
-        self.hemicycle.set_pays_visites(pays_visites=dict_temp)
+        self.continents.set_pays_visites(pays_visites=dict_temp)
         self.classement_widget.set_dicts_granu(dict_nv=dict_temp)
         self.pays_souvent_visites.set_voyages(voyages=faits)
         self.tableau_de_bord.set_voyages(voyages=faits, a_venir=a_venir)
         self.portrait_IA.set_voyages(voyages=faits)
 
     def initialiser_onglet(self, **kwargs):
+        """
+        Revient au tableau de bord, et rétablit les choix enregistrés avec le profil.
+        """
         self.cliquer_bouton_onglet(num_onglet=self.pages.indexOf(self.tableau_de_bord))
         self.recommandations.initialiser_onglet(**kwargs)
         self.portrait_IA.initialiser_onglet(**kwargs)
-        self.hemicycle.initialiser_onglet(**kwargs)
+        self.continents.initialiser_onglet(**kwargs)
 
     def get_recommandations_nb(self):
         return self.recommandations.get_recommandations_nb()
@@ -240,6 +258,7 @@ class OngletTopPays(QWidget):
         return self.portrait_IA.get_modele_IA()
 
     def creer_dict_parametres(self):
+        """Choix des pages de statistiques, à enregistrer avec le profil."""
 
         return {
             # Recommandations
@@ -249,6 +268,10 @@ class OngletTopPays(QWidget):
         }
 
     def cliquer_bouton_onglet(self, num_onglet: int | None):
+        """
+        Affiche une page et la met à jour. Sans numéro, seule la page affichée est mise
+        à jour.
+        """
 
         if num_onglet is not None:
             self.pages.setCurrentIndex(num_onglet)

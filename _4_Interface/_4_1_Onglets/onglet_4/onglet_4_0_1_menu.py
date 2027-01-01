@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
-# _4_Interface/_4_1_Onglets/onglet_4/                                          #
-# 4.0 – Menu de l'onglet de statistiques : un carnet de billets                #
+# _4_Interface/_4_1_Onglets/onglet_4                                           #
+# Onglet 4.0.1 – Menu des statistiques : un carnet de billets                  #
 ################################################################################
 
 
@@ -29,17 +29,17 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
+from _0_Utilitaires._0_02_couleurs import melanger
 from _0_Utilitaires._0_20_textes import couper_en_lignes
-from _0_Utilitaires._0_21_mouvement import Mouvement
-from _4_Interface._4_1_Onglets.onglet_2.onglet_2_dessin import (
+from _0_Utilitaires._0_21_mouvement import Mouvement, RepereClavier, Survolable
+from _4_Interface._4_1_Onglets.onglet_2.onglet_2_01_dessin import (
     contour_billet,
     couleurs_onglet,
     couleurs_pastille,
     dessiner_billet,
-    melanger,
     police,
 )
-from _4_Interface._4_1_Onglets.onglet_4.onglet_4_0_vignettes import creer_image
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_0_2_vignettes import creer_image
 
 # Espace entre les billets et le bord du carnet, et longueur dont le billet choisi
 # dépasse du carnet, vers sa page
@@ -50,7 +50,7 @@ DEPASSEMENT = 7
 # 1 -- Billet ------------------------------------------------------------------
 
 
-class BilletNav(QAbstractButton):
+class BilletNav(Survolable, RepereClavier, QAbstractButton):
     """
     Billet qui ouvre une page : son décor sur le talon, son titre à droite.
 
@@ -65,7 +65,6 @@ class BilletNav(QAbstractButton):
     ZOOM_SURVOL = 0.07
 
     DUREE_GLISSE = 220  # en millisecondes
-    DUREE_SURVOL = 160
     GLISSE_APPUI = 0.25  # part du chemin faite dès que la souris appuie
 
     def __init__(self, vignette: Callable, couleurs: dict, carnet: "CarnetNav"):
@@ -79,7 +78,6 @@ class BilletNav(QAbstractButton):
         self._image = None
         self._ratio = 1.0  # celui de l'écran où l'image a été dessinée
         self._lignes = []
-        self._au_clavier = False
 
         self.setCheckable(True)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -88,7 +86,6 @@ class BilletNav(QAbstractButton):
         self.setMaximumHeight(self.HAUTEURS[1])
 
         self._glisse = Mouvement(self, duree=self.DUREE_GLISSE)
-        self._survol = Mouvement(self, duree=self.DUREE_SURVOL)
         self.toggled.connect(self._glisse.aller)
         self.pressed.connect(self._commencer_a_sortir)
         self.released.connect(lambda: self._glisse.aller(self.isChecked()))
@@ -106,30 +103,7 @@ class BilletNav(QAbstractButton):
         if not self.isChecked():
             self._glisse.aller(self.GLISSE_APPUI)
 
-    def enterEvent(self, event):
-        """La vignette s'approche un peu quand la souris arrive."""
-
-        self._survol.aller(1)
-        super().enterEvent(event)
-
-    def leaveEvent(self, event):
-        """La vignette reprend sa place quand la souris repart."""
-
-        self._survol.aller(0)
-        super().leaveEvent(event)
-
-    # 1.2 -- Clavier -----------------------------------------------------------
-
-    def focusInEvent(self, event):
-        """Le repère du clavier ne s'affiche pas après un simple clic."""
-
-        self._au_clavier = event.reason() in (
-            Qt.FocusReason.TabFocusReason,
-            Qt.FocusReason.BacktabFocusReason,
-        )
-        super().focusInEvent(event)
-
-    # 1.3 -- Contenu -----------------------------------------------------------
+    # 1.2 -- Contenu -----------------------------------------------------------
 
     def set_texte(self, texte: str):
         """Change le titre de la page."""
@@ -210,7 +184,7 @@ class BilletNav(QAbstractButton):
         self._image = None
         self._lignes = self._couper_titre(talon, taille)[0]
 
-    # 1.4 -- Dessin ------------------------------------------------------------
+    # 1.3 -- Dessin ------------------------------------------------------------
 
     def _brosse_vignette(self, talon: QRectF) -> QBrush:
         """Remplit le talon avec le décor de la page, agrandi au survol."""
@@ -276,7 +250,7 @@ class BilletNav(QAbstractButton):
             encre.setAlphaF(glisse)
             painter.setPen(QPen(encre, 2.2))
             painter.drawPath(billet)
-        if self.hasFocus() and self._au_clavier:
+        if self.repere_visible():
             painter.setPen(QPen(self.couleurs["texte"], 1.2, Qt.PenStyle.DotLine))
             painter.drawRoundedRect(zone.adjusted(largeur_talon + 4, 4, -4, -4), 6, 6)
 

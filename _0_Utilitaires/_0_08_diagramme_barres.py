@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
-# _0_Utilitaires/                                                              #
-# 0.8 – Fonction générique créant un diagramme en barres                       #
+# _0_Utilitaires                                                               #
+# 0.8 – Diagramme en barres                                                    #
 ################################################################################
 
 
@@ -17,6 +17,7 @@ from matplotlib.ticker import FuncFormatter
 
 from _0_Utilitaires._0_05_isid import isid
 
+
 # 1 -- Fonctions ---------------------------------------------------------------
 
 
@@ -30,6 +31,7 @@ def creer_formateur(decimals):
     Le nombre de décimales est fixé par ``decimals`` ; le séparateur de
     milliers devient une espace et le séparateur décimal une virgule.
     """
+
     def formateur(value, _):
         """Formate une valeur pour l'axe des ordonnées."""
         texte_temp = f"{value:,.{decimals}f}"

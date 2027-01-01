@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_3_Dessins/_4_3_4_Transports/_4_3_4_2_avion                   #
-# 4.3.4.2.X – Classe de création d'un avion                                    #
+# 4.3.4.2 – Avion                                                              #
 ################################################################################
 
 
@@ -52,7 +52,7 @@ class Avion:
         self._temps_animation += delta_s
 
     def _lumieres_allumees(self) -> bool:
-
+        """Indique si les feux sont dans un moment d'éclat."""
         phase = self._temps_animation % self.PERIODE_CLIGNOTEMENT
         return any(debut <= phase < fin for debut, fin in self.ECLATS)
 

@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
-# _0_Utilitaires/                                                              #
-# 0.9 – Fonction générique créant un diagramme de Gantt                        #
+# _0_Utilitaires                                                               #
+# 0.9 – Diagramme de Gantt                                                     #
 ################################################################################
 
 
@@ -12,6 +12,7 @@ import matplotlib.pyplot as plt
 import pandas as pd
 import matplotlib.dates as mdates
 from matplotlib.figure import Figure
+
 
 # 1 -- Fonction ----------------------------------------------------------------
 

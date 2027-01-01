@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
-# _0_Utilitaires/                                                              #
-# 0.6 – Fonctions utiles aux traductions                                       #
+# _0_Utilitaires                                                               #
+# 0.6 – Noms traduits des pays                                                 #
 ################################################################################
 
 

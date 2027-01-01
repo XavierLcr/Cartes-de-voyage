@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_3_Dessins/_4_3_4_Transports/_4_3_4_3_TGV                     #
-# 4.3.4.3.3 – Classe de création d'un TGV complet                              #
+# 4.3.4.3 – TGV complet                                                        #
 ################################################################################
 
 
@@ -17,6 +17,7 @@ from _4_Interface._4_3_Dessins._4_3_4_Transports._4_3_4_3_TGV._4_3_4_3_1_motrice
 from _4_Interface._4_3_Dessins._4_3_4_Transports._4_3_4_3_TGV._4_3_4_3_2_voiture import (
     VoitureTGV,
 )
+
 
 # 1 -- Classe de création d'un TGV ---------------------------------------------
 
@@ -95,10 +96,7 @@ class TGV:
         self.pantographes = bool(pantographes)
         self.feux = bool(feux)
 
-        # ----------------------------------------------------------------------
         # État des pays
-        # ----------------------------------------------------------------------
-
         if pays_allumes is None:
 
             self.pays_allumes = [True for _ in range(self.nb_pays)]
@@ -112,10 +110,7 @@ class TGV:
 
             self.pays_allumes = list(pays_allumes)
 
-        # ----------------------------------------------------------------------
         # Nombre de wagons
-        # ----------------------------------------------------------------------
-
         if repartition is not None:
 
             self.repartition = self._valider_repartition(repartition)
@@ -158,10 +153,7 @@ class TGV:
 
             self.repartition = self._calculer_repartition()
 
-        # ----------------------------------------------------------------------
         # Zones interactives
-        # ----------------------------------------------------------------------
-
         # zones_pays[i] correspond au pays d'indice i.
         self.zones_pays = [QRectF() for _ in range(self.nb_pays)]
 
@@ -170,9 +162,7 @@ class TGV:
         self.rect_motrice_gauche = QRectF()
         self.rect_motrice_droite = QRectF()
 
-    # --------------------------------------------------------------------------
-    # Répartition
-    # --------------------------------------------------------------------------
+    # 1.1 -- Répartition -------------------------------------------------------
 
     def _calculer_repartition(
         self,
@@ -198,6 +188,7 @@ class TGV:
         self,
         repartition: list[int],
     ) -> list[int]:
+        """Vérifie le nombre de pays demandé pour chaque voiture."""
 
         if not repartition:
             raise ValueError("repartition ne peut pas être vide.")
@@ -215,9 +206,7 @@ class TGV:
 
         return resultat
 
-    # --------------------------------------------------------------------------
-    # Répartition des indices de pays
-    # --------------------------------------------------------------------------
+    # 1.2 -- Répartition des indices de pays -----------------------------------
 
     def indices_par_wagon(
         self,
@@ -255,14 +244,13 @@ class TGV:
 
         return resultat
 
-    # --------------------------------------------------------------------------
-    # Création d'une voiture
-    # --------------------------------------------------------------------------
+    # 1.3 -- Création d'une voiture --------------------------------------------
 
     def _creer_voiture(
         self,
         indices_pays: list[int],
     ) -> VoitureTGV:
+        """Crée la voiture qui porte les pays donnés."""
 
         return VoitureTGV(
             nb_pays=len(indices_pays),
@@ -278,13 +266,12 @@ class TGV:
             reflets_fenetres=self.reflets_fenetres,
         )
 
-    # --------------------------------------------------------------------------
-    # Création des motrices
-    # --------------------------------------------------------------------------
+    # 1.4 -- Création des motrices ---------------------------------------------
 
     def _creer_motrice(
         self,
     ) -> MotriceTGV:
+        """Crée une motrice."""
 
         return MotriceTGV(
             couleur_caisse=self.couleur_caisse,
@@ -296,9 +283,7 @@ class TGV:
             feux=self.feux,
         )
 
-    # --------------------------------------------------------------------------
-    # Largeur des motrices
-    # --------------------------------------------------------------------------
+    # 1.5 -- Largeur des motrices ----------------------------------------------
 
     @staticmethod
     def largeur_motrice_recommandee(
@@ -311,9 +296,7 @@ class TGV:
 
         return hauteur * 2.55
 
-    # --------------------------------------------------------------------------
-    # Recouvrement entre éléments
-    # --------------------------------------------------------------------------
+    # 1.6 -- Recouvrement entre éléments ---------------------------------------
 
     @staticmethod
     def recouvrement_recommande(
@@ -326,14 +309,13 @@ class TGV:
 
         return hauteur * 0.028
 
-    # --------------------------------------------------------------------------
-    # Largeur totale recommandée
-    # --------------------------------------------------------------------------
+    # 1.7 -- Largeur totale recommandée ----------------------------------------
 
     def largeur_recommandee(
         self,
         hauteur: float,
     ) -> float:
+        """Largeur de tout le train, pour une hauteur donnée."""
 
         if hauteur <= 0:
             return 0.0
@@ -361,9 +343,7 @@ class TGV:
 
         return largeur
 
-    # --------------------------------------------------------------------------
-    # Hauteur maximale permettant de rentrer dans un rectangle
-    # --------------------------------------------------------------------------
+    # 1.8 -- Hauteur maximale permettant de rentrer dans un rectangle ----------
 
     def hauteur_adaptee(
         self,
@@ -391,9 +371,7 @@ class TGV:
             hauteur_par_largeur,
         )
 
-    # --------------------------------------------------------------------------
-    # Dessin principal
-    # --------------------------------------------------------------------------
+    # 1.9 -- Dessin principal --------------------------------------------------
 
     def peindre(
         self,
@@ -420,10 +398,7 @@ class TGV:
         if rect.width() <= 0 or rect.height() <= 0:
             return
 
-        # ----------------------------------------------------------------------
         # Hauteur utilisée
-        # ----------------------------------------------------------------------
-
         if adapter:
 
             hauteur = self.hauteur_adaptee(rect)
@@ -437,10 +412,7 @@ class TGV:
 
         largeur_totale = self.largeur_recommandee(hauteur)
 
-        # ----------------------------------------------------------------------
         # Position générale
-        # ----------------------------------------------------------------------
-
         x = rect.left() + (rect.width() - largeur_totale) / 2
 
         if alignement_vertical == "haut":
@@ -464,10 +436,7 @@ class TGV:
 
         self.rects_voitures = []
 
-        # ----------------------------------------------------------------------
         # Motrice gauche
-        # ----------------------------------------------------------------------
-
         self.rect_motrice_gauche = QRectF(
             x,
             y,
@@ -487,10 +456,7 @@ class TGV:
 
         x += largeur_motrice - recouvrement
 
-        # ----------------------------------------------------------------------
         # Voitures
-        # ----------------------------------------------------------------------
-
         indices_wagons = self.indices_par_wagon()
 
         for numero_wagon, indices in enumerate(indices_wagons):
@@ -508,9 +474,7 @@ class TGV:
 
             self.rects_voitures.append(QRectF(rect_voiture))
 
-            # --------------------------------------------------------------
             # Bogies articulés
-            # --------------------------------------------------------------
             #
             # Le premier wagon dessine son bogie gauche.
             #
@@ -529,10 +493,7 @@ class TGV:
                 bogie_droit=True,
             )
 
-            # --------------------------------------------------------------
             # Récupération des zones des pays
-            # --------------------------------------------------------------
-
             for indice_local, indice_global in enumerate(indices):
 
                 self.zones_pays[indice_global] = QRectF(
@@ -541,10 +502,7 @@ class TGV:
 
             x += largeur_voiture - recouvrement
 
-        # ----------------------------------------------------------------------
         # Motrice droite
-        # ----------------------------------------------------------------------
-
         self.rect_motrice_droite = QRectF(
             x,
             y,
@@ -562,9 +520,7 @@ class TGV:
             ombre=ombre,
         )
 
-    # --------------------------------------------------------------------------
-    # Pays survolé
-    # --------------------------------------------------------------------------
+    # 1.10 -- Pays survolé -----------------------------------------------------
 
     def pays_survole(
         self,

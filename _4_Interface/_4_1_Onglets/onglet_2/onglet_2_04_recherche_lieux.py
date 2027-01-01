@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_1_Onglets/onglet_2                                           #
-# Onglet 2 – Recherche d'un lieu dans tous les pays                            #
+# Onglet 2.4 – Recherche d'un lieu dans tous les pays                          #
 ################################################################################
 
 

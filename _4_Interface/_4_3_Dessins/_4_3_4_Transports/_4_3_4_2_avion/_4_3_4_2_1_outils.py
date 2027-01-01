@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_3_Dessins/_4_3_4_Transports/_4_3_4_2_avion                   #
-# 4.3.4.2.1 – Fonction de dessin de lumières d'avion                           #
+# 4.3.4.2.1 – Lumières d'un avion                                              #
 ################################################################################
 
 
@@ -10,6 +10,7 @@
 
 from PyQt6.QtCore import QPointF, Qt
 from PyQt6.QtGui import QBrush, QColor, QPainter, QRadialGradient
+
 
 # 1 -- Fonctions de dessin d'une lumière ---------------------------------------
 

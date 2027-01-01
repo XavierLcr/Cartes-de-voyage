@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
-# _0_Utilitaires/                                                              #
-# 0.4 – Fonctions utiles au nettoyage d'une table de données                   #
+# _0_Utilitaires                                                               #
+# 0.4 – Nettoyage d'une table de données                                       #
 ################################################################################
 
 
@@ -117,7 +117,7 @@ def remplacer_valeurs_colonne(df, colonne, mapping):
     return df
 
 
-# 2 -- Fonction vérifiant si des valeurs de df1[col1] sont absentes de df2[col2]
+# 2 -- Valeurs d'une colonne absentes d'une autre table ------------------------
 
 
 def valeurs_contenues(df1: pd.DataFrame, col1: str, df2: pd.DataFrame, col2: str):
@@ -141,7 +141,7 @@ def nettoyer_nom_colonne(nom):
     return chiffres if chiffres else str.lower(nom)
 
 
-# 4 -- Fonction de sélection de la dernière valeur existante --------------------
+# 4 -- Fonction de sélection de la dernière valeur existante -------------------
 
 
 def derniere_valeur_valide_par_ligne(df: pd.DataFrame) -> pd.Series:

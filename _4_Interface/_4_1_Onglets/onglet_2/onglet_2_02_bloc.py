@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_1_Onglets/onglet_2                                           #
-# Onglet 2 – Blocs, fiches et panneaux, dans l'esprit des billets de voyage    #
+# Onglet 2.2 – Blocs, fiches et panneaux, dans l'esprit des billets de voyage  #
 ################################################################################
 
 
@@ -22,6 +22,7 @@ from PyQt6.QtWidgets import (
 )
 
 from _0_Utilitaires._0_20_textes import ajuster_texte, ecrire_lignes
+
 
 # 1 -- Bloc --------------------------------------------------------------------
 

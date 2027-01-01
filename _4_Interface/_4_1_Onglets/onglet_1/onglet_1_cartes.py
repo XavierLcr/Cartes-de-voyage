@@ -95,7 +95,7 @@ from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_22_email import (
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_23_stylo import (
     _dessiner_icone_stylo_plume,
 )
-from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_42_carte_pliee import (
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_35_carte_pliee import (
     _dessiner_icone_carte_pliee,
 )
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_43_loupe import (

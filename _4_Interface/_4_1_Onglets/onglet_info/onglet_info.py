@@ -73,7 +73,7 @@ from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_26_copies_secours import (
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_27_cadenas import (
     _dessiner_icone_cadenas,
 )
-from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_42_carte_pliee import (
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_35_carte_pliee import (
     _dessiner_icone_carte_pliee,
 )
 

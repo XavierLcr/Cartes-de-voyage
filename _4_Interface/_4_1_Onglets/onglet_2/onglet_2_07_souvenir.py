@@ -21,7 +21,7 @@ from _4_Interface._4_1_Onglets.onglet_2.onglet_2_01_dessin import (
     LAITON,
     couleur_element,
 )
-from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_15_parchemin import (
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_09_parchemin import (
     _dessiner_icone_parchemin,
 )
 

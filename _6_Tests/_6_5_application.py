@@ -9,7 +9,7 @@
 
 
 import copy
-from datetime import date
+from datetime import date, timedelta
 from itertools import combinations
 
 import pytest
@@ -19,6 +19,10 @@ from PyQt6.QtTest import QTest
 from PyQt6.QtWidgets import QApplication
 
 from _4_Interface._4_1_Onglets.onglet_2.onglet_2_ajout_voyage import CreerVoyage
+from _4_Interface._4_1_Onglets.onglet_2.onglet_2_arbre_cartes import (
+    ROLE_CONTENU,
+    ROLE_IDENTIFIANT,
+)
 from _4_Interface._4_1_Onglets.onglet_2.onglet_2_dessin import couleurs_onglet
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_2.onglet_4_6_2_X_n_voyages import (
     NombreVoyagesAnnu,
@@ -205,6 +209,54 @@ def test_port_les_jours_de_fete(qtbot, fete):
     avec = photographier()
     port._feu = port._pere_noel = None
     assert avec != photographier()
+
+
+def test_voyage_a_venir(camille, profils, monkeypatch):
+    """Un voyage à venir se voit dans la liste, mais pas dans les statistiques."""
+
+    liste = camille.onglet_selection_destinations
+    port = camille.onglet_statistiques.tableau_de_bord.n_voyages_histo
+
+    def observer() -> tuple:
+        pays = camille.onglet_parametres.pays_visites
+        return list(port._cibles), list(pays), len(port._bagages.departs)
+
+    def cartes(arbre) -> dict:
+        return {
+            arbre.topLevelItem(i).data(0, ROLE_IDENTIFIANT): arbre.topLevelItem(i)
+            for i in range(arbre.topLevelItemCount())
+        }
+
+    voyages = profils["Camille"]["dictionnaire_voyages"]
+    avant = observer()
+    prevu = copy.deepcopy(voyages["voyage_0000000007"]) | {"nom": "Oslo"}
+    prevu["granu_1"] = {"Norway": ["Oslo"], "Japan": ["Kyoto"]}
+    prevu["date_debut"] = (date.today() + timedelta(days=12)).isoformat()
+    prevu["date_fin"] = None
+
+    # Sans enregistrer : le profil reste intact pour les autres tests.
+    monkeypatch.setattr(camille, "chargement_en_cours", True)
+    camille.set_dictionnaire_destinations(copy.deepcopy(voyages) | {"voyage_9": prevu})
+    assert observer() == (*avant[:2], 1)
+    assert not port.grab().isNull()
+
+    billets, pays = cartes(liste.arbre_voyages), cartes(liste.arbre_destinations)
+    billet = billets["voyage_9"].data(0, ROLE_CONTENU)
+    assert billet["a_venir"] and billet["delai"] == "Dans 12 jours"
+    assert not billets["voyage_0000000007"].data(0, ROLE_CONTENU)["a_venir"]
+
+    # Un pays nouveau attend ; un pays déjà vu garde son compte, avec un détail.
+    assert pays["Norway"].data(0, ROLE_CONTENU)["delai"] == "Dans 12 jours"
+    japon = pays["Japan"]
+    assert japon.data(0, ROLE_CONTENU)["delai"] == ""
+    assert japon.data(0, ROLE_CONTENU)["visites"] == len(
+        voyages["voyage_0000000003"]["granu_1"]["Japan"]
+    )
+    dernier = japon.child(japon.childCount() - 1).data(0, ROLE_CONTENU)
+    assert (dernier["precision"], dernier["texte"]) == ("Oslo", "Kyoto")
+
+    camille.set_dictionnaire_destinations(copy.deepcopy(voyages))
+    assert observer() == avant
 
 
 # 3 -- Barre du haut -----------------------------------------------------------

@@ -8,6 +8,8 @@
 # 0 -- Initialisation ----------------------------------------------------------
 
 
+from datetime import date
+
 from PyQt6.QtCore import QPointF, QRectF, QSize, Qt
 from PyQt6.QtGui import QFont, QFontMetricsF, QPainter, QPainterPath, QPen
 from PyQt6.QtWidgets import (
@@ -19,6 +21,7 @@ from PyQt6.QtWidgets import (
 )
 
 from _0_Utilitaires._0_07_fonctions_voyages import table_pays_visites
+from _0_Utilitaires._0_15_dates import dans
 from _4_Interface._4_1_Onglets.onglet_2.onglet_2_dessin import (
     CONTINENT_INCONNU,
     charger_drapeau,
@@ -39,7 +42,17 @@ ROLE_CONTENU = Qt.ItemDataRole.UserRole + 1
 SEPARATEUR = "  ·  "
 
 
-# 1 -- Dessin d'une ligne ------------------------------------------------------
+# 1 -- Contenu et dessin d'une ligne -------------------------------------------
+
+
+def lieux_par_pays(voyage: dict) -> list:
+    """Donne les lieux d'un voyage : triplets (pays, granularité, lieux)."""
+
+    return [
+        (pays, granularite, lieux or [])
+        for clef, granularite in (("granu_1", "Régions"), ("granu_2", "Départements"))
+        for pays, lieux in (voyage.get(clef) or {}).items()
+    ]
 
 
 class DessinCarte(QStyledItemDelegate):
@@ -154,6 +167,17 @@ class ArbreCartes(QTreeWidget):
             self.constantes.parametres_traduits.get("granularite", {})
             .get(self.langue, {})
             .get(granularite, granularite)
+        )
+
+    def delai(self, voyage: dict) -> str:
+        """Écrit le temps qui reste avant un voyage à venir : « Dans 12 jours »."""
+
+        return dans(
+            date.fromisoformat(str(voyage["date_debut"])[:10]),
+            date.today(),
+            self.constantes.ecriture_des_dates.get(self.langue, {}),
+            self.langue,
+            self.constantes.dict_langues_dispo.get(self.langue, ""),
         )
 
     def drapeau(self, pays: str):

@@ -33,6 +33,7 @@ from _0_Utilitaires._0_07_fonctions_voyages import (
     detecter_type_yaml,
     voyage_id,
     creer_voyage,
+    separer_voyages,
     trier_voyages,
 )
 from _0_Utilitaires._0_11_classes_pop_up import PopupInfo
@@ -503,8 +504,9 @@ class OngletSelectionnerDestinations(QWidget):
 
         self.arbre_voyages.peupler(voyages=self.voyages, ordre_clefs=clefs_temp)
 
+        faits, a_venir = separer_voyages(self.voyages)
         self.arbre_destinations.set_dicts_granu(
-            dict_nv=voyages_vers_destinations(self.voyages)
+            dict_nv=voyages_vers_destinations(faits), a_venir=a_venir
         )
         self.arbre_destinations.setVisible(bool(self.voyages))
 

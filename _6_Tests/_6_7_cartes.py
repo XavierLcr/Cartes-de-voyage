@@ -91,6 +91,10 @@ def test_cartes_a_publier(profils):
     assert {"Pérou", "Islande"} <= cartes(cartes_des_pays=True)
     assert cartes(langue="anglais", asie=True) == {"Europe", "Asia"}
 
+    # Un voyage à venir ne donne pas de carte.
+    camille["dictionnaire_voyages"]["voyage_0000000007"]["date_debut"] = "9000-01-01"
+    assert "Pérou" not in cartes(cartes_des_pays=True)
+
 
 @pytest.mark.parametrize(
     "zone, explication",

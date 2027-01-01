@@ -9738,77 +9738,77 @@ Lire la licence:
   ukrainien: Прочитати ліцензію
   vietnamien: Đọc giấy phép
   zoulou: Funda ilayisense
-Liste des voyages effectués:
-  afrikaans: Lys van onderneemde reise
-  albanais: Lista e udhëtimeve të bëra
-  allemand: Liste der unternommenen Reisen
-  anglais: List of completed trips
-  arabe: قائمة الرحلات المنفذة
-  arménien: Կատարված ճանապարհորդությունների ցանկ
-  basque: Egindako bidaien zerrenda
-  bengali: সম্পন্ন ভ্রমণের তালিকা
-  birman: သွားရောက်ခဲ့သော ခရီးစဉ်များ စာရင်း
-  breton: Roll ar beajoù graet
-  bulgare: Списък на осъществените пътувания
-  catalan: Llista dels viatges realitzats
-  corse: Lista di i viaghji fatti
-  coréen: 다녀온 여행 목록
-  danois: Liste over foretagne rejser
-  espagnol: Lista de los viajes realizados
-  esperanto: Listo de la faritaj vojaĝoj
-  estonien: Tehtud reiside nimekiri
-  finnois: Luettelo tehdyistä matkoista
-  français: Liste des voyages effectués
-  gallois: Rhestr o deithiau a wnaed
-  grec: Λίστα πραγματοποιηθέντων ταξιδιών
-  grec ancien: Κατάλογος τῶν πεποιημένων ὁδοιποριῶν
-  géorgien: განხორციელებული მოგზაურობების სია
-  hindi: की गई यात्राओं की सूची
-  hongrois: Megtett utak listája
-  indonésien: Daftar perjalanan yang dilakukan
-  irlandais: Liosta de na turais a rinneadh
-  islandais: Listi yfir farnar ferðir
-  italien: Elenco dei viaggi effettuati
-  japonais: 行った旅行のリスト
-  kazakh: Жасалған саяхаттар тізімі
-  kirghize: Жасалган саякаттардын тизмеси
-  kurde: Lîsteya geştên hatine kirin
-  latin: Index itinerum factorum
-  letton: Veikto ceļojumu saraksts
-  lituanien: Atliktų kelionių sąrašas
-  luxembourgeois: Lëscht vun de gemaachte Reesen
-  macédonien: Листа на направени патувања
-  malais: Senarai perjalanan yang dilakukan
-  malgache: Lisitry ny dia vita
-  maltais: Lista tal-vjaġġi li saru
-  mandarin standard: 已进行旅行列表
-  mongol: Хийсэн аяллын жагсаалт
-  norvégien: Liste over gjennomførte reiser
-  néerlandais: Lijst van gemaakte reizen
-  népalais: गरिएका यात्राको सूची
-  ourdou: کیے گئے سفروں کی فہرست
-  ouzbek: Amalga oshirilgan sayohatlar ro'yxati
-  pachto: د ترسره شویو سفرونو لیست
-  persan: فهرست سفرهای انجام شده
-  polonais: Lista odbytych podróży
-  portugais: Lista das viagens realizadas
-  roumain: Lista călătoriilor efectuate
-  russe: Список совершенных поездок
-  serbo-croate: Popis obavljenih putovanja
-  slovaque: Zoznam uskutočnených ciest
-  slovène: Seznam opravljenih potovanj
-  suédois: Lista över genomförda resor
-  swahili: Orodha ya safari zilizofanywa
-  tadjik: Рӯйхати сафарҳои анҷомдодашуда
-  tamoul: மேற்கொள்ளப்பட்ட பயணங்களின் பட்டியல்
-  tchèque: Seznam uskutečněných cest
-  thaï: รายการการเดินทางที่ทำ
-  tibétain: བྱས་ཟིན་པའི་འགྲུལ་བཞུད་ཀྱི་ཐོ།
-  turc: Yapılan gezilerin listesi
-  turkmène: Amala aşyrylan syýahatlaryň sanawy
-  ukrainien: Список здійснених поїздок
-  vietnamien: Danh sách các chuyến đi đã thực hiện
-  zoulou: Uhlu lohambo olwenziwe
+Liste des voyages:
+  afrikaans: Lys van reise
+  albanais: Lista e udhëtimeve
+  allemand: Liste der Reisen
+  anglais: List of trips
+  arabe: قائمة الرحلات
+  arménien: Ճանապարհորդությունների ցանկ
+  basque: Bidaien zerrenda
+  bengali: ভ্রমণের তালিকা
+  birman: ခရီးစဉ်များ စာရင်း
+  breton: Roll ar beajoù
+  bulgare: Списък на пътуванията
+  catalan: Llista dels viatges
+  corse: Lista di i viaghji
+  coréen: 여행 목록
+  danois: Liste over rejser
+  espagnol: Lista de los viajes
+  esperanto: Listo de la vojaĝoj
+  estonien: Reiside nimekiri
+  finnois: Luettelo matkoista
+  français: Liste des voyages
+  gallois: Rhestr o deithiau
+  grec: Λίστα ταξιδιών
+  grec ancien: Κατάλογος τῶν ὁδοιποριῶν
+  géorgien: მოგზაურობების სია
+  hindi: यात्राओं की सूची
+  hongrois: Utazások listája
+  indonésien: Daftar perjalanan
+  irlandais: Liosta na dturas
+  islandais: Listi yfir ferðir
+  italien: Elenco dei viaggi
+  japonais: 旅行のリスト
+  kazakh: Саяхаттар тізімі
+  kirghize: Саякаттардын тизмеси
+  kurde: Lîsteya geştan
+  latin: Index itinerum
+  letton: Ceļojumu saraksts
+  lituanien: Kelionių sąrašas
+  luxembourgeois: Lëscht vun de Reesen
+  macédonien: Листа на патувања
+  malais: Senarai perjalanan
+  malgache: Lisitry ny dia
+  maltais: Lista tal-vjaġġi
+  mandarin standard: 旅行列表
+  mongol: Аяллын жагсаалт
+  norvégien: Liste over reiser
+  néerlandais: Lijst van reizen
+  népalais: यात्राको सूची
+  ourdou: سفروں کی فہرست
+  ouzbek: Sayohatlar ro'yxati
+  pachto: د سفرونو لیست
+  persan: فهرست سفرها
+  polonais: Lista podróży
+  portugais: Lista das viagens
+  roumain: Lista călătoriilor
+  russe: Список поездок
+  serbo-croate: Popis putovanja
+  slovaque: Zoznam ciest
+  slovène: Seznam potovanj
+  suédois: Lista över resor
+  swahili: Orodha ya safari
+  tadjik: Рӯйхати сафарҳо
+  tamoul: பயணங்களின் பட்டியல்
+  tchèque: Seznam cest
+  thaï: รายการการเดินทาง
+  tibétain: འགྲུལ་བཞུད་ཀྱི་ཐོ།
+  turc: Gezilerin listesi
+  turkmène: Syýahatlaryň sanawy
+  ukrainien: Список поїздок
+  vietnamien: Danh sách các chuyến đi
+  zoulou: Uhlu lohambo
 L’animation immersive sollicite davantage de ressources et peut ralentir la génération des cartes:
   afrikaans: Die meesleurende animasie gebruik meer hulpbronne en kan die skep van
     kaarte stadiger maak

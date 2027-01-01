@@ -45,6 +45,9 @@ COULEURS_INTERFACE = {
     "alerte": "#D9657F",
 }
 
+# Inclinaison du talon détaché d'un voyage effectué, en degrés
+ANGLE_TALON = -4.0
+
 # Nombre de couleurs tirées du thème des cartes, à répartir entre les éléments
 COULEURS_THEME = 60
 
@@ -412,6 +415,39 @@ def dessiner_cachet(
     painter.restore()
 
 
+def dessiner_place_cachet(
+    painter: QPainter,
+    centre: QPointF,
+    rayon: float,
+    couleur: QColor,
+    maison: bool = False,
+):
+    """
+    Dessine la place, encore vide, du cachet d'un voyage à venir.
+
+    maison : il s'agit d'un futur lieu de vie.
+    """
+
+    encre = QColor(couleur)
+    encre.setAlpha(150)
+    trait = QPen(encre, 1.3, Qt.PenStyle.CustomDashLine, Qt.PenCapStyle.RoundCap)
+    trait.setDashPattern([2.4, 2.6])
+
+    painter.setBrush(Qt.BrushStyle.NoBrush)
+    painter.setPen(trait)
+    painter.drawEllipse(centre, rayon, rayon)
+
+    # Le même motif que sur le cachet, à peine visible
+    encre.setAlpha(70)
+    motif = QPainterPath()
+    if maison:
+        motif = silhouette_maison(rayon * 0.5)
+    else:
+        motif.addPolygon(silhouette_avion(rayon * 0.5))
+        motif.closeSubpath()
+    painter.fillPath(motif.translated(centre), encre)
+
+
 # 5 -- Billet ------------------------------------------------------------------
 
 
@@ -424,6 +460,32 @@ def contour_billet(zone: QRectF, x_talon: float, rayon=9.0, encoche=5.0):
     trous.addEllipse(QPointF(x_talon, zone.top()), encoche, encoche)
     trous.addEllipse(QPointF(x_talon, zone.bottom()), encoche, encoche)
     return billet.subtracted(trous)
+
+
+@lru_cache(maxsize=32)
+def morceaux_billet(largeur: float, hauteur: float, x_talon: float) -> tuple:
+    """Talon et reste d'un billet, déchirés le long des dents de la perforation."""
+
+    contour = contour_billet(QRectF(0, 0, largeur, hauteur), x_talon)
+    n = round(hauteur / 3.4)
+    dents = [
+        QPointF(x_talon + (0.9 if i % 2 else -0.9), hauteur * i / n)
+        for i in range(n + 1)
+    ]
+    gauche = QPainterPath()
+    gauche.addPolygon(QPolygonF([QPointF(-9, 0), *dents, QPointF(-9, hauteur)]))
+    gauche.closeSubpath()
+
+    return contour.intersected(gauche), contour.subtracted(gauche)
+
+
+def pencher_talon(painter: QPainter, zone: QRectF, largeur_talon: float):
+    """Place le dessin sur un talon détaché, qui ne tient plus que par le bas."""
+
+    pivot = QPointF(zone.left() + largeur_talon, zone.bottom() - 5)
+    painter.translate(pivot)
+    painter.rotate(ANGLE_TALON)
+    painter.translate(-pivot)
 
 
 def couleurs_billet(couleurs: dict, clef, continent: str, plein: bool) -> dict:
@@ -469,18 +531,33 @@ def couleurs_billet(couleurs: dict, clef, continent: str, plein: bool) -> dict:
     }
 
 
+def teinter_a_venir(couleurs: dict) -> dict:
+    """Colore un peu le papier et le bord d'un élément qui n'a pas encore eu lieu."""
+
+    return couleurs | {
+        "papier": melanger(couleurs["papier"], couleurs["jauge"], 0.13),
+        "bord": melanger(couleurs["bord"], couleurs["jauge"], 0.45),
+    }
+
+
 def dessiner_billet(
     painter: QPainter,
     zone: QRectF,
     largeur_talon: float,
     couleurs: dict,
     survol: bool,
+    detache: bool = False,
 ):
     """
     Dessine un billet vierge : ombre, papier, talon coloré et perforation.
 
     couleurs : celles renvoyées par ``couleurs_billet``.
+    detache : le talon est à moitié arraché, comme après un contrôle.
     """
+
+    if detache:
+        _dessiner_billet_detache(painter, zone, largeur_talon, couleurs, survol)
+        return
 
     x_talon = zone.left() + largeur_talon
     contour = contour_billet(zone, x_talon)
@@ -516,3 +593,30 @@ def dessiner_billet(
     painter.setBrush(Qt.BrushStyle.NoBrush)
     painter.setPen(QPen(couleurs["bord_survol" if survol else "bord"], 1.0))
     painter.drawPath(contour)
+
+
+def _dessiner_billet_detache(
+    painter: QPainter,
+    zone: QRectF,
+    largeur_talon: float,
+    couleurs: dict,
+    survol: bool,
+):
+    """Dessine un billet dont le talon est à moitié arraché."""
+
+    talon, reste = morceaux_billet(zone.width(), zone.height(), largeur_talon)
+    bord = QPen(couleurs["bord_survol" if survol else "bord"], 1.0)
+
+    for morceau, papier in ((reste, "papier"), (talon, "talon")):
+        painter.save()
+        if morceau is talon:
+            pencher_talon(painter, zone, largeur_talon)
+        painter.translate(zone.topLeft())
+        painter.setPen(Qt.PenStyle.NoPen)
+        for decalage, alpha in ((2.2, 12), (1.2, 20)):
+            painter.setBrush(QColor(30, 35, 70, alpha + (10 if survol else 0)))
+            painter.drawPath(morceau.translated(0, decalage))
+        painter.setBrush(couleurs[papier])
+        painter.setPen(bord)
+        painter.drawPath(morceau)
+        painter.restore()

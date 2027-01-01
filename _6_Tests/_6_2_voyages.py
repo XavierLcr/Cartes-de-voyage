@@ -18,6 +18,8 @@ from _0_Utilitaires._0_07_fonctions_voyages import (
     date_fin_effective,
     destinations_vers_voyages,
     detecter_type_yaml,
+    est_a_venir,
+    separer_voyages,
     trier_noms,
     trier_voyages,
     voyage_id,
@@ -30,6 +32,9 @@ from _0_Utilitaires._0_19_lieux_de_vie import (
     lieux_du_voyage,
 )
 from _4_Interface._4_1_Onglets.onglet_2.onglet_2_recherche_lieux import RechercheLieux
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_2.onglet_4_6_2_1_calculs import (
+    departs_proches,
+)
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_4.onglet_4_6_4_1_choix import (
     choisir_souvenir,
     est_un_anniversaire,
@@ -229,7 +234,41 @@ def test_recherche_par_commune():
     )
 
 
-# 5 -- Souvenir du jour --------------------------------------------------------
+# 5 -- Voyages à venir ---------------------------------------------------------
+
+
+def test_voyages_a_venir(voyages):
+    """Un voyage est fait dès son premier jour, ou s'il n'a pas de date."""
+
+    jour = date(2021, 8, 1)  # premier jour du voyage à Bruxelles
+    assert not est_a_venir(voyages["voyage_0000000004"], jour)
+    assert est_a_venir(voyages["voyage_0000000004"], jour - timedelta(days=1))
+    assert not est_a_venir(voyages["voyage_0000000006"], jour)  # sans date
+
+    faits, a_venir = separer_voyages(voyages, jour)
+    assert [voyage["nom"] for voyage in a_venir.values()] == ["Tour d'Islande", "Pérou"]
+    assert faits | a_venir == voyages and not faits.keys() & a_venir.keys()
+
+
+def test_prochains_departs(voyages):
+    """Seuls les départs des trente prochains jours sont annoncés, dans l'ordre."""
+
+    def noms(jour):
+        return [depart.nom for depart in departs_proches(voyages, jour)]
+
+    assert noms(date(2022, 4, 9)) == []
+    assert noms(date(2022, 4, 10)) == noms(date(2022, 5, 9)) == ["Pérou"]
+    assert noms(date(2022, 5, 10)) == []  # le voyage a commencé
+
+    voyages["voyage_0000000007"]["date_debut"] = "2023-12-20"
+    assert noms(date(2023, 12, 1)) == ["Pérou", "Tour d'Islande"]
+    assert [d.pays for d in departs_proches(voyages, date(2023, 12, 1))] == [
+        "Peru",
+        "Iceland",
+    ]
+
+
+# 6 -- Souvenir du jour --------------------------------------------------------
 
 
 @pytest.mark.parametrize(

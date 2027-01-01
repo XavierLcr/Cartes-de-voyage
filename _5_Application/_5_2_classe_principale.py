@@ -24,7 +24,10 @@ from _0_Utilitaires._0_1_fonctions_utiles_gen import (
     obtenir_clef_par_valeur,
 )
 from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import creer_icone
-from _0_Utilitaires._0_07_fonctions_voyages import destinations_vers_voyages
+from _0_Utilitaires._0_07_fonctions_voyages import (
+    destinations_vers_voyages,
+    separer_voyages,
+)
 from _0_Utilitaires._0_19_lieux_de_vie import (
     actualiser_references,
     references_manquantes,
@@ -664,7 +667,10 @@ class MesVoyagesApplication(QWidget):
         self.voyages = dictionnaire
         self.onglet_selection_destinations.set_voyages(dictionnaire=self.voyages)
 
-        dict_temp = voyages_vers_destinations(dict_voyages=self.voyages)
+        # Un voyage à venir ne donne encore ni statistique, ni pays visité
+        dict_temp = voyages_vers_destinations(
+            dict_voyages=separer_voyages(self.voyages)[0]
+        )
         bool_temp = dict_temp != {"granu_1": {}, "granu_2": {}}
 
         self.liste_onglets.setTabVisible(

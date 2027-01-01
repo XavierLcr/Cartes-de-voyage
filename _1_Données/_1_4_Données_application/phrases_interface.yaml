@@ -116,7 +116,7 @@ animation_immersive_retour : Revenir aux paramètres de carte
 telecharger_lieux_visites : Exporter le fichier YAML des voyages effectués
 bouton_ajouter_voyage : Ajouter un voyage
 bouton_modifier_voyage : Modifier ce voyage
-titre_liste_voyages : Liste des voyages effectués
+titre_liste_voyages : Liste des voyages
 export_pas_fonctionnel : L'export n'a pas fonctionné. Veuillez réessayer plus tard
 avertissement_onglet_2 : "<b>Priorité aux départements :</b> pour un pays donné, si des départements sont cochés, les régions visitées sont automatiquement déduites de ceux-ci. Les régions cochées manuellement ne sont alors pas prises en compte"
 lieux_sans_correspondance : Certains lieux provenant de votre fichier n'ont pas de correspondance

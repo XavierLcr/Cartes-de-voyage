@@ -24,6 +24,7 @@ from _0_Utilitaires._0_1_fonctions_utiles_gen import (
 )
 from _0_Utilitaires._0_07_fonctions_voyages import (
     creer_liste_destinations,
+    separer_voyages,
     trier_voyages,
 )
 from _0_Utilitaires._0_23_journal import journal
@@ -68,6 +69,11 @@ class CreerCartes(QObject):
         # Récupération des paramètres
         self.parametres = params.copy()
         self.constantes = constantes
+
+        # Les cartes montrent où l'on est allé, pas les voyages à venir
+        self.parametres["dictionnaire_voyages"], _ = separer_voyages(
+            params.get("dictionnaire_voyages") or {}
+        )
 
         # Liste des cartes à publier
         self.liste_cartes = lister_cartes_a_publier(

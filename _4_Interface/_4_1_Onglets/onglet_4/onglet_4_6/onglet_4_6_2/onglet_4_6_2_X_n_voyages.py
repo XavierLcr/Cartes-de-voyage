@@ -13,6 +13,7 @@ from __future__ import annotations
 import math
 import time
 from collections.abc import Callable
+from datetime import date
 
 from PyQt6.QtCore import (
     QEasingCurve,
@@ -30,6 +31,7 @@ from PyQt6.QtWidgets import QSizePolicy, QToolTip, QWidget
 
 from _0_Utilitaires._0_2_fonctions_graphiques import dessiner_image_mobile
 from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import ombre_onglet_4_6
+from _0_Utilitaires._0_15_dates import dans
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_1.onglet_4_6_1_1_theme import (
     CompteurTheme,
 )
@@ -37,6 +39,7 @@ from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_1.onglet_4_6_1_6_c
     CielMarin,
 )
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_2.onglet_4_6_2_1_calculs import (
+    departs_proches,
     voyages_par_annee,
 )
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_2.onglet_4_6_2_2_lumiere import (
@@ -60,6 +63,9 @@ from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_2.onglet_4_6_2_7_p
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_2.onglet_4_6_2_8_poissons import (
     Poissons,
 )
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_2.onglet_4_6_2_9_bagages import (
+    Bagages,
+)
 from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import translucide
 from _4_Interface._4_3_Dessins._4_3_4_Transports._4_3_4_7_voilier import (
     _dessiner_voilier,
@@ -80,6 +86,7 @@ class NombreVoyagesAnnu(QWidget):
     - Une pancarte de bois flotté, plantée dans l'eau, dit ce que l'on compte.
     - Chaque ponton en bois est une année : sa longueur donne le nombre de
       voyages, rappelé par une pancarte suspendue au bout.
+    - Une valise attend sur le quai quand un voyage commence dans moins d'un mois.
     - Deux bouées marquent l'entrée du port, et de temps en temps un poisson
       vient à la surface ou saute hors de l'eau.
     - Au Nouvel An, un feu d'artifice est tiré la nuit derrière les collines. À
@@ -127,14 +134,21 @@ class NombreVoyagesAnnu(QWidget):
         duree_animation: int = 1000,
         n_annees: int = 6,
         fete: str | None = None,
+        ecritures: dict | None = None,
+        charger_drapeau: Callable[[str], QPixmap | None] = lambda pays: None,
     ) -> None:
-        """fete : ce qui se passe dans le ciel ce jour-là, « port » des fêtes."""
+        """
+        fete : ce qui se passe dans le ciel ce jour-là, « port » des fêtes.
+        ecritures : écriture des dates et des durées dans chaque langue.
+        """
 
         super().__init__(parent)
 
         self.fonction_traduction = fonction_traduction
         self.duree_animation = duree_animation
         self.n_annees = n_annees
+        self.ecritures = ecritures or {}
+        self.langue, self.nom_langue = "français", ""
 
         # Valeurs demandées, de départ et affichées : le total, puis les années
         self._annees = voyages_par_annee({}, n_annees)
@@ -153,6 +167,7 @@ class NombreVoyagesAnnu(QWidget):
         self._chenal = Chenal()
         self._pancarte = Pancarte()
         self._poissons = Poissons()
+        self._bagages = Bagages(charger_drapeau)
         self._feu = FeuDArtifice() if fete == "feu d'artifice" else None
         self._pere_noel = VolDuPereNoel() if fete == "père Noël" else None
 
@@ -217,8 +232,15 @@ class NombreVoyagesAnnu(QWidget):
 
     # 1.2 -- Données et réglages -----------------------------------------------
 
-    def set_voyages(self, voyages: dict) -> None:
-        """Change les voyages : les pontons s'allongent ou se raccourcissent."""
+    def set_voyages(self, voyages: dict, a_venir: dict | None = None) -> None:
+        """
+        Change les voyages : les pontons s'allongent ou se raccourcissent.
+
+        a_venir : voyages pas encore commencés, qui ne sont pas comptés.
+        """
+
+        self._bagages.departs = departs_proches(a_venir or {}, date.today())
+        self.update()
 
         self._annees = voyages_par_annee(voyages, self.n_annees)
         cibles = [len(voyages), *(len(noms) for noms in self._annees.values())]
@@ -239,7 +261,10 @@ class NombreVoyagesAnnu(QWidget):
         self._departs, self._cibles = departs, cibles
         self._anim.start()
 
-    def set_langue(self) -> None:
+    def set_langue(self, langue: str = "français", nom_langue: str = "") -> None:
+        """nom_langue : nom de la langue dans cette langue."""
+
+        self.langue, self.nom_langue = langue, nom_langue
         self.texte_etiquette = self.fonction_traduction("4_6_3_voyages_effectues")
         self.update()
 
@@ -388,7 +413,17 @@ class NombreVoyagesAnnu(QWidget):
     # 1.5 -- Souris ------------------------------------------------------------
 
     def mouseMoveEvent(self, event) -> None:
-        """Donne les voyages de l'année dont le ponton est sous la souris."""
+        """Donne les voyages de l'année sous la souris, ou les prochains départs."""
+
+        rect = self._rect_carte()
+        quai = rect.top() + rect.height() * Port.QUAI
+        if self._bagages.zone(rect, Port.cote(rect), quai).contains(event.position()):
+            lignes = [
+                f"{self._delai(depart.debut)} : {depart.nom}"
+                for depart in self._bagages.departs
+            ]
+            QToolTip.showText(event.globalPosition().toPoint(), "\n".join(lignes), self)
+            return
 
         i = self._port.ponton_sous(
             self._rect_carte(), event.position(), self._valeurs[1:], self._echelle
@@ -403,6 +438,12 @@ class NombreVoyagesAnnu(QWidget):
         if len(noms) > self.N_NOMS_MAX:
             lignes.append("…")
         QToolTip.showText(event.globalPosition().toPoint(), "\n".join(lignes), self)
+
+    def _delai(self, debut: date) -> str:
+        """Écrit le temps qui reste avant un départ : « Dans 12 jours »."""
+
+        ecriture = self.ecritures.get(self.langue, {})
+        return dans(debut, date.today(), ecriture, self.langue, self.nom_langue)
 
     def leaveEvent(self, event) -> None:
         QToolTip.hideText()
@@ -556,6 +597,10 @@ class NombreVoyagesAnnu(QWidget):
         port.dessiner_barques(painter, rect, palette, self.n_annees)
         port.dessiner_mouette(painter, rect, palette, self.n_annees)
         port.dessiner_pancartes(painter, rect, palette, valeurs, self._echelle)
+        quai = rect.top() + rect.height() * Port.QUAI
+        self._bagages.dessiner(
+            painter, rect, port.cote(rect), quai, palette, self._temps
+        )
 
     def _dessiner_voiliers(self, painter: QPainter, rect: QRectF, ratio: float) -> None:
         """Dessine le voilier là où sa traversée l'a mené."""

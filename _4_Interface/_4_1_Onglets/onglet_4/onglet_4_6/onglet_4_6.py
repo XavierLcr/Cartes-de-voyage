@@ -8,6 +8,8 @@
 # 0 -- Initialisation ----------------------------------------------------------
 
 
+from functools import partial
+
 from PyQt6.QtCore import QRectF
 from PyQt6.QtGui import QPainter
 from PyQt6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout
@@ -15,7 +17,7 @@ from PyQt6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout
 from _0_Utilitaires._0_1_fonctions_utiles_gen import voyages_vers_destinations
 from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import image_ombre_onglet_4_6
 from _0_Utilitaires._0_19_lieux_de_vie import garder_voyages
-
+from _4_Interface._4_1_Onglets.onglet_2.onglet_2_dessin import charger_drapeau
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_1.onglet_4_6_1_X_nb_pays_visites import (
     CompteurCirculaireWidget,
 )
@@ -68,6 +70,10 @@ class OngletTableauDeBord(QWidget):
             fonction_traduction=fct_traduction,
             duree_animation=duree_animation,
             fete=constantes.dict_themes_temporaires.get("port"),
+            ecritures=constantes.ecriture_des_dates,
+            charger_drapeau=partial(
+                charger_drapeau, constantes.direction_donnees_drapeaux
+            ),
         )
 
         # Compteur de jours
@@ -102,17 +108,25 @@ class OngletTableauDeBord(QWidget):
 
         self.langue = langue
         self.compteur_pays.set_langue()
-        self.n_voyages_histo.set_langue()
+        self.n_voyages_histo.set_langue(langue, self.langues.get(langue, ""))
         self.n_jours_voyages.set_langue(langue, self.langues.get(langue, ""))
         self.souvenir_du_jour.set_langue(langue=langue)
 
-    def set_voyages(self, voyages):
+    def set_voyages(self, voyages: dict, a_venir: dict | None = None):
+        """
+        Change les voyages.
+
+        a_venir : voyages pas encore commencés. Ils ne sont pas comptés, mais le
+        port annonce ceux des prochaines semaines.
+        """
 
         self.voyages = voyages
 
         # Habiter quelque part n'est ni un voyage, ni une suite de jours voyagés.
         sans_lieux_de_vie = garder_voyages(voyages)
-        self.n_voyages_histo.set_voyages(voyages=sans_lieux_de_vie)
+        self.n_voyages_histo.set_voyages(
+            voyages=sans_lieux_de_vie, a_venir=garder_voyages(a_venir or {})
+        )
         self.n_jours_voyages.set_voyages(voyages=sans_lieux_de_vie)
         self.souvenir_du_jour.set_voyages(voyages=sans_lieux_de_vie)
 

@@ -20,7 +20,7 @@ import pytest
 import constantes
 from _0_Utilitaires import _0_15_dates
 from _0_Utilitaires._0_1_fonctions_utiles_gen import ouvrir_fichier
-from _0_Utilitaires._0_15_dates import il_y_a, periode_en_lettres
+from _0_Utilitaires._0_15_dates import dans, il_y_a, periode_en_lettres
 from _4_Interface._4_3_Dessins._4_3_8_Fetes._4_3_8_1_objets_pendus import OBJETS
 
 # Parties du projet utilisées par l'application
@@ -303,6 +303,10 @@ def test_ecriture_des_dates():
         assert all(durees) and not any("{" in duree for duree in durees), langue
         assert len(set(durees)) == len(durees), langue
 
+        delais = [dans(jour, debut, *reglages) for debut in debuts]
+        assert all(delais) and not any("{" in delai for delai in delais), langue
+        assert not set(delais) & set(durees), langue
+
         periodes = {
             periode_en_lettres(date(2024, 7, 16), fin, *reglages)
             for fin in (
@@ -325,12 +329,19 @@ def test_ecriture_des_dates():
         ("russe", date(2024, 1, 1), "2 года назад"),
         ("russe", date(2021, 1, 1), "5 лет назад"),
         ("russe", date(2005, 1, 1), "21 год назад"),
+        ("français", date(2027, 1, 1), "Dans 1 jour"),
+        ("français", date(2027, 1, 12), "Dans 12 jours"),
+        ("français", date(2027, 6, 1), "Dans 5 mois"),
+        ("russe", date(2027, 1, 2), "Через 2 дня"),
+        ("luxembourgeois", date(2027, 1, 7), "A 7 Deeg"),
+        ("anglais", date(2029, 1, 1), "In 2 years"),
     ],
 )
 def test_accord_des_durees(langue, debut, attendu):
     """Le nom s'accorde avec le nombre, selon les règles de la langue."""
 
-    texte = il_y_a(
+    ecrire = dans if debut > date(2026, 12, 31) else il_y_a
+    texte = ecrire(
         debut,
         date(2026, 12, 31),
         constantes.ecriture_des_dates[langue],

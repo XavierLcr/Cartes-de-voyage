@@ -5,9 +5,9 @@
 ################################################################################
 
 
-# Le référentiel public CLDR décrit la façon d'écrire « il y a 2 ans » ou « 3 – 12
-# mars » dans chaque langue. Ce script en tire ce dont l'application a besoin. Il
-# n'est à relancer qu'en cas d'ajout d'une langue, après :
+# Le référentiel public CLDR décrit la façon d'écrire « il y a 2 ans », « dans 12
+# jours » ou « 3 – 12 mars » dans chaque langue. Ce script en tire ce dont
+# l'application a besoin. Il n'est à relancer qu'en cas d'ajout d'une langue, après :
 #     pip install babel
 
 
@@ -27,11 +27,11 @@ from _0_Utilitaires._0_15_dates import _locale_de_la_langue
 from babel import Locale
 
 ENTETE = """\
-# Écriture des dates et des durées écoulées, créée par 2_2_4_creer_yaml_dates.py.
+# Écriture des dates et des durées, créée par 2_2_4_creer_yaml_dates.py.
 #
 # - jour et periode : formats de date de Qt. Ceux d'une période dépendent de ce qui
 #   change entre ses deux dates : l'année, le mois ou seulement le jour.
-# - il_y_a : la formule de « autres » vaut pour tous les nombres, sauf ceux des
+# - il_y_a et dans : la formule de « autres » vaut pour tous les nombres, sauf ceux des
 #   exceptions.
 #
 # D'après CLDR, © Unicode, Inc. (licence Unicode-3.0,
@@ -74,30 +74,59 @@ DATES_ABSENTES = {
 
 # Durées absentes de CLDR : formule générale, puis formule pour 1
 DUREES_ABSENTES = {
-    "corse": {
-        "annees": ("{n} anni fà", "{n} annu fà"),
-        "mois": ("{n} mesi fà", "{n} mese fà"),
-        "jours": ("{n} ghjorni fà", "{n} ghjornu fà"),
+    "past": {
+        "corse": {
+            "annees": ("{n} anni fà", "{n} annu fà"),
+            "mois": ("{n} mesi fà", "{n} mese fà"),
+            "jours": ("{n} ghjorni fà", "{n} ghjornu fà"),
+        },
+        "grec ancien": {
+            "annees": ("πρὸ {n} ἐτῶν", "πρὸ {n} ἔτους"),
+            "mois": ("πρὸ {n} μηνῶν", "πρὸ {n} μηνός"),
+            "jours": ("πρὸ {n} ἡμερῶν", "πρὸ {n} ἡμέρας"),
+        },
+        "latin": {
+            "annees": ("abhinc {n} annos", "abhinc {n} annum"),
+            "mois": ("abhinc {n} menses", "abhinc {n} mensem"),
+            "jours": ("abhinc {n} dies", "abhinc {n} diem"),
+        },
+        "malgache": {
+            "annees": ("{n} taona lasa izay",) * 2,
+            "mois": ("{n} volana lasa izay",) * 2,
+            "jours": ("{n} andro lasa izay",) * 2,
+        },
+        "tibétain": {
+            "annees": ("ལོ་ {n} སྔོན་ལ",) * 2,
+            "mois": ("ཟླ་བ་ {n} སྔོན་ལ",) * 2,
+            "jours": ("ཉིན་ {n} སྔོན་ལ",) * 2,
+        },
     },
-    "grec ancien": {
-        "annees": ("πρὸ {n} ἐτῶν", "πρὸ {n} ἔτους"),
-        "mois": ("πρὸ {n} μηνῶν", "πρὸ {n} μηνός"),
-        "jours": ("πρὸ {n} ἡμερῶν", "πρὸ {n} ἡμέρας"),
-    },
-    "latin": {
-        "annees": ("abhinc {n} annos", "abhinc {n} annum"),
-        "mois": ("abhinc {n} menses", "abhinc {n} mensem"),
-        "jours": ("abhinc {n} dies", "abhinc {n} diem"),
-    },
-    "malgache": {
-        "annees": ("{n} taona lasa izay",) * 2,
-        "mois": ("{n} volana lasa izay",) * 2,
-        "jours": ("{n} andro lasa izay",) * 2,
-    },
-    "tibétain": {
-        "annees": ("ལོ་ {n} སྔོན་ལ",) * 2,
-        "mois": ("ཟླ་བ་ {n} སྔོན་ལ",) * 2,
-        "jours": ("ཉིན་ {n} སྔོན་ལ",) * 2,
+    "future": {
+        "corse": {
+            "annees": ("frà {n} anni", "frà {n} annu"),
+            "mois": ("frà {n} mesi", "frà {n} mese"),
+            "jours": ("frà {n} ghjorni", "frà {n} ghjornu"),
+        },
+        "grec ancien": {
+            "annees": ("μετὰ {n} ἔτη", "μετὰ {n} ἔτος"),
+            "mois": ("μετὰ {n} μῆνας", "μετὰ {n} μῆνα"),
+            "jours": ("μετὰ {n} ἡμέρας", "μετὰ {n} ἡμέραν"),
+        },
+        "latin": {
+            "annees": ("post {n} annos", "post {n} annum"),
+            "mois": ("post {n} menses", "post {n} mensem"),
+            "jours": ("post {n} dies", "post {n} diem"),
+        },
+        "malgache": {
+            "annees": ("afaka {n} taona",) * 2,
+            "mois": ("afaka {n} volana",) * 2,
+            "jours": ("afaka {n} andro",) * 2,
+        },
+        "tibétain": {
+            "annees": ("ལོ་ {n} རྗེས་ལ",) * 2,
+            "mois": ("ཟླ་བ་ {n} རྗེས་ལ",) * 2,
+            "jours": ("ཉིན་ {n} རྗེས་ལ",) * 2,
+        },
     },
 }
 
@@ -141,29 +170,33 @@ def formats_de_date(langue: str, regles: Locale | None) -> dict:
     }
 
 
-# 2 -- Durées écoulées ---------------------------------------------------------
+# 2 -- Durées ------------------------------------------------------------------
 
 
-def virun(nombre: int) -> str:
-    """« Il y a » en luxembourgeois : le n final dépend du son qui suit."""
+def n_final(nombre: int) -> str:
+    """Le n de « viru(n) » et « a(n) », en luxembourgeois : il dépend du son suivant."""
 
     # Un nombre se lit par ses unités, sauf les dizaines rondes
     chiffre = nombre % 10 if nombre % 10 else nombre // 10
-    return "viru" if chiffre in (4, 5, 6, 7) else "virun"
+    return "" if chiffre in (4, 5, 6, 7) else "n"
 
 
-def formules(langue: str, regles: Locale | None, unite: str) -> dict:
-    """Donne la formule la plus courante, et celles des autres nombres."""
+def formules(langue: str, regles: Locale | None, unite: str, sens: str) -> dict:
+    """
+    Donne la formule la plus courante, et celles des autres nombres.
+
+    sens : « past » pour « il y a 2 ans », « future » pour « dans 2 ans ».
+    """
 
     champ, maximum = UNITES[unite]
     nombres = {}
     for n in range(1, maximum + 1):
-        if langue in DUREES_ABSENTES:
-            formule = DUREES_ABSENTES[langue][unite][n == 1]
+        if langue in DUREES_ABSENTES[sens]:
+            formule = DUREES_ABSENTES[sens][langue][unite][n == 1]
         else:
-            passe = regles._data["date_fields"][champ]["past"]
-            formule = passe.get(regles.plural_form(n)) or passe["other"]
-            formule = formule.replace("viru(n)", virun(n)).replace("{0}", "{n}")
+            durees = regles._data["date_fields"][champ][sens]
+            formule = durees.get(regles.plural_form(n)) or durees["other"]
+            formule = formule.replace("(n)", n_final(n)).replace("{0}", "{n}")
             formule = formule.rstrip(".")
         nombres.setdefault(formule, []).append(n)
 
@@ -189,7 +222,8 @@ ecritures = {}
 for langue, nom_natif in constantes.dict_langues_dispo.items():
     regles = regles_de_la_langue(langue, nom_natif)
     ecritures[langue] = formats_de_date(langue, regles) | {
-        "il_y_a": {unite: formules(langue, regles, unite) for unite in UNITES}
+        nom: {unite: formules(langue, regles, unite, sens) for unite in UNITES}
+        for nom, sens in (("il_y_a", "past"), ("dans", "future"))
     }
 
 chemin = os.path.join(

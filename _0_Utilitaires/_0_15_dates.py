@@ -325,7 +325,7 @@ def date_en_lettres(jour: date, langue: str, nom_natif: str = "") -> str:
     )
 
 
-# 7 -- Périodes et durées écoulées ---------------------------------------------
+# 7 -- Périodes et durées ------------------------------------------------------
 
 
 # Les fonctions de cette partie reçoivent l'écriture des dates de la langue, tirée de
@@ -379,15 +379,15 @@ def duree_ecoulee(debut: date, jour: date) -> tuple[str, int]:
     return "jours", (jour - debut).days
 
 
-def il_y_a(
-    debut: date, jour: date, ecriture: dict, langue: str, nom_natif: str = ""
+def _ecrire_duree(
+    debut: date, fin: date, formules: dict, langue: str, nom_natif: str
 ) -> str:
-    """Écrit le temps passé depuis une date : « Il y a 2 ans »."""
+    """Écrit la durée entre deux dates, selon les formules de la langue."""
 
-    unite, nombre = duree_ecoulee(debut, jour)
-    formules = ecriture.get("il_y_a", {}).get(unite)
+    unite, nombre = duree_ecoulee(debut, fin)
+    formules = formules.get(unite)
     if formules is None:
-        return str(debut.year)
+        return ""
 
     formule = formules["autres"]
     for exception, nombres in formules.get("exceptions", {}).items():
@@ -398,3 +398,21 @@ def il_y_a(
     locale = _locale_de_la_langue(langue, nom_natif)
     texte = formule.format(n=locale.toString(nombre) if locale else nombre)
     return texte[:1].title() + texte[1:]
+
+
+def il_y_a(
+    debut: date, jour: date, ecriture: dict, langue: str, nom_natif: str = ""
+) -> str:
+    """Écrit le temps passé depuis une date : « Il y a 2 ans »."""
+
+    formules = ecriture.get("il_y_a", {})
+    return _ecrire_duree(debut, jour, formules, langue, nom_natif) or str(debut.year)
+
+
+def dans(
+    debut: date, jour: date, ecriture: dict, langue: str, nom_natif: str = ""
+) -> str:
+    """Écrit le temps qui reste avant une date : « Dans 12 jours »."""
+
+    formules = ecriture.get("dans", {})
+    return _ecrire_duree(jour, debut, formules, langue, nom_natif) or str(debut.year)

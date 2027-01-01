@@ -15,13 +15,16 @@ from _0_Utilitaires._0_07_fonctions_voyages import creer_liste_destinations, tri
 from _4_Interface._4_1_Onglets.onglet_2.onglet_2_arbre_cartes import (
     SEPARATEUR,
     ArbreCartes,
+    lieux_par_pays,
 )
 from _4_Interface._4_1_Onglets.onglet_2.onglet_2_dessin import (
     couleurs_billet,
     dessiner_chevron,
     dessiner_drapeau,
     ecrire,
+    melanger,
     police,
+    teinter_a_venir,
 )
 
 # 1 -- Fonctions utiles --------------------------------------------------------
@@ -72,7 +75,9 @@ def filtrer_hierarchie(dico_plat, dico_hier):
 class ArbreDestinations(ArbreCartes):
     """Affiche une carte par pays visité, avec la part de ses lieux déjà vus.
 
-    Une fois dépliée, la carte montre les régions ou les départements visités.
+    Une fois dépliée, la carte montre les régions ou les départements visités, puis
+    les lieux des voyages à venir. Un pays où l'on n'est pas encore allé a une carte
+    teintée et une jauge en pointillé, comme le billet de son voyage.
     """
 
     HAUTEUR_CARTE = 46
@@ -80,10 +85,16 @@ class ArbreDestinations(ArbreCartes):
     def __init__(self, traduire_depuis_id, constantes, parent=None):
         super().__init__(constantes, traduire_depuis_id, parent)
         self.dicts_granu = {"granu_1": {}, "granu_2": {}}
+        self.a_venir = {}
 
-    def set_dicts_granu(self, dict_nv: dict):
-        """Remplace les destinations et reconstruit immédiatement l'arbre."""
+    def set_dicts_granu(self, dict_nv: dict, a_venir: dict | None = None):
+        """
+        Remplace les destinations et reconstruit immédiatement l'arbre.
+
+        a_venir : voyages pas encore commencés, dont les lieux ne sont pas comptés.
+        """
         self.dicts_granu = dict_nv
+        self.a_venir = a_venir or {}
         self.maj_layout_resume()
 
     # 2.1 -- Remplissage -------------------------------------------------------
@@ -105,20 +116,43 @@ class ArbreDestinations(ArbreCartes):
             dico_hier=self.constantes.hierarchie_par_pays,
         )
 
+        prevus = self._lieux_prevus()
+
         self.remplir(
             [
-                (pays, *self._preparer_pays(pays, donnees[pays]))
-                for pays in sorted(donnees, key=lambda x: trier_noms(self.nom_pays(x)))
+                (pays, *self._preparer_pays(pays, donnees, prevus.get(pays, [])))
+                for pays in sorted(
+                    {**donnees, **prevus}, key=lambda x: trier_noms(self.nom_pays(x))
+                )
             ]
         )
 
-    def _preparer_pays(self, pays: str, lieux: dict | list | None):
+    def _lieux_prevus(self) -> dict:
+        """Donne, pour chaque pays, les détails des voyages à venir, dans l'ordre."""
+
+        prevus = {}
+        for voyage in sorted(
+            self.a_venir.values(), key=lambda voyage: str(voyage["date_debut"])
+        ):
+            for pays, _, lieux in lieux_par_pays(voyage):
+                prevus.setdefault(pays, []).append(
+                    {
+                        "titre": self.delai(voyage),
+                        "precision": voyage.get("nom") or "",
+                        "texte": SEPARATEUR.join(sorted(lieux, key=trier_noms)),
+                    }
+                )
+        return prevus
+
+    def _preparer_pays(self, pays: str, donnees: dict, prevus: list):
         """Prépare la carte d'un pays et ses détails.
 
-        `lieux` est une liste de régions, ou un dictionnaire dont les clefs sont
-        les régions et les valeurs leurs départements.
+        `donnees` contient, pour chaque pays visité, une liste de régions, ou un
+        dictionnaire dont les clefs sont les régions et les valeurs leurs
+        départements. `prevus` contient les détails des voyages à venir.
         """
 
+        lieux = donnees.get(pays)
         hierarchie = self.constantes.hierarchie_par_pays.get(pays, {})
 
         if isinstance(lieux, dict):
@@ -151,9 +185,12 @@ class ArbreDestinations(ArbreCartes):
             "granularite": self.nom_granularite(granularite),
             "visites": visites,
             "total": max(total, visites),
+            # Ce qui remplace le nombre de lieux dans un pays pas encore visité
+            "delai": "" if pays in donnees else prevus[0]["titre"],
         }
 
-        return contenu, details if visites else []
+        details = (details if visites else []) + prevus
+        return contenu | {"depliable": bool(details)}, details
 
     # 2.2 -- Dessin d'une carte ------------------------------------------------
 
@@ -162,13 +199,17 @@ class ArbreDestinations(ArbreCartes):
 
         carte = zone.adjusted(3, 2, -4, -4)
 
-        # Avec le thème des cartes, toute la carte prend la couleur du pays.
+        # Avec le thème des cartes, toute la carte d'un pays visité prend sa couleur.
+        a_venir = bool(contenu["delai"])
         couleurs = couleurs_billet(
             self.couleurs,
             contenu["pays"],
             contenu["continent"],
-            plein=bool(self.couleurs["theme"]),
+            plein=bool(self.couleurs["theme"]) and not a_venir,
         )
+
+        if a_venir:
+            couleurs = teinter_a_venir(couleurs)
 
         # -- Ombre et fond -----------------------------------------------------
         painter.setPen(Qt.PenStyle.NoPen)
@@ -189,12 +230,13 @@ class ArbreDestinations(ArbreCartes):
         ligne = QRectF(carte.left() + 51, carte.top() + 4, 0, 19)
         ligne.setRight(carte.right() - 28)
 
-        compte = ""
+        compte = contenu["delai"]
         if contenu["visites"]:
             compte = f"{contenu['granularite']} : " + (
                 f"{contenu['visites']} / {contenu['total']}"
             )
-        petite = police(self.font(), 11)
+        graisse = QFont.Weight.Bold if a_venir else QFont.Weight.Normal
+        petite = police(self.font(), 11, graisse)
         largeur = QFontMetricsF(petite).horizontalAdvance(compte) + 1
 
         ecrire(
@@ -209,14 +251,24 @@ class ArbreDestinations(ArbreCartes):
             ligne.adjusted(ligne.width() - largeur, 0, 0, 0),
             compte,
             petite,
-            couleurs["texte_doux"],
+            couleurs["texte" if a_venir else "texte_doux"],
         )
 
         # -- Jauge -------------------------------------------------------------
         jauge = QRectF(ligne.left(), carte.bottom() - 12, ligne.width(), 5)
         painter.setPen(Qt.PenStyle.NoPen)
         painter.setBrush(couleurs["jauge_vide"])
-        painter.drawRoundedRect(jauge, 2.5, 2.5)
+        if a_venir:
+            pointille = QPen(melanger(couleurs["papier"], couleurs["jauge"], 0.28), 2.4)
+            pointille.setCapStyle(Qt.PenCapStyle.RoundCap)
+            pointille.setDashPattern([2.2, 2.6])
+            painter.setPen(pointille)
+            milieu = jauge.center().y()
+            painter.drawLine(
+                QPointF(jauge.left() + 1, milieu), QPointF(jauge.right() - 1, milieu)
+            )
+        else:
+            painter.drawRoundedRect(jauge, 2.5, 2.5)
         if contenu["visites"]:
             jauge.setWidth(
                 max(5, jauge.width() * contenu["visites"] / contenu["total"])
@@ -225,7 +277,7 @@ class ArbreDestinations(ArbreCartes):
             painter.drawRoundedRect(jauge, 2.5, 2.5)
 
         # -- Flèche d'ouverture ------------------------------------------------
-        if contenu["visites"]:
+        if contenu["depliable"]:
             dessiner_chevron(
                 painter,
                 QPointF(carte.right() - 14, carte.center().y()),

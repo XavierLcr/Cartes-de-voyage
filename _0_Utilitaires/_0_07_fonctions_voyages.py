@@ -19,6 +19,7 @@ from _0_Utilitaires._0_05_isid import isid
 from _0_Utilitaires._0_06_fonctions_utiles_traductions import traduire_pays
 from constantes import hierarchie_par_pays, pays_differentes_langues
 
+
 # 1 -- Création d'un voyage ----------------------------------------------------
 
 
@@ -85,6 +86,27 @@ def date_fin_effective(voyage: dict) -> str | None:
         return max(str(debut)[:10], date.today().isoformat())
 
     return fin
+
+
+def est_a_venir(voyage: dict, jour: date | None = None) -> bool:
+    """
+    Indique si un voyage n'a pas encore commencé.
+
+    Un voyage sans date de début est considéré comme déjà fait. jour : aujourd'hui,
+    par défaut.
+    """
+
+    debut = voyage.get("date_debut")
+    return bool(debut) and str(debut)[:10] > (jour or date.today()).isoformat()
+
+
+def separer_voyages(voyages: dict, jour: date | None = None) -> tuple[dict, dict]:
+    """Sépare les voyages déjà commencés de ceux à venir, dans le même ordre."""
+
+    faits, a_venir = {}, {}
+    for clef, voyage in voyages.items():
+        (a_venir if est_a_venir(voyage, jour) else faits)[clef] = voyage
+    return faits, a_venir
 
 
 # 2 -- Fonction de détection du type d'un YAML chargé --------------------------

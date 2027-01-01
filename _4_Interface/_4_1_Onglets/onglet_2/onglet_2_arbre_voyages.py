@@ -12,15 +12,16 @@ from datetime import datetime
 from zlib import crc32
 
 from PyQt6.QtCore import QEvent, QPointF, QRectF, Qt, QTimer, pyqtSignal
-from PyQt6.QtGui import QFont, QPainter, QPen
+from PyQt6.QtGui import QFont, QFontMetricsF, QPainter, QPen
 from PyQt6.QtWidgets import QToolTip
 
-from _0_Utilitaires._0_07_fonctions_voyages import trier_noms
+from _0_Utilitaires._0_07_fonctions_voyages import est_a_venir, trier_noms
 from _0_Utilitaires._0_19_lieux_de_vie import est_lieu_de_vie
 from _4_Interface._4_1_Onglets.onglet_2.onglet_2_arbre_cartes import (
     ROLE_IDENTIFIANT,
     SEPARATEUR,
     ArbreCartes,
+    lieux_par_pays,
 )
 from _4_Interface._4_1_Onglets.onglet_2.onglet_2_dessin import (
     contour_billet,
@@ -29,25 +30,19 @@ from _4_Interface._4_1_Onglets.onglet_2.onglet_2_dessin import (
     dessiner_cachet,
     dessiner_chevron,
     dessiner_drapeau,
+    dessiner_place_cachet,
     ecrire,
+    pencher_talon,
     police,
+    teinter_a_venir,
 )
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_35_crayon import (
     _dessiner_icone_crayon,
 )
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_36_maison import silhouette_maison
 
+
 # 1 -- Fonctions utiles --------------------------------------------------------
-
-
-def lieux_par_pays(voyage: dict) -> list:
-    """Donne les lieux d'un voyage : triplets (pays, granularité, lieux)."""
-
-    return [
-        (pays, granularite, lieux or [])
-        for clef, granularite in (("granu_1", "Régions"), ("granu_2", "Départements"))
-        for pays, lieux in (voyage.get(clef) or {}).items()
-    ]
 
 
 def formater_dates(voyage: dict, aujourdhui: str) -> str:
@@ -74,6 +69,9 @@ def formater_dates(voyage: dict, aujourdhui: str) -> str:
 
 class ArbreVoyages(ArbreCartes):
     """Affiche chaque voyage comme un billet, que l'on déplie pour ses lieux.
+
+    Le talon d'un voyage effectué est à moitié détaché, et son cachet est posé. Un
+    voyage à venir a un billet intact, un peu teinté, qui attend son cachet.
 
     L'identifiant de chaque voyage est stocké dans ``ROLE_IDENTIFIANT`` afin de
     permettre son édition par un double-clic, ou par le crayon de son billet.
@@ -123,6 +121,7 @@ class ArbreVoyages(ArbreCartes):
         pays = list(dict.fromkeys(x[0] for x in lieux))
         tous_les_lieux = [lieu for _, _, liste in lieux for lieu in liste]
         nom = voyage.get("nom") or clef
+        a_venir = est_a_venir(voyage)
 
         # Sous le nom : les dates, sinon les lieux
         contenu = {
@@ -138,6 +137,8 @@ class ArbreVoyages(ArbreCartes):
             # Chaque cachet a sa propre inclinaison, toujours la même
             "angle": crc32(str(clef).encode()) % 41 - 20,
             "lieu_de_vie": est_lieu_de_vie(voyage),
+            "a_venir": a_venir,
+            "delai": self.delai(voyage) if a_venir else "",
         }
 
         details = [
@@ -175,13 +176,24 @@ class ArbreVoyages(ArbreCartes):
             self.couleurs, contenu["voyage"], contenu["continent"], plein=lieu_de_vie
         )
 
-        billet = zone.adjusted(3, 3, -4, -5)
-        dessiner_billet(painter, billet, self.LARGEUR_TALON, couleurs, survol)
+        # Un voyage à venir se voit à son papier teinté, et à son talon intact.
+        a_venir = contenu["a_venir"]
+        if a_venir and not lieu_de_vie:
+            couleurs = teinter_a_venir(couleurs)
+
+        billet = zone.adjusted(5, 3, -4, -5)
+        detache = not (a_venir or lieu_de_vie)
+        dessiner_billet(
+            painter, billet, self.LARGEUR_TALON, couleurs, survol, detache=detache
+        )
 
         # -- Talon : les drapeaux, en éventail s'il y en a plusieurs -----------
         pays = contenu["pays"][: self.DRAPEAUX_MAX]
         ecart = 7.0
         largeur = 34 - ecart * (len(pays) - 1) * 0.6
+        painter.save()
+        if detache:
+            pencher_talon(painter, billet, self.LARGEUR_TALON)
         for i, pays_i in reversed(list(enumerate(pays))):
             decalage = (i - (len(pays) - 1) / 2) * ecart
             dessiner_drapeau(
@@ -192,19 +204,26 @@ class ArbreVoyages(ArbreCartes):
                 ),
                 self.drapeau(pays_i),
             )
+        painter.restore()
 
-        # -- Cachet, en partie sous le texte -----------------------------------
+        # -- Cachet, en partie sous le texte, ou sa place encore vide ----------
         outils = billet.right() - self.LARGEUR_OUTILS
         rayon = 17
-        dessiner_cachet(
-            painter,
-            QPointF(outils - rayon - 2, billet.center().y()),
-            rayon,
-            contenu["angle"],
-            couleurs["cachet"],
-            maison=lieu_de_vie,
-            alpha=190 if lieu_de_vie else 125,
-        )
+        centre = QPointF(outils - rayon - 2, billet.center().y())
+        if a_venir:
+            dessiner_place_cachet(
+                painter, centre, rayon, couleurs["cachet"], maison=lieu_de_vie
+            )
+        else:
+            dessiner_cachet(
+                painter,
+                centre,
+                rayon,
+                contenu["angle"],
+                couleurs["cachet"],
+                maison=lieu_de_vie,
+                alpha=190 if lieu_de_vie else 125,
+            )
 
         # -- Nom, puis dates ou lieux ------------------------------------------
         texte = QRectF(
@@ -230,9 +249,18 @@ class ArbreVoyages(ArbreCartes):
             police(self.font(), 14.5, QFont.Weight.Bold),
             couleurs["texte"],
         )
+        ligne = texte.translated(0, 20)
+        if a_venir:
+            grasse = police(self.font(), 11.5, QFont.Weight.Bold)
+            ecrire(painter, ligne, contenu["delai"], grasse, couleurs["texte"])
+            ligne.setLeft(
+                ligne.left()
+                + QFontMetricsF(grasse).horizontalAdvance(contenu["delai"])
+                + 9
+            )
         ecrire(
             painter,
-            texte.translated(0, 20),
+            ligne,
             contenu["sous_titre"],
             police(self.font(), 11.5),
             couleurs["texte_doux"],

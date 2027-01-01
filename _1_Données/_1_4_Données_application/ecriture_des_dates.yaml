@@ -1,8 +1,8 @@
-# Écriture des dates et des durées écoulées, créée par 2_2_4_creer_yaml_dates.py.
+# Écriture des dates et des durées, créée par 2_2_4_creer_yaml_dates.py.
 #
 # - jour et periode : formats de date de Qt. Ceux d'une période dépendent de ce qui
 #   change entre ses deux dates : l'année, le mois ou seulement le jour.
-# - il_y_a : la formule de « autres » vaut pour tous les nombres, sauf ceux des
+# - il_y_a et dans : la formule de « autres » vaut pour tous les nombres, sauf ceux des
 #   exceptions.
 #
 # D'après CLDR, © Unicode, Inc. (licence Unicode-3.0,
@@ -24,6 +24,16 @@ afrikaans:
       autres: '{n} dae gelede'
       exceptions:
         '{n} dag gelede': [1]
+  dans:
+    annees: {autres: 'oor {n} jaar'}
+    mois:
+      autres: oor {n} maande
+      exceptions:
+        oor {n} maand: [1]
+    jours:
+      autres: oor {n} dae
+      exceptions:
+        oor {n} dag: [1]
 albanais:
   jour: d MMM yyyy
   periode:
@@ -37,6 +47,19 @@ albanais:
         '{n} vit më parë': [1]
     mois: {autres: '{n} muaj më parë'}
     jours: {autres: '{n} ditë më parë'}
+  dans:
+    annees:
+      autres: pas {n} vjetësh
+      exceptions:
+        pas {n} viti: [1]
+    mois:
+      autres: pas {n} muajsh
+      exceptions:
+        pas {n} muaji: [1]
+    jours:
+      autres: pas {n} ditësh
+      exceptions:
+        pas {n} dite: [1]
 allemand:
   jour: d. MMM yyyy
   periode:
@@ -56,6 +79,19 @@ allemand:
       autres: vor {n} Tagen
       exceptions:
         vor {n} Tag: [1]
+  dans:
+    annees:
+      autres: in {n} Jahren
+      exceptions:
+        in {n} Jahr: [1]
+    mois:
+      autres: in {n} Monaten
+      exceptions:
+        in {n} Monat: [1]
+    jours:
+      autres: in {n} Tagen
+      exceptions:
+        in {n} Tag: [1]
 anglais:
   jour: MMM d, yyyy
   periode:
@@ -75,6 +111,19 @@ anglais:
       autres: '{n} days ago'
       exceptions:
         '{n} day ago': [1]
+  dans:
+    annees:
+      autres: in {n} years
+      exceptions:
+        in {n} year: [1]
+    mois:
+      autres: in {n} months
+      exceptions:
+        in {n} month: [1]
+    jours:
+      autres: in {n} days
+      exceptions:
+        in {n} day: [1]
 arabe:
   jour: d MMM yyyy
   periode:
@@ -100,6 +149,25 @@ arabe:
         قبل يوم واحد: [1]
         قبل يومين: [2]
         قبل {n} أيام: [3, 4, 5, 6, 7, 8, 9, 10]
+  dans:
+    annees:
+      autres: خلال {n} سنة
+      exceptions:
+        خلال سنة واحدة: [1]
+        خلال سنتين: [2]
+        خلال {n} سنوات: [3, 4, 5, 6, 7, 8, 9, 10]
+    mois:
+      autres: خلال {n} أشهر
+      exceptions:
+        خلال شهر واحد: [1]
+        خلال شهرين: [2]
+        خلال {n} شهرًا: [11]
+    jours:
+      autres: خلال {n} يومًا
+      exceptions:
+        خلال يوم واحد: [1]
+        خلال يومين: [2]
+        خلال {n} أيام: [3, 4, 5, 6, 7, 8, 9, 10]
 arménien:
   jour: yyyy թ. MMM d
   periode:
@@ -110,6 +178,10 @@ arménien:
     annees: {autres: '{n} տարի առաջ'}
     mois: {autres: '{n} ամիս առաջ'}
     jours: {autres: '{n} օր առաջ'}
+  dans:
+    annees: {autres: '{n} տարուց'}
+    mois: {autres: '{n} ամսից'}
+    jours: {autres: '{n} օրից'}
 basque:
   jour: yyyy MMM d
   periode:
@@ -120,6 +192,10 @@ basque:
     annees: {autres: 'duela {n} urte'}
     mois: {autres: 'duela {n} hilabete'}
     jours: {autres: 'duela {n} egun'}
+  dans:
+    annees: {autres: '{n} urte barru'}
+    mois: {autres: '{n} hilabete barru'}
+    jours: {autres: '{n} egun barru'}
 bengali:
   jour: d MMM, yyyy
   periode:
@@ -130,6 +206,10 @@ bengali:
     annees: {autres: '{n} বছর পূর্বে'}
     mois: {autres: '{n} মাস আগে'}
     jours: {autres: '{n} দিন আগে'}
+  dans:
+    annees: {autres: '{n} বছরে'}
+    mois: {autres: '{n} মাসে'}
+    jours: {autres: '{n} দিনের মধ্যে'}
 birman:
   jour: yyyy MMM d
   periode:
@@ -140,6 +220,10 @@ birman:
     annees: {autres: 'ပြီးခဲ့သည့် {n} နှစ်'}
     mois: {autres: 'ပြီးခဲ့သည့် {n} လ'}
     jours: {autres: 'ပြီးခဲ့သည့် {n} ရက်'}
+  dans:
+    annees: {autres: '{n} နှစ်အတွင်း'}
+    mois: {autres: '{n} လအတွင်း'}
+    jours: {autres: '{n} ရက်အတွင်း'}
 breton:
   jour: d MMM yyyy
   periode:
@@ -160,6 +244,20 @@ breton:
       autres: '{n} deiz zo'
       exceptions:
         '{n} zeiz zo': [2, 22]
+  dans:
+    annees:
+      autres: a-benn {n} vloaz
+      exceptions:
+        a-benn {n} bloaz: [1, 3, 4, 9, 21, 23, 24, 29, 31, 33, 34, 39, 41, 43, 44, 49, 51,
+          53, 54, 59, 61, 63, 64, 69, 81, 83, 84, 89]
+    mois:
+      autres: a-benn {n} miz
+      exceptions:
+        a-benn {n} viz: [2]
+    jours:
+      autres: a-benn {n} deiz
+      exceptions:
+        a-benn {n} zeiz: [2, 22]
 bulgare:
   jour: d.MM.yyyy г.
   periode:
@@ -179,6 +277,19 @@ bulgare:
       autres: преди {n} дни
       exceptions:
         преди {n} ден: [1]
+  dans:
+    annees:
+      autres: след {n} години
+      exceptions:
+        след {n} година: [1]
+    mois:
+      autres: след {n} месеца
+      exceptions:
+        след {n} месец: [1]
+    jours:
+      autres: след {n} дни
+      exceptions:
+        след {n} ден: [1]
 catalan:
   jour: d MMM 'del' yyyy
   periode:
@@ -198,6 +309,19 @@ catalan:
       autres: fa {n} dies
       exceptions:
         fa {n} dia: [1]
+  dans:
+    annees:
+      autres: d’aquí a {n} anys
+      exceptions:
+        d’aquí a {n} any: [1]
+    mois:
+      autres: d’aquí a {n} mesos
+      exceptions:
+        d’aquí a {n} mes: [1]
+    jours:
+      autres: d’aquí a {n} dies
+      exceptions:
+        d’aquí a {n} dia: [1]
 corse:
   jour: d MMM yyyy
   periode:
@@ -217,6 +341,19 @@ corse:
       autres: '{n} ghjorni fà'
       exceptions:
         '{n} ghjornu fà': [1]
+  dans:
+    annees:
+      autres: frà {n} anni
+      exceptions:
+        frà {n} annu: [1]
+    mois:
+      autres: frà {n} mesi
+      exceptions:
+        frà {n} mese: [1]
+    jours:
+      autres: frà {n} ghjorni
+      exceptions:
+        frà {n} ghjornu: [1]
 coréen:
   jour: yyyy년 MMM d일
   periode:
@@ -227,6 +364,10 @@ coréen:
     annees: {autres: '{n}년 전'}
     mois: {autres: '{n}개월 전'}
     jours: {autres: '{n}일 전'}
+  dans:
+    annees: {autres: '{n}년 후'}
+    mois: {autres: '{n}개월 후'}
+    jours: {autres: '{n}일 후'}
 danois:
   jour: d. MMM yyyy
   periode:
@@ -243,6 +384,16 @@ danois:
       autres: for {n} dage siden
       exceptions:
         for {n} dag siden: [1]
+  dans:
+    annees: {autres: 'om {n} år'}
+    mois:
+      autres: om {n} måneder
+      exceptions:
+        om {n} måned: [1]
+    jours:
+      autres: om {n} dage
+      exceptions:
+        om {n} dag: [1]
 espagnol:
   jour: d MMM yyyy
   periode:
@@ -262,6 +413,19 @@ espagnol:
       autres: hace {n} días
       exceptions:
         hace {n} día: [1]
+  dans:
+    annees:
+      autres: dentro de {n} años
+      exceptions:
+        dentro de {n} año: [1]
+    mois:
+      autres: dentro de {n} meses
+      exceptions:
+        dentro de {n} mes: [1]
+    jours:
+      autres: dentro de {n} días
+      exceptions:
+        dentro de {n} día: [1]
 esperanto:
   jour: d MMM yyyy
   periode:
@@ -281,6 +445,19 @@ esperanto:
       autres: antaŭ {n} tagoj
       exceptions:
         antaŭ {n} tago: [1]
+  dans:
+    annees:
+      autres: post {n} jaroj
+      exceptions:
+        post {n} jaro: [1]
+    mois:
+      autres: post {n} monatoj
+      exceptions:
+        post {n} monato: [1]
+    jours:
+      autres: post {n} tagoj
+      exceptions:
+        post {n} tago: [1]
 estonien:
   jour: d. MMM yyyy
   periode:
@@ -291,6 +468,10 @@ estonien:
     annees: {autres: '{n} aasta eest'}
     mois: {autres: '{n} kuu eest'}
     jours: {autres: '{n} päeva eest'}
+  dans:
+    annees: {autres: '{n} aasta pärast'}
+    mois: {autres: '{n} kuu pärast'}
+    jours: {autres: '{n} päeva pärast'}
 finnois:
   jour: d.M.yyyy
   periode:
@@ -310,6 +491,10 @@ finnois:
       autres: '{n} päivää sitten'
       exceptions:
         '{n} päivä sitten': [1]
+  dans:
+    annees: {autres: '{n} vuoden päästä'}
+    mois: {autres: '{n} kuukauden päästä'}
+    jours: {autres: '{n} päivän päästä'}
 français:
   jour: d MMM yyyy
   periode:
@@ -326,6 +511,16 @@ français:
       autres: il y a {n} jours
       exceptions:
         il y a {n} jour: [1]
+  dans:
+    annees:
+      autres: dans {n} ans
+      exceptions:
+        dans {n} an: [1]
+    mois: {autres: 'dans {n} mois'}
+    jours:
+      autres: dans {n} jours
+      exceptions:
+        dans {n} jour: [1]
 gallois:
   jour: d MMM yyyy
   periode:
@@ -346,6 +541,23 @@ gallois:
       autres: '{n} diwrnod yn ôl'
       exceptions:
         '{n} ddiwrnod yn ôl': [2]
+  dans:
+    annees:
+      autres: ymhen {n} mlynedd
+      exceptions:
+        ymhen blwyddyn: [1]
+        ymhen {n} flynedd: [2]
+        ymhen {n} blynedd: [3, 6]
+    mois:
+      autres: ymhen {n} mis
+      exceptions:
+        ymhen mis: [1]
+        ymhen deufis: [2]
+    jours:
+      autres: ymhen {n} diwrnod
+      exceptions:
+        ymhen diwrnod: [1]
+        ymhen deuddydd: [2]
 grec:
   jour: d MMM yyyy
   periode:
@@ -365,6 +577,19 @@ grec:
       autres: πριν από {n} ημέρες
       exceptions:
         πριν από {n} ημέρα: [1]
+  dans:
+    annees:
+      autres: σε {n} έτη
+      exceptions:
+        σε {n} έτος: [1]
+    mois:
+      autres: σε {n} μήνες
+      exceptions:
+        σε {n} μήνα: [1]
+    jours:
+      autres: σε {n} ημέρες
+      exceptions:
+        σε {n} ημέρα: [1]
 grec ancien:
   il_y_a:
     annees:
@@ -379,6 +604,19 @@ grec ancien:
       autres: πρὸ {n} ἡμερῶν
       exceptions:
         πρὸ {n} ἡμέρας: [1]
+  dans:
+    annees:
+      autres: μετὰ {n} ἔτη
+      exceptions:
+        μετὰ {n} ἔτος: [1]
+    mois:
+      autres: μετὰ {n} μῆνας
+      exceptions:
+        μετὰ {n} μῆνα: [1]
+    jours:
+      autres: μετὰ {n} ἡμέρας
+      exceptions:
+        μετὰ {n} ἡμέραν: [1]
 géorgien:
   jour: d MMM. yyyy
   periode:
@@ -389,6 +627,10 @@ géorgien:
     annees: {autres: '{n} წლის წინ'}
     mois: {autres: '{n} თვის წინ'}
     jours: {autres: '{n} დღის წინ'}
+  dans:
+    annees: {autres: '{n} წელიწადში'}
+    mois: {autres: '{n} თვეში'}
+    jours: {autres: '{n} დღეში'}
 hindi:
   jour: d MMM yyyy
   periode:
@@ -399,6 +641,10 @@ hindi:
     annees: {autres: '{n} वर्ष पहले'}
     mois: {autres: '{n} माह पहले'}
     jours: {autres: '{n} दिन पहले'}
+  dans:
+    annees: {autres: '{n} वर्ष में'}
+    mois: {autres: '{n} माह में'}
+    jours: {autres: '{n} दिन में'}
 hongrois:
   jour: yyyy. MMM d.
   periode:
@@ -409,6 +655,10 @@ hongrois:
     annees: {autres: '{n} évvel ezelőtt'}
     mois: {autres: '{n} hónappal ezelőtt'}
     jours: {autres: '{n} nappal ezelőtt'}
+  dans:
+    annees: {autres: '{n} év múlva'}
+    mois: {autres: '{n} hónap múlva'}
+    jours: {autres: '{n} nap múlva'}
 indonésien:
   jour: d MMM yyyy
   periode:
@@ -419,6 +669,10 @@ indonésien:
     annees: {autres: '{n} tahun yang lalu'}
     mois: {autres: '{n} bulan yang lalu'}
     jours: {autres: '{n} hari yang lalu'}
+  dans:
+    annees: {autres: 'dalam {n} tahun'}
+    mois: {autres: 'dalam {n} bulan'}
+    jours: {autres: 'dalam {n} hari'}
 irlandais:
   jour: d MMM yyyy
   periode:
@@ -437,6 +691,18 @@ irlandais:
       exceptions:
         '{n} mí ó shin': [7, 8, 9, 10, 11]
     jours: {autres: '{n} lá ó shin'}
+  dans:
+    annees:
+      autres: i gceann {n} bliain
+      exceptions:
+        i gceann {n} bliana: [1, 3, 4, 5, 6]
+        i gceann {n} bhliain: [2]
+        i gceann {n} mbliana: [7, 8, 9, 10]
+    mois:
+      autres: i gceann {n} mhí
+      exceptions:
+        i gceann {n} mí: [7, 8, 9, 10, 11]
+    jours: {autres: 'i gceann {n} lá'}
 islandais:
   jour: d. MMM yyyy
   periode:
@@ -456,6 +722,16 @@ islandais:
       autres: fyrir {n} dögum
       exceptions:
         fyrir {n} degi: [1, 21, 31]
+  dans:
+    annees: {autres: 'eftir {n} ár'}
+    mois:
+      autres: eftir {n} mánuði
+      exceptions:
+        eftir {n} mánuð: [1]
+    jours:
+      autres: eftir {n} daga
+      exceptions:
+        eftir {n} dag: [1, 21, 31]
 italien:
   jour: d MMM yyyy
   periode:
@@ -475,6 +751,19 @@ italien:
       autres: '{n} giorni fa'
       exceptions:
         '{n} giorno fa': [1]
+  dans:
+    annees:
+      autres: tra {n} anni
+      exceptions:
+        tra {n} anno: [1]
+    mois:
+      autres: tra {n} mesi
+      exceptions:
+        tra {n} mese: [1]
+    jours:
+      autres: tra {n} giorni
+      exceptions:
+        tra {n} giorno: [1]
 japonais:
   jour: yyyy年M月d日
   periode:
@@ -485,6 +774,10 @@ japonais:
     annees: {autres: '{n} 年前'}
     mois: {autres: '{n} か月前'}
     jours: {autres: '{n} 日前'}
+  dans:
+    annees: {autres: '{n} 年後'}
+    mois: {autres: '{n} か月後'}
+    jours: {autres: '{n} 日後'}
 kazakh:
   jour: yyyy ж. d MMM
   periode:
@@ -495,6 +788,10 @@ kazakh:
     annees: {autres: '{n} жыл бұрын'}
     mois: {autres: '{n} ай бұрын'}
     jours: {autres: '{n} күн бұрын'}
+  dans:
+    annees: {autres: '{n} жылдан кейін'}
+    mois: {autres: '{n} айдан кейін'}
+    jours: {autres: '{n} күннен кейін'}
 kirghize:
   jour: yyyy-ж. d-MMM
   periode:
@@ -505,6 +802,10 @@ kirghize:
     annees: {autres: '{n} жыл мурун'}
     mois: {autres: '{n} ай мурун'}
     jours: {autres: '{n} күн мурун'}
+  dans:
+    annees: {autres: '{n} жылдан кийин'}
+    mois: {autres: '{n} айдан кийин'}
+    jours: {autres: '{n} күндөн кийин'}
 kurde:
   jour: d MMM, yyyy
   periode:
@@ -524,6 +825,19 @@ kurde:
       autres: berî {n} rojan
       exceptions:
         berî {n} rojê: [1]
+  dans:
+    annees:
+      autres: di {n} salan de
+      exceptions:
+        di {n} salê de: [1]
+    mois:
+      autres: piştî {n} mehan
+      exceptions:
+        piştî {n} mehê: [1]
+    jours:
+      autres: piştî {n} rojan
+      exceptions:
+        piştî {n} rojê: [1]
 latin:
   jour: yyyy MMM d
   periode:
@@ -543,6 +857,19 @@ latin:
       autres: abhinc {n} dies
       exceptions:
         abhinc {n} diem: [1]
+  dans:
+    annees:
+      autres: post {n} annos
+      exceptions:
+        post {n} annum: [1]
+    mois:
+      autres: post {n} menses
+      exceptions:
+        post {n} mensem: [1]
+    jours:
+      autres: post {n} dies
+      exceptions:
+        post {n} diem: [1]
 letton:
   jour: yyyy. 'g'. d. MMM
   periode:
@@ -562,6 +889,19 @@ letton:
       autres: pirms {n} dienām
       exceptions:
         pirms {n} dienas: [1, 21, 31]
+  dans:
+    annees:
+      autres: pēc {n} gadiem
+      exceptions:
+        pēc {n} gada: [1, 21, 31, 41, 51, 61, 71, 81, 91]
+    mois:
+      autres: pēc {n} mēnešiem
+      exceptions:
+        pēc {n} mēneša: [1]
+    jours:
+      autres: pēc {n} dienām
+      exceptions:
+        pēc {n} dienas: [1, 21, 31]
 lituanien:
   jour: yyyy-MM-dd
   periode:
@@ -584,6 +924,16 @@ lituanien:
       exceptions:
         prieš {n} dieną: [1, 21, 31]
         prieš {n} dienų: [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 30]
+  dans:
+    annees: {autres: 'po {n} metų'}
+    mois:
+      autres: po {n} mėnesių
+      exceptions:
+        po {n} mėnesio: [1]
+    jours:
+      autres: po {n} dienų
+      exceptions:
+        po {n} dienos: [1, 21, 31]
 luxembourgeois:
   jour: d. MMM yyyy
   periode:
@@ -607,6 +957,23 @@ luxembourgeois:
       exceptions:
         virun {n} Dag: [1]
         viru {n} Deeg: [4, 5, 6, 7, 14, 15, 16, 17, 24, 25, 26, 27]
+  dans:
+    annees:
+      autres: an {n} Joer
+      exceptions:
+        a {n} Joer: [4, 5, 6, 7, 14, 15, 16, 17, 24, 25, 26, 27, 34, 35, 36, 37, 40, 44, 45,
+          46, 47, 50, 54, 55, 56, 57, 60, 64, 65, 66, 67, 70, 74, 75, 76, 77, 84, 85, 86,
+          87, 94, 95, 96, 97]
+    mois:
+      autres: an {n} Méint
+      exceptions:
+        an {n} Mount: [1]
+        a {n} Méint: [4, 5, 6, 7]
+    jours:
+      autres: an {n} Deeg
+      exceptions:
+        an {n} Dag: [1]
+        a {n} Deeg: [4, 5, 6, 7, 14, 15, 16, 17, 24, 25, 26, 27]
 macédonien:
   jour: d MMM yyyy г.
   periode:
@@ -626,6 +993,19 @@ macédonien:
       autres: пред {n} дена
       exceptions:
         пред {n} ден: [1, 21, 31]
+  dans:
+    annees:
+      autres: за {n} години
+      exceptions:
+        за {n} година: [1, 21, 31, 41, 51, 61, 71, 81, 91]
+    mois:
+      autres: за {n} месеци
+      exceptions:
+        за {n} месец: [1]
+    jours:
+      autres: за {n} дена
+      exceptions:
+        за {n} ден: [1, 21, 31]
 malais:
   jour: d MMM yyyy
   periode:
@@ -636,6 +1016,10 @@ malais:
     annees: {autres: '{n} tahun lalu'}
     mois: {autres: '{n} bulan lalu'}
     jours: {autres: '{n} hari lalu'}
+  dans:
+    annees: {autres: 'dalam {n} tahun'}
+    mois: {autres: 'dalam {n} bulan'}
+    jours: {autres: 'dalam {n} hari'}
 malgache:
   jour: d MMM yyyy
   periode:
@@ -646,6 +1030,10 @@ malgache:
     annees: {autres: '{n} taona lasa izay'}
     mois: {autres: '{n} volana lasa izay'}
     jours: {autres: '{n} andro lasa izay'}
+  dans:
+    annees: {autres: 'afaka {n} taona'}
+    mois: {autres: 'afaka {n} volana'}
+    jours: {autres: 'afaka {n} andro'}
 maltais:
   jour: d MMM yyyy
   periode:
@@ -673,6 +1061,27 @@ maltais:
         jumejn ilu: [2]
         '{n} ġranet ilu': [3, 4, 5, 6, 7, 8, 9, 10]
         '{n}-il ġurnata ilu': [11, 12, 13, 14, 15, 16, 17, 18, 19]
+  dans:
+    annees:
+      autres: fi żmien {n} sena oħra
+      exceptions:
+        fi żmien sena: [1]
+        fi żmien sentejn oħra: [2]
+        fi żmien {n} snin oħra: [3, 4, 5, 6, 7, 8, 9, 10]
+        fi żmien {n}-il sena oħra: [11, 12, 13, 14, 15, 16, 17, 18, 19]
+    mois:
+      autres: fi {n} xhur oħra
+      exceptions:
+        sa xahar ieħor: [1]
+        fi xahrejn oħra: [2]
+        fi {n}-xahar oħra: [11]
+    jours:
+      autres: fi żmien {n} ġurnata oħra
+      exceptions:
+        fi żmien ġurnata: [1]
+        fi żmien jumejn oħra: [2]
+        fi żmien {n} ġranet oħra: [3, 4, 5, 6, 7, 8, 9, 10]
+        fi żmien {n}-il ġurnata oħra: [11, 12, 13, 14, 15, 16, 17, 18, 19]
 mandarin standard:
   jour: yyyy年M月d日
   periode:
@@ -683,6 +1092,10 @@ mandarin standard:
     annees: {autres: '{n}年前'}
     mois: {autres: '{n}个月前'}
     jours: {autres: '{n}天前'}
+  dans:
+    annees: {autres: '{n}年后'}
+    mois: {autres: '{n}个月后'}
+    jours: {autres: '{n}天后'}
 mongol:
   jour: yyyy оны MMMын d
   periode:
@@ -693,6 +1106,10 @@ mongol:
     annees: {autres: '{n} жилийн өмнө'}
     mois: {autres: '{n} сарын өмнө'}
     jours: {autres: '{n} өдрийн өмнө'}
+  dans:
+    annees: {autres: '{n} жилийн дараа'}
+    mois: {autres: '{n} сарын дараа'}
+    jours: {autres: '{n} өдрийн дараа'}
 norvégien:
   jour: d. MMM yyyy
   periode:
@@ -706,6 +1123,13 @@ norvégien:
       exceptions:
         for {n} måned siden: [1]
     jours: {autres: 'for {n} døgn siden'}
+  dans:
+    annees: {autres: 'om {n} år'}
+    mois:
+      autres: om {n} måneder
+      exceptions:
+        om {n} måned: [1]
+    jours: {autres: 'om {n} døgn'}
 néerlandais:
   jour: d MMM yyyy
   periode:
@@ -722,6 +1146,16 @@ néerlandais:
       autres: '{n} dagen geleden'
       exceptions:
         '{n} dag geleden': [1]
+  dans:
+    annees: {autres: 'over {n} jaar'}
+    mois:
+      autres: over {n} maanden
+      exceptions:
+        over {n} maand: [1]
+    jours:
+      autres: over {n} dagen
+      exceptions:
+        over {n} dag: [1]
 népalais:
   jour: yyyy MMM d
   periode:
@@ -732,6 +1166,10 @@ népalais:
     annees: {autres: '{n} वर्ष अघि'}
     mois: {autres: '{n} महिना पहिले'}
     jours: {autres: '{n} दिन पहिले'}
+  dans:
+    annees: {autres: '{n} वर्षमा'}
+    mois: {autres: '{n} महिनामा'}
+    jours: {autres: '{n} दिनमा'}
 ourdou:
   jour: d MMM، yyyy
   periode:
@@ -748,6 +1186,16 @@ ourdou:
       autres: '{n} دنوں پہلے'
       exceptions:
         '{n} دن پہلے': [1]
+  dans:
+    annees: {autres: '{n} سال میں'}
+    mois:
+      autres: '{n} مہینے میں'
+      exceptions:
+        '{n} مہینہ میں': [1]
+    jours:
+      autres: '{n} دنوں میں'
+      exceptions:
+        '{n} دن میں': [1]
 ouzbek:
   jour: d-MMM, yyyy
   periode:
@@ -758,6 +1206,10 @@ ouzbek:
     annees: {autres: '{n} yil oldin'}
     mois: {autres: '{n} oy oldin'}
     jours: {autres: '{n} kun oldin'}
+  dans:
+    annees: {autres: '{n} yildan keyin'}
+    mois: {autres: '{n} oydan keyin'}
+    jours: {autres: '{n} kundan keyin'}
 pachto:
   jour: yyyy MMM d
   periode:
@@ -777,6 +1229,19 @@ pachto:
       autres: '{n} ورځې مخکې'
       exceptions:
         '{n} ورځ مخکې': [1]
+  dans:
+    annees:
+      autres: په {n} کالونو کې
+      exceptions:
+        په {n} کال کې: [1]
+    mois:
+      autres: په {n} مياشتو کې
+      exceptions:
+        په {n} مياشت کې: [1]
+    jours:
+      autres: په {n} ورځو کې
+      exceptions:
+        په {n} ورځ کې: [1]
 persan:
   jour: d MMM yyyy
   periode:
@@ -787,6 +1252,10 @@ persan:
     annees: {autres: '{n} سال پیش'}
     mois: {autres: '{n} ماه پیش'}
     jours: {autres: '{n} روز پیش'}
+  dans:
+    annees: {autres: '{n} سال بعد'}
+    mois: {autres: '{n} ماه بعد'}
+    jours: {autres: '{n} روز دیگر'}
 polonais:
   jour: d MMM yyyy
   periode:
@@ -809,6 +1278,22 @@ polonais:
       autres: '{n} dni temu'
       exceptions:
         '{n} dzień temu': [1]
+  dans:
+    annees:
+      autres: za {n} lat
+      exceptions:
+        za {n} rok: [1]
+        za {n} lata: [2, 3, 4, 22, 23, 24, 32, 33, 34, 42, 43, 44, 52, 53, 54, 62, 63, 64,
+          72, 73, 74, 82, 83, 84, 92, 93, 94]
+    mois:
+      autres: za {n} miesięcy
+      exceptions:
+        za {n} miesiąc: [1]
+        za {n} miesiące: [2, 3, 4]
+    jours:
+      autres: za {n} dni
+      exceptions:
+        za {n} dzień: [1]
 portugais:
   jour: d 'de' MMM 'de' yyyy
   periode:
@@ -828,6 +1313,19 @@ portugais:
       autres: há {n} dias
       exceptions:
         há {n} dia: [1]
+  dans:
+    annees:
+      autres: em {n} anos
+      exceptions:
+        em {n} ano: [1]
+    mois:
+      autres: em {n} meses
+      exceptions:
+        em {n} mês: [1]
+    jours:
+      autres: em {n} dias
+      exceptions:
+        em {n} dia: [1]
 roumain:
   jour: d MMM yyyy
   periode:
@@ -849,6 +1347,21 @@ roumain:
       exceptions:
         acum {n} zi: [1]
         acum {n} de zile: [20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31]
+  dans:
+    annees:
+      autres: peste {n} de ani
+      exceptions:
+        peste {n} an: [1]
+        peste {n} ani: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    mois:
+      autres: peste {n} luni
+      exceptions:
+        peste {n} lună: [1]
+    jours:
+      autres: peste {n} zile
+      exceptions:
+        peste {n} zi: [1]
+        peste {n} de zile: [20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31]
 russe:
   jour: d MMM yyyy г.
   periode:
@@ -872,6 +1385,23 @@ russe:
       exceptions:
         '{n} день назад': [1, 21, 31]
         '{n} дня назад': [2, 3, 4, 22, 23, 24]
+  dans:
+    annees:
+      autres: через {n} лет
+      exceptions:
+        через {n} год: [1, 21, 31, 41, 51, 61, 71, 81, 91]
+        через {n} года: [2, 3, 4, 22, 23, 24, 32, 33, 34, 42, 43, 44, 52, 53, 54, 62, 63,
+          64, 72, 73, 74, 82, 83, 84, 92, 93, 94]
+    mois:
+      autres: через {n} месяцев
+      exceptions:
+        через {n} месяц: [1]
+        через {n} месяца: [2, 3, 4]
+    jours:
+      autres: через {n} дней
+      exceptions:
+        через {n} день: [1, 21, 31]
+        через {n} дня: [2, 3, 4, 22, 23, 24]
 serbo-croate:
   jour: d. MMM yyyy.
   periode:
@@ -889,6 +1419,22 @@ serbo-croate:
       exceptions:
         pre {n} meseca: [1, 2, 3, 4]
     jours: {autres: 'pre {n} dana'}
+  dans:
+    annees:
+      autres: za {n} godina
+      exceptions:
+        za {n} godinu: [1, 21, 31, 41, 51, 61, 71, 81, 91]
+        za {n} godine: [2, 3, 4, 22, 23, 24, 32, 33, 34, 42, 43, 44, 52, 53, 54, 62, 63, 64,
+          72, 73, 74, 82, 83, 84, 92, 93, 94]
+    mois:
+      autres: za {n} meseci
+      exceptions:
+        za {n} mesec: [1]
+        za {n} meseca: [2, 3, 4]
+    jours:
+      autres: za {n} dana
+      exceptions:
+        za {n} dan: [1, 21, 31]
 slovaque:
   jour: d. M. yyyy
   periode:
@@ -908,6 +1454,22 @@ slovaque:
       autres: pred {n} dňami
       exceptions:
         pred {n} dňom: [1]
+  dans:
+    annees:
+      autres: o {n} rokov
+      exceptions:
+        o {n} rok: [1]
+        o {n} roky: [2, 3, 4]
+    mois:
+      autres: o {n} mesiacov
+      exceptions:
+        o {n} mesiac: [1]
+        o {n} mesiace: [2, 3, 4]
+    jours:
+      autres: o {n} dní
+      exceptions:
+        o {n} deň: [1]
+        o {n} dni: [2, 3, 4]
 slovène:
   jour: d. MMM yyyy
   periode:
@@ -930,6 +1492,24 @@ slovène:
       exceptions:
         pred {n} dnevom: [1]
         pred {n} dnevoma: [2]
+  dans:
+    annees:
+      autres: čez {n} let
+      exceptions:
+        čez {n} leto: [1]
+        čez {n} leti: [2]
+        čez {n} leta: [3, 4]
+    mois:
+      autres: čez {n} mesecev
+      exceptions:
+        čez {n} mesec: [1]
+        čez {n} meseca: [2]
+        čez {n} mesece: [3, 4]
+    jours:
+      autres: čez {n} dni
+      exceptions:
+        čez {n} dan: [1]
+        čez {n} dneva: [2]
 suédois:
   jour: d MMM yyyy
   periode:
@@ -946,6 +1526,16 @@ suédois:
       autres: för {n} dagar sedan
       exceptions:
         för {n} dag sedan: [1]
+  dans:
+    annees: {autres: 'om {n} år'}
+    mois:
+      autres: om {n} månader
+      exceptions:
+        om {n} månad: [1]
+    jours:
+      autres: om {n} dagar
+      exceptions:
+        om {n} dag: [1]
 swahili:
   jour: d MMM yyyy
   periode:
@@ -965,6 +1555,16 @@ swahili:
       autres: siku {n} zilizopita
       exceptions:
         siku {n} iliyopita: [1]
+  dans:
+    annees:
+      autres: baada ya miaka {n}
+      exceptions:
+        baada ya mwaka {n}: [1]
+    mois:
+      autres: baada ya miezi {n}
+      exceptions:
+        baada ya mwezi {n}: [1]
+    jours: {autres: 'baada ya siku {n}'}
 tadjik:
   jour: d MMM yyyy
   periode:
@@ -975,6 +1575,10 @@ tadjik:
     annees: {autres: '{n} сол пеш'}
     mois: {autres: '{n} моҳ пеш'}
     jours: {autres: '{n} рӯз пеш'}
+  dans:
+    annees: {autres: 'пас аз {n} сол'}
+    mois: {autres: 'пас аз {n} моҳ'}
+    jours: {autres: 'пас аз {n} рӯз'}
 tamoul:
   jour: d MMM, yyyy
   periode:
@@ -994,6 +1598,19 @@ tamoul:
       autres: '{n} நாட்களுக்கு முன்'
       exceptions:
         '{n} நாளுக்கு முன்': [1]
+  dans:
+    annees:
+      autres: '{n} ஆண்டுகளில்'
+      exceptions:
+        '{n} ஆண்டில்': [1]
+    mois:
+      autres: '{n} மாதங்களில்'
+      exceptions:
+        '{n} மாதத்தில்': [1]
+    jours:
+      autres: '{n} நாட்களில்'
+      exceptions:
+        '{n} நாளில்': [1]
 tchèque:
   jour: d. M. yyyy
   periode:
@@ -1013,6 +1630,22 @@ tchèque:
       autres: před {n} dny
       exceptions:
         před {n} dnem: [1]
+  dans:
+    annees:
+      autres: za {n} let
+      exceptions:
+        za {n} rok: [1]
+        za {n} roky: [2, 3, 4]
+    mois:
+      autres: za {n} měsíců
+      exceptions:
+        za {n} měsíc: [1]
+        za {n} měsíce: [2, 3, 4]
+    jours:
+      autres: za {n} dní
+      exceptions:
+        za {n} den: [1]
+        za {n} dny: [2, 3, 4]
 thaï:
   jour: d MMM yyyy
   periode:
@@ -1023,6 +1656,10 @@ thaï:
     annees: {autres: '{n} ปีที่แล้ว'}
     mois: {autres: '{n} เดือนที่ผ่านมา'}
     jours: {autres: '{n} วันที่ผ่านมา'}
+  dans:
+    annees: {autres: 'ในอีก {n} ปี'}
+    mois: {autres: 'ในอีก {n} เดือน'}
+    jours: {autres: 'ในอีก {n} วัน'}
 tibétain:
   jour: yyyy MMM d
   periode:
@@ -1033,6 +1670,10 @@ tibétain:
     annees: {autres: 'ལོ་ {n} སྔོན་ལ'}
     mois: {autres: 'ཟླ་བ་ {n} སྔོན་ལ'}
     jours: {autres: 'ཉིན་ {n} སྔོན་ལ'}
+  dans:
+    annees: {autres: 'ལོ་ {n} རྗེས་ལ'}
+    mois: {autres: 'ཟླ་བ་ {n} རྗེས་ལ'}
+    jours: {autres: 'ཉིན་ {n} རྗེས་ལ'}
 turc:
   jour: d MMM yyyy
   periode:
@@ -1043,6 +1684,10 @@ turc:
     annees: {autres: '{n} yıl önce'}
     mois: {autres: '{n} ay önce'}
     jours: {autres: '{n} gün önce'}
+  dans:
+    annees: {autres: '{n} yıl sonra'}
+    mois: {autres: '{n} ay sonra'}
+    jours: {autres: '{n} gün sonra'}
 turkmène:
   jour: d MMM yyyy
   periode:
@@ -1053,6 +1698,10 @@ turkmène:
     annees: {autres: '{n} ýyl öň'}
     mois: {autres: '{n} aý öň'}
     jours: {autres: '{n} gün öň'}
+  dans:
+    annees: {autres: '{n} ýyldan'}
+    mois: {autres: '{n} aýdan'}
+    jours: {autres: '{n} günden'}
 ukrainien:
   jour: d MMM yyyy р.
   periode:
@@ -1076,6 +1725,23 @@ ukrainien:
       exceptions:
         '{n} день тому': [1, 21, 31]
         '{n} дні тому': [2, 3, 4, 22, 23, 24]
+  dans:
+    annees:
+      autres: через {n} років
+      exceptions:
+        через {n} рік: [1, 21, 31, 41, 51, 61, 71, 81, 91]
+        через {n} роки: [2, 3, 4, 22, 23, 24, 32, 33, 34, 42, 43, 44, 52, 53, 54, 62, 63,
+          64, 72, 73, 74, 82, 83, 84, 92, 93, 94]
+    mois:
+      autres: через {n} місяців
+      exceptions:
+        через {n} місяць: [1]
+        через {n} місяці: [2, 3, 4]
+    jours:
+      autres: через {n} днів
+      exceptions:
+        через {n} день: [1, 21, 31]
+        через {n} дні: [2, 3, 4, 22, 23, 24]
 vietnamien:
   jour: d MMM, yyyy
   periode:
@@ -1086,6 +1752,10 @@ vietnamien:
     annees: {autres: '{n} năm trước'}
     mois: {autres: '{n} tháng trước'}
     jours: {autres: '{n} ngày trước'}
+  dans:
+    annees: {autres: 'sau {n} năm nữa'}
+    mois: {autres: 'sau {n} tháng nữa'}
+    jours: {autres: 'sau {n} ngày nữa'}
 zoulou:
   jour: MMM d, yyyy
   periode:
@@ -1099,3 +1769,7 @@ zoulou:
       exceptions:
         '{n} inyanga edlule': [1]
     jours: {autres: 'ezinsukwini ezingu-{n} ezedlule'}
+  dans:
+    annees: {autres: 'eminyakeni engu-{n} ezayo'}
+    mois: {autres: 'ezinyangeni ezingu-{n} ezizayo'}
+    jours: {autres: 'ezinsukwini ezingu-{n} ezizayo'}

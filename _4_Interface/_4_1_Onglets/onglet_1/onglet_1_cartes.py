@@ -110,7 +110,7 @@ from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_38_imprimante import (
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_39_teintes import (
     _dessiner_icone_teintes,
 )
-from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_47_pinceau import (
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_40_pinceau import (
     _dessiner_icone_pinceau,
 )
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_48_pot_de_peinture import (

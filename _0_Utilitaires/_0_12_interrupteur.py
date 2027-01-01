@@ -1,11 +1,11 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _0_Utilitaires                                                               #
-# 0.12 – Jolie version d'une QCheckBox                                         #
+# 0.12 – Interrupteur, à la place d'une case à cocher                          #
 ################################################################################
 
 
-# 0 -- Introduction ------------------------------------------------------------
+# 0 -- Initialisation ----------------------------------------------------------
 
 
 from PyQt6.QtCore import (
@@ -20,16 +20,18 @@ from PyQt6.QtCore import (
 from PyQt6.QtGui import QPainter, QColor, QFontMetrics, QPalette
 from PyQt6.QtWidgets import QCheckBox, QLabel
 
-from _0_Utilitaires._0_2_fonctions_graphiques import (
-    renvoyer_couleur_texte,
+from _0_Utilitaires._0_02_couleurs import (
     generer_couleur_aleatoire_hex,
+    melanger,
+    renvoyer_couleur_texte,
     transformer_couleur_texte,
 )
 
-# 1 -- Toggle plus joli qu'une QCheckBox ---------------------------------------
+
+# 1 -- Interrupteur ------------------------------------------------------------
 
 
-class ToggleSwitch(QCheckBox):
+class Interrupteur(QCheckBox):
     """Interrupteur animé hérité de QCheckBox, avec texte et icône optionnelle."""
 
     def __init__(
@@ -54,36 +56,24 @@ class ToggleSwitch(QCheckBox):
         self._text_spacing = 8
         self._icon_spacing = 8
 
-        # ------------------------------------------------------------------
         # Icône dessinée directement
-        # ------------------------------------------------------------------
-
         self._fonction_dessin = fonction_dessin
         self._taille_icone = taille_icone
 
-        # ------------------------------------------------------------------
         # Couleurs
-        # ------------------------------------------------------------------
-
         self._color_off = QColor("#B4B2A9")
         self._color_on = QColor("#93E5EB")
         self._color_knob = QColor("#FFFFFF")
         self._color_text = QColor("#2C2C2A")
 
-        # ------------------------------------------------------------------
         # Position du bouton
-        # ------------------------------------------------------------------
-
         self._knob_position = 0.0
 
         self.setCursor(Qt.CursorShape.PointingHandCursor)
 
         self.setStyleSheet("QCheckBox::indicator { width: 0px; height: 0px; }")
 
-        # ------------------------------------------------------------------
         # Animation
-        # ------------------------------------------------------------------
-
         self._animation = QPropertyAnimation(
             self,
             b"knob_position",
@@ -100,11 +90,10 @@ class ToggleSwitch(QCheckBox):
 
         self.set_style(style=style)
 
-    # =========================================================================
-    # État / animation
-    # =========================================================================
+    # 1.1 -- État / animation --------------------------------------------------
 
     def _animate_to_state(self, state):
+        """Fait glisser la poignée vers son nouvel état."""
 
         self._animation.stop()
 
@@ -139,9 +128,7 @@ class ToggleSwitch(QCheckBox):
 
         self.set_knob_position(1.0 if checked else 0.0)
 
-    # =========================================================================
-    # Texte
-    # =========================================================================
+    # 1.2 -- Texte -------------------------------------------------------------
 
     def setText(self, text):
         """Définit le texte affiché après l'interrupteur et met à jour le widget."""
@@ -151,33 +138,7 @@ class ToggleSwitch(QCheckBox):
         self.updateGeometry()
         self.update()
 
-    # =========================================================================
-    # Icône vectorielle
-    # =========================================================================
-
-    def setFonctionDessin(
-        self,
-        fonction_dessin,
-        taille_icone=None,
-    ):
-        """
-        Définit une fonction de dessin vectoriel.
-
-        Si fonction_dessin vaut None, le ToggleSwitch revient au système
-        classique setIcon().
-        """
-
-        self._fonction_dessin = fonction_dessin
-
-        if taille_icone is not None:
-            self._taille_icone = taille_icone
-
-        self.updateGeometry()
-        self.update()
-
-    # =========================================================================
-    # Taille
-    # =========================================================================
+    # 1.3 -- Taille ------------------------------------------------------------
 
     def sizeHint(self):
         """Calcule la taille recommandée selon la piste, l'icône et le texte."""
@@ -188,10 +149,7 @@ class ToggleSwitch(QCheckBox):
 
         text_width = fm.horizontalAdvance(text) if text else 0
 
-        # ------------------------------------------------------------------
         # Taille de l'icône
-        # ------------------------------------------------------------------
-
         icon_width = 0
         icon_height = 0
 
@@ -209,11 +167,7 @@ class ToggleSwitch(QCheckBox):
             icon_width = icon_size.width()
             icon_height = icon_size.height()
 
-        # ------------------------------------------------------------------
-        # Partie située après le switch
-        #
-        # [switch] [icône] [texte]
-        # ------------------------------------------------------------------
+        # Partie située après l'interrupteur : [interrupteur] [icône] [texte]
 
         contenu_width = 0
 
@@ -247,9 +201,7 @@ class ToggleSwitch(QCheckBox):
         """Renvoie la même taille recommandée que ``sizeHint``."""
         return self.sizeHint()
 
-    # =========================================================================
-    # Style
-    # =========================================================================
+    # 1.4 -- Style -------------------------------------------------------------
 
     def set_style(
         self,
@@ -298,9 +250,7 @@ class ToggleSwitch(QCheckBox):
 
         self.update()
 
-    # =========================================================================
-    # Dessin
-    # =========================================================================
+    # 1.5 -- Dessin ------------------------------------------------------------
 
     def paintEvent(self, event):
         """Dessine la piste, la poignée, l'icône et le texte du toggle."""
@@ -319,20 +269,14 @@ class ToggleSwitch(QCheckBox):
 
         painter.setPen(Qt.PenStyle.NoPen)
 
-        # ------------------------------------------------------------------
         # Désactivé
-        # ------------------------------------------------------------------
-
         if not self.isEnabled():
             painter.setOpacity(0.4)
 
-        # ------------------------------------------------------------------
         # Switch
-        # ------------------------------------------------------------------
-
         track_y = (self.height() - self._track_height) / 2
 
-        track_color = self._interpolate_color(
+        track_color = melanger(
             self._color_off,
             self._color_on,
             self._knob_position,
@@ -355,10 +299,7 @@ class ToggleSwitch(QCheckBox):
             radius,
         )
 
-        # ------------------------------------------------------------------
         # Knob
-        # ------------------------------------------------------------------
-
         min_x = self._knob_margin
 
         max_x = self._track_width - self._knob_diameter - self._knob_margin
@@ -376,10 +317,7 @@ class ToggleSwitch(QCheckBox):
             )
         )
 
-        # ------------------------------------------------------------------
         # Contenu : icône + texte
-        # ------------------------------------------------------------------
-
         x = self._track_width
 
         has_vector_icon = self._fonction_dessin is not None
@@ -393,10 +331,7 @@ class ToggleSwitch(QCheckBox):
         if has_icon or has_text:
             x += self._text_spacing
 
-        # ------------------------------------------------------------------
         # Icône vectorielle
-        # ------------------------------------------------------------------
-
         if has_vector_icon:
 
             taille = self._taille_icone
@@ -421,10 +356,7 @@ class ToggleSwitch(QCheckBox):
             if has_text:
                 x += self._icon_spacing
 
-        # ------------------------------------------------------------------
         # Ancien système QIcon
-        # ------------------------------------------------------------------
-
         elif has_qicon:
 
             icon_size = self.iconSize()
@@ -444,10 +376,7 @@ class ToggleSwitch(QCheckBox):
             if has_text:
                 x += self._icon_spacing
 
-        # ------------------------------------------------------------------
         # Texte
-        # ------------------------------------------------------------------
-
         if has_text:
 
             painter.setPen(
@@ -469,33 +398,7 @@ class ToggleSwitch(QCheckBox):
                 self.text(),
             )
 
-    # =========================================================================
-    # Utilitaires
-    # =========================================================================
-
-    @staticmethod
-    def _interpolate_color(
-        c1: QColor,
-        c2: QColor,
-        t: float,
-    ) -> QColor:
-        """Interpole linéairement les composantes RVB de deux couleurs."""
-
-        r = int(c1.red() + (c2.red() - c1.red()) * t)
-
-        g = int(c1.green() + (c2.green() - c1.green()) * t)
-
-        b = int(c1.blue() + (c2.blue() - c1.blue()) * t)
-
-        return QColor(
-            r,
-            g,
-            b,
-        )
-
-    # =========================================================================
-    # Clic
-    # =========================================================================
+    # 1.6 -- Utilitaires -------------------------------------------------------
 
     def hitButton(self, pos):
         """Considère comme cliquable toute la zone intérieure du widget."""
@@ -508,7 +411,7 @@ class ToggleSwitch(QCheckBox):
 class TexteInterrupteur(QLabel):
     """Texte placé à côté d'un interrupteur, qui le bascule quand on clique dessus.
 
-    Contrairement au texte d'un `ToggleSwitch`, il peut tenir sur plusieurs lignes.
+    Contrairement au texte d'un `Interrupteur`, il peut tenir sur plusieurs lignes.
     """
 
     def __init__(self, interrupteur: QCheckBox, parent=None):

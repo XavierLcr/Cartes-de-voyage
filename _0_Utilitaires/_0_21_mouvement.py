@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _0_Utilitaires                                                               #
-# 0.21 – Valeur animée d'un widget                                             #
+# 0.21 – Réactions des widgets dessinés : mouvement, survol et clavier         #
 ################################################################################
 
 
@@ -10,6 +10,7 @@
 
 from PyQt6.QtCore import QEasingCurve, QElapsedTimer, Qt, QTimer
 from PyQt6.QtWidgets import QWidget
+
 
 # 1 -- Mouvement ---------------------------------------------------------------
 
@@ -55,6 +56,7 @@ class Mouvement(QTimer):
             self.valeur = self.cible
 
     def _avancer(self):
+        """Calcule la valeur du moment, et s'arrête une fois la cible atteinte."""
 
         self.temps += min(self._chrono.restart(), self.PAS_MAX)
         part = self._courbe.valueForProgress(min(1.0, self.temps / self.duree))
@@ -63,3 +65,60 @@ class Mouvement(QTimer):
             self.valeur = self.cible
             self.stop()
         self.widget.update()
+
+
+# 2 -- Survol ------------------------------------------------------------------
+
+
+class Survolable:
+    """
+    À placer avant la classe Qt d'un widget qui s'éclaire sous la souris.
+
+    ``self._survol.valeur`` va de 0 à 1 quand la souris arrive, puis revient.
+    """
+
+    DUREE_SURVOL = 160  # en millisecondes
+
+    def __init__(self, *args, **kwargs):
+
+        super().__init__(*args, **kwargs)
+        self._survol = Mouvement(self, duree=self.DUREE_SURVOL)
+
+    def enterEvent(self, event):
+        """La souris arrive ; un bouton désactivé ne réagit pas."""
+
+        self._survol.aller(self.isEnabled())
+        super().enterEvent(event)
+
+    def leaveEvent(self, event):
+        """La souris repart."""
+
+        self._survol.aller(0)
+        super().leaveEvent(event)
+
+
+# 3 -- Clavier -----------------------------------------------------------------
+
+
+class RepereClavier:
+    """
+    À placer avant la classe Qt d'un widget qui montre où en est le clavier.
+
+    Le repère ne s'affiche pas après un simple clic.
+    """
+
+    _au_clavier = False
+
+    def focusInEvent(self, event):
+        """Retient si l'on arrive par la touche Tabulation."""
+
+        self._au_clavier = event.reason() in (
+            Qt.FocusReason.TabFocusReason,
+            Qt.FocusReason.BacktabFocusReason,
+        )
+        super().focusInEvent(event)
+
+    def repere_visible(self) -> bool:
+        """Dit s'il faut dessiner le repère."""
+
+        return self.hasFocus() and self._au_clavier

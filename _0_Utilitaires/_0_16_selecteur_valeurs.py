@@ -36,11 +36,12 @@ from PyQt6.QtWidgets import (
     QSizePolicy,
 )
 
-from _0_Utilitaires._0_2_fonctions_graphiques import (
+from _0_Utilitaires._0_02_couleurs import (
     ENCRE,
     interpoler_couleurs,
     texte_sur_vive,
 )
+
 
 # 1 -- Sélecteur de valeurs ----------------------------------------------------
 
@@ -122,7 +123,6 @@ class SelecteurValeurs(QWidget):
         self.palette_actuelle = {}
 
         self.index_survole = -1
-        self.indices_desactives = set()
 
         # Géométrie animée
         self.position_animation = 0.0
@@ -157,6 +157,7 @@ class SelecteurValeurs(QWidget):
     # 1.1 -- Initialisation ----------------------------------------------------
 
     def _initialiser_animation(self):
+        """Prépare l'animation qui fait glisser la sélection."""
 
         self.animation = QVariantAnimation(self)
 
@@ -232,6 +233,7 @@ class SelecteurValeurs(QWidget):
     # 1.3 -- Géométrie ---------------------------------------------------------
 
     def _obtenir_zone(self):
+        """Zone occupée par le rail."""
 
         return QRectF(self.rect()).adjusted(
             self.MARGE,
@@ -241,6 +243,7 @@ class SelecteurValeurs(QWidget):
         )
 
     def _obtenir_largeur_segment(self):
+        """Largeur d'une valeur sur le rail."""
 
         zone = self._obtenir_zone()
 
@@ -253,6 +256,7 @@ class SelecteurValeurs(QWidget):
         return zone.height() / len(self.valeurs)
 
     def _obtenir_rectangle_segment(self, index):
+        """Rectangle de la valeur à l'indice donné."""
 
         zone = self._obtenir_zone()
 
@@ -275,6 +279,7 @@ class SelecteurValeurs(QWidget):
         )
 
     def _obtenir_rectangle_selection(self):
+        """Rectangle de la sélection, éventuellement entre deux valeurs."""
 
         if self.index is None or not self.valeurs:
             return QRectF()
@@ -322,6 +327,7 @@ class SelecteurValeurs(QWidget):
     # 1.4 -- Animation ---------------------------------------------------------
 
     def _actualiser_animation(self, progression):
+        """Place la sélection selon l'avancement de l'animation (0 à 1)."""
 
         progression = float(progression)
 
@@ -341,6 +347,7 @@ class SelecteurValeurs(QWidget):
         self.update()
 
     def _deplacer_selection(self, index, animer=True):
+        """Déplace la sélection vers une valeur, avec ou sans animation."""
 
         self.animation.stop()
 
@@ -365,6 +372,7 @@ class SelecteurValeurs(QWidget):
     # 1.5 -- Dessin du rail ----------------------------------------------------
 
     def _dessiner_fond(self, peintre):
+        """Dessine le rail."""
 
         c = self.palette_actuelle
 
@@ -388,6 +396,7 @@ class SelecteurValeurs(QWidget):
     # 1.6 -- Dessin de la sélection --------------------------------------------
 
     def _dessiner_selection(self, peintre):
+        """Dessine la pastille de la valeur choisie."""
 
         if self.index is None or not self.valeurs:
             return
@@ -518,6 +527,7 @@ class SelecteurValeurs(QWidget):
     # 1.7 -- Dessin des libellés -----------------------------------------------
 
     def _dessiner_libelles(self, peintre):
+        """Écrit les valeurs sur le rail."""
 
         if not self.valeurs:
             return
@@ -548,11 +558,6 @@ class SelecteurValeurs(QWidget):
                 couleur = QColor(
                     c["verrou_texte_selection" if i == self.index else "verrou_texte"]
                 )
-
-            elif i in self.indices_desactives:
-
-                couleur = QColor(c["texte"])
-                couleur.setAlpha(100)
 
             elif i == self.index:
 
@@ -607,14 +612,12 @@ class SelecteurValeurs(QWidget):
         peintre.end()
 
     def _dessiner_survol(self, peintre):
+        """Éclaire légèrement la valeur survolée."""
 
         if self.index_survole < 0 or not self.isEnabled():
             return
 
         if self.index_survole == self.index:
-            return
-
-        if self.index_survole in self.indices_desactives:
             return
 
         c = self.palette_actuelle
@@ -635,6 +638,7 @@ class SelecteurValeurs(QWidget):
     # 1.9 -- Interaction souris ------------------------------------------------
 
     def _obtenir_index_souris(self, position):
+        """Indice de la valeur sous la souris, ou -1."""
 
         if not self.valeurs:
             return -1
@@ -659,13 +663,13 @@ class SelecteurValeurs(QWidget):
         return max(0, min(index, len(self.valeurs) - 1))
 
     def mousePressEvent(self, event):
-        """Sélectionne le segment cliqué avec le bouton gauche, s'il est actif."""
+        """Sélectionne le segment cliqué avec le bouton gauche."""
 
         if event.button() == Qt.MouseButton.LeftButton:
 
             index = self._obtenir_index_souris(event.position())
 
-            if index >= 0 and index not in self.indices_desactives:
+            if index >= 0:
 
                 self.definir_valeur(
                     index,
@@ -697,6 +701,7 @@ class SelecteurValeurs(QWidget):
     # 1.10 -- Gestion des valeurs ----------------------------------------------
 
     def _valider_valeurs(self, valeurs, valeur_initiale_index):
+        """Vérifie les valeurs et l'indice de départ donnés à la création."""
 
         if not valeurs:
             raise ValueError("Le sélecteur doit contenir au moins une valeur.")
@@ -746,7 +751,6 @@ class SelecteurValeurs(QWidget):
         self.valeurs = valeurs
         self.index = nouvel_index
 
-        self.indices_desactives.clear()
         self.index_survole = -1
 
         self.position_animation = float(nouvel_index)
@@ -767,9 +771,6 @@ class SelecteurValeurs(QWidget):
         if not isinstance(index, int) or index not in range(len(self.valeurs)):
             raise ValueError(f"Index inconnu : {index}")
 
-        if index in self.indices_desactives:
-            return
-
         if index == self.index:
             return
 
@@ -780,13 +781,6 @@ class SelecteurValeurs(QWidget):
         if emettre_signal:
             self.valeur_changee.emit(index)
 
-    def _changer_valeur(self, index):
-
-        self.definir_valeur(
-            index,
-            emettre_signal=True,
-        )
-
     def obtenir_valeur(self, index: bool = True):
         """Renvoie l'index sélectionné ou, si ``index`` est faux, son libellé."""
         if index:
@@ -795,22 +789,6 @@ class SelecteurValeurs(QWidget):
             return self.valeurs[self.index]
 
     # 1.12 -- Gestion de l'activation ------------------------------------------
-
-    def definir_activation(self, index, actif=True):
-        """Active ou désactive l'interaction sur l'index indiqué."""
-
-        if index not in range(len(self.valeurs)):
-            raise ValueError(f"Index inconnu : {index}")
-
-        if actif:
-
-            self.indices_desactives.discard(index)
-
-        else:
-
-            self.indices_desactives.add(index)
-
-        self.update()
 
     def changeEvent(self, event):
         """Adapte le curseur de la souris lorsque le sélecteur est verrouillé."""

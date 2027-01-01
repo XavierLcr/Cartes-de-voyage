@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
-# _0_Utilitaires/                                                              #
-# 0.3 – Fonctions génériques utiles - PyQt6                                    #
+# _0_Utilitaires                                                               #
+# 0.3 – Fonctions génériques pour PyQt6                                        #
 ################################################################################
 
 
@@ -9,12 +9,8 @@
 
 
 from PyQt6.QtWidgets import (
-    QHBoxLayout,
-    QFrame,
-    QLabel,
     QWidget,
     QApplication,
-    QLayout,
     QScrollArea,
     QGraphicsDropShadowEffect,
     QGraphicsScene,
@@ -32,6 +28,8 @@ from PyQt6.QtGui import (
     QBrush,
     QRadialGradient,
 )
+
+from _0_Utilitaires._0_02_couleurs import avec_alpha
 
 
 # 1 -- Fonctions sur les combos ------------------------------------------------
@@ -82,83 +80,10 @@ def restaurer_valeur_combo(combo, dict_parent, langue, valeur, defaut_index=0):
     combo.blockSignals(False)
 
 
-# 2 -- Fonctions sur les QLabel ------------------------------------------------
+# 2 -- Fonctions sur les layouts -----------------------------------------------
 
 
-## 2.1 -- Fonction créant un QLabel --------------------------------------------
-
-
-def creer_QLabel_centre(
-    alignement=Qt.AlignmentFlag.AlignCenter,
-    text: str | None = None,
-    parent=None,
-    wordWrap=False,
-):
-    """
-    Crée un QLabel avec un alignement vertical centré.
-
-    Args:
-        text (str|None): Texte à afficher dans le label (optionnel).
-        parent (QWidget): Widget parent (optionnel).
-
-    Returns:
-        QLabel: Le label configuré.
-    """
-    label = QLabel(text, parent, wordWrap=wordWrap)
-    label.setAlignment(alignement)
-    return label
-
-
-# 3 -- Fonctions de création de lignes -----------------------------------------
-
-
-## 3.1 -- Fonction de création d'une ligne horizontale -------------------------
-
-
-def creer_ligne_horizontale(
-    lStretch=1,
-    ligne_largeur=4,
-    rStretch=1,
-    ligne_epaisseur=1,
-    ligne_epaisseur_interieur=0,
-    relief=QFrame.Shadow.Sunken,
-):
-    """Afficher une simple ligne horizontale."""
-
-    widget = QWidget()
-    layout_temp = QHBoxLayout(widget)
-    layout_temp.setContentsMargins(0, 0, 0, 0)
-    layout_temp.setSpacing(0)
-
-    ligne = QFrame()
-    ligne.setFixedHeight(2)
-    ligne.setFrameShape(QFrame.Shape.HLine)
-    ligne.setFrameShadow(relief)
-    ligne.setLineWidth(ligne_epaisseur)
-    ligne.setMidLineWidth(ligne_epaisseur_interieur)
-
-    layout_temp.addStretch(lStretch)
-    layout_temp.addWidget(ligne, ligne_largeur)
-    layout_temp.addStretch(rStretch)
-
-    return widget
-
-
-## 3.2 -- Fonction de création d'une ligne verticale ---------------------------
-
-
-def creer_ligne_verticale():
-    """Afficher une simple ligne verticale."""
-    ligne = QFrame()
-    ligne.setFrameShape(QFrame.Shape.VLine)
-    ligne.setFrameShadow(QFrame.Shadow.Raised)
-    return ligne
-
-
-# 4 -- Fonctions sur les layouts -----------------------------------------------
-
-
-## 4.1 -- Vide l'entièreté d'un layout PyQt6 -----------------------------------
+## 2.1 -- Vide l'entièreté d'un layout PyQt6 -----------------------------------
 
 
 def vider_layout(layout):
@@ -186,7 +111,7 @@ def vider_layout(layout):
     QApplication.processEvents()
 
 
-# 5 -- Création d'un scroll ----------------------------------------------------
+# 3 -- Création d'un scroll ----------------------------------------------------
 
 
 def creer_scroll(layout):
@@ -203,7 +128,7 @@ def creer_scroll(layout):
     return scroll_temp
 
 
-# 6 -- Sélection d'une police disponible parmi une liste -----------------------
+# 4 -- Sélection d'une police disponible parmi une liste -----------------------
 
 
 def _trouver_police_disponible(candidats):
@@ -215,28 +140,14 @@ def _trouver_police_disponible(candidats):
     return candidats[-1]
 
 
-# 7 -- Fonctions sur les couleurs ----------------------------------------------
+# 5 -- Fonction de création d'une icône ----------------------------------------
 
 
-## 7.1 -- Renvoie une QColor avec un certain niveau de transparence ------------
-
-
-def _QColor_avec_alpha(couleur: QColor, alpha: int) -> QColor:
-    """Copie une QColor du thème avec une opacité réduite, pour ne
-    jamais muter les couleurs originales du thème."""
-    c = QColor(couleur)
-    c.setAlpha(alpha)
-    return c
-
-
-# 8 -- Fonction de création d'une icône ----------------------------------------
-
-
-## 8.1 -- Fonction de mise en icône --------------------------------------------
+## 5.1 -- Fonction de mise en icône --------------------------------------------
 
 
 def creer_icone(fonction_dessin, taille_px: int = 50) -> QIcon:
-    """Rend une icône QPainter (ex: _dessiner_icone_drapeaux) en QIcon utilisable partout."""
+    """Rend une icône QPainter (ex: _dessiner_icone_information) en QIcon utilisable partout."""
     pixmap = QPixmap(taille_px, taille_px)
     pixmap.fill(Qt.GlobalColor.transparent)
 
@@ -250,69 +161,7 @@ def creer_icone(fonction_dessin, taille_px: int = 50) -> QIcon:
     return QIcon(pixmap)
 
 
-## 8.2 -- Version pour un QLabel -----------------------------------------------
-
-
-class _QLabelIcone(QLabel):
-    """Label qui dessine une icône directement avec une fonction de dessin."""
-
-    def __init__(
-        self,
-        fonction_dessin,
-        taille_px: int,
-        parent=None,
-    ):
-        super().__init__(parent)
-
-        self._fonction_dessin = fonction_dessin
-        self._taille_px = taille_px
-
-        self.setFixedSize(
-            taille_px,
-            taille_px,
-        )
-
-    def paintEvent(self, event) -> None:
-        """
-        Dessine directement l'icône dans le QLabel,
-        sans passer par QPixmap / QIcon.
-        """
-
-        # Laisse QLabel faire son rendu normal éventuel
-        super().paintEvent(event)
-
-        painter = QPainter(self)
-
-        painter.setRenderHint(
-            QPainter.RenderHint.Antialiasing,
-            True,
-        )
-
-        painter.setRenderHint(
-            QPainter.RenderHint.TextAntialiasing,
-            True,
-        )
-
-        centre = QPointF(
-            self.width() / 2,
-            self.height() / 2,
-        )
-
-        taille = min(
-            self.width(),
-            self.height(),
-        )
-
-        self._fonction_dessin(
-            painter,
-            centre,
-            taille,
-        )
-
-        painter.end()
-
-
-# 9 -- Pastille de validation --------------------------------------------------
+# 6 -- Pastille de validation --------------------------------------------------
 
 
 def _dessiner_badge_validation(
@@ -355,10 +204,10 @@ def _dessiner_badge_validation(
     painter.drawPath(chemin_coche)
 
 
-# 10 -- Création d'une ombre ---------------------------------------------------
+# 7 -- Création d'une ombre ----------------------------------------------------
 
 
-# 10.1 -- Fonction générale ----------------------------------------------------
+## 7.1 -- Fonction générale ----------------------------------------------------
 
 
 def creer_ombre(couleur: QColor, parent=None):
@@ -372,19 +221,19 @@ def creer_ombre(couleur: QColor, parent=None):
     return ombre_temp
 
 
-## 10.2 -- Ombre des widgets de l'onglet 4.6 -----------------------------------
+## 7.2 -- Ombre des widgets de l'onglet 4.6 ------------------------------------
 
 
 def ombre_onglet_4_6(style: int, parent=None):
     """Crée l'ombre de l'onglet 4.6 avec une opacité selon le style."""
 
     return creer_ombre(
-        couleur=_QColor_avec_alpha("#707070", alpha=60 if style == 1 else 120),
+        couleur=avec_alpha("#707070", alpha=60 if style == 1 else 120),
         parent=parent,
     )
 
 
-## 10.3 -- Ombre gardée en image -----------------------------------------------
+## 7.3 -- Ombre gardée en image ------------------------------------------------
 
 
 def image_ombre_onglet_4_6(
@@ -426,29 +275,7 @@ def image_ombre_onglet_4_6(
     return marge, image
 
 
-# 11 -- QHBoxLayout centré -----------------------------------------------------
-
-
-def QHBoxLayout_centre(liste: list | QWidget | QLayout):
-    """Crée un layout horizontal centré contenant des widgets ou des layouts."""
-
-    layout_temp = QHBoxLayout()
-    layout_temp.setAlignment(Qt.AlignmentFlag.AlignCenter)
-
-    if not isinstance(liste, list):
-        liste = [liste]
-
-    for item_temp in liste:
-
-        if isinstance(item_temp, QWidget):
-            layout_temp.addWidget(item_temp)
-        elif isinstance(item_temp, QLayout):
-            layout_temp.addLayout(item_temp)
-
-    return layout_temp
-
-
-# 12 -- Taille et position d'une fenêtre ---------------------------------------
+# 8 -- Taille et position d'une fenêtre ----------------------------------------
 
 
 def ajuster_fenetre_a_ecran(fenetre, largeur, hauteur, parent=None, part=0.85):

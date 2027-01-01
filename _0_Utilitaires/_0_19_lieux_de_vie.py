@@ -1,6 +1,6 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
-# _0_Utilitaires/                                                              #
+# _0_Utilitaires                                                               #
 # 0.19 – Lieux de vie, et distance de chaque voyage au lieu de vie du moment   #
 ################################################################################
 
@@ -13,7 +13,7 @@ from datetime import date
 
 import numpy as np
 
-from _0_Utilitaires._0_1_fonctions_utiles_gen import distance_haversine
+from _0_Utilitaires._0_01_fonctions_generales import distance_haversine
 
 # Façons de choisir le point de départ d'un voyage, gardées avec le voyage
 MODE_UNIQUE = "lieu_de_vie_unique"

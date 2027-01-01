@@ -21,7 +21,7 @@ from PyQt6.QtGui import (
     QPolygonF,
 )
 
-from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_25_disquette import (
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_19_disquette import (
     _dessiner_icone_disquette,
 )
 

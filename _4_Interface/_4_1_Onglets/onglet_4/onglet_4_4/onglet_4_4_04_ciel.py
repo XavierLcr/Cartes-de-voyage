@@ -18,7 +18,7 @@ from PyQt6.QtGui import QBrush, QImage, QPainter
 from _0_Utilitaires._0_02_couleurs import avec_alpha, degrade_vertical, melanger
 from _0_Utilitaires._0_24_images import dessiner_image_mobile
 from _4_Interface._4_3_Dessins._4_3_0_outils import dessiner_tache, polygone
-from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_08_lune_avec_phase import (
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_06_lune_avec_phase import (
     phase_lunaire,
 )
 

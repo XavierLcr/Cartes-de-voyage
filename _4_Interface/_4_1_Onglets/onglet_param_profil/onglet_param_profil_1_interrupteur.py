@@ -21,7 +21,7 @@ from PyQt6.QtGui import QPainter, QColor
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_05_soleil_brillant import (
     _dessiner_soleil,
 )
-from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_08_lune_avec_phase import (
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_06_lune_avec_phase import (
     _dessiner_lune,
     phase_lunaire,
 )

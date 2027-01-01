@@ -338,18 +338,23 @@ def creer_image_carte(
     ax.set_axis_off()
     fig.patch.set_facecolor(couleur_de_fond)
 
-    # Ajout de la carte principale
+    # Ajout de la carte principale. Sous une image, le gris évite qu'une autre couleur
+    # dépasse au bord.
+    sur_image = coloriage in (DRAPEAUX, DESSINS)
+    trait = {"edgecolor": "black", "linewidth": 0.008}
     gdf.plot(
         ax=ax,
-        color=gdf["couleur"],
-        edgecolor="black",
-        linewidth=0.008,
+        color=(
+            gdf["couleur"].mask(gdf["visite"].astype(bool), couleur_non_visites)
+            if sur_image
+            else gdf["couleur"]
+        ),
         zorder=1,
         aspect=None,
+        **trait,
     )
 
-    # Drapeaux et dessins ; un trait sépare deux territoires du même pays
-    sur_image = coloriage in (DRAPEAUX, DESSINS)
+    # Drapeaux et dessins ; ils cachent le trait des territoires, qui est redessiné
     if sur_image:
         remplir_territoires(
             ax=ax,
@@ -359,12 +364,7 @@ def creer_image_carte(
             pixel=pixel,
         )
         gdf[gdf["visite"].astype(bool)].plot(
-            ax=ax,
-            color="none",
-            edgecolor="#2B3350",
-            linewidth=0.25,
-            zorder=1.6,
-            aspect=None,
+            ax=ax, color="none", zorder=1.6, aspect=None, **trait
         )
 
     if gdf_monde is not None:

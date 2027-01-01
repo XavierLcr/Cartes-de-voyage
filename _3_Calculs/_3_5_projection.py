@@ -29,6 +29,10 @@ PRECISION = 0.25
 # Part des terres en dessous de laquelle un îlot non visité n'agrandit pas la carte
 ILOT_NEGLIGEABLE = 2e-5
 
+# Largeur de part et d'autre de la ligne de changement de date, en degrés, où les
+# tables laissent des fentes entre les deux moitiés d'un territoire
+LARGEUR_FENTES = 0.0025
+
 # Une longue frontière droite est découpée, en degrés, pour suivre la courbure
 PAS_MAXIMAL = 1.0
 
@@ -68,6 +72,31 @@ def _separer(formes, lignes):
 ## 1.3 -- Recollage des territoires coupés par la ligne de changement de date --
 
 
+def _combler_fentes(a_l_est, a_l_ouest):
+    """
+    Donne de fins rectangles qui relient deux moitiés, de chaque côté de 180 degrés.
+
+    Le bord des tables y est en escalier. Il est comblé seulement là où il y a de la
+    terre juste avant et juste après la ligne.
+    """
+
+    def terres(formes, longitude: float):
+        """Latitudes des terres à une longitude, sous forme de traits verticaux."""
+
+        meridien = shapely.linestrings([(longitude, -90), (longitude, 90)])
+        traits = shapely.union_all(shapely.intersection(formes, meridien))
+        return shapely.transform(traits, lambda x: x * [0, 1])
+
+    communes = shapely.get_parts(
+        shapely.intersection(
+            terres(a_l_est, 180 - LARGEUR_FENTES),
+            terres(a_l_ouest, 180 + LARGEUR_FENTES),
+        )
+    )
+    _, sud, _, nord = shapely.bounds(communes).T
+    return shapely.box(180 - LARGEUR_FENTES, sud, 180 + LARGEUR_FENTES, nord)
+
+
 def _recoller(morceaux, lignes):
     """
     Réunit les morceaux d'un territoire coupés net à 180 degrés.
@@ -86,14 +115,13 @@ def _recoller(morceaux, lignes):
     pris = (ouest | est) & np.isin(lignes, a_reunir)
     reunis = []
     for ligne in a_reunir:
+        a_droite = morceaux[est & (lignes == ligne)]
         a_gauche = morceaux[ouest & (lignes == ligne)]
+        a_gauche = _decaler(a_gauche, np.full(len(a_gauche), 360.0))
         reunis.append(
             shapely.union_all(
                 np.concatenate(
-                    [
-                        morceaux[est & (lignes == ligne)],
-                        _decaler(a_gauche, np.full(len(a_gauche), 360.0)),
-                    ]
+                    [a_droite, a_gauche, _combler_fentes(a_droite, a_gauche)]
                 )
             )
         )

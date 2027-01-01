@@ -14,6 +14,7 @@ from functools import lru_cache
 
 import numpy as np
 import shapely
+from matplotlib.collections import PathCollection
 from matplotlib.patches import PathPatch
 from matplotlib.path import Path
 from matplotlib.transforms import Bbox, TransformedBbox
@@ -393,6 +394,8 @@ def remplir_territoires(
     ont celle de leur région (colonne « region »). Seuls les lieux visités en
     montrent leur partie.
 
+    Une île trop petite, ou un pays sans image, garde sa couleur unie.
+
     gdf : tous les territoires de la carte, visités ou non.
     pixel : taille d'un pixel de l'image, dans les coordonnées de la carte.
     """
@@ -408,22 +411,23 @@ def remplir_territoires(
         montres = ensemble["visite"].astype(bool) & (ensemble["region"] == region)
         montres = montres.to_numpy()[lignes]
 
+        unis = []
         for groupe in regrouper_morceaux(morceaux):
             visibles = morceaux[groupe[montres[groupe]]]
             if len(visibles) == 0:
                 continue
             xmin, ymin, xmax, ymax = shapely.total_bounds(morceaux[groupe])
             largeur, hauteur = xmax - xmin, ymax - ymin
-            if min(largeur, hauteur) < TAILLE_MIN_IMAGE * pixel:
-                continue
-
-            image = image_du_pays(
-                coloriage=coloriage,
-                pays=pays,
-                chemin_drapeaux=chemin_drapeaux,
-                cote=int(max(largeur, hauteur) / pixel),
-            )
+            image = None
+            if min(largeur, hauteur) >= TAILLE_MIN_IMAGE * pixel:
+                image = image_du_pays(
+                    coloriage=coloriage,
+                    pays=pays,
+                    chemin_drapeaux=chemin_drapeaux,
+                    cote=int(max(largeur, hauteur) / pixel),
+                )
             if image is None:
+                unis.append(groupe[montres[groupe]])
                 continue
 
             image = rogner_image(
@@ -455,6 +459,18 @@ def remplir_territoires(
                     Bbox.from_extents(a - bord, b - bord, c + bord, d + bord),
                     ax.transData,
                 )
+            )
+
+        if unis:
+            unis = np.concatenate(unis)
+            ax.add_collection(
+                PathCollection(
+                    [_chemin_decoupe(morceaux[[i]]) for i in unis],
+                    facecolors=ensemble["couleur"].to_numpy()[lignes[unis]],
+                    edgecolors="none",
+                    zorder=1.5,
+                ),
+                autolim=False,
             )
 
 

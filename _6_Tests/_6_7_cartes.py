@@ -21,7 +21,7 @@ from PIL import Image
 import constantes
 from _0_Utilitaires._0_2_fonctions_graphiques import COULEURS_CONTINENTS
 from _3_Calculs._3_2_creer_graphique import creer_nom_fichier
-from _3_Calculs._3_5_projection import Projection, cadrer
+from _3_Calculs._3_5_projection import Projection, _recoller, cadrer
 from _3_Calculs._3_6_coloriage import (
     COLORIAGES,
     DESSINS,
@@ -200,6 +200,20 @@ def test_tchouktchie_entiere(tables, monde):
     ouest = 185 if monde else -175
     points = projection._transformer.transform([178, ouest, 38], [67, 66.5, 55.5])
     assert shapely.contains_xy(principal, *points).all()
+
+
+def test_moities_bien_recollees(tables):
+    """Aucune fente ne reste entre les deux moitiés de la Tchouktchie."""
+
+    regions = tables[0][1]
+    morceaux = shapely.get_parts(
+        np.array(regions.geometry[regions["name_1"] == "Chukot"])
+    )
+    reunis, _ = _recoller(morceaux, np.zeros(len(morceaux), dtype=int))
+    principal = reunis[np.argmax(shapely.area(reunis))]
+    for longitude in (179.9995, 180, 180.001, 180.002):
+        points = shapely.points(longitude, np.linspace(66, 68.5, 2000))
+        assert shapely.contains(principal, points).all(), longitude
 
 
 def test_monde_sans_coupure(tables):

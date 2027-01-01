@@ -49,14 +49,14 @@ CASES = 56
 
 # Un territoire visité plus petit est entouré d'un cercle, de ce rayon au moins
 TAILLE_VISIBLE = 4
-RAYON_CERCLE = 3.8
-EPAISSEUR_CERCLE = 0.65
+RAYON_CERCLE = 2.3
+EPAISSEUR_CERCLE = 0.5
 
 # Un pays qui occupe moins de place, en points carrés, est minuscule
 SURFACE_MINUSCULE = 4
 
-# Deux îles plus proches partagent un cercle, pour que deux cercles ne se coupent pas
-ECART_ILES = 2 * RAYON_CERCLE
+# Deux îles plus proches partagent un cercle : un archipel n'en a que quelques-uns
+ECART_ILES = 7.5
 
 # Taille du nom écrit sous un cercle
 TAILLE_NOM_ILE = 5

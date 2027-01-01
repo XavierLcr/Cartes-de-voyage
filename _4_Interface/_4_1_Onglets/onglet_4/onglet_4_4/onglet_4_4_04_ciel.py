@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_1_Onglets/onglet_4/onglet_4_4                                #
-# Onglet 4.4.4 – Classe du ciel                                                #
+# Onglet 4.4.4 – Ciel                                                          #
 ################################################################################
 
 
@@ -15,14 +15,9 @@ import time
 from PyQt6.QtCore import QPointF, QRectF, Qt
 from PyQt6.QtGui import QBrush, QImage, QPainter
 
-from _0_Utilitaires._0_2_fonctions_graphiques import dessiner_image_mobile
-from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import _QColor_avec_alpha
-from _4_Interface._4_1_Onglets.onglet_4.onglet_4_4.onglet_4_4_10_outils import (
-    degrade_vertical,
-    dessiner_tache,
-    melanger,
-    polygone,
-)
+from _0_Utilitaires._0_02_couleurs import avec_alpha, degrade_vertical, melanger
+from _0_Utilitaires._0_24_images import dessiner_image_mobile
+from _4_Interface._4_3_Dessins._4_3_0_outils import dessiner_tache, polygone
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_08_lune_avec_phase import (
     phase_lunaire,
 )
@@ -116,7 +111,7 @@ class Ciel:
                     centre,
                     rayon * facteur,
                     rayon * facteur,
-                    _QColor_avec_alpha(couleur, alpha),
+                    avec_alpha(couleur, alpha),
                 )
 
             painter.setPen(Qt.PenStyle.NoPen)
@@ -131,7 +126,7 @@ class Ciel:
                 QPointF(rect.left() + rect.width() * 0.08, rect.center().y()),
                 rect.width() * 0.55,
                 rect.height() * 0.30,
-                _QColor_avec_alpha(couleur, 150),
+                avec_alpha(couleur, 150),
             )
 
         painter.setOpacity(1.0)
@@ -163,7 +158,7 @@ class Ciel:
                 QPointF(0, 0),
                 rayon * facteur,
                 rayon * facteur,
-                _QColor_avec_alpha(couleur, round(alpha * (0.35 + 0.65 * eclairement))),
+                avec_alpha(couleur, round(alpha * (0.35 + 0.65 * eclairement))),
             )
 
         # Disque sombre, à peine visible, puis partie éclairée. La lune qui
@@ -189,7 +184,7 @@ class Ciel:
         painter.drawPolygon(eclairee)
 
         # Mers lunaires
-        painter.setBrush(_QColor_avec_alpha(theme.couleur("ciel_bas"), 60))
+        painter.setBrush(avec_alpha(theme.couleur("ciel_bas"), 60))
         for x, y, r in ((0.30, -0.28, 0.20), (0.05, 0.10, 0.15), (0.46, 0.22, 0.12)):
             if x > limite * 0.9 + r:
                 painter.drawEllipse(QPointF(x * rayon, y * rayon), r * rayon, r * rayon)
@@ -232,7 +227,7 @@ class Ciel:
                     QPointF(x + dx * r, y + dy * r),
                     r * facteur * 1.25,
                     r * facteur,
-                    _QColor_avec_alpha(couleur, alpha),
+                    avec_alpha(couleur, alpha),
                     coeur=0.30,
                 )
 

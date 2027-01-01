@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_1_Onglets/onglet_4/onglet_4_4                                #
-# Onglet 4.4.5 – Classe du sol                                                 #
+# Onglet 4.4.5 – Sol                                                           #
 ################################################################################
 
 
@@ -14,13 +14,8 @@ import random
 from PyQt6.QtCore import QPointF, QRectF, Qt
 from PyQt6.QtGui import QPainter, QPen
 
-from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import _QColor_avec_alpha
-from _4_Interface._4_1_Onglets.onglet_4.onglet_4_4.onglet_4_4_10_outils import (
-    degrade_vertical,
-    dessiner_tache,
-    melanger,
-    polygone,
-)
+from _0_Utilitaires._0_02_couleurs import avec_alpha, degrade_vertical, melanger
+from _4_Interface._4_3_Dessins._4_3_0_outils import dessiner_tache, polygone
 
 
 # 1 -- Classe du sol -----------------------------------------------------------
@@ -150,16 +145,14 @@ class Sol:
                 )
 
                 painter.setPen(
-                    QPen(_QColor_avec_alpha(joint, round(150 - 85 * eloignement)), 0.9)
+                    QPen(avec_alpha(joint, round(150 - 85 * eloignement)), 0.9)
                 )
                 painter.setBrush(teinte)
                 painter.drawPolygon(polygone(haut_1, haut_2, bas_2, bas_1))
 
                 # Arêtes éclairées, sous le joint du fond et le long du gauche
                 painter.setPen(
-                    QPen(
-                        _QColor_avec_alpha(lumiere, round(120 - 70 * eloignement)), 0.8
-                    )
+                    QPen(avec_alpha(lumiere, round(120 - 70 * eloignement)), 0.8)
                 )
                 painter.drawPolyline(
                     polygone(
@@ -174,7 +167,7 @@ class Sol:
 
         # Bandes de marbre bleuté qui bordent la voie
         painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(_QColor_avec_alpha(theme.couleur("bleu"), 120))
+        painter.setBrush(avec_alpha(theme.couleur("bleu"), 120))
         epaisseur = 0.013
         for cote in (-1, 1):
             painter.drawPolygon(
@@ -236,8 +229,8 @@ class Sol:
             ombre,
             degrade_vertical(
                 ombre,
-                (0.0, _QColor_avec_alpha(melanger(foncee, "#1E1C22", 0.6), 80)),
-                (1.0, _QColor_avec_alpha(foncee, 0)),
+                (0.0, avec_alpha(melanger(foncee, "#1E1C22", 0.6), 80)),
+                (1.0, avec_alpha(foncee, 0)),
             ),
         )
 
@@ -258,7 +251,7 @@ class Sol:
             centre + QPointF(rayon * 0.18, muret * 1.1),
             rayon * 1.28,
             rayon * aplati * 1.45,
-            _QColor_avec_alpha(melanger(foncee, "#1B1920", 0.75), 120),
+            avec_alpha(melanger(foncee, "#1B1920", 0.75), 120),
             coeur=0.45,
         )
 
@@ -271,9 +264,7 @@ class Sol:
         painter.fillRect(face, teinte_face)
 
         # Joints des pierres, resserrés vers les bords
-        painter.setPen(
-            QPen(_QColor_avec_alpha(melanger(foncee, "#2E2A28", 0.3), 170), 0.8)
-        )
+        painter.setPen(QPen(avec_alpha(melanger(foncee, "#2E2A28", 0.3), 170), 0.8))
         for i in range(1, 9):
             angle = math.pi * i / 9
             x = centre.x() + rayon * math.cos(angle)
@@ -309,9 +300,9 @@ class Sol:
             rect,
             degrade_vertical(
                 rect,
-                (0.0, _QColor_avec_alpha(sombre, 0)),
-                (0.45, _QColor_avec_alpha(sombre, 0)),
-                (1.0, _QColor_avec_alpha(sombre, 80)),
+                (0.0, avec_alpha(sombre, 0)),
+                (0.45, avec_alpha(sombre, 0)),
+                (1.0, avec_alpha(sombre, 80)),
             ),
         )
 

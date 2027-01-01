@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_1_Onglets/onglet_4/onglet_4_4                                #
-# Onglet 4.4.2 – Fonctions de traitement des données                           #
+# Onglet 4.4.2 – Calcul du classement des pays                                 #
 ################################################################################
 
 
@@ -11,11 +11,9 @@
 import os, textwrap
 import pandas as pd
 
-from _0_Utilitaires._0_07_fonctions_voyages import (
+from _0_Utilitaires._0_07_voyages import (
     compter_occurences_destinations_une_granu,
 )
-
-# 1 -- Fonctions de création du classement des pays ----------------------------
 
 
 # 1 -- Fonction de comptage par pays -------------------------------------------
@@ -24,6 +22,7 @@ from _0_Utilitaires._0_07_fonctions_voyages import (
 def compter_voyages_par_pays(
     dictionnaire_voyages: dict, traductions: dict, langue: str
 ):
+    """Nombre de voyages par pays, du plus visité au moins visité."""
 
     return (
         compter_occurences_destinations_une_granu(
@@ -45,6 +44,10 @@ def compter_voyages_par_pays(
 
 
 def limiter_nombre_pays(df: pd.DataFrame, n: int, type: bool, agreger: bool):
+    """
+    Garde les n premiers pays. Les ex æquo peuvent être gardés aussi (`type`), et les
+    derniers réunis sur une même ligne (`agreger`).
+    """
 
     # Récupération des paramètres
     df_temp = df.copy()
@@ -91,6 +94,7 @@ def resoudre_chemin_drapeau(
     dossier: str,
     nom_pays: str,
 ) -> str:
+    """Chemin du drapeau d'un pays, ou de celui des Nations unies s'il manque."""
 
     chemin_drapeau = os.path.join(dossier, f"{nom_pays}.png")
 

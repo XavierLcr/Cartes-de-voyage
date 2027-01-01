@@ -13,19 +13,20 @@ import math
 from PyQt6.QtCore import QPointF, QRectF, Qt
 from PyQt6.QtGui import QColor, QPainter, QPainterPath, QPen
 
-from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import _QColor_avec_alpha
+from _0_Utilitaires._0_02_couleurs import (
+    avec_alpha,
+    degrade,
+    degrade_horizontal,
+    degrade_vertical,
+    melanger,
+)
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_4.onglet_4_4_09_brasero import (
     BraseroMarbre,
 )
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_4.onglet_4_4_10_outils import (
-    degrade,
-    degrade_horizontal,
-    degrade_vertical,
     dessiner_laurier,
-    dessiner_tache,
-    melanger,
-    polygone,
 )
+from _4_Interface._4_3_Dessins._4_3_0_outils import dessiner_tache, polygone
 
 
 # 1 -- Classe du temple grec ---------------------------------------------------
@@ -184,7 +185,7 @@ class TempleGrec:
                 (1.0, melanger(teinte, couleurs["fonce"], 0.16)),
             ),
         )
-        painter.setPen(QPen(_QColor_avec_alpha(couleurs["joint"], 150), 0.7))
+        painter.setPen(QPen(avec_alpha(couleurs["joint"], 150), 0.7))
         painter.setBrush(Qt.BrushStyle.NoBrush)
         painter.drawRect(rect)
 
@@ -206,7 +207,7 @@ class TempleGrec:
             self._dessiner_marche(painter, marche, couleurs, 0.35 + 0.30 * i)
 
             # Joints des blocs, sur les axes et les milieux de travée
-            painter.setPen(QPen(_QColor_avec_alpha(couleurs["joint"], 110), 0.7))
+            painter.setPen(QPen(avec_alpha(couleurs["joint"], 110), 0.7))
             decalage = geo["travee"] / 4 if i % 2 else 0.0
             x = rect.center().x() + decalage
             while x < marche.right():
@@ -228,7 +229,7 @@ class TempleGrec:
             QPointF(rect.center().x() + h * 0.5, rect.bottom() + avancee),
             largeur * 0.70,
             h * 0.75,
-            _QColor_avec_alpha(couleurs["mur_sombre"], 130),
+            avec_alpha(couleurs["mur_sombre"], 130),
             coeur=0.6,
         )
 
@@ -257,7 +258,7 @@ class TempleGrec:
                 (x_bas + cote * epaisseur * 1.15, rect.bottom() + avancee),
                 (x_bas, rect.bottom() + avancee),
             )
-            painter.setPen(QPen(_QColor_avec_alpha(couleurs["joint"], 170), 0.7))
+            painter.setPen(QPen(avec_alpha(couleurs["joint"], 170), 0.7))
             painter.setBrush(
                 degrade_horizontal(
                     muret.boundingRect(),
@@ -288,8 +289,8 @@ class TempleGrec:
         n_assises = 9
         h = rect.height() / n_assises
         l = geo["travee"] / 4
-        creux = _QColor_avec_alpha(couleurs["mur_sombre"], 105)
-        arete = _QColor_avec_alpha(couleurs["lumiere"], 34)
+        creux = avec_alpha(couleurs["mur_sombre"], 105)
+        arete = avec_alpha(couleurs["lumiere"], 34)
 
         for i in range(n_assises):
             y = rect.top() + i * h
@@ -310,11 +311,11 @@ class TempleGrec:
         plinthe = QRectF(rect.left(), rect.bottom() - 2 * h, rect.width(), 2 * h)
         painter.fillRect(
             plinthe,
-            _QColor_avec_alpha(melanger(couleurs["rouge"], "#2B1A1C", 0.25), 150),
+            avec_alpha(melanger(couleurs["rouge"], "#2B1A1C", 0.25), 150),
         )
         painter.fillRect(
             QRectF(rect.left(), plinthe.top() - 1.2, rect.width(), 1.4),
-            _QColor_avec_alpha(couleurs["dore"], 170),
+            avec_alpha(couleurs["dore"], 170),
         )
 
         # Ombre des colonnes sur le mur
@@ -328,9 +329,9 @@ class TempleGrec:
                 ombre.intersected(rect),
                 degrade_horizontal(
                     ombre,
-                    (0.0, _QColor_avec_alpha(sombre, 150)),
-                    (0.6, _QColor_avec_alpha(sombre, 90)),
-                    (1.0, _QColor_avec_alpha(sombre, 0)),
+                    (0.0, avec_alpha(sombre, 150)),
+                    (0.6, avec_alpha(sombre, 90)),
+                    (1.0, avec_alpha(sombre, 0)),
                 ),
             )
 
@@ -517,7 +518,7 @@ class TempleGrec:
         cx, l, h = rect.center().x(), rect.width(), rect.height()
         h_base, h_chapiteau = h * 0.075, h * 0.105
         y_bas, y_haut = rect.bottom() - h_base, rect.top() + h_chapiteau
-        contour = QPen(_QColor_avec_alpha(couleurs["joint"], 190), 0.6)
+        contour = QPen(avec_alpha(couleurs["joint"], 190), 0.6)
 
         # -- Base : plinthe carrée, deux tores séparés par une gorge -------------
 
@@ -560,11 +561,11 @@ class TempleGrec:
         for i in range(1, n):
             position = math.sin(math.radians(-80 + 160 * i / n))
             painter.setPen(
-                QPen(_QColor_avec_alpha(couleurs["fonce"], 125), max(0.6, l * 0.026))
+                QPen(avec_alpha(couleurs["fonce"], 125), max(0.6, l * 0.026))
             )
             painter.drawPolyline(polygone(*ligne(position)))
             painter.setPen(
-                QPen(_QColor_avec_alpha(couleurs["lumiere"], 150), max(0.5, l * 0.020))
+                QPen(avec_alpha(couleurs["lumiere"], 150), max(0.5, l * 0.020))
             )
             painter.drawPolyline(polygone(*ligne(position + 0.055)))
 
@@ -578,7 +579,7 @@ class TempleGrec:
         """Dessine un chapiteau à volutes, rehaussé d'or."""
 
         cx, l, h = rect.center().x(), rect.width(), rect.height()
-        contour = QPen(_QColor_avec_alpha(couleurs["joint"], 200), 0.6)
+        contour = QPen(avec_alpha(couleurs["joint"], 200), 0.6)
 
         # Astragale dorée, à la jonction du fût
         collier = QRectF(cx - l * 0.34, rect.bottom() - h * 0.15, l * 0.68, h * 0.15)
@@ -650,7 +651,7 @@ class TempleGrec:
         debord = geo["colonne"] * 0.56
         gauche, droite = axes[0] - debord, axes[-1] + debord
         y, h = geo["y_fronton"], geo["y_colonnes"] - geo["y_fronton"]
-        contour = QPen(_QColor_avec_alpha(couleurs["joint"], 190), 0.7)
+        contour = QPen(avec_alpha(couleurs["joint"], 190), 0.7)
 
         def bande(haut: float, bas: float, saillie: float = 0.0) -> QRectF:
             return QRectF(
@@ -790,7 +791,7 @@ class TempleGrec:
             large = demi * haut / hauteur
             return polygone((cx - large, base), (cx, base - haut), (cx + large, base))
 
-        contour = QPen(_QColor_avec_alpha(couleurs["joint"], 200), 0.8)
+        contour = QPen(avec_alpha(couleurs["joint"], 200), 0.8)
 
         # -- Rampants : larmier clair, filet doré, moulure ------------------------
 
@@ -929,7 +930,7 @@ class TempleGrec:
             painter.drawPath(petale)
             painter.restore()
 
-        painter.setPen(QPen(_QColor_avec_alpha(couleurs["joint"], 200), 0.6))
+        painter.setPen(QPen(avec_alpha(couleurs["joint"], 200), 0.6))
         painter.setBrush(couleurs["clair"])
         painter.drawRect(
             QRectF(-taille * 0.36, -taille * 0.20, taille * 0.72, taille * 0.24)
@@ -960,7 +961,7 @@ class TempleGrec:
             QPointF(rect.center().x() + rect.width() * 0.02, rect.bottom()),
             rect.width() * 0.545,
             rect.height() * 0.050,
-            _QColor_avec_alpha(couleurs["mur_sombre"], 135),
+            avec_alpha(couleurs["mur_sombre"], 135),
             coeur=0.6,
         )
 

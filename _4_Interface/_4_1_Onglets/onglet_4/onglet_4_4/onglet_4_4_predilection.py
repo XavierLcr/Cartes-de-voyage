@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_1_Onglets/onglet_4/onglet_4_4                                #
-# Onglet 4.4.X – Pays visités le plus grand nombre de fois                     #
+# Onglet 4.4 – Pays visités le plus grand nombre de fois                       #
 ################################################################################
 
 
@@ -16,7 +16,12 @@ from PyQt6.QtCore import QPointF, QRectF, Qt, QTimer
 from PyQt6.QtGui import QColor, QFont, QFontMetricsF, QImage, QPainter, QPen
 from PyQt6.QtWidgets import QSizePolicy, QVBoxLayout, QWidget
 
-from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import _QColor_avec_alpha
+from _0_Utilitaires._0_02_couleurs import (
+    avec_alpha,
+    degrade_horizontal,
+    degrade_vertical,
+    melanger,
+)
 from _0_Utilitaires._0_19_lieux_de_vie import garder_voyages
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_4.onglet_4_4_01_drapeau import Drapeau
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_4.onglet_4_4_02_calculs import (
@@ -40,12 +45,9 @@ from _4_Interface._4_1_Onglets.onglet_4.onglet_4_4.onglet_4_4_08_bloc_marbre imp
 )
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_4.onglet_4_4_10_outils import (
     POLICES,
-    degrade_horizontal,
-    degrade_vertical,
     dessiner_laurier,
-    melanger,
-    polygone,
 )
+from _4_Interface._4_3_Dessins._4_3_0_outils import polygone
 from _4_Interface._4_3_Dessins._4_3_3_Ciel_vegetation._4_3_3_1_etoile import Etoiles
 from _4_Interface._4_3_Dessins._4_3_3_Ciel_vegetation._4_3_3_2_etoile_filante import (
     EtoileFilante,
@@ -53,12 +55,12 @@ from _4_Interface._4_3_Dessins._4_3_3_Ciel_vegetation._4_3_3_2_etoile_filante im
 from _4_Interface._4_3_Dessins._4_3_3_Ciel_vegetation._4_3_3_3_cypres import (
     Cypres,
 )
-from _4_Interface._4_3_Dessins._4_3_3_Ciel_vegetation._4_3_3_4_olivier._4_3_3_4_3_olivier import (
+from _4_Interface._4_3_Dessins._4_3_3_Ciel_vegetation._4_3_3_4_olivier._4_3_3_4_olivier import (
     Olivier,
 )
 
 
-# 2 -- Widget graphique --------------------------------------------------------
+# 1 -- Widget graphique --------------------------------------------------------
 
 
 class LeveeDrapeaux(QWidget):
@@ -192,7 +194,7 @@ class LeveeDrapeaux(QWidget):
             QSizePolicy.Policy.Expanding,
         )
 
-    # 2.1 -- Données -----------------------------------------------------------
+    # 1.1 -- Données -----------------------------------------------------------
 
     def set_donnees(
         self,
@@ -241,7 +243,7 @@ class LeveeDrapeaux(QWidget):
 
         self.update()
 
-    # 2.2 -- Animation ---------------------------------------------------------
+    # 1.2 -- Animation ---------------------------------------------------------
 
     def showEvent(self, event) -> None:
         super().showEvent(event)
@@ -275,7 +277,7 @@ class LeveeDrapeaux(QWidget):
 
         self.update()
 
-    # 2.3 -- Géométrie ---------------------------------------------------------
+    # 1.3 -- Géométrie ---------------------------------------------------------
 
     def _rect_scene(self) -> QRectF:
         """Rectangle utile du graphique."""
@@ -337,7 +339,7 @@ class LeveeDrapeaux(QWidget):
 
         return emplacements
 
-    # 2.4 -- Titre -------------------------------------------------------------
+    # 1.4 -- Titre -------------------------------------------------------------
 
     def _dessiner_titre(self, painter: QPainter, rect_scene: QRectF) -> None:
         """Dessine le titre, souligné de deux rameaux de laurier."""
@@ -403,7 +405,7 @@ class LeveeDrapeaux(QWidget):
             )
         )
 
-    # 2.5 -- Images conservées -------------------------------------------------
+    # 1.5 -- Images conservées -------------------------------------------------
 
     def _creer_image(self, ratio: float, dessin=None) -> QImage:
         """Crée une image transparente de la taille du widget et y dessine."""
@@ -430,7 +432,7 @@ class LeveeDrapeaux(QWidget):
     def _voiler(self, image: QImage) -> None:
         """Accorde la végétation, aux couleurs fixes, à la lumière du moment."""
 
-        voile = _QColor_avec_alpha(
+        voile = avec_alpha(
             self.theme.couleur("voile"), round(255 * self.theme.couleur("force_voile"))
         )
         painter = QPainter(image)
@@ -592,7 +594,7 @@ class LeveeDrapeaux(QWidget):
         )
         self._clef_images = clef
 
-    # 2.6 -- Dessin ------------------------------------------------------------
+    # 1.6 -- Dessin ------------------------------------------------------------
 
     def paintEvent(self, event) -> None:
 
@@ -672,10 +674,11 @@ class LeveeDrapeaux(QWidget):
         painter.end()
 
 
-# 3 -- Classe principale -------------------------------------------------------
+# 2 -- Classe principale -------------------------------------------------------
 
 
 class PaysLesPlusVisites(QWidget):
+    """Page des pays visités le plus grand nombre de fois."""
 
     def __init__(
         self,
@@ -723,13 +726,13 @@ class PaysLesPlusVisites(QWidget):
 
         self.layout.addWidget(self.graphique)
 
-    # 2.1 -- Paramètres ---------------------------------------------------------
+    # 2.1 -- Paramètres --------------------------------------------------------
 
     def set_langue(
         self,
         langue: str,
     ) -> None:
-
+        """Change la langue des noms de pays."""
         self.langue = langue
         self.creer_graphique()
 
@@ -737,6 +740,7 @@ class PaysLesPlusVisites(QWidget):
         self,
         voyages: dict,
     ) -> None:
+        """Change les voyages, sans compter les lieux habités."""
 
         # Le pays où l'on habite ne compte pas comme une visite.
         self.voyages = garder_voyages(voyages)
@@ -748,6 +752,7 @@ class PaysLesPlusVisites(QWidget):
         teinte,
         nuances,
     ) -> None:
+        """Accorde la page au style de l'application."""
 
         self.style = style
         self.teinte = teinte
@@ -760,6 +765,7 @@ class PaysLesPlusVisites(QWidget):
     # 2.2 -- Mise à jour du graphique ------------------------------------------
 
     def creer_graphique(self) -> None:
+        """Calcule le classement, et le donne à la scène."""
 
         # Si aucun voyage n'est disponible, on vide simplement le graphique.
         if not self.voyages:

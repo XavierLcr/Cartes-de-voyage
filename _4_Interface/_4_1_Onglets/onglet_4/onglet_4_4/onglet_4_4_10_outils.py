@@ -8,75 +8,19 @@
 # 0 -- Initialisation ----------------------------------------------------------
 
 
-from PyQt6.QtCore import QPointF, QRectF, Qt
-from PyQt6.QtGui import (
-    QColor,
-    QLinearGradient,
-    QPainter,
-    QPainterPath,
-    QPen,
-    QPolygonF,
-    QRadialGradient,
-)
+from PyQt6.QtCore import QPointF, Qt
+from PyQt6.QtGui import QColor, QPainter, QPainterPath, QPen
+
+from _0_Utilitaires._0_02_couleurs import melanger
 
 # Polices des inscriptions, de la préférée à la plus courante
 POLICES = ["Palatino Linotype", "Georgia", "Times New Roman"]
 
 
-# 1 -- Couleurs ----------------------------------------------------------------
+# 1 -- Formes ------------------------------------------------------------------
 
 
-def melanger(
-    couleur_1: QColor | str,
-    couleur_2: QColor | str,
-    poids: float,
-) -> QColor:
-    """Mélange deux couleurs : 0 renvoie la première, 1 la seconde."""
-
-    c1, c2 = QColor(couleur_1), QColor(couleur_2)
-    poids = max(0.0, min(1.0, poids))
-
-    return QColor(
-        *(
-            round(a + (b - a) * poids)
-            for a, b in zip(c1.getRgb(), c2.getRgb(), strict=True)
-        )
-    )
-
-
-def degrade(debut: QPointF, fin: QPointF, *etapes) -> QLinearGradient:
-    """Dégradé linéaire défini par des couples (position, couleur)."""
-
-    resultat = QLinearGradient(debut, fin)
-
-    for position, couleur in etapes:
-        resultat.setColorAt(position, QColor(couleur))
-
-    return resultat
-
-
-def degrade_vertical(rect: QRectF, *etapes) -> QLinearGradient:
-    """Dégradé du haut vers le bas du rectangle."""
-
-    return degrade(rect.topLeft(), rect.bottomLeft(), *etapes)
-
-
-def degrade_horizontal(rect: QRectF, *etapes) -> QLinearGradient:
-    """Dégradé de la gauche vers la droite du rectangle."""
-
-    return degrade(rect.topLeft(), rect.topRight(), *etapes)
-
-
-# 2 -- Formes ------------------------------------------------------------------
-
-
-def polygone(*points) -> QPolygonF:
-    """Polygone défini par des couples (x, y)."""
-
-    return QPolygonF([QPointF(x, y) for x, y in points])
-
-
-def courbe(points: list, fermee: bool = False) -> QPainterPath:
+def courbe_approchee(points: list, fermee: bool = False) -> QPainterPath:
     """Courbe souple passant près des points, donnés en couples (x, y)."""
 
     points = [QPointF(x, y) for x, y in points]
@@ -102,47 +46,7 @@ def vers_point_fuite(point: QPointF, fuite: QPointF, recul: float) -> QPointF:
     return point + (fuite - point) * recul
 
 
-# 3 -- Ombres et lueurs --------------------------------------------------------
-
-
-def dessiner_tache(
-    painter: QPainter,
-    centre: QPointF,
-    rayon_x: float,
-    rayon_y: float,
-    couleur: QColor,
-    coeur: float = 0.0,
-) -> None:
-    """
-    Dessine une tache ovale aux bords fondus : ombre au sol ou lueur.
-
-    coeur : part du rayon gardant la couleur pleine.
-    """
-
-    if rayon_x <= 0 or rayon_y <= 0:
-        return
-
-    transparente = QColor(couleur)
-    transparente.setAlpha(0)
-    moyenne = QColor(couleur)
-    moyenne.setAlpha(round(couleur.alpha() * 0.45))
-
-    fondu = QRadialGradient(QPointF(0, 0), rayon_x)
-    fondu.setColorAt(0.0, couleur)
-    fondu.setColorAt(coeur, couleur)
-    fondu.setColorAt(coeur + (1 - coeur) * 0.5, moyenne)
-    fondu.setColorAt(1.0, transparente)
-
-    painter.save()
-    painter.translate(centre)
-    painter.scale(1.0, rayon_y / rayon_x)
-    painter.setPen(Qt.PenStyle.NoPen)
-    painter.setBrush(fondu)
-    painter.drawEllipse(QPointF(0, 0), rayon_x, rayon_x)
-    painter.restore()
-
-
-# 4 -- Rameau de laurier -------------------------------------------------------
+# 2 -- Rameau de laurier -------------------------------------------------------
 
 
 def dessiner_laurier(

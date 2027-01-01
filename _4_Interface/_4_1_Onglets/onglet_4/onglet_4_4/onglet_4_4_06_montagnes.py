@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_1_Onglets/onglet_4/onglet_4_4                                #
-# Onglet 4.4.6 – Classe des montagnes                                          #
+# Onglet 4.4.6 – Montagnes                                                     #
 ################################################################################
 
 
@@ -14,11 +14,7 @@ import random
 from PyQt6.QtCore import QPointF, QRectF, Qt
 from PyQt6.QtGui import QColor, QPainter, QPolygonF
 
-from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import _QColor_avec_alpha
-from _4_Interface._4_1_Onglets.onglet_4.onglet_4_4.onglet_4_4_10_outils import (
-    degrade_vertical,
-    melanger,
-)
+from _0_Utilitaires._0_02_couleurs import avec_alpha, degrade_vertical, melanger
 
 
 # 1 -- Classe de montagnes -----------------------------------------------------
@@ -219,7 +215,7 @@ class Montagnes:
             )
             painter.setBrush(sombre)
             painter.drawEllipse(centre, rayon * 1.35, rayon)
-            painter.setBrush(_QColor_avec_alpha(clair, 150))
+            painter.setBrush(avec_alpha(clair, 150))
             painter.drawEllipse(
                 centre - QPointF(rayon * 0.4, rayon * 0.35), rayon * 0.7, rayon * 0.5
             )

@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_1_Onglets/onglet_4/onglet_4_4                                #
-# Onglet 4.4.3 – Classe du thème                                               #
+# Onglet 4.4.3 – Thème de la scène                                             #
 ################################################################################
 
 
@@ -10,7 +10,7 @@
 
 from PyQt6.QtGui import QColor
 
-from _0_Utilitaires._0_2_fonctions_graphiques import interpoler_couleurs
+from _0_Utilitaires._0_02_couleurs import interpoler_couleurs
 from _0_Utilitaires._0_15_dates import poids_moments
 
 

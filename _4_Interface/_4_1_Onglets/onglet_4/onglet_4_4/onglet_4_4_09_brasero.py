@@ -14,15 +14,14 @@ import random
 from PyQt6.QtCore import QPointF, QRectF, Qt
 from PyQt6.QtGui import QColor, QPainter, QPainterPath, QPen
 
+from _0_Utilitaires._0_02_couleurs import degrade, degrade_horizontal
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_4.onglet_4_4_08_bloc_marbre import (
     BlocMarbre,
 )
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_4.onglet_4_4_10_outils import (
-    courbe,
-    degrade,
-    degrade_horizontal,
-    dessiner_tache,
+    courbe_approchee,
 )
+from _4_Interface._4_3_Dessins._4_3_0_outils import dessiner_tache
 
 
 # 1 -- Classe du brasero -------------------------------------------------------
@@ -227,7 +226,7 @@ class BraseroMarbre:
             gauche.append((base.x() + derive - demi, y))
             droite.append((base.x() + derive + demi, y))
 
-        return courbe(gauche + droite[-2::-1], fermee=True)
+        return courbe_approchee(gauche + droite[-2::-1], fermee=True)
 
     def _dessiner_langues(self, painter: QPainter, rect: QRectF) -> None:
         """Dessine le feu couche par couche, pour que les langues se fondent."""

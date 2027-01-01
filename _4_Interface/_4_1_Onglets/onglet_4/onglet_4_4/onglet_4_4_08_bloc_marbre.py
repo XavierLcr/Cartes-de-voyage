@@ -16,17 +16,18 @@ from itertools import combinations
 from PyQt6.QtCore import QPointF, QRectF, Qt
 from PyQt6.QtGui import QColor, QFont, QFontMetricsF, QPainter, QPainterPath, QPen
 
-from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import _QColor_avec_alpha
-from _4_Interface._4_1_Onglets.onglet_4.onglet_4_4.onglet_4_4_10_outils import (
-    POLICES,
+from _0_Utilitaires._0_02_couleurs import (
+    avec_alpha,
     degrade,
     degrade_vertical,
-    dessiner_laurier,
-    dessiner_tache,
     melanger,
-    polygone,
+)
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_4.onglet_4_4_10_outils import (
+    POLICES,
+    dessiner_laurier,
     vers_point_fuite,
 )
+from _4_Interface._4_3_Dessins._4_3_0_outils import dessiner_tache, polygone
 
 
 # 1 -- Classe de création d'un bloc de marbre ----------------------------------
@@ -181,7 +182,7 @@ class BlocMarbre:
                 ),
                 rect.height() * rng.uniform(0.35, 0.8),
                 rect.height() * rng.uniform(0.15, 0.35),
-                _QColor_avec_alpha(
+                avec_alpha(
                     couleurs[rng.choice(("veine", "lumiere"))], rng.randint(16, 34)
                 ),
             )
@@ -196,7 +197,7 @@ class BlocMarbre:
             for facteur, alpha in ((4.5, 16), (2.0, 24), (0.7, 62)):
                 painter.setPen(
                     QPen(
-                        _QColor_avec_alpha(couleurs["veine"], alpha),
+                        avec_alpha(couleurs["veine"], alpha),
                         epaisseur * facteur,
                         Qt.PenStyle.SolidLine,
                         Qt.PenCapStyle.RoundCap,
@@ -384,7 +385,7 @@ class BlocMarbre:
         if not self.texte and not self.sous_texte:
             return
 
-        reflet = _QColor_avec_alpha(melanger(couleurs["lumiere"], "#FFFFFF", 0.5), 220)
+        reflet = avec_alpha(melanger(couleurs["lumiere"], "#FFFFFF", 0.5), 220)
         zone = self._zone_texte(rect)
         part_nom = 0.60 if self.sous_texte else 0.90
 
@@ -488,7 +489,7 @@ class BlocMarbre:
             QPointF(rect.center().x() + h * 0.10, rect.bottom()),
             rect.width() * 0.60,
             h * 0.17,
-            _QColor_avec_alpha(melanger(couleurs["joint"], "#15131A", 0.7), 150),
+            avec_alpha(melanger(couleurs["joint"], "#15131A", 0.7), 150),
             coeur=0.55,
         )
 
@@ -502,8 +503,8 @@ class BlocMarbre:
             ombre,
             degrade_vertical(
                 ombre,
-                (0.0, _QColor_avec_alpha(couleurs["joint"], 120)),
-                (1.0, _QColor_avec_alpha(couleurs["joint"], 0)),
+                (0.0, avec_alpha(couleurs["joint"], 120)),
+                (1.0, avec_alpha(couleurs["joint"], 0)),
             ),
         )
 
@@ -511,7 +512,7 @@ class BlocMarbre:
 
         # Filet creusé dans la corniche
         y = corniche.top() + corniche.height() * 0.62
-        painter.setPen(QPen(_QColor_avec_alpha(couleurs["joint"], 130), 0.7))
+        painter.setPen(QPen(avec_alpha(couleurs["joint"], 130), 0.7))
         painter.drawPolyline(polygone((corniche.left(), y), (corniche.right(), y)))
 
         self._dessiner_textes(painter, de, couleurs, taille_nom)

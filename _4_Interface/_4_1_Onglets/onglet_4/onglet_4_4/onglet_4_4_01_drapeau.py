@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_1_Onglets/onglet_4/onglet_4_4                                #
-# Onglet 4.4.1 – Classe graphique – Drapeau animé                              #
+# Onglet 4.4.1 – Drapeau animé                                                 #
 ################################################################################
 
 
@@ -16,11 +16,8 @@ import numpy as np
 from PyQt6.QtCore import QPointF, QRectF, Qt
 from PyQt6.QtGui import QColor, QImage, QPainter, QPen
 
-from _4_Interface._4_1_Onglets.onglet_4.onglet_4_4.onglet_4_4_10_outils import (
-    degrade_horizontal,
-    degrade_vertical,
-    polygone,
-)
+from _0_Utilitaires._0_02_couleurs import degrade_horizontal, degrade_vertical
+from _4_Interface._4_3_Dessins._4_3_0_outils import polygone
 
 
 # 1 -- Classe de création d'un drapeau -----------------------------------------

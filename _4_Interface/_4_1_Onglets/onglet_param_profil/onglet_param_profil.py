@@ -55,7 +55,7 @@ from _4_Interface._4_1_Onglets.onglet_param_profil.onglet_param_profil_2_vignett
 from _4_Interface._4_2_Style._4_2_2_styles_complementaires import (
     style_bouton_de_suppression,
 )
-from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_10_pays_continents import (
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_07_pays_continents import (
     _dessiner_icone_pays_continents,
 )
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_18_peinture import (

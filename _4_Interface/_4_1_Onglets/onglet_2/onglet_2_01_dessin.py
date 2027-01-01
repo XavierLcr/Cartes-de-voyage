@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_1_Onglets/onglet_2                                           #
-# Onglet 2 – Couleurs et dessins communs (billets, drapeaux, étiquettes)       #
+# Onglet 2.1 – Couleurs et dessins communs (billets, drapeaux, étiquettes)     #
 ################################################################################
 
 
@@ -23,16 +23,16 @@ from PyQt6.QtGui import (
     QPolygonF,
 )
 
-from _0_Utilitaires._0_2_fonctions_graphiques import (
+from _0_Utilitaires._0_02_couleurs import (
     COULEURS_CONTINENTS,
     ENCRE,
     contraste,
     generer_couleur_aleatoire_hex,
-    interpoler_couleurs,
-    recuperer_drapeau_icon,
+    melanger,
     renvoyer_couleur_texte,
     texte_sur_vive,
 )
+from _0_Utilitaires._0_24_images import recuperer_drapeau_icon
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_36_maison import silhouette_maison
 
 # Continent dont la couleur, grise, sert aux pays sans continent
@@ -56,14 +56,6 @@ COULEURS_THEME = 60
 
 
 # 1 -- Couleurs ----------------------------------------------------------------
-
-
-def melanger(couleur_1, couleur_2, part: float) -> QColor:
-    """Mélange deux couleurs ; `part` est le poids de la seconde."""
-
-    return interpoler_couleurs(
-        [couleur_1, couleur_2], poids=[1 - part, part], espace="rvb"
-    )
 
 
 def couleurs_onglet(style: int, teinte=None, nuances=None, sombre=False) -> dict:

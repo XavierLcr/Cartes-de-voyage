@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_1_Onglets/onglet_2                                           #
-# Onglet 2 – Sélection des destinations                                        #
+# Onglet 2 – Voyages : onglet complet                                          #
 ################################################################################
 
 
@@ -24,36 +24,38 @@ from PyQt6.QtWidgets import (
     QToolBar,
 )
 
-from _0_Utilitaires._0_1_fonctions_utiles_gen import (
+from _0_Utilitaires._0_01_fonctions_generales import (
     exporter_fichier,
     voyages_vers_destinations,
 )
-from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import reset_combo
-from _0_Utilitaires._0_07_fonctions_voyages import (
+from _0_Utilitaires._0_03_fonctions_pyqt6 import reset_combo
+from _0_Utilitaires._0_07_voyages import (
     detecter_type_yaml,
     voyage_id,
     creer_voyage,
     separer_voyages,
     trier_voyages,
 )
-from _0_Utilitaires._0_11_classes_pop_up import PopupInfo
-from _0_Utilitaires._0_14_QPushButton_QIcon import (
+from _0_Utilitaires._0_11_pop_up import PopupInfo
+from _0_Utilitaires._0_14_bouton_icone import (
     QPushButtonIcone,
 )
 from _0_Utilitaires._0_15_dates import formater_temps_actuel
 from _0_Utilitaires._0_18_liste_deroulante import ListeDeroulante
 from _0_Utilitaires._0_23_journal import journal, signaler_erreur
-from _4_Interface._4_1_Onglets.onglet_2.onglet_2_ajout_voyage import CreerVoyage
-from _4_Interface._4_1_Onglets.onglet_2.onglet_2_arbre_voyages import ArbreVoyages
-from _4_Interface._4_1_Onglets.onglet_2.onglet_2_arbre_destinations import (
+from _4_Interface._4_1_Onglets.onglet_2.onglet_2_03_ajout_voyage import CreerVoyage
+from _4_Interface._4_1_Onglets.onglet_2.onglet_2_09_arbre_voyages import ArbreVoyages
+from _4_Interface._4_1_Onglets.onglet_2.onglet_2_10_arbre_destinations import (
     ArbreDestinations,
 )
-from _4_Interface._4_1_Onglets.onglet_2.onglet_2_bloc import Bloc, Panneau
-from _4_Interface._4_1_Onglets.onglet_2.onglet_2_dessin import (
+from _4_Interface._4_1_Onglets.onglet_2.onglet_2_02_bloc import Bloc, Panneau
+from _4_Interface._4_1_Onglets.onglet_2.onglet_2_01_dessin import (
     couleurs_onglet,
     dessiner_epingle,
 )
-from _4_Interface._4_1_Onglets.onglet_2.onglet_2_recherche_lieux import RechercheLieux
+from _4_Interface._4_1_Onglets.onglet_2.onglet_2_04_recherche_lieux import (
+    RechercheLieux,
+)
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_17_valise import (
     _dessiner_icone_valise,
 )
@@ -83,7 +85,7 @@ CORRESPONDANCES_TRI = {
 # 1 -- Classe de sélection des destinations ------------------------------------
 
 
-class OngletSelectionnerDestinations(QWidget):
+class OngletVoyages(QWidget):
     """Coordonne les voyages, leurs destinations et les actions de l'onglet.
 
     La classe conserve le dictionnaire des voyages et délègue leur affichage
@@ -288,33 +290,6 @@ class OngletSelectionnerDestinations(QWidget):
                         ),
                         clef=None,
                     )
-
-                # separer_combinaisons(
-                #         dico1=data,
-                #         dico2=tronquer_dict(d=self.constantes.hierarchie_par_pays, n=2),
-                #     )
-
-                # if dict_sep[False]:
-
-                #     for pays in dict_sep[False]:
-
-                #         temp = (
-                #             ", ".join(dict_sep[False][pays])
-                #             if dict_sep[False][pays]
-                #             else ""
-                #         )
-                #         dict_sep[False][
-                #             pays
-                #         ] = f"– <b>{pays}</b>{(f' ({temp})' if temp else '')}"
-
-                # PopupInfo(parent=self).montrer(
-                #     titre=self.fonction_traduire("pop_up_attention_titre"),
-                #     contenu=self.fonction_traduire(
-                #         "lieux_sans_correspondance",
-                #         suffixe=f" :<br>{f' ; <br>'.join(list(dict_sep[False].values()))}.",
-                #     ),
-                #     temps_max=None,
-                # )
 
             self.dict_modif.emit(self.voyages)
             self.set_langue(langue=None)

@@ -42,7 +42,7 @@ from _4_Interface._4_1_Onglets.onglet_4.onglet_4_7.onglet_4_7_2_mappemonde impor
     projeter_hemisphere,
     terres_hemisphere,
 )
-from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_26_attention import (
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_20_attention import (
     _dessiner_icone_avertissement,
 )
 

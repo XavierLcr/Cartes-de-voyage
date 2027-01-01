@@ -66,7 +66,7 @@ from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_18_eventail import (
     _dessiner_icone_arbre_deplier,
     _dessiner_icone_arbre_replier,
 )
-from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_26_attention import (
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_20_attention import (
     _dessiner_icone_avertissement,
 )
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_28_panneaux_destination import (

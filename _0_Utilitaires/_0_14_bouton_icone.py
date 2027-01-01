@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _0_Utilitaires                                                               #
-# 0.14 – QPushButton sans texte, avec seulement une icône                      #
+# 0.14 – Bouton sans texte, avec seulement une icône                           #
 ################################################################################
 
 
@@ -72,7 +72,7 @@ class QPushButtonIcone(QPushButton):
             }}
         """)
 
-    # -- Rendu interne ---------------------------------------------------------
+    # 1.1 -- Rendu interne -----------------------------------------------------
 
     def paintEvent(self, event) -> None:
         """
@@ -82,10 +82,7 @@ class QPushButtonIcone(QPushButton):
         (hover, pressed, etc.), puis on ajoute notre dessin vectoriel.
         """
 
-        # ----------------------------------------------------------------------
         # 1. Dessin standard du QPushButton
-        # ----------------------------------------------------------------------
-
         option = QStyleOptionButton()
         self.initStyleOption(option)
 
@@ -98,10 +95,7 @@ class QPushButtonIcone(QPushButton):
             self,
         )
 
-        # ----------------------------------------------------------------------
         # 2. Dessin de l'icône
-        # ----------------------------------------------------------------------
-
         painter.setRenderHint(
             QPainter.RenderHint.Antialiasing,
             True,
@@ -143,7 +137,7 @@ class QPushButtonIcone(QPushButton):
 
         painter.end()
 
-    # -- API publique ----------------------------------------------------------
+    # 1.2 -- API publique ------------------------------------------------------
 
     def definir_validee(self, validee: bool) -> None:
         """Active ou désactive la pastille verte de validation."""
@@ -152,16 +146,6 @@ class QPushButtonIcone(QPushButton):
 
             self._validee = validee
             self.update()
-
-    def basculer_validee(self) -> None:
-        """Inverse l'état actuel de la pastille de validation."""
-
-        self.definir_validee(not self._validee)
-
-    def est_validee(self) -> bool:
-        """Renvoie l'état actuel de validation."""
-
-        return self._validee
 
     def valider_temporairement(self, temps_ms: int):
         """

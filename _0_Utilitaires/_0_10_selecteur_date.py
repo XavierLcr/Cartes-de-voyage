@@ -1,15 +1,16 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _0_Utilitaires                                                               #
-# 0.10 – Classe d'outil de sélection d'une date                                #
+# 0.10 – Sélecteur de date                                                     #
 ################################################################################
 
 
-# 0 -- Introduction ------------------------------------------------------------
+# 0 -- Initialisation ----------------------------------------------------------
 
 
 from PyQt6.QtWidgets import QDateEdit
 from PyQt6.QtCore import QDate
+
 
 # 1 -- Classe de sélection du mois et de l'année -------------------------------
 
@@ -62,10 +63,6 @@ class SelecteurDate(QDateEdit):
             qdate = QDate.currentDate()
 
         self.setDate(qdate)
-
-    def obtenir_date(self):
-        """Retourne la date sélectionnée (QDate)."""
-        return self.date()
 
     def obtenir_date_str(self, format_sortie="yyyy-MM-dd"):
         """Retourne la date sélectionnée en string."""

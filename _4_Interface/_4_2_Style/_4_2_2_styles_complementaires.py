@@ -1,14 +1,14 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_2_Style                                                      #
-# 4.2.2 – Script contenant des styles complémentaires                          #
+# 4.2.2 – Styles complémentaires                                               #
 ################################################################################
 
 
 # 0 -- Initialisation ----------------------------------------------------------
 
 
-from _0_Utilitaires._0_2_fonctions_graphiques import transformer_couleur_texte
+from _0_Utilitaires._0_02_couleurs import transformer_couleur_texte
 
 
 # 1 -- Génération du style des boutons de suppression et de réinitialisation ---

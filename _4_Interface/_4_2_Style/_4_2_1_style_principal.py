@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_2_Style                                                      #
-# 4.2.1 – Script contenant les fonctions esthétiques                           #
+# 4.2.1 – Style principal de l'application                                     #
 ################################################################################
 
 
@@ -10,7 +10,7 @@
 
 from PyQt6.QtGui import QColor
 
-from _0_Utilitaires._0_2_fonctions_graphiques import (
+from _0_Utilitaires._0_02_couleurs import (
     contraste,
     renvoyer_couleur_widget,
     renvoyer_couleur_texte,

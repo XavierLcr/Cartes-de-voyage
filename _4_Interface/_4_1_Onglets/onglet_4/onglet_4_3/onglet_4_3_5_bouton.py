@@ -1,22 +1,22 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_1_Onglets/onglet_4/onglet_4_3                                #
-# Onglet 4.3.5 – Bouton des recommandations                                    #
+# Onglet 4.3.5 – Bouton des suggestions                                        #
 ################################################################################
 
 
 # 0 -- Initialisation ----------------------------------------------------------
 
 
-from PyQt6.QtCore import QEasingCurve, QPointF, QRectF, Qt, QVariantAnimation
+from PyQt6.QtCore import QPointF, QRectF, Qt
 from PyQt6.QtGui import QColor, QPainter, QPen, QRadialGradient
 from PyQt6.QtWidgets import QPushButton, QSizePolicy
 
-from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import _QColor_avec_alpha
+from _0_Utilitaires._0_02_couleurs import avec_alpha, degrade_vertical
+from _0_Utilitaires._0_21_mouvement import Survolable
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_3.onglet_4_3_8_dessin import (
     RIVET_LAITON,
     ajuster_texte,
-    degrade_vertical,
     dessiner_ombre,
     dessiner_reflet,
     dessiner_rivet,
@@ -27,7 +27,7 @@ from _4_Interface._4_1_Onglets.onglet_4.onglet_4_3.onglet_4_3_8_dessin import (
 # 1 -- Bouton de recommandation ------------------------------------------------
 
 
-class BoutonRecommandation(QPushButton):
+class BoutonRecommandation(Survolable, QPushButton):
     """
     Bouton inspiré des commandes anciennes de gare :
     cadre en laiton, plaque émaillée sombre et léger relief.
@@ -36,6 +36,8 @@ class BoutonRecommandation(QPushButton):
     quai, orange au survol, verts pendant le calcul, lorsque le train roule et
     que le bouton est désactivé.
     """
+
+    DUREE_SURVOL = 180
 
     FEU_VERT = "#5FD98A"
     FEU_ORANGE = "#FFB03B"
@@ -57,49 +59,14 @@ class BoutonRecommandation(QPushButton):
             "QPushButton { background: transparent; border: none; padding: 0px; }"
         )
 
-        # Animation du survol, entre 0 et 1
-        self._survol = 0.0
-        self._animation_survol = QVariantAnimation(self)
-        self._animation_survol.setDuration(180)
-        self._animation_survol.setEasingCurve(QEasingCurve.Type.OutCubic)
-        self._animation_survol.valueChanged.connect(self._mettre_a_jour_survol)
-
-    # --------------------------------------------------------------------------
-    # Langue
-    # --------------------------------------------------------------------------
+    # 1.1 -- Langue ------------------------------------------------------------
 
     def set_langue(self):
         """Actualise le libellé et l'infobulle avec la langue courante."""
         self.setText(self.fonction_traduction("bouton_recommandations"))
         self.setToolTip(self.fonction_traduction("recommandation_passeport"))
 
-    # --------------------------------------------------------------------------
-    # Animation
-    # --------------------------------------------------------------------------
-
-    def _mettre_a_jour_survol(self, valeur):
-        """Applique une valeur d'animation entre 0 et 1 et redessine le bouton."""
-        self._survol = float(valeur)
-        self.update()
-
-    def _animer_survol(self, destination: float):
-        """Lance ou remplace l'animation vers la valeur de survol demandée."""
-        self._animation_survol.stop()
-        self._animation_survol.setStartValue(self._survol)
-        self._animation_survol.setEndValue(destination)
-        self._animation_survol.start()
-
-    def enterEvent(self, event):
-        self._animer_survol(1.0)
-        super().enterEvent(event)
-
-    def leaveEvent(self, event):
-        self._animer_survol(0.0)
-        super().leaveEvent(event)
-
-    # --------------------------------------------------------------------------
-    # Dessin
-    # --------------------------------------------------------------------------
+    # 1.2 -- Dessin ------------------------------------------------------------
 
     def paintEvent(self, event):
         """Dessine le bouton selon son survol, son appui et son activation."""
@@ -110,7 +77,7 @@ class BoutonRecommandation(QPushButton):
         # isDown() couvre la souris comme la barre d'espace.
         enfonce = self.isDown()
         actif = self.isEnabled()
-        survol = self._survol if actif else 0.0
+        survol = self._survol.valeur if actif else 0.0
 
         cadre = QRectF(4, 4, self.width() - 8, self.height() - 10)
         if enfonce:
@@ -194,7 +161,7 @@ class BoutonRecommandation(QPushButton):
         rouge, orange = QColor(self.FEU_ROUGE), QColor(self.FEU_ORANGE)
         return QColor(
             *(
-                round(r + (o - r) * self._survol)
+                round(r + (o - r) * self._survol.valeur)
                 for r, o in zip(rouge.getRgb()[:3], orange.getRgb()[:3])
             )
         )
@@ -206,8 +173,8 @@ class BoutonRecommandation(QPushButton):
         """Dessine un feu ferroviaire allumé et son halo."""
 
         halo = QRadialGradient(centre, 15)
-        halo.setColorAt(0.0, _QColor_avec_alpha(couleur, round(130 * intensite)))
-        halo.setColorAt(1.0, _QColor_avec_alpha(couleur, 0))
+        halo.setColorAt(0.0, avec_alpha(couleur, round(130 * intensite)))
+        halo.setColorAt(1.0, avec_alpha(couleur, 0))
         painter.setPen(Qt.PenStyle.NoPen)
         painter.setBrush(halo)
         painter.drawEllipse(centre, 15, 15)

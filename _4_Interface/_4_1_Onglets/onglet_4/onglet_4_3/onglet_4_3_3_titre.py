@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_1_Onglets/onglet_4/onglet_4_3                                #
-# Onglet 4.3.3 – Suggestions de nouvelles destinations – Titre                 #
+# Onglet 4.3.3 – Titre des suggestions                                         #
 ################################################################################
 
 
@@ -14,10 +14,9 @@ from PyQt6.QtCore import QPointF, QRectF, Qt
 from PyQt6.QtGui import QColor, QPainter, QPainterPath, QPen
 from PyQt6.QtWidgets import QSizePolicy, QWidget
 
+from _0_Utilitaires._0_02_couleurs import degrade, degrade_vertical
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_3.onglet_4_3_8_dessin import (
     ajuster_texte,
-    degrade,
-    degrade_vertical,
     dessiner_ombre,
     dessiner_reflet,
     dessiner_rivet,
@@ -48,9 +47,7 @@ class TitreRecommandations(QWidget):
         self.setFixedHeight(self.HAUTEUR_TRINGLES + self.HAUTEUR_PANNEAU + 8)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
 
-    # --------------------------------------------------------------------------
-    # Dessin
-    # --------------------------------------------------------------------------
+    # 1.1 -- Dessin ------------------------------------------------------------
 
     def paintEvent(self, event):
         """Dessine les tringles, le cadre en bois, la plaque et le texte."""

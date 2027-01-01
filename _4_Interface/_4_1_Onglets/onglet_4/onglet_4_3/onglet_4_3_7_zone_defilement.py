@@ -10,18 +10,11 @@
 
 from PyQt6.QtCore import QElapsedTimer, QPointF, QRectF, Qt, QTimer
 from PyQt6.QtGui import QColor, QPainter, QPainterPath, QPen
-from PyQt6.QtWidgets import (
-    QFrame,
-    QScrollArea,
-    QScrollBar,
-    QStyle,
-    QStyleOptionSlider,
-    QVBoxLayout,
-    QWidget,
-)
+from PyQt6.QtWidgets import QFrame, QScrollArea, QVBoxLayout, QWidget
 
+from _0_Utilitaires._0_02_couleurs import degrade
+from _0_Utilitaires._0_25_barre_defilement import BarreDessinee
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_3.onglet_4_3_8_dessin import (
-    degrade,
     image_icone_pays,
 )
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_3.onglet_4_3_9_decor import (
@@ -37,38 +30,13 @@ from _4_Interface._4_1_Onglets.onglet_4.onglet_4_3.onglet_4_3_9_decor import (
 # 1 -- Barre de défilement -----------------------------------------------------
 
 
-class BarreDefilementVoie(QScrollBar):
+class BarreDefilementVoie(BarreDessinee):
     """Barre de défilement en forme de voie ferrée vue du ciel.
 
     Le curseur est une rame dont la longueur suit la proportion visible.
     """
 
-    def __init__(self, parent=None):
-        super().__init__(Qt.Orientation.Vertical, parent)
-
-        self.setSingleStep(24)
-        self.setAttribute(Qt.WidgetAttribute.WA_Hover)
-
-        # Le style ne sert qu'à la géométrie ; le dessin est fait ci-dessous.
-        self.setStyleSheet("""
-            QScrollBar:vertical { background: transparent; width: 18px; margin: 0px; }
-            QScrollBar::handle:vertical { background: transparent; min-height: 46px; }
-            QScrollBar::add-line:vertical { height: 0px; }
-            QScrollBar::sub-line:vertical { height: 0px; }
-        """)
-
-    def _rect_curseur(self) -> QRectF:
-        """Zone occupée par le curseur selon le style Qt."""
-        option = QStyleOptionSlider()
-        self.initStyleOption(option)
-        return QRectF(
-            self.style().subControlRect(
-                QStyle.ComplexControl.CC_ScrollBar,
-                option,
-                QStyle.SubControl.SC_ScrollBarSlider,
-                self,
-            )
-        )
+    CURSEUR_MIN = 46
 
     def paintEvent(self, event):
         """Dessine les traverses, les rails puis la voiture."""
@@ -95,7 +63,7 @@ class BarreDefilementVoie(QScrollBar):
             painter.drawLine(QPointF(x - 0.3, haut), QPointF(x - 0.3, bas))
 
         # Rame découpée en voitures d'environ 55 pixels
-        curseur = self._rect_curseur().adjusted(0, 3, 0, -3)
+        curseur = self.rect_curseur().adjusted(0, 3, 0, -3)
         n = max(1, round(curseur.height() / 55))
         longueur = (curseur.height() - 3 * (n - 1)) / n
 
@@ -112,7 +80,7 @@ class BarreDefilementVoie(QScrollBar):
     def _dessiner_voiture(self, painter: QPainter, voiture: QRectF):
         """Dessine une voiture vue de dessus, plus claire au survol."""
 
-        actif = self.isSliderDown() or self.underMouse()
+        actif = self.actif()
         caisse = QColor("#96293F" if actif else "#7A2032")
 
         painter.setPen(QPen(QColor("#3D1019"), 0.9))

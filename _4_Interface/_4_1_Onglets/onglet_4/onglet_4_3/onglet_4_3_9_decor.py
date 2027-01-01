@@ -22,12 +22,10 @@ from PyQt6.QtGui import (
     QRadialGradient,
 )
 
-from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import _QColor_avec_alpha
+from _0_Utilitaires._0_02_couleurs import avec_alpha, degrade, degrade_vertical
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_3.onglet_4_3_8_dessin import (
     RIVET_LAITON,
     ajuster_texte,
-    degrade,
-    degrade_vertical,
     dessiner_affiche,
     dessiner_ombre,
     dessiner_rivet,
@@ -361,9 +359,7 @@ class DecorGare:
         painter.drawRect(dalle)
 
         # Joints en légère perspective vers le centre
-        painter.setPen(
-            QPen(_QColor_avec_alpha(QColor(p["quai_fonce"]).darker(125), 120), 1)
-        )
+        painter.setPen(QPen(avec_alpha(QColor(p["quai_fonce"]).darker(125), 120), 1))
         for i in range(-12, 13):
             x = rect.center().x() + i * rect.width() / 22
             painter.drawLine(
@@ -650,7 +646,7 @@ def dessiner_lambrequin(painter: QPainter, largeur: float, nuit: bool) -> None:
     painter.drawPath(frise)
 
     # Rainures entre les planches
-    painter.setPen(QPen(_QColor_avec_alpha(base.darker(190), 150), 0.9))
+    painter.setPen(QPen(avec_alpha(base.darker(190), 150), 0.9))
     for i in range(1, n):
         painter.drawLine(QPointF(i * pas, bandeau), QPointF(i * pas, pointe - 9))
 

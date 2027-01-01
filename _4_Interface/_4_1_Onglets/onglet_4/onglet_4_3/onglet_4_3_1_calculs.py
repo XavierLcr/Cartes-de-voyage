@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_1_Onglets/onglet_4/onglet_4_3                                #
-# Onglet 4.3.1 – Suggestions de nouvelles destinations (partie calculs)        #
+# Onglet 4.3.1 – Calcul des suggestions de destinations                        #
 ################################################################################
 
 
@@ -14,12 +14,12 @@ import pandas as pd
 from PyQt6.QtCore import pyqtSignal, QObject
 
 
-from _0_Utilitaires._0_1_fonctions_utiles_gen import (
+from _0_Utilitaires._0_01_fonctions_generales import (
     distance_haversine,
 )
 from _0_Utilitaires._0_23_journal import journal, signaler_erreur
 from _0_Utilitaires._0_05_isid import isid
-from _0_Utilitaires._0_07_fonctions_voyages import (
+from _0_Utilitaires._0_07_voyages import (
     compter_occurences_destinations_une_granu,
     compter_occurrences_regions_depuis_departements,
 )

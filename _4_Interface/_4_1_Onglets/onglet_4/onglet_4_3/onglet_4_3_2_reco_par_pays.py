@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_1_Onglets/onglet_4/onglet_4_3                                #
-# Onglet 4.3.2 – Suggestions de nouvelles destinations – Reco par pays         #
+# Onglet 4.3.2 – Suggestions par pays                                          #
 ################################################################################
 
 
@@ -15,9 +15,9 @@ from PyQt6.QtCore import QPointF, QRectF, Qt, QVariantAnimation
 from PyQt6.QtGui import QColor, QFont, QPainter, QPen, QPixmap
 from PyQt6.QtWidgets import QSizePolicy, QWidget
 
+from _0_Utilitaires._0_02_couleurs import degrade_vertical
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_3.onglet_4_3_8_dessin import (
     ajuster_texte,
-    degrade_vertical,
     dessiner_affiche,
     dessiner_ombre,
     dessiner_rivet,
@@ -115,9 +115,7 @@ class CarteRecommandationPays(QWidget):
             statuts.append(alea.choice(cls.STATUTS))
         return voies, statuts
 
-    # --------------------------------------------------------------------------
-    # Animation
-    # --------------------------------------------------------------------------
+    # 1.1 -- Animation ---------------------------------------------------------
 
     def _avancer_bascule(self, temps: int):
         """Mémorise l'avancement de la bascule et redessine les volets."""
@@ -129,9 +127,7 @@ class CarteRecommandationPays(QWidget):
         ecoule = self._temps - numero * self.DECALAGE_BASCULE
         return max(0.0, min(1.0, ecoule / self.DUREE_BASCULE))
 
-    # --------------------------------------------------------------------------
-    # Géométrie
-    # --------------------------------------------------------------------------
+    # 1.2 -- Géométrie ---------------------------------------------------------
 
     def _rect_cadre(self) -> QRectF:
         """Contour extérieur du tableau, sans son ombre."""
@@ -175,9 +171,7 @@ class CarteRecommandationPays(QWidget):
             "statut": colonne(rect.right() - statut, statut),
         }
 
-    # --------------------------------------------------------------------------
-    # Dessin principal
-    # --------------------------------------------------------------------------
+    # 1.3 -- Dessin principal --------------------------------------------------
 
     def paintEvent(self, event):
         """Dessine la partie immobile, puis les volets des destinations."""
@@ -263,9 +257,7 @@ class CarteRecommandationPays(QWidget):
         painter.end()
         return fond
 
-    # --------------------------------------------------------------------------
-    # Bandeau du pays
-    # --------------------------------------------------------------------------
+    # 1.4 -- Bandeau du pays ---------------------------------------------------
 
     def _dessiner_entete(self, painter: QPainter, rect: QRectF):
         """Dessine le bandeau du pays et les titres des colonnes."""
@@ -320,9 +312,7 @@ class CarteRecommandationPays(QWidget):
             painter.setPen(QColor("#B5B2A4"))
             painter.drawText(colonnes[clef], Qt.AlignmentFlag.AlignCenter, texte)
 
-    # --------------------------------------------------------------------------
-    # Volets mécaniques
-    # --------------------------------------------------------------------------
+    # 1.5 -- Volets mécaniques -------------------------------------------------
 
     def _dessiner_volet(
         self, painter: QPainter, rect: QRectF, numero: int, avancement: float
@@ -401,9 +391,7 @@ class CarteRecommandationPays(QWidget):
         painter.setPen(QPen(QColor(5, 5, 5, 105), 0.8))
         painter.drawLine(QPointF(rect.left() + 1, y), QPointF(rect.right() - 1, y))
 
-    # --------------------------------------------------------------------------
-    # Destination
-    # --------------------------------------------------------------------------
+    # 1.6 -- Destination -------------------------------------------------------
 
     def _dessiner_destination(self, painter: QPainter, rect: QRectF, numero: int):
         """Écrit une région avec son numéro, sa voie et son statut."""

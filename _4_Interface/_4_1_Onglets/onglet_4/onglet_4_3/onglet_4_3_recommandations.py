@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_1_Onglets/onglet_4/onglet_4_3                                #
-# Onglet 4.3.X – Suggestions de nouvelles destinations                         #
+# Onglet 4.3 – Suggestions de nouvelles destinations                           #
 ################################################################################
 
 
@@ -18,9 +18,9 @@ from PyQt6.QtWidgets import (
     QGridLayout,
 )
 
-from _0_Utilitaires._0_1_fonctions_utiles_gen import voyages_vers_destinations
-from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import vider_layout
-from _0_Utilitaires._0_06_fonctions_utiles_traductions import traduire_pays
+from _0_Utilitaires._0_01_fonctions_generales import voyages_vers_destinations
+from _0_Utilitaires._0_03_fonctions_pyqt6 import vider_layout
+from _0_Utilitaires._0_06_traductions import traduire_pays
 
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_3.onglet_4_3_1_calculs import (
     WorkerRecommandation,
@@ -37,15 +37,16 @@ from _4_Interface._4_1_Onglets.onglet_4.onglet_4_3.onglet_4_3_4_reco_simple impo
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_3.onglet_4_3_5_bouton import (
     BoutonRecommandation,
 )
-from _4_Interface._4_1_Onglets.onglet_4.onglet_4_3.onglet_4_3_6_spinbox import (
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_3.onglet_4_3_6_choix_nombre import (
     SpinBoxGare,
 )
-from _4_Interface._4_1_Onglets.onglet_4.onglet_4_3.onglet_4_3_7_scroll_area import (
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_3.onglet_4_3_7_zone_defilement import (
     ScrollAreaGare,
 )
 from _4_Interface._4_4_Icones_pays._4_4_000_charger_icone_pays import charger_icone_pays
 
-# 1 -- Classe de recommandations ----------------------------------------------
+
+# 1 -- Classe de recommandations -----------------------------------------------
 
 
 class PaysAVisiter(QWidget):
@@ -96,7 +97,7 @@ class PaysAVisiter(QWidget):
 
         self._creer_interface()
 
-    # 2 -- Création de l'interface ---------------------------------------------
+    # 1.1 -- Création de l'interface -------------------------------------------
 
     def _creer_interface(self):
         """Crée le bouton, la zone de résultat et le sélecteur de taille."""
@@ -127,7 +128,7 @@ class PaysAVisiter(QWidget):
 
         layout_principal.addLayout(layout_nb)
 
-    # 3 -- Calcul des recommandations -----------------------------------------
+    # 1.2 -- Calcul des recommandations ----------------------------------------
 
     def calculer_prochaine_destination(self):
         """Lance le calcul dans un thread et désactive le bouton pendant celui-ci."""
@@ -178,7 +179,7 @@ class PaysAVisiter(QWidget):
         self.afficher_recommandation(animer=True)
         self.bouton_recommandations.setEnabled(True)
 
-    # 4 -- Affichage -----------------------------------------------------------
+    # 1.3 -- Affichage ---------------------------------------------------------
 
     def afficher_recommandation(self, animer: bool = False):
         """Reconstruit l'affichage à partir du dernier résultat disponible.
@@ -255,7 +256,7 @@ class PaysAVisiter(QWidget):
 
         self.corps_recommandations.addLayout(grille)
 
-    # 4.1 -- Affiches du quai --------------------------------------------------
+    # 1.4 -- Affiches du quai --------------------------------------------------
 
     def _choisir_affiches(self):
         """Tire au sort des pays illustrés et jamais visités pour les affiches."""
@@ -294,7 +295,7 @@ class PaysAVisiter(QWidget):
             self._choisir_affiches()
             self._actualiser_affiches()
 
-    # 5 -- Paramètres ----------------------------------------------------------
+    # 1.5 -- Paramètres --------------------------------------------------------
 
     def set_dicts_granu(self, dict_nv: dict):
         """Met à jour les destinations déjà sélectionnées.
@@ -341,10 +342,6 @@ class PaysAVisiter(QWidget):
         """Indique si les résultats sont groupés par pays."""
         return self.recommandations_par_pays
 
-    def set_recommandations_par_pays(self, val: bool):
-        """Choisit l'affichage groupé par pays ou en cartes simples."""
-        self.recommandations_par_pays = val
-
     def get_recommandations_nb(self):
         """Renvoie le nombre maximal de recommandations demandées."""
         return self.recommandations_nb.value()
@@ -353,7 +350,7 @@ class PaysAVisiter(QWidget):
         """Renseigne le nombre maximal de recommandations demandées."""
         self.recommandations_nb.setValue(val)
 
-    # 6 -- Utilitaires ---------------------------------------------------------
+    # 1.6 -- Utilitaires -------------------------------------------------------
 
     def vider_recommandations(self):
         """Supprime les widgets et sous-layouts de la zone de résultats."""

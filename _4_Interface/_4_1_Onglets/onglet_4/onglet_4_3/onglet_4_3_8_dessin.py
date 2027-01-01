@@ -18,17 +18,14 @@ from PyQt6.QtGui import (
     QFont,
     QFontMetricsF,
     QImage,
-    QLinearGradient,
     QPainter,
     QPainterPath,
     QPen,
     QRadialGradient,
 )
 
-from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import (
-    _QColor_avec_alpha,
-    _trouver_police_disponible,
-)
+from _0_Utilitaires._0_02_couleurs import avec_alpha, degrade, degrade_vertical
+from _0_Utilitaires._0_03_fonctions_pyqt6 import _trouver_police_disponible
 from _0_Utilitaires._0_23_journal import journal
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_11_rose_des_vents import (
     _dessiner_icone_rose_vents,
@@ -106,19 +103,6 @@ def ajuster_texte(
 # 3 -- Matières ----------------------------------------------------------------
 
 
-def degrade(debut: QPointF, fin: QPointF, *etapes) -> QLinearGradient:
-    """Crée un dégradé linéaire à partir de couples (position, couleur)."""
-    resultat = QLinearGradient(debut, fin)
-    for position, couleur in etapes:
-        resultat.setColorAt(position, QColor(couleur))
-    return resultat
-
-
-def degrade_vertical(rect: QRectF, *etapes) -> QLinearGradient:
-    """Crée un dégradé allant du haut au bas de ``rect``."""
-    return degrade(rect.topLeft(), rect.bottomLeft(), *etapes)
-
-
 def dessiner_ombre(
     painter: QPainter,
     rect: QRectF,
@@ -135,7 +119,7 @@ def dessiner_ombre(
 
     painter.save()
     painter.setPen(Qt.PenStyle.NoPen)
-    painter.setBrush(_QColor_avec_alpha(QColor("#000000"), round(alpha / diffusion)))
+    painter.setBrush(avec_alpha(QColor("#000000"), round(alpha / diffusion)))
 
     for i in range(diffusion):
         painter.drawRoundedRect(

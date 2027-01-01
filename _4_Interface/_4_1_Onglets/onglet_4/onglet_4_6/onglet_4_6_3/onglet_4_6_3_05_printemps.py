@@ -15,14 +15,12 @@ import math
 from PyQt6.QtCore import QPointF, Qt
 from PyQt6.QtGui import QPainterPath
 
-from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_3.onglet_4_6_3_3_paysage import (
+from _0_Utilitaires._0_02_couleurs import avec_alpha, melanger
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_3.onglet_4_6_3_03_paysage import (
     Paysage,
 )
-from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import (
-    crayon,
-    melanger,
-    translucide,
-)
+from _4_Interface._4_3_Dessins._4_3_0_outils import crayon
+
 
 # 1 -- Printemps ---------------------------------------------------------------
 
@@ -36,6 +34,8 @@ class Printemps(Paysage):
     # 1.1 -- Fond --------------------------------------------------------------
 
     def _fond(self) -> None:
+        """Dessine les lointains du printemps."""
+
         self._nuage(0.62, 0.15, 0.095)
         self._nuage(0.22, 0.31, 0.060)
         self._arc_en_ciel()
@@ -97,7 +97,7 @@ class Printemps(Paysage):
         ):
             rayon = self.h * (0.335 - 0.0105 * i)
             alpha = round(120 * (1 - 0.85 * self.nuit))
-            self.painter.setPen(crayon(translucide(couleur, alpha), self.h * 0.0115))
+            self.painter.setPen(crayon(avec_alpha(couleur, alpha), self.h * 0.0115))
             self.painter.drawEllipse(centre, rayon * 1.12, rayon)
 
     def _hirondelle(self, s: float, v: float, taille: float) -> None:
@@ -122,7 +122,7 @@ class Printemps(Paysage):
             (0.68, 0.512, 0.056, "#BEDD92"),
             (0.94, 0.505, 0.045, "#DDE59A"),
         ):
-            self._pois(s, v, rx, 0.0105, translucide(self.lumiere(couleur), 200))
+            self._pois(s, v, rx, 0.0105, avec_alpha(self.lumiere(couleur), 200))
         for i in range(34):
             s = self.DEBUT + (self.FIN - self.DEBUT) * i / 33
             v = 0.530 + 0.014 * math.sin(s * 9) + 0.010 * (i % 3)

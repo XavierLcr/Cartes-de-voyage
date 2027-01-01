@@ -18,19 +18,15 @@ from contextlib import contextmanager
 from PyQt6.QtCore import QPointF, QRectF, Qt
 from PyQt6.QtGui import QColor, QLinearGradient, QPainter, QPainterPath
 
+from _0_Utilitaires._0_02_couleurs import avec_alpha, melanger
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_2.onglet_4_6_2_2_lumiere import (
     LumiereGardee,
 )
-from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_3.onglet_4_6_3_2_trace import (
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_3.onglet_4_6_3_02_trace import (
     Etape,
     Trace,
 )
-from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import (
-    courbe,
-    crayon,
-    melanger,
-    translucide,
-)
+from _4_Interface._4_3_Dessins._4_3_0_outils import courbe, crayon
 
 # Les arbres d'une saison entière se dressent vers 0,25, 0,55 et 0,85 : le
 # décor place ses détails entre eux.
@@ -69,6 +65,7 @@ class Paysage:
     # 1.1 -- Outils ------------------------------------------------------------
 
     def _point(self, s: float, v: float) -> QPointF:
+        """Point du panneau, d'après sa place dans la saison et sa hauteur."""
         return QPointF(
             self.etape.origine + s * self.etape.largeur,
             self.trace.y(v),
@@ -373,6 +370,8 @@ class Paysage:
         raise NotImplementedError
 
     def _dessiner_etoiles(self) -> None:
+        """Dessine les étoiles, quand il fait nuit."""
+
         if self.nuit <= 0.05:
             return
         for _ in range(28):
@@ -399,8 +398,8 @@ class Paysage:
             degrade = QLinearGradient(
                 0, centre.y() - r * taille * self.h, 0, centre.y() + r * taille * self.h
             )
-            degrade.setColorAt(0.0, translucide(couleur, 235))
-            degrade.setColorAt(1.0, translucide(couleur, 120))
+            degrade.setColorAt(0.0, avec_alpha(couleur, 235))
+            degrade.setColorAt(1.0, avec_alpha(couleur, 120))
             self.painter.setPen(Qt.PenStyle.NoPen)
             self.painter.setBrush(degrade)
             self.painter.drawEllipse(

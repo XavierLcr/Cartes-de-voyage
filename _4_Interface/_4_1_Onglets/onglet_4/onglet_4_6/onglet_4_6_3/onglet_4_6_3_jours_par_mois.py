@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_1_Onglets/onglet_4/onglet_4_6/onglet_4_6_3                   #
-# Onglet 4.6.3.X – Jours voyagés par mois                                      #
+# Onglet 4.6.3 – Jours voyagés par mois                                        #
 ################################################################################
 
 
@@ -21,44 +21,40 @@ from PyQt6.QtCore import (
     QSize,
     QSizeF,
     Qt,
-    QTimer,
     pyqtProperty,
 )
 from PyQt6.QtGui import QColor, QPainter, QPainterPath, QPen, QPixmap
-from PyQt6.QtWidgets import QSizePolicy, QToolTip, QWidget
+from PyQt6.QtWidgets import QToolTip, QWidget
 
 from _0_Utilitaires._0_15_dates import nom_du_mois
-from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import ombre_onglet_4_6
-from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_1.onglet_4_6_1_1_theme import (
-    CompteurTheme,
-)
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_0_scene import SceneAnimee
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_2.onglet_4_6_2_2_lumiere import (
     Lumiere,
 )
-from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_3.onglet_4_6_3_1_calculs import (
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_3.onglet_4_6_3_01_calculs import (
     jours_voyages_par_mois,
 )
-from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_3.onglet_4_6_3_2_trace import (
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_3.onglet_4_6_3_02_trace import (
     Etape,
     Trace,
 )
-from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_3.onglet_4_6_3_4_hiver import (
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_3.onglet_4_6_3_04_hiver import (
     Hiver,
 )
-from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_3.onglet_4_6_3_5_printemps import (
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_3.onglet_4_6_3_05_printemps import (
     Printemps,
 )
-from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_3.onglet_4_6_3_6_ete import (
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_3.onglet_4_6_3_06_ete import (
     Ete,
 )
-from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_3.onglet_4_6_3_7_automne import (
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_3.onglet_4_6_3_07_automne import (
     Automne,
 )
-from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_3.onglet_4_6_3_8_chemin import (
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_3.onglet_4_6_3_08_chemin import (
     dessiner_chemin,
     dessiner_limites,
 )
-from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_3.onglet_4_6_3_9_enseigne import (
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_3.onglet_4_6_3_09_enseigne import (
     Enseigne,
 )
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_3.onglet_4_6_3_10_vie import (
@@ -74,7 +70,7 @@ PAYSAGES = {"hiver": Hiver, "printemps": Printemps, "ete": Ete, "automne": Autom
 # 1 -- Classe des jours voyagés par mois ---------------------------------------
 
 
-class JoursVoyagesParMoisWidget(QWidget):
+class JoursVoyagesParMoisWidget(SceneAnimee):
     """
     Jours voyagés lors des douze derniers mois : un chemin à travers les saisons.
 
@@ -86,15 +82,6 @@ class JoursVoyagesParMoisWidget(QWidget):
     La scène est presque immobile : elle est gardée en images, et seuls bougent
     un peu de vent, quelques flocons et, parfois, un petit animal.
     """
-
-    INTERVALLE_ANIMATION_MS = 40
-
-    # Les couleurs suivent l'heure : elles sont recalculées toutes les minutes
-    INTERVALLE_COULEURS_S = 60
-
-    # Pendant un redimensionnement, les images sont étirées ; elles ne sont
-    # refaites qu'une fois la fenêtre immobile
-    ATTENTE_TAILLE_MS = 140
 
     # Temps accordé, à chaque image, pour refaire celles dont la lumière a changé
     RETOUCHES_S = 0.012
@@ -115,9 +102,8 @@ class JoursVoyagesParMoisWidget(QWidget):
         duree_animation: int = 1000,
         n_mois: int = 12,
     ) -> None:
-        super().__init__(parent)
+        super().__init__(fonction_traduction, parent)
 
-        self.fonction_traduction = fonction_traduction
         self.n_mois = n_mois
 
         # Jours voyagés, mois affichés et part de l'arbre le plus fourni
@@ -130,25 +116,12 @@ class JoursVoyagesParMoisWidget(QWidget):
         self._progression = 1.0
 
         self._vie = Vie()
-        self._images = {}
         self._fin_retouches = 0.0
 
         self.setMouseTracking(True)
         self.setMinimumSize(320, 180)
-        self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Preferred)
-        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
 
         # Animations
-        self._timer = QTimer(self)
-        self._timer.setInterval(self.INTERVALLE_ANIMATION_MS)
-        self._timer.timeout.connect(self._animer)
-        self._instant = self._instant_couleurs = time.monotonic()
-
-        self._timer_taille = QTimer(self)
-        self._timer_taille.setSingleShot(True)
-        self._timer_taille.setInterval(self.ATTENTE_TAILLE_MS)
-        self._timer_taille.timeout.connect(self.update)
-
         self._anim = QPropertyAnimation(self, b"progression", self)
         self._anim.setDuration(max(1, round(duree_animation * self.FACTEUR_VALEURS)))
         self._anim.setStartValue(0.0)
@@ -224,6 +197,7 @@ class JoursVoyagesParMoisWidget(QWidget):
         self._lancer(0, [None] * self.n_mois)
 
     def _lancer(self, ancien_total: int, anciennes_parts: list) -> None:
+        """Lance l'animation depuis les anciennes valeurs."""
         self._anim.stop()
         self._ancien_total = ancien_total
         self._anciennes_parts = anciennes_parts
@@ -240,47 +214,15 @@ class JoursVoyagesParMoisWidget(QWidget):
         )
         self.update()
 
-    def set_style(self, style: int | None = None, nuances=None, teintes=None) -> None:
-        """La scène suit l'heure ; seule l'ombre dépend du thème choisi."""
-
-        self._PALETTE = CompteurTheme()._PALETTE
-        if style is not None:
-            self.setGraphicsEffect(ombre_onglet_4_6(style=style, parent=self))
-        self.update()
-
     def sizeHint(self) -> QSize:
         return QSize(320, 180)
 
     # 1.3 -- Animation continue ------------------------------------------------
 
-    def showEvent(self, event) -> None:
-        super().showEvent(event)
-        self._PALETTE = CompteurTheme()._PALETTE
-        self._instant = self._instant_couleurs = time.monotonic()
-        self._timer.start()
-
-    def hideEvent(self, event) -> None:
-        self._timer.stop()
-        super().hideEvent(event)
-
-    def resizeEvent(self, event) -> None:
-        if self._images:
-            self._timer_taille.start()
-        super().resizeEvent(event)
-
-    def _animer(self) -> None:
-        """Fait avancer la scène du temps réellement écoulé."""
-
-        maintenant = time.monotonic()
-        delta_s = min(0.1, maintenant - self._instant)
-        self._instant = maintenant
-
-        if maintenant - self._instant_couleurs > self.INTERVALLE_COULEURS_S:
-            self._instant_couleurs = maintenant
-            self._PALETTE = CompteurTheme()._PALETTE
+    def _avancer(self, delta_s: float) -> None:
+        """Fait vivre les animaux et le vent."""
 
         self._vie.avancer(delta_s, self._PALETTE["nuit"])
-        self.update()
 
     # 1.4 -- Souris ------------------------------------------------------------
 
@@ -298,14 +240,7 @@ class JoursVoyagesParMoisWidget(QWidget):
             self,
         )
 
-    def leaveEvent(self, event) -> None:
-        QToolTip.hideText()
-        super().leaveEvent(event)
-
     # 1.5 -- Images gardées ----------------------------------------------------
-
-    def _rect_carte(self) -> QRectF:
-        return QRectF(0, 0, self.width(), self.height()).adjusted(2, 2, -2, -2)
 
     def _cle_lumiere(self) -> tuple:
         """Moment de la journée, dont dépendent toutes les couleurs."""

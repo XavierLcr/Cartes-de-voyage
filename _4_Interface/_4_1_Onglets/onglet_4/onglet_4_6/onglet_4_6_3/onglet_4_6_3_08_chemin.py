@@ -15,17 +15,15 @@ import random
 from PyQt6.QtCore import QPointF, QRectF, Qt
 from PyQt6.QtGui import QBrush, QColor, QLinearGradient, QPainter, QPainterPath, QPen
 
+from _0_Utilitaires._0_02_couleurs import avec_alpha
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_2.onglet_4_6_2_2_lumiere import (
     Lumiere,
     LumiereGardee,
 )
-from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_3.onglet_4_6_3_2_trace import (
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_3.onglet_4_6_3_02_trace import (
     Trace,
 )
-from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import (
-    courbe,
-    translucide,
-)
+from _4_Interface._4_3_Dessins._4_3_0_outils import courbe
 
 # Terre du chemin : lumière, ton moyen et ornières
 _TERRES = {
@@ -57,7 +55,7 @@ def _fondu(trace: Trace, lumiere: Lumiere, rang: int, alpha: int = 255) -> QBrus
     rect, fondu = trace.rect, trace.pas * 0.45
     degrade = QLinearGradient(rect.left(), 0, rect.right(), 0)
     for i, etape in enumerate(trace.etapes):
-        couleur = translucide(lumiere(_TERRES[etape.saison][rang]), alpha)
+        couleur = avec_alpha(lumiere(_TERRES[etape.saison][rang]), alpha)
         debut = etape.gauche + (fondu if i else 0)
         fin = etape.droite - (fondu if etape is not trace.etapes[-1] else 0)
         for x in (debut, fin):

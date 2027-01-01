@@ -16,14 +16,14 @@ import random
 from PyQt6.QtCore import QPointF, QRectF, Qt
 from PyQt6.QtGui import QPainter
 
+from _0_Utilitaires._0_02_couleurs import avec_alpha
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_2.onglet_4_6_2_2_lumiere import (
     Lumiere,
 )
-from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_3.onglet_4_6_3_2_trace import (
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_3.onglet_4_6_3_02_trace import (
     Etape,
     Trace,
 )
-from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import translucide
 from _4_Interface._4_3_Dessins._4_3_7_Animaux._4_3_7_1_animaux_des_champs import (
     dessiner_animal,
 )
@@ -135,7 +135,7 @@ class Vie:
             # Rien n'apparaît ni ne disparaît d'un coup
             presence = min(1.0, t / 0.10, (1 - t) / 0.12)
             couleur = lumiere.toile(couleurs[i % len(couleurs)])
-            painter.setBrush(translucide(couleur, round(235 * presence)))
+            painter.setBrush(avec_alpha(couleur, round(235 * presence)))
             if neige:
                 rayon = h * (0.0036 + 0.0040 * a)
                 painter.drawEllipse(QPointF(x, y), rayon, rayon)
@@ -176,13 +176,13 @@ class Vie:
                 (0.0050, 0.0070, 0.0060, "#F5A13B"),
                 (-0.0045, 0.0095, 0.0080, "#FFC94D"),
             ):
-                painter.setBrush(translucide(lumiere(couleur), alpha))
+                painter.setBrush(avec_alpha(lumiere(couleur), alpha))
                 painter.drawEllipse(
                     QPointF(cote * large * battement * h, dy * h),
                     large * battement * h,
                     haute * h,
                 )
-        painter.setBrush(translucide(lumiere("#4A3428"), alpha))
+        painter.setBrush(avec_alpha(lumiere("#4A3428"), alpha))
         painter.drawEllipse(QPointF(0, 0), h * 0.0020, h * 0.0095)
         painter.restore()
 
@@ -205,7 +205,7 @@ class Vie:
                 trace.y(0.63 + 0.17 * b + 0.018 * math.sin(0.55 * t + 2 * i)),
             )
             for rayon, alpha in ((0.0190, 45), (0.0105, 90), (0.0042, 255)):
-                painter.setBrush(translucide("#F4FF9A", round(alpha * eclat)))
+                painter.setBrush(avec_alpha("#F4FF9A", round(alpha * eclat)))
                 painter.drawEllipse(centre, rayon * h, rayon * h)
 
     # 1.2 -- Petit animal ------------------------------------------------------

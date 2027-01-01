@@ -15,13 +15,11 @@ import math
 from PyQt6.QtCore import QPointF, QRectF
 from PyQt6.QtGui import QPainterPath
 
-from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_3.onglet_4_6_3_3_paysage import (
+from _0_Utilitaires._0_02_couleurs import avec_alpha, melanger
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_3.onglet_4_6_3_03_paysage import (
     Paysage,
 )
-from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import (
-    melanger,
-    translucide,
-)
+
 
 # 1 -- Hiver -------------------------------------------------------------------
 
@@ -35,6 +33,8 @@ class Hiver(Paysage):
     # 1.1 -- Fond --------------------------------------------------------------
 
     def _fond(self) -> None:
+        """Dessine les lointains de l'hiver."""
+
         self._nuage(0.80, 0.21, 0.085)
         self._nuage(0.30, 0.30, 0.060)
 
@@ -120,7 +120,7 @@ class Hiver(Paysage):
                 couloir.lineTo(bas_couloir - ecart)
                 couloir.lineTo(bas_couloir + ecart)
                 couloir.closeSubpath()
-                self.painter.fillPath(couloir, translucide(self.lumiere(neige), 190))
+                self.painter.fillPath(couloir, avec_alpha(self.lumiere(neige), 190))
 
     def _sapins(
         self, n: int, v: float, petit: float, grand: float, couleur: str
@@ -178,7 +178,7 @@ class Hiver(Paysage):
                 v - taille * (1.26 + 1.75 * t),
                 taille * (0.060 + 0.170 * t),
                 taille * (0.070 + 0.130 * t),
-                translucide(self.lumiere("#FFFFFF"), round(62 * (1 - t) ** 0.8)),
+                avec_alpha(self.lumiere("#FFFFFF"), round(62 * (1 - t) ** 0.8)),
             )
         with self._repere(s, v, taille):
             self._forme(
@@ -219,7 +219,7 @@ class Hiver(Paysage):
         for ecart in (0.0, 0.014):
             self.painter.save()
             self._ligne(
-                translucide(self.lumiere("#9DB6D8"), 150),
+                avec_alpha(self.lumiere("#9DB6D8"), 150),
                 0.0034,
                 (0.98 + ecart, 0.690),
                 (0.90 + ecart, 0.735),
@@ -234,14 +234,14 @@ class Hiver(Paysage):
                 0.738 + 0.066 * t,
                 0.0030,
                 0.0021,
-                translucide(self.lumiere("#8FA9CE"), 190),
+                avec_alpha(self.lumiere("#8FA9CE"), 190),
             )
 
     def _bonhomme(self, s: float, v: float, taille: float) -> None:
         """Bonhomme de neige, avec son chapeau et son écharpe."""
 
         with self._repere(s, v, taille):
-            self.painter.setBrush(translucide("#5E7AA8", 60))
+            self.painter.setBrush(avec_alpha("#5E7AA8", 60))
             self.painter.drawEllipse(QRectF(-0.26, -0.035, 0.70, 0.085))
             for y, r in ((-0.21, 0.235), (-0.53, 0.170), (-0.79, 0.130)):
                 self._ovale(0.012, y, r, r * 0.97, "#B9CDE8")

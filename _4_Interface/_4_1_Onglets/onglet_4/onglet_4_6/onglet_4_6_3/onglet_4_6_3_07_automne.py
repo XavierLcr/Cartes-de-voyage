@@ -15,14 +15,12 @@ import math
 from PyQt6.QtCore import QPointF, Qt
 from PyQt6.QtGui import QPainterPath
 
-from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_3.onglet_4_6_3_3_paysage import (
+from _0_Utilitaires._0_02_couleurs import avec_alpha, melanger
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_3.onglet_4_6_3_03_paysage import (
     Paysage,
 )
-from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import (
-    crayon,
-    melanger,
-    translucide,
-)
+from _4_Interface._4_3_Dessins._4_3_0_outils import crayon
+
 
 # 1 -- Automne -----------------------------------------------------------------
 
@@ -45,6 +43,8 @@ class Automne(Paysage):
     # 1.1 -- Fond --------------------------------------------------------------
 
     def _fond(self) -> None:
+        """Dessine les lointains de l'automne."""
+
         self._nuage(0.26, 0.23, 0.085)
         self._nuage(0.86, 0.29, 0.065)
         self._oiseaux()
@@ -71,7 +71,7 @@ class Automne(Paysage):
                     v,
                     rx * part,
                     0.011 * part,
-                    translucide(self.lumiere("#FFF1E2"), 26),
+                    avec_alpha(self.lumiere("#FFF1E2"), 26),
                 )
 
         self._vigne()
@@ -196,7 +196,7 @@ class Automne(Paysage):
             # Terre à l'ombre, cep et piquets, puis feuillage et grappes
             abscisses = [self.DEBUT + 0.08 * k for k in range(18)]
             self._ligne(
-                translucide(self.lumiere("#6E4A24"), 120),
+                avec_alpha(self.lumiere("#6E4A24"), 120),
                 0.0052 * ampleur,
                 *((s, hauteur(s) + 0.0125 * ampleur) for s in abscisses),
             )
@@ -317,7 +317,7 @@ class Automne(Paysage):
         """Citrouille côtelée."""
 
         with self._repere(s, v, taille):
-            self.painter.setBrush(translucide("#4A2A10", 70))
+            self.painter.setBrush(avec_alpha("#4A2A10", 70))
             self.painter.drawEllipse(QPointF(0.2, 0.62), 1.2, 0.20)
             for x, large, couleur in (
                 (-0.62, 0.48, "#C9560F"),

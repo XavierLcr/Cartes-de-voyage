@@ -16,19 +16,14 @@ import random
 from PyQt6.QtCore import QPointF, QRectF, Qt
 from PyQt6.QtGui import QColor, QFont, QLinearGradient, QPainter, QPainterPath
 
+from _0_Utilitaires._0_02_couleurs import avec_alpha, melanger
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_2.onglet_4_6_2_2_lumiere import (
     Lumiere,
 )
-from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_3.onglet_4_6_3_2_trace import (
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_3.onglet_4_6_3_02_trace import (
     Trace,
 )
-from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import (
-    courbe,
-    crayon,
-    melanger,
-    ruban,
-    translucide,
-)
+from _4_Interface._4_3_Dessins._4_3_0_outils import courbe, crayon, ruban
 from _4_Interface._4_3_Dessins._4_3_4_Transports._4_3_4_7_voilier import (
     _forme_texte,
     ecrire_dans,
@@ -180,7 +175,7 @@ class Enseigne:
                 QPointF(x - h * 0.011, haut + h * 0.004), QPointF(x + h * 0.011, haut)
             )
         self.painter.setPen(
-            crayon(translucide(self.lumiere("#3E281C"), 170), h * 0.0024)
+            crayon(avec_alpha(self.lumiere("#3E281C"), 170), h * 0.0024)
         )
         for i in range(17):
             haut = y(0.40 + 0.032 * i)
@@ -289,14 +284,14 @@ class Enseigne:
                     )
                 painter.setPen(
                     crayon(
-                        translucide(eclairer(sombre), 62 if k % 2 else 95), h * 0.0022
+                        avec_alpha(eclairer(sombre), 62 if k % 2 else 95), h * 0.0022
                     )
                 )
                 painter.drawPath(courbe(veine))
             painter.setPen(Qt.PenStyle.NoPen)
             if i < n - 1:
                 for r, couleur, alpha in ((1.0, sombre, 120), (0.55, "#5A361E", 170)):
-                    painter.setBrush(translucide(eclairer(couleur), alpha))
+                    painter.setBrush(avec_alpha(eclairer(couleur), alpha))
                     painter.drawEllipse(
                         QPointF(x_noeud, y_noeud), h * 0.0085 * r, h * 0.0052 * r
                     )
@@ -307,7 +302,7 @@ class Enseigne:
                 centre = QPointF(x, y0 + haut * 0.5)
                 painter.setBrush(eclairer("#4A3A34"))
                 painter.drawEllipse(centre, h * 0.0040, h * 0.0040)
-                painter.setBrush(translucide("#FFFFFF", 120))
+                painter.setBrush(avec_alpha("#FFFFFF", 120))
                 painter.drawEllipse(
                     centre - QPointF(0.0012, 0.0012) * h, h * 0.0013, h * 0.0013
                 )
@@ -329,7 +324,7 @@ class Enseigne:
     def _graver(self, zone: QRectF, texte: str, graisse: QFont.Weight) -> None:
         """Texte gravé dans le bois : un filet clair en dessous donne le creux."""
 
-        clair = translucide(self.lumiere.toile("#FFE9C4"), 150)
+        clair = avec_alpha(self.lumiere.toile("#FFE9C4"), 150)
         for decalage, couleur in (
             (self.h * 0.0032, clair),
             (0.0, self.lumiere(self.GRAVURE)),
@@ -346,6 +341,8 @@ class Enseigne:
     def _textes(
         self, grande: QRectF, petite: QRectF, nombre: str, lignes: tuple[str, str]
     ) -> None:
+        """Écrit le nombre de jours et sa légende sur l'enseigne."""
+
         h = self.h
         utile = grande.adjusted(h * 0.032, 0, -h * 0.032, 0)
         gras = QFont.Weight.Bold

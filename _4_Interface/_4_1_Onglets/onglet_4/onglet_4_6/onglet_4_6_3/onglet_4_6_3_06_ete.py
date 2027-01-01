@@ -15,14 +15,12 @@ import math
 from PyQt6.QtCore import QPointF, Qt
 from PyQt6.QtGui import QPainterPath, QRadialGradient
 
-from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_3.onglet_4_6_3_3_paysage import (
+from _0_Utilitaires._0_02_couleurs import avec_alpha, melanger
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_3.onglet_4_6_3_03_paysage import (
     Paysage,
 )
-from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import (
-    crayon,
-    melanger,
-    translucide,
-)
+from _4_Interface._4_3_Dessins._4_3_0_outils import crayon
+
 
 # 1 -- Été ---------------------------------------------------------------------
 
@@ -36,6 +34,8 @@ class Ete(Paysage):
     # 1.1 -- Fond --------------------------------------------------------------
 
     def _fond(self) -> None:
+        """Dessine les lointains de l'été."""
+
         self._astre()
         self._nuage(0.14, 0.335, 0.058)
         self._nuage(0.92, 0.300, 0.050)
@@ -101,7 +101,7 @@ class Ete(Paysage):
         for t, alpha in ((0.0, 190), (0.29, 120), (0.55, 40), (1.0, 0)):
             halo.setColorAt(
                 t,
-                translucide(
+                avec_alpha(
                     melanger("#FFF1B0", "#AFC2F0", self.nuit),
                     round(alpha * (1 - 0.45 * self.nuit)),
                 ),
@@ -112,7 +112,7 @@ class Ete(Paysage):
         self.painter.setBrush(melanger("#FFD84A", "#F3F1DF", self.nuit))
         self.painter.drawEllipse(centre, rayon, rayon)
         for dx, dy, r in ((-0.3, -0.2, 0.22), (0.28, 0.12, 0.16), (-0.08, 0.42, 0.13)):
-            self.painter.setBrush(translucide("#B9BCC4", round(120 * self.nuit)))
+            self.painter.setBrush(avec_alpha("#B9BCC4", round(120 * self.nuit)))
             self.painter.drawEllipse(
                 centre + QPointF(dx, dy) * rayon, r * rayon, r * rayon
             )
@@ -169,7 +169,7 @@ class Ete(Paysage):
             s = self.DEBUT + (self.FIN - self.DEBUT) * i / 37
             p = self._point(s, 0.596 + 0.012 * math.sin(s * 6 + 2.4))
             self.painter.setPen(
-                crayon(translucide(self.lumiere("#C8963A"), 120), self.h * 0.0030)
+                crayon(avec_alpha(self.lumiere("#C8963A"), 120), self.h * 0.0030)
             )
             self.painter.drawLine(p, self._point(s + (s - 0.5) * 0.12, 0.655))
         for s, v, taille in (
@@ -181,7 +181,7 @@ class Ete(Paysage):
             (-0.12, 0.612, 0.022),
         ):
             with self._repere(s, v, taille):
-                self.painter.setBrush(translucide("#5A3C10", 60))
+                self.painter.setBrush(avec_alpha("#5A3C10", 60))
                 self.painter.drawEllipse(QPointF(0.12, 0.02), 0.66, 0.13)
                 self._souple(
                     "#C99334",

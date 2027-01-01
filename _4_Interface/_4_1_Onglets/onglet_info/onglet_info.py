@@ -55,7 +55,7 @@ from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_14_statistiques import (
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_15_ajout_profil import (
     _dessiner_icone_ajout_profil,
 )
-from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_22_telecharger import (
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_16_telecharger import (
     _dessiner_icone_telechargement,
 )
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_25_disquette import (

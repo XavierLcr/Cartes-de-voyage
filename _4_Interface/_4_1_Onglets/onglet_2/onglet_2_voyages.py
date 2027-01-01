@@ -59,7 +59,7 @@ from _4_Interface._4_1_Onglets.onglet_2.onglet_2_04_recherche_lieux import (
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_11_valise import (
     _dessiner_icone_valise,
 )
-from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_22_telecharger import (
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_16_telecharger import (
     _dessiner_icone_telechargement,
 )
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_24_eventail import (

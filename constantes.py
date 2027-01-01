@@ -194,15 +194,7 @@ dict_themes_temporaires = periode_particuliere(
     ouvrir_fichier(
         direction_fichier=direction_donnees_application,
         nom_fichier="themes_temporaires.yaml",
-        defaut={
-            "Défaut": {
-                "config": {
-                    "titre_police": "Vivaldi",
-                    "titre_police_coeff": 1,
-                    "emoji": "",
-                },
-            }
-        },
+        defaut={},
         afficher_erreur="Thèmes temporaires introuvables.",
     )
 )

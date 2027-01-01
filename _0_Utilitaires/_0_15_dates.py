@@ -68,8 +68,7 @@ def periode_particuliere(periodes: dict) -> dict:
     """
     Retourne la configuration de la période particulière du jour.
 
-    Si aucune période ne correspond, utilise la configuration « Défaut » ou,
-    si elle est absente, une configuration par défaut.
+    Un jour ordinaire, cette configuration est vide.
     """
 
     aujourdhui = date.today()
@@ -97,15 +96,7 @@ def periode_particuliere(periodes: dict) -> dict:
 
                     return details["config"]
 
-    # Retourner la configuration par défaut
-    return periodes.get("Défaut", {}).get(
-        "config",
-        {
-            "titre_police": "Vivaldi",
-            "titre_police_coeff": 1,
-            "emoji": "",
-        },
-    )
+    return {}
 
 
 ## 3.2 -- Vérifie si un jour est lié à l'armée ---------------------------------

@@ -18,6 +18,7 @@ from datetime import date
 import pytest
 
 import constantes
+from _0_Utilitaires import _0_15_dates
 from _0_Utilitaires._0_1_fonctions_utiles_gen import ouvrir_fichier
 from _0_Utilitaires._0_15_dates import il_y_a, periode_en_lettres
 from _4_Interface._4_3_Dessins._4_3_8_Fetes._4_3_8_1_objets_pendus import OBJETS
@@ -255,9 +256,38 @@ def test_fetes():
         nom_fichier="themes_temporaires.yaml",
         defaut={},
     )
-    ordinaire = fetes.pop("Défaut")["config"]
-    assert "objet" not in ordinaire and "port" not in ordinaire
-    assert {fete["config"]["objet"] for fete in fetes.values()} == set(OBJETS)
+    reglages = [fete["config"] for fete in fetes.values()]
+    assert {reglage["objet"] for reglage in reglages} == set(OBJETS)
+    assert all(set(reglage) <= {"objet", "port"} for reglage in reglages)
+
+
+@pytest.mark.parametrize(
+    "jour, attendu",
+    (
+        (date(2026, 12, 29), {}),
+        (date(2026, 12, 30), {"objet": "flûtes"}),
+        (date(2027, 1, 2), {"objet": "flûtes"}),
+        (date(2027, 1, 3), {}),
+    ),
+)
+def test_fete_du_jour(monkeypatch, jour, attendu):
+    """La fête commence et finit aux bonnes dates, et un jour ordinaire n'a rien."""
+
+    class Aujourdhui(date):
+        """Date dont on choisit le jour présent."""
+
+        @classmethod
+        def today(cls):
+            return jour
+
+    monkeypatch.setattr(_0_15_dates, "date", Aujourdhui)
+    plages = (((12, 30), (12, 31)), ((1, 1), (1, 2)))
+    dates = [
+        {nom: {"mois": mois, "jour": j} for nom, (mois, j) in zip(("debut", "fin"), p)}
+        for p in plages
+    ]
+    fetes = {"Nouvel an": {"dates": dates, "config": {"objet": "flûtes"}}}
+    assert _0_15_dates.periode_particuliere(fetes) == attendu
 
 
 def test_ecriture_des_dates():

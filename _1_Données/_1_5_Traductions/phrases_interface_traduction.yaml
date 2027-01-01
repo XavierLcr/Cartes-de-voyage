@@ -6462,77 +6462,77 @@ Explorez vos statistiques:
   ukrainien: Дослідіть свою статистику
   vietnamien: Khám phá thống kê của bạn
   zoulou: Hlola izibalo zakho
-Exporter le fichier YAML des voyages effectués:
-  afrikaans: Voer die YAML-lêer van die onderneemde reise uit
-  albanais: Eksporto skedarin YAML të udhëtimeve të bëra
-  allemand: YAML-Datei der unternommenen Reisen exportieren
-  anglais: Export completed trips YAML file
-  arabe: تصدير ملف YAML للرحلات المنفذة
-  arménien: Արտահանել կատարված ճանապարհորդությունների YAML ֆայլը
-  basque: Esportatu egindako bidaien YAML fitxategia
-  bengali: সম্পন্ন ভ্রমণের YAML ফাইল এক্সপোর্ট করুন
-  birman: သွားရောက်ခဲ့သော ခရီးစဉ်များ၏ YAML ဖိုင်ကို ထုတ်ယူရန်
-  breton: Ezporzhiañ ar restr YAML eus ar beajoù graet
-  bulgare: Експортиране на YAML файла на осъществените пътувания
-  catalan: Exportar el fitxer YAML dels viatges realitzats
-  corse: Esportà u schedariu YAML di i viaghji fatti
-  coréen: 다녀온 여행의 YAML 파일 내보내기
-  danois: Eksporter YAML-filen med foretagne rejser
-  espagnol: Exportar el archivo YAML de los viajes realizados
-  esperanto: Eksporti la YAML-dosieron de la faritaj vojaĝoj
-  estonien: Ekspordi tehtud reiside YAML-fail
-  finnois: Vie tehtyjen matkojen YAML-tiedosto
-  français: Exporter le fichier YAML des voyages effectués
-  gallois: Allforio ffeil YAML o'r teithiau a wnaed
-  grec: Εξαγωγή του αρχείου YAML των πραγματοποιηθέντων ταξιδιών
-  grec ancien: Ἐξάγειν τὸ YAML ἀρχεῖον τῶν πεποιημένων ὁδοιποριῶν
-  géorgien: განხორციელებული მოგზაურობების YAML ფაილის ექსპორტი
-  hindi: की गई यात्राओं की YAML फ़ाइल निर्यात करें
-  hongrois: A megtett utak YAML-fájljának exportálása
-  indonésien: Ekspor berkas YAML perjalanan yang dilakukan
-  irlandais: Easpórtáil comhad YAML na dturas a rinneadh
-  islandais: Flytja út YAML-skrá yfir farnar ferðir
-  italien: Esporta il file YAML dei viaggi effettuati
-  japonais: 行った旅行の YAML ファイルをエクスポート
-  kazakh: Жасалған саяхаттардың YAML файлын экспорттау
-  kirghize: Жасалган саякаттардын YAML файлын экспорттоо
-  kurde: Pelê YAML yê geştên hatine kirin hinarde bike
-  latin: Exportare fasciculum YAML itinerum factorum
-  letton: Eksportēt veikto ceļojumu YAML failu
-  lituanien: Eksportuoti atliktų kelionių YAML failą
-  luxembourgeois: De YAML-Fichier vun de gemaachte Reesen exportéieren
-  macédonien: Експортирај ја YAML датотеката од направените патувања
-  malais: Eksport fail YAML perjalanan yang dilakukan
-  malgache: Hanoaka ny rakitra YAML amin'ny dia vita
-  maltais: Esporta l-fajl YAML tal-vjaġġi li saru
-  mandarin standard: 导出已进行旅行的 YAML 文件
-  mongol: Хийсэн аяллын YAML файлыг экспортлох
-  norvégien: Eksporter YAML-fil for gjennomførte reiser
-  néerlandais: Exporteer het YAML-bestand van de gemaakte reizen
-  népalais: गरिएका यात्राको YAML फाइल निर्यात गर्नुहोस्
-  ourdou: کیے گئے سفروں کی YAML فائل برآمد کریں
-  ouzbek: Amalga oshirilgan sayohatlarning YAML faylini eksport qilish
-  pachto: د ترسره شویو سفرونو YAML فایل صادر کړئ
-  persan: صادر کردن فایل YAML سفرهای انجام شده
-  polonais: Eksportuj plik YAML odbytych podróży
-  portugais: Exportar o ficheiro YAML das viagens realizadas
-  roumain: Exportați fișierul YAML al călătoriilor efectuate
-  russe: Экспортировать файл YAML совершенных поездок
-  serbo-croate: Izvezi YAML datoteku obavljenih putovanja
-  slovaque: Exportovať súbor YAML uskutočnených ciest
-  slovène: Izvozi datoteko YAML opravljenih potovanj
-  suédois: Exportera YAML-filen för genomförda resor
-  swahili: Hamisha faili ya YAML ya safari zilizofanywa
-  tadjik: Экспорти файли YAML-и сафарҳои анҷомдодашуда
-  tamoul: மேற்கொள்ளப்பட்ட பயணங்களின் YAML கோப்பை ஏற்றுமதி செய்
-  tchèque: Exportovat soubor YAML uskutečněných cest
-  thaï: ส่งออกไฟล์ YAML ของการเดินทางที่ทำ
-  tibétain: བྱས་ཟིན་པའི་འགྲུལ་བཞུད་ཀྱི་ YAML ཡིག་ཆ་ཕྱིར་འདྲེན།
-  turc: Yapılan gezilerin YAML dosyasını dışa aktar
-  turkmène: Amala aşyrylan syýahatlaryň YAML faýlyny eksport ediň
-  ukrainien: Експортувати файл YAML здійснених поїздок
-  vietnamien: Xuất tệp YAML của các chuyến đi đã thực hiện
-  zoulou: Thekelisa ifayela le-YAML lohambo olwenziwe
+Exporter le fichier YAML des voyages:
+  afrikaans: Voer die YAML-lêer van die reise uit
+  albanais: Eksporto skedarin YAML të udhëtimeve
+  allemand: YAML-Datei der Reisen exportieren
+  anglais: Export trips YAML file
+  arabe: تصدير ملف YAML للرحلات
+  arménien: Արտահանել ճանապարհորդությունների YAML ֆայլը
+  basque: Esportatu bidaien YAML fitxategia
+  bengali: ভ্রমণের YAML ফাইল এক্সপোর্ট করুন
+  birman: ခရီးစဉ်များ၏ YAML ဖိုင်ကို ထုတ်ယူရန်
+  breton: Ezporzhiañ ar restr YAML eus ar beajoù
+  bulgare: Експортиране на YAML файла на пътуванията
+  catalan: Exportar el fitxer YAML dels viatges
+  corse: Esportà u schedariu YAML di i viaghji
+  coréen: 여행의 YAML 파일 내보내기
+  danois: Eksporter YAML-filen med rejser
+  espagnol: Exportar el archivo YAML de los viajes
+  esperanto: Eksporti la YAML-dosieron de la vojaĝoj
+  estonien: Ekspordi reiside YAML-fail
+  finnois: Vie matkojen YAML-tiedosto
+  français: Exporter le fichier YAML des voyages
+  gallois: Allforio ffeil YAML o'r teithiau
+  grec: Εξαγωγή του αρχείου YAML των ταξιδιών
+  grec ancien: Ἐξάγειν τὸ YAML ἀρχεῖον τῶν ὁδοιποριῶν
+  géorgien: მოგზაურობების YAML ფაილის ექსპორტი
+  hindi: यात्राओं की YAML फ़ाइल निर्यात करें
+  hongrois: Az utazások YAML-fájljának exportálása
+  indonésien: Ekspor berkas YAML perjalanan
+  irlandais: Easpórtáil comhad YAML na dturas
+  islandais: Flytja út YAML-skrá yfir ferðir
+  italien: Esporta il file YAML dei viaggi
+  japonais: 旅行の YAML ファイルをエクスポート
+  kazakh: Саяхаттардың YAML файлын экспорттау
+  kirghize: Саякаттардын YAML файлын экспорттоо
+  kurde: Pelê YAML yê geştan hinarde bike
+  latin: Exportare fasciculum YAML itinerum
+  letton: Eksportēt ceļojumu YAML failu
+  lituanien: Eksportuoti kelionių YAML failą
+  luxembourgeois: De YAML-Fichier vun de Reesen exportéieren
+  macédonien: Експортирај ја YAML датотеката од патувањата
+  malais: Eksport fail YAML perjalanan
+  malgache: Hanoaka ny rakitra YAML amin'ny dia
+  maltais: Esporta l-fajl YAML tal-vjaġġi
+  mandarin standard: 导出旅行的 YAML 文件
+  mongol: Аяллын YAML файлыг экспортлох
+  norvégien: Eksporter YAML-fil for reiser
+  néerlandais: Exporteer het YAML-bestand van de reizen
+  népalais: यात्राको YAML फाइल निर्यात गर्नुहोस्
+  ourdou: سفروں کی YAML فائل برآمد کریں
+  ouzbek: Sayohatlarning YAML faylini eksport qilish
+  pachto: د سفرونو YAML فایل صادر کړئ
+  persan: صادر کردن فایل YAML سفرها
+  polonais: Eksportuj plik YAML podróży
+  portugais: Exportar o ficheiro YAML das viagens
+  roumain: Exportați fișierul YAML al călătoriilor
+  russe: Экспортировать файл YAML поездок
+  serbo-croate: Izvezi YAML datoteku putovanja
+  slovaque: Exportovať súbor YAML ciest
+  slovène: Izvozi datoteko YAML potovanj
+  suédois: Exportera YAML-filen för resor
+  swahili: Hamisha faili ya YAML ya safari
+  tadjik: Экспорти файли YAML-и сафарҳо
+  tamoul: பயணங்களின் YAML கோப்பை ஏற்றுமதி செய்
+  tchèque: Exportovat soubor YAML cest
+  thaï: ส่งออกไฟล์ YAML ของการเดินทาง
+  tibétain: འགྲུལ་བཞུད་ཀྱི་ YAML ཡིག་ཆ་ཕྱིར་འདྲེན།
+  turc: Gezilerin YAML dosyasını dışa aktar
+  turkmène: Syýahatlaryň YAML faýlyny eksport ediň
+  ukrainien: Експортувати файл YAML поїздок
+  vietnamien: Xuất tệp YAML của các chuyến đi
+  zoulou: Thekelisa ifayela le-YAML lohambo
 Faible:
   afrikaans: Laag
   albanais: E ulët
@@ -7254,145 +7254,143 @@ Il est nécessaire de choisir un dossier de stockage des cartes valide:
   ukrainien: Необхідно вибрати дійсну папку для збереження карт
   vietnamien: Cần chọn một thư mục lưu trữ bản đồ hợp lệ
   zoulou: Kuyadingeka ukukhetha ifolda evumelekile yokugcina amamephu
-? Importer la liste des voyages effectués dans l'application. L'ancien format avec
-  les listes de régions ou départements par pays est également supporté.
-: afrikaans: Voer die lys van gemaakte reise in die toepassing in. Die ou formaat
-    met lyste van streke of departemente per land word ook ondersteun.
-  albanais: Importoni listën e udhëtimeve të bëra në aplikacion. Formati i vjetër
-    me listat e rajoneve ose departamenteve sipas shtetit mbështetet gjithashtu.
-  allemand: Importieren Sie die Liste der durchgeführten Reisen in die Anwendung.
-    Das alte Format mit Listen von Regionen oder Departements pro Land wird ebenfalls
-    unterstützt.
-  anglais: Import the list of completed trips into the application. The old format
-    with lists of regions or departments by country is also supported.
-  arabe: استيراد قائمة الرحلات المنجزة إلى التطبيق. النسق القديم الذي يشتمل على قوائم
-    المناطق أو المقاطعات حسب البلد مدعوم أيضاً.
-  arménien: Ներմուծեք կատարված ճանապարհորդությունների ցանկը ծրագիր։ Հին ձևաչափը՝ ըստ
-    երկրների տարածաշրջանների կամ դեպարտամենտների ցանկերով, նույնպես աջակցվում է։
-  basque: Inportatu egindako bidaien zerrenda aplikazioan. Herrialdeka eskualde edo
-    departamenduen zerrendak dituen formatu zaharra ere babesten da.
-  bengali: অ্যাপ্লিকেশনে করা ভ্রমণের তালিকা আমদানি করুন। দেশ অনুসারে অঞ্চল বা জেলার
-    তালিকা সহ পুরানো ফর্ম্যাটটিও সমর্থিত।
-  birman: ပြုလုပ်ခဲ့သော ခရီးစဉ်များ စာရင်းကို အက်ပ်အတွင်းသို့ တင်သွင်းပါ။ နိုင်ငံအလိုက်
-    ဒေသများ သို့မဟုတ် ခရိုင်များ စာရင်းပါသော ပုံစံဟောင်းကိုလည်း ပံ့ပိုးထားသည်။
-  breton: Enporzhiañ roll ar beajoù graet en arload. Skoret eo ivez ar furmad kozh
-    gant rolloù rannvroioù pe departamantoù dre vro.
-  bulgare: Импортирайте списъка с осъществените пътувания в приложението. Старият
-    формат със списъци на региони или департаменти по държава също се поддържа.
-  catalan: Importar la llista de viatges realitzats a l'aplicació. El format antic
-    amb llistes de regions o departaments per país també s'admet.
-  corse: Impurtà a lista di i viaghji fatti in l'applicazione. U vechju furmatu cù
-    e liste di regioni o dipartimenti per paese hè dinò accettatu.
-  coréen: 다녀온 여행 목록을 애플리케이션으로 가져옵니다. 국가별 지역 또는 구역 목록이 있는 이전 형식도 지원됩니다.
-  danois: Importer listen over foretagne rejser i applikationen. Det gamle format
-    med lister over regioner eller departementer pr. land understøttes også.
-  espagnol: Importe la lista de los viajes realizados en la aplicación. También se
-    admite el formato antiguo con las listas de regiones o departamentos por país.
-  esperanto: Importi la liston de la faritaj vojaĝoj en la aplikaĵon. La malnova formato
-    kun listoj de regionoj aŭ departementoj laŭ lando ankaŭ estas subtenata.
-  estonien: Impordi tehtud reiside nimekiri rakendusse. Toetatud on ka vana vorming
-    piirkondade või departemangude nimekirjadega riikide kaupa.
-  finnois: Tuo tehtyjen matkojen luettelo sovellukseen. Myös vanhaa muotoa, jossa
-    on luettelot alueista tai departementeista maittain, tuetaan.
-  français: Importer la liste des voyages effectués dans l'application. L'ancien format
-    avec les listes de régions ou départements par pays est également supporté.
-  gallois: Mewnforio'r rhestr o deithiau a wnaed i'r ap. Cefnogir yr hen fformat gyda
-    rhestrau o ranbarthau neu adrannau yn ôl gwlad hefyd.
-  grec: Εισαγάγετε τη λίστα των πραγματοποιηθέντων ταξιδιών στην εφαρμογή. Υποστηρίζεται
-    επίσης η παλιά μορφή με λίστες περιφερειών ή νομών ανά χώρα.
-  grec ancien: Εἰσαγάγετε τὸν τῶν γεγενημένων ὁδοιποριῶν κατάλογον εἰς τὴν ἐφαρμογήν.
-    Ὁ παλαιὸς τύπος μετὰ καταλόγων χωρῶν ἢ ἐπαρχιῶν καθ' ἑκάστην χώραν ἔτι ὑποστηρίζεται.
-  géorgien: შემოიტანეთ განხორციელებული მოგზაურობების სია აპლიკაციაში. ასევე მხარდაჭერილია
-    ძველი ფორმატი ქვეყნების მიხედვით რეგიონების ან დეპარტამენტების სიებით.
-  hindi: एप्लिकेशन में की गई यात्राओं की सूची आयात करें। देश के अनुसार क्षेत्रों या
-    ज़िलों की सूचियों वाला पुराना प्रारूप भी समर्थित है।
-  hongrois: Importálja a megtett utazások listáját az alkalmazásba. A régi formátum
-    is támogatott, amely országonkénti régió- vagy megyelistákat tartalmaz.
-  indonésien: Impor daftar perjalanan yang dilakukan ke dalam aplikasi. Format lama
-    dengan daftar wilayah atau departemen per negara juga didukung.
-  irlandais: Iompórtáil liosta na dturas a rinneadh isteach san fheidhmchlár. Tacaítear
-    freisin leis an seanfhormáid ina bhfuil liostaí réigiún nó ranna de réir tíre.
-  islandais: Flytja lista yfir farnar ferðir inn í forritið. Eldra snið með listum
-    yfir landshluta eða sýslur eftir löndum er einnig stutt.
-  italien: Importa l'elenco dei viaggi effettuati nell'applicazione. È supportato
-    anche il vecchio formato con elenchi di regioni o dipartimenti per paese.
-  japonais: 行った旅行のリストをアプリケーションにインポートします。国ごとの地方または県のリストを含む古い形式もサポートされています。
-  kazakh: Жасалған саяхаттар тізімін қолданбаға импорттаңыз. Елдер бойынша аймақтар
-    немесе департаменттер тізімі бар ескі формат та қолдау табады.
-  kirghize: Жасалган саякаттардын тизмесин колдонмого импорттоңуз. Өлкөлөр боюнча
-    региондордун же департаменттердин тизмеси бар эски формат да колдоого алынат.
-  kurde: Lîsteya geştên hatine kirin bînin nav sepanê. Formata kevn a bi lîsteyên
-    herêman an departementan li gorî welatan jî tê piştgirîkirin.
-  latin: Importa indicem itinerum factorum in applicationem. Vetus forma cum indicibus
-    regionum aut praefecturarum per civitates etiam fovetur.
-  letton: Importējiet veikto ceļojumu sarakstu lietotnē. Tiek atbalstīts arī vecais
-    formāts ar reģionu vai departamentu sarakstiem pa valstīm.
-  lituanien: Importuokite atliktų kelionių sąrašą į programą. Taip pat palaikomas
-    senasis formatas su regionų ar departamentų sąrašais pagal šalis.
-  luxembourgeois: D'Lëscht vun de gemaachte Reesen an d'Applikatioun importéieren.
-    Dat aalt Format mat Lëschte vu Regiounen oder Departementer pro Land gëtt och
-    ënnerstëtzt.
-  macédonien: Увезете ја листата на направени патувања во апликацијата. Стариот формат
-    со листи на региони или департмани по земја исто така е поддржан.
-  malais: Import senarai perjalanan yang telah dilakukan ke dalam aplikasi. Format
-    lama dengan senarai wilayah atau daerah mengikut negara juga disokong.
-  malgache: Ampidiro ao amin'ny fampiharana ny lisitry ny dia vita. Mbola azo ampiasaina
+? Importer la liste des voyages dans l'application. L'ancien format avec les listes
+  de régions ou départements par pays est également supporté.
+: afrikaans: Voer die lys van reise in die toepassing in. Die ou formaat met lyste
+    van streke of departemente per land word ook ondersteun.
+  albanais: Importoni listën e udhëtimeve në aplikacion. Formati i vjetër me listat
+    e rajoneve ose departamenteve sipas shtetit mbështetet gjithashtu.
+  allemand: Importieren Sie die Liste der Reisen in die Anwendung. Das alte Format
+    mit Listen von Regionen oder Departements pro Land wird ebenfalls unterstützt.
+  anglais: Import the list of trips into the application. The old format with lists
+    of regions or departments by country is also supported.
+  arabe: استيراد قائمة الرحلات إلى التطبيق. النسق القديم الذي يشتمل على قوائم المناطق
+    أو المقاطعات حسب البلد مدعوم أيضاً.
+  arménien: Ներմուծեք ճանապարհորդությունների ցանկը ծրագիր։ Հին ձևաչափը՝ ըստ երկրների
+    տարածաշրջանների կամ դեպարտամենտների ցանկերով, նույնպես աջակցվում է։
+  basque: Inportatu bidaien zerrenda aplikazioan. Herrialdeka eskualde edo departamenduen
+    zerrendak dituen formatu zaharra ere babesten da.
+  bengali: অ্যাপ্লিকেশনে ভ্রমণের তালিকা আমদানি করুন। দেশ অনুসারে অঞ্চল বা জেলার তালিকা
+    সহ পুরানো ফর্ম্যাটটিও সমর্থিত।
+  birman: ခရီးစဉ်များ စာရင်းကို အက်ပ်အတွင်းသို့ တင်သွင်းပါ။ နိုင်ငံအလိုက် ဒေသများ
+    သို့မဟုတ် ခရိုင်များ စာရင်းပါသော ပုံစံဟောင်းကိုလည်း ပံ့ပိုးထားသည်။
+  breton: Enporzhiañ roll ar beajoù en arload. Skoret eo ivez ar furmad kozh gant
+    rolloù rannvroioù pe departamantoù dre vro.
+  bulgare: Импортирайте списъка с пътуванията в приложението. Старият формат със списъци
+    на региони или департаменти по държава също се поддържа.
+  catalan: Importar la llista de viatges a l'aplicació. El format antic amb llistes
+    de regions o departaments per país també s'admet.
+  corse: Impurtà a lista di i viaghji in l'applicazione. U vechju furmatu cù e liste
+    di regioni o dipartimenti per paese hè dinò accettatu.
+  coréen: 여행 목록을 애플리케이션으로 가져옵니다. 국가별 지역 또는 구역 목록이 있는 이전 형식도 지원됩니다.
+  danois: Importer listen over rejser i applikationen. Det gamle format med lister
+    over regioner eller departementer pr. land understøttes også.
+  espagnol: Importe la lista de los viajes en la aplicación. También se admite el
+    formato antiguo con las listas de regiones o departamentos por país.
+  esperanto: Importi la liston de la vojaĝoj en la aplikaĵon. La malnova formato kun
+    listoj de regionoj aŭ departementoj laŭ lando ankaŭ estas subtenata.
+  estonien: Impordi reiside nimekiri rakendusse. Toetatud on ka vana vorming piirkondade
+    või departemangude nimekirjadega riikide kaupa.
+  finnois: Tuo matkojen luettelo sovellukseen. Myös vanhaa muotoa, jossa on luettelot
+    alueista tai departementeista maittain, tuetaan.
+  français: Importer la liste des voyages dans l'application. L'ancien format avec
+    les listes de régions ou départements par pays est également supporté.
+  gallois: Mewnforio'r rhestr o deithiau i'r ap. Cefnogir yr hen fformat gyda rhestrau
+    o ranbarthau neu adrannau yn ôl gwlad hefyd.
+  grec: Εισαγάγετε τη λίστα των ταξιδιών στην εφαρμογή. Υποστηρίζεται επίσης η παλιά
+    μορφή με λίστες περιφερειών ή νομών ανά χώρα.
+  grec ancien: Εἰσαγάγετε τὸν τῶν ὁδοιποριῶν κατάλογον εἰς τὴν ἐφαρμογήν. Ὁ παλαιὸς
+    τύπος μετὰ καταλόγων χωρῶν ἢ ἐπαρχιῶν καθ' ἑκάστην χώραν ἔτι ὑποστηρίζεται.
+  géorgien: შემოიტანეთ მოგზაურობების სია აპლიკაციაში. ასევე მხარდაჭერილია ძველი ფორმატი
+    ქვეყნების მიხედვით რეგიონების ან დეპარტამენტების სიებით.
+  hindi: एप्लिकेशन में यात्राओं की सूची आयात करें। देश के अनुसार क्षेत्रों या ज़िलों
+    की सूचियों वाला पुराना प्रारूप भी समर्थित है।
+  hongrois: Importálja az utazások listáját az alkalmazásba. A régi formátum is támogatott,
+    amely országonkénti régió- vagy megyelistákat tartalmaz.
+  indonésien: Impor daftar perjalanan ke dalam aplikasi. Format lama dengan daftar
+    wilayah atau departemen per negara juga didukung.
+  irlandais: Iompórtáil liosta na dturas isteach san fheidhmchlár. Tacaítear freisin
+    leis an seanfhormáid ina bhfuil liostaí réigiún nó ranna de réir tíre.
+  islandais: Flytja lista yfir ferðir inn í forritið. Eldra snið með listum yfir landshluta
+    eða sýslur eftir löndum er einnig stutt.
+  italien: Importa l'elenco dei viaggi nell'applicazione. È supportato anche il vecchio
+    formato con elenchi di regioni o dipartimenti per paese.
+  japonais: 旅行のリストをアプリケーションにインポートします。国ごとの地方または県のリストを含む古い形式もサポートされています。
+  kazakh: Саяхаттар тізімін қолданбаға импорттаңыз. Елдер бойынша аймақтар немесе
+    департаменттер тізімі бар ескі формат та қолдау табады.
+  kirghize: Саякаттардын тизмесин колдонмого импорттоңуз. Өлкөлөр боюнча региондордун
+    же департаменттердин тизмеси бар эски формат да колдоого алынат.
+  kurde: Lîsteya geştan bînin nav sepanê. Formata kevn a bi lîsteyên herêman an departementan
+    li gorî welatan jî tê piştgirîkirin.
+  latin: Importa indicem itinerum in applicationem. Vetus forma cum indicibus regionum
+    aut praefecturarum per civitates etiam fovetur.
+  letton: Importējiet ceļojumu sarakstu lietotnē. Tiek atbalstīts arī vecais formāts
+    ar reģionu vai departamentu sarakstiem pa valstīm.
+  lituanien: Importuokite kelionių sąrašą į programą. Taip pat palaikomas senasis
+    formatas su regionų ar departamentų sąrašais pagal šalis.
+  luxembourgeois: D'Lëscht vun de Reesen an d'Applikatioun importéieren. Dat aalt
+    Format mat Lëschte vu Regiounen oder Departementer pro Land gëtt och ënnerstëtzt.
+  macédonien: Увезете ја листата на патувања во апликацијата. Стариот формат со листи
+    на региони или департмани по земја исто така е поддржан.
+  malais: Import senarai perjalanan ke dalam aplikasi. Format lama dengan senarai
+    wilayah atau daerah mengikut negara juga disokong.
+  malgache: Ampidiro ao amin'ny fampiharana ny lisitry ny dia. Mbola azo ampiasaina
     koa ny endrika taloha misy lisitry ny faritra na departemanta isam-pirenena.
-  maltais: Importa l-lista tal-vjaġġi li saru fl-applikazzjoni. Il-format il-qadim
-    b'listi ta' reġjuni jew dipartimenti skont il-pajjiż huwa appoġġjat ukoll.
-  mandarin standard: 将已完成的旅行列表导入应用程序。还支持按国家/地区列出大区或省的旧格式。
-  mongol: Хийсэн аяллуудын жагсаалтыг аппликейшнд импортлох. Улс бүрийн бүс нутаг
-    эсвэл департаментын жагсаалт бүхий хуучин форматыг мөн дэмжинэ.
-  norvégien: Importer listen over utførte reiser til applikasjonen. Det gamle formatet
-    med lister over regioner eller departementer per land støttes også.
-  néerlandais: Importeer de lijst met gemaakte reizen in de applicatie. Het oude formaat
-    met lijsten van regio's of departementen per land wordt ook ondersteund.
-  népalais: एपमा गरिएका यात्राको सूची आयात गर्नुहोस्। देश अनुसार क्षेत्र वा जिल्लाहरूको
-    सूची भएको पुरानो ढाँचा पनि समर्थित छ।
-  ourdou: ایپلیکیشن میں کیے گئے سفروں کی فہرست درآمد کریں۔ ملک کے لحاظ سے علاقوں یا
-    اضلاع کی فہرستوں والا پرانا فارمیٹ بھی سپورٹ شدہ ہے۔
-  ouzbek: Bajarilgan sayohatlar ro'yxatini ilovaga import qiling. Mamlakatlar bo'yicha
-    viloyatlar yoki departamentlar ro'yxati bo'lgan eski format ham qo'llab-quvvatlanadi.
-  pachto: په اپلیکیشن کې د شویو سفرونو لیست وارد کړئ. د هیواد پر بنسټ د سیمو یا ولسوالیو
+  maltais: Importa l-lista tal-vjaġġi fl-applikazzjoni. Il-format il-qadim b'listi
+    ta' reġjuni jew dipartimenti skont il-pajjiż huwa appoġġjat ukoll.
+  mandarin standard: 将旅行列表导入应用程序。还支持按国家/地区列出大区或省的旧格式。
+  mongol: Аяллуудын жагсаалтыг аппликейшнд импортлох. Улс бүрийн бүс нутаг эсвэл департаментын
+    жагсаалт бүхий хуучин форматыг мөн дэмжинэ.
+  norvégien: Importer listen over reiser til applikasjonen. Det gamle formatet med
+    lister over regioner eller departementer per land støttes også.
+  néerlandais: Importeer de lijst met reizen in de applicatie. Het oude formaat met
+    lijsten van regio's of departementen per land wordt ook ondersteund.
+  népalais: एपमा यात्राको सूची आयात गर्नुहोस्। देश अनुसार क्षेत्र वा जिल्लाहरूको सूची
+    भएको पुरानो ढाँचा पनि समर्थित छ।
+  ourdou: ایپلیکیشن میں سفروں کی فہرست درآمد کریں۔ ملک کے لحاظ سے علاقوں یا اضلاع
+    کی فہرستوں والا پرانا فارمیٹ بھی سپورٹ شدہ ہے۔
+  ouzbek: Sayohatlar ro'yxatini ilovaga import qiling. Mamlakatlar bo'yicha viloyatlar
+    yoki departamentlar ro'yxati bo'lgan eski format ham qo'llab-quvvatlanadi.
+  pachto: په اپلیکیشن کې د سفرونو لیست وارد کړئ. د هیواد پر بنسټ د سیمو یا ولسوالیو
     لیستونو سره زوړ فارمټ هم ملاتړ کیږي.
-  persan: فهرست سفرهای انجام شده را وارد برنامه کنید. فرمت قدیمی با فهرست مناطق یا
-    شهرستان‌ها بر اساس کشور نیز پشتیبانی می‌شود.
-  polonais: Zaimportuj listę odbytych podróży do aplikacji. Stary format z listami
-    regionów lub departamentów według krajów jest również obsługiwany.
-  portugais: Importe a lista de viagens realizadas para a aplicação. O formato antigo
-    com listas de regiões ou departamentos por país também é suportado.
-  roumain: Importați lista călătoriilor efectuate în aplicație. Formatul vechi cu
-    liste de regiuni sau departamente pe țări este de asemenea suportat.
-  russe: Импортируйте список совершенных поездок в приложение. Старый формат со списками
-    регионов или департаментов по странам также поддерживается.
-  serbo-croate: Uvezite popis obavljenih putovanja u aplikaciju. Stari format s popisima
-    regija ili departmana po zemlji također je podržan.
-  slovaque: Importujte zoznam uskutočnených ciest do aplikácie. Podporovaný je aj
-    starý formát so zoznamami regiónov alebo departementov podľa krajín.
-  slovène: Uvozite seznam opravljenih potovanj v aplikacijo. Podprta je tudi stara
-    oblika s seznami regij ali departmajev po državah.
-  suédois: Importera listan över genomförda resor till applikationen. Det gamla formatet
-    med listor över regioner eller departement per land stöds också.
-  swahili: Ingiza orodha ya safari zilizofanywa kwenye programu. Muundo wa zamani
-    wenye orodha za mikoa au idara kwa kila nchi pia unatumika.
-  tadjik: Рӯйхати сафарҳои анҷомдодашударо ба барнома ворид кунед. Шакли кӯҳна бо
-    рӯйхатҳои минтақаҳо ё департаментҳо аз рӯи кишварҳо низ дастгирӣ мешавад.
-  tamoul: மேற்கொள்ளப்பட்ட பயணங்களின் பட்டியலை பயன்பாட்டில் இறக்குமதி செய்க. நாடு வாரியாக
-    மண்டலங்கள் அல்லது மாவட்டங்களின் பட்டியல்களைக் கொண்ட பழைய வடிவமும் ஆதரிக்கப்படுகிறது.
-  tchèque: Importujte seznam uskutečněných cest do aplikace. Podporován je i starý
-    formát se seznamy regionů nebo departementů podle zemí.
-  thaï: นำเข้ารายการการเดินทางที่ดำเนินการแล้วเข้าสู่แอปพลิเคชัน รูปแบบเก่าที่มีรายการภูมิภาคหรือจังหวัดตามประเทศก็ได้รับการรองรับเช่นกัน
-  tibétain: ཉེར་སྤྱོད་ནང་བསྐྱོད་པའི་སྐོར་བསྐྱོད་རེའུ་མིག་ནང་འདྲེན་བྱེད་པ། རྒྱལ་ཁབ་སོ་སོའི་ས་ཁུལ་ལམ་རྫོང་གི་རེའུ་མིག་ཡོད་པའི་རྣམ་པ་རྙིང་པ་དེའང་རྒྱབ་སྐྱོར་ཡོད།
-  turc: Yapılan seyahatlerin listesini uygulamaya aktarın. Ülkelere göre bölge veya
-    il listelerini içeren eski biçim de desteklenir.
-  turkmène: Edilen syýahatlaryň sanawyny programma import etmek. Ýurtlar boýunça sebitleriň
+  persan: فهرست سفرها را وارد برنامه کنید. فرمت قدیمی با فهرست مناطق یا شهرستان‌ها
+    بر اساس کشور نیز پشتیبانی می‌شود.
+  polonais: Zaimportuj listę podróży do aplikacji. Stary format z listami regionów
+    lub departamentów według krajów jest również obsługiwany.
+  portugais: Importe a lista de viagens para a aplicação. O formato antigo com listas
+    de regiões ou departamentos por país também é suportado.
+  roumain: Importați lista călătoriilor în aplicație. Formatul vechi cu liste de regiuni
+    sau departamente pe țări este de asemenea suportat.
+  russe: Импортируйте список поездок в приложение. Старый формат со списками регионов
+    или департаментов по странам также поддерживается.
+  serbo-croate: Uvezite popis putovanja u aplikaciju. Stari format s popisima regija
+    ili departmana po zemlji također je podržan.
+  slovaque: Importujte zoznam ciest do aplikácie. Podporovaný je aj starý formát so
+    zoznamami regiónov alebo departementov podľa krajín.
+  slovène: Uvozite seznam potovanj v aplikacijo. Podprta je tudi stara oblika s seznami
+    regij ali departmajev po državah.
+  suédois: Importera listan över resor till applikationen. Det gamla formatet med
+    listor över regioner eller departement per land stöds också.
+  swahili: Ingiza orodha ya safari kwenye programu. Muundo wa zamani wenye orodha
+    za mikoa au idara kwa kila nchi pia unatumika.
+  tadjik: Рӯйхати сафарҳоро ба барнома ворид кунед. Шакли кӯҳна бо рӯйхатҳои минтақаҳо
+    ё департаментҳо аз рӯи кишварҳо низ дастгирӣ мешавад.
+  tamoul: பயணங்களின் பட்டியலை பயன்பாட்டில் இறக்குமதி செய்க. நாடு வாரியாக மண்டலங்கள்
+    அல்லது மாவட்டங்களின் பட்டியல்களைக் கொண்ட பழைய வடிவமும் ஆதரிக்கப்படுகிறது.
+  tchèque: Importujte seznam cest do aplikace. Podporován je i starý formát se seznamy
+    regionů nebo departementů podle zemí.
+  thaï: นำเข้ารายการการเดินทางเข้าสู่แอปพลิเคชัน รูปแบบเก่าที่มีรายการภูมิภาคหรือจังหวัดตามประเทศก็ได้รับการรองรับเช่นกัน
+  tibétain: ཉེར་སྤྱོད་ནང་འགྲུལ་བཞུད་ཀྱི་ཐོ་ནང་འདྲེན་བྱེད་པ། རྒྱལ་ཁབ་སོ་སོའི་ས་ཁུལ་ལམ་རྫོང་གི་རེའུ་མིག་ཡོད་པའི་རྣམ་པ་རྙིང་པ་དེའང་རྒྱབ་སྐྱོར་ཡོད།
+  turc: Seyahatlerin listesini uygulamaya aktarın. Ülkelere göre bölge veya il listelerini
+    içeren eski biçim de desteklenir.
+  turkmène: Syýahatlaryň sanawyny programma import etmek. Ýurtlar boýunça sebitleriň
     ýa-da departamentleriň sanawy bolan köne format hem goldanylýar.
-  ukrainien: Імпортуйте список здійснених поїздок у застосунок. Старий формат зі списками
-    регіонів або департаментів за країнами також підтримується.
-  vietnamien: Nhập danh sách các chuyến đi đã thực hiện vào ứng dụng. Định dạng cũ
-    với danh sách các vùng hoặc tỉnh/thành theo quốc gia cũng được hỗ trợ.
-  zoulou: Ngenisa uhlu lohambo olwenziwe kuhlelo lokusebenza. Ifomethi endala enezinhlu
-    zezifunda noma zeminyango ngezwe nayo iyasekelwa.
+  ukrainien: Імпортуйте список поїздок у застосунок. Старий формат зі списками регіонів
+    або департаментів за країнами також підтримується.
+  vietnamien: Nhập danh sách các chuyến đi vào ứng dụng. Định dạng cũ với danh sách
+    các vùng hoặc tỉnh/thành theo quốc gia cũng được hỗ trợ.
+  zoulou: Ngenisa uhlu lohambo kuhlelo lokusebenza. Ifomethi endala enezinhlu zezifunda
+    noma zeminyango ngezwe nayo iyasekelwa.
 Indiquez les pays, régions ou départements visités et, si vous voulez, les dates et vos compagnons:
   afrikaans: Dui die besoekte lande, streke of departemente aan en, as u wil, die
     datums en u reisgenote
@@ -19674,6 +19672,77 @@ Voyage:
   turc: Seyahat
   turkmène: Syýahat
   ukrainien: Подорож
+  vietnamien: Chuyến đi
+  zoulou: Uhambo
+Voyages:
+  afrikaans: Reise
+  albanais: Udhëtimet
+  allemand: Reisen
+  anglais: Trips
+  arabe: الرحلات
+  arménien: Ճանապարհորդություններ
+  basque: Bidaiak
+  bengali: ভ্রমণসমূহ
+  birman: ခရီးစဉ်များ
+  breton: Beajoù
+  bulgare: Пътувания
+  catalan: Viatges
+  corse: Viaghji
+  coréen: 여행
+  danois: Rejser
+  espagnol: Viajes
+  esperanto: Vojaĝoj
+  estonien: Reisid
+  finnois: Matkat
+  français: Voyages
+  gallois: Teithiau
+  grec: Ταξίδια
+  grec ancien: Ὁδοιπορίαι
+  géorgien: მოგზაურობები
+  hindi: यात्राएँ
+  hongrois: Utazások
+  indonésien: Perjalanan
+  irlandais: Turais
+  islandais: Ferðir
+  italien: Viaggi
+  japonais: 旅行
+  kazakh: Саяхаттар
+  kirghize: Саякаттар
+  kurde: Geşt
+  latin: Itinera
+  letton: Ceļojumi
+  lituanien: Kelionės
+  luxembourgeois: Reesen
+  macédonien: Патувања
+  malais: Perjalanan
+  malgache: Dia
+  maltais: Vjaġġi
+  mandarin standard: 旅行
+  mongol: Аяллууд
+  norvégien: Reiser
+  néerlandais: Reizen
+  népalais: यात्राहरू
+  ourdou: سفر
+  ouzbek: Sayohatlar
+  pachto: سفرونه
+  persan: سفرها
+  polonais: Podróże
+  portugais: Viagens
+  roumain: Călătorii
+  russe: Поездки
+  serbo-croate: Putovanja
+  slovaque: Cesty
+  slovène: Potovanja
+  suédois: Resor
+  swahili: Safari
+  tadjik: Сафарҳо
+  tamoul: பயணங்கள்
+  tchèque: Cesty
+  thaï: การเดินทาง
+  tibétain: འགྲུལ་བཞུད།
+  turc: Seyahatler
+  turkmène: Syýahatlar
+  ukrainien: Подорожі
   vietnamien: Chuyến đi
   zoulou: Uhambo
 Voyages effectués:

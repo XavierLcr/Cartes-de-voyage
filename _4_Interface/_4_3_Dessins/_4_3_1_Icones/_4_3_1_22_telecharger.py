@@ -9,11 +9,132 @@
 
 
 from PyQt6.QtCore import QPointF, QRectF, Qt
-from PyQt6.QtGui import QBrush, QColor, QLinearGradient, QPainter, QPainterPath
+from PyQt6.QtGui import (
+    QBrush,
+    QColor,
+    QLinearGradient,
+    QPainter,
+    QPainterPath,
+    QPainterPathStroker,
+    QPen,
+    QRadialGradient,
+)
 
 from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import _dessiner_badge_validation
 
-# 1 -- Fonction de création de l'icône ------------------------------------------
+# Carnet : haut et bas de la couverture, puis tranche
+COULEURS_EXPORT = ("#6FD0C6", "#2B9C97", "#1E7673")
+COULEURS_IMPORT = ("#A99BE8", "#6C5BC4", "#4B3E98")
+
+COULEURS_FLECHE = ("#FFC56B", "#F0872F")
+COULEUR_PAGES = "#F7F9FD"
+COULEUR_TRAIT_PAGES = "#C3CCE0"
+COULEUR_DORURE = "#FFF3CF"
+
+
+# 1 -- Éléments de l'icône -----------------------------------------------------
+
+
+## 1.1 -- Flèche ---------------------------------------------------------------
+
+
+def _chemin_fleche(queue: QPointF, longueur: float, epaisseur: float) -> QPainterPath:
+    """Flèche horizontale qui pointe vers la droite, aux angles arrondis."""
+
+    x, y = queue.x(), queue.y()
+    demi_pointe = epaisseur * 1.45
+    x_pointe = x + longueur
+    x_fin_tige = x_pointe - demi_pointe * 1.05
+
+    chemin = QPainterPath(QPointF(x, y - epaisseur / 2))
+    chemin.lineTo(x_fin_tige, y - epaisseur / 2)
+    chemin.lineTo(x_fin_tige, y - demi_pointe)
+    chemin.lineTo(x_pointe, y)
+    chemin.lineTo(x_fin_tige, y + demi_pointe)
+    chemin.lineTo(x_fin_tige, y + epaisseur / 2)
+    chemin.lineTo(x, y + epaisseur / 2)
+    chemin.closeSubpath()
+
+    return _epaissir(chemin, epaisseur * 0.27)
+
+
+def _epaissir(chemin: QPainterPath, marge: float) -> QPainterPath:
+    """Agrandit une forme tout autour, en arrondissant ses angles."""
+
+    contour = QPainterPathStroker()
+    contour.setWidth(marge)
+    contour.setJoinStyle(Qt.PenJoinStyle.RoundJoin)
+    return chemin.united(contour.createStroke(chemin))
+
+
+## 1.2 -- Carnet de voyage -----------------------------------------------------
+
+
+def _dessiner_carnet(
+    painter: QPainter, taille: float, couleurs: tuple[str, str, str]
+) -> None:
+    """Carnet relié, centré sur l'origine : couverture avec un globe doré,
+    dos plus foncé à gauche et pages qui dépassent en bas."""
+
+    clair, fonce, tranche = couleurs
+    largeur, hauteur = taille * 0.60, taille * 0.82
+    gauche, haut = -largeur / 2, -hauteur / 2
+    rayon = taille * 0.07
+
+    # Dos de la couverture, puis pages
+    painter.setPen(Qt.PenStyle.NoPen)
+    painter.setBrush(QColor(tranche))
+    painter.drawRoundedRect(
+        QRectF(gauche, haut + taille * 0.03, largeur, hauteur), rayon, rayon
+    )
+    painter.setBrush(QColor(COULEUR_PAGES))
+    painter.drawRoundedRect(
+        QRectF(
+            gauche + taille * 0.04,
+            haut + taille * 0.03,
+            largeur - taille * 0.065,
+            hauteur - taille * 0.03,
+        ),
+        taille * 0.04,
+        taille * 0.04,
+    )
+    y_trait = -haut - taille * 0.018
+    painter.setPen(QPen(QColor(COULEUR_TRAIT_PAGES), taille * 0.012))
+    painter.drawLine(
+        QPointF(gauche + taille * 0.08, y_trait),
+        QPointF(-gauche - taille * 0.05, y_trait),
+    )
+
+    # Couverture
+    couverture = QPainterPath()
+    couverture.addRoundedRect(
+        QRectF(gauche, haut, largeur, hauteur - taille * 0.045), rayon, rayon
+    )
+    degrade = QLinearGradient(QPointF(gauche, haut), QPointF(-gauche, -haut))
+    degrade.setColorAt(0.0, QColor(clair))
+    degrade.setColorAt(1.0, QColor(fonce))
+    painter.fillPath(couverture, QBrush(degrade))
+
+    # Reliure
+    bande = QPainterPath()
+    bande.addRect(QRectF(gauche, haut, taille * 0.10, hauteur))
+    couleur_reliure = QColor(tranche)
+    couleur_reliure.setAlphaF(0.55)
+    painter.fillPath(couverture.intersected(bande), couleur_reliure)
+
+    # Globe doré
+    globe, rayon_globe = QPointF(taille * 0.05, -taille * 0.13), taille * 0.145
+    painter.setBrush(Qt.BrushStyle.NoBrush)
+    painter.setPen(QPen(QColor(COULEUR_DORURE), taille * 0.026))
+    painter.drawEllipse(globe, rayon_globe, rayon_globe)
+    painter.drawEllipse(globe, rayon_globe * 0.42, rayon_globe)
+    painter.drawLine(
+        QPointF(globe.x() - rayon_globe, globe.y()),
+        QPointF(globe.x() + rayon_globe, globe.y()),
+    )
+
+
+# 2 -- Fonction de création de l'icône -----------------------------------------
 
 
 def _dessiner_icone_telechargement(
@@ -21,136 +142,65 @@ def _dessiner_icone_telechargement(
     centre: QPointF,
     taille: float,
     validee: bool,
-    couleur_fleche_debut: str = "#ffb85c",
-    couleur_fleche_fin: str = "#ff8c42",
-    couleur_doc_debut: str = "#5eead4",
-    couleur_doc_fin: str = "#14b8a6",
-    vers_la_droite: bool = True,
+    export: bool = True,
 ) -> None:
-    """Icône "document + flèche horizontale" : un feuillet à coin corné,
-    avec quelques lignes de texte stylisées (dégradé orangé), sur lequel
-    mord une flèche pleine horizontale (dégradé turquoise).
+    """Icône d'export ou d'import des voyages : un carnet de voyage et une
+    flèche.
 
-    Le document occupe toujours la même position, quelle que soit la valeur
-    de `vers_la_droite` : seule la flèche est concernée par ce paramètre.
-    La flèche occupe elle aussi toujours le même espace (même empreinte) ;
-    `vers_la_droite=True` -> export (pointe à droite), `vers_la_droite=False`
-    -> import (pointe à gauche) est obtenu en pivotant la flèche de 180°
-    autour de son propre centre, sans déplacer son emprise. Pas d'ombre
-    portée ni de reflet glossy."""
+    À l'export, la flèche sort du carnet (turquoise, à gauche) ; à l'import,
+    elle y entre (violet, à droite). Un vide sépare la flèche du carnet : il
+    laisse voir le fond, et l'icône convient donc aux thèmes clair et sombre.
+    Une fois l'action réussie (`validee`), la coche verte remplace la flèche."""
 
-    couleur_fleche_debut = QColor(couleur_fleche_debut)
-    couleur_fleche_fin = QColor(couleur_fleche_fin)
-    couleur_doc_debut = QColor(couleur_doc_debut)
-    couleur_doc_fin = QColor(couleur_doc_fin)
+    cote = -1 if export else 1
 
-    cx, cy = centre.x(), centre.y()
-
+    painter.save()
     painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+    painter.translate(centre)
 
-    # Marge globale de l'icône (faible, pour occuper un maximum de place)
-    marge = taille * 0.04
-
-    # ============================================================
-    # DOCUMENT -- position et taille FIXES, indépendantes du sens
-    # ============================================================
-    largeur_doc = taille * 0.68
-    hauteur_doc = taille - 2 * marge
-    rayon_coin = taille * 0.07
-    coin_pli = taille * 0.18
-
-    x_doc_gauche = cx - taille / 2 + marge
-    x_doc_droite = x_doc_gauche + largeur_doc
-    y_doc_haut = cy - hauteur_doc / 2
-    y_doc_bas = y_doc_haut + hauteur_doc
-
-    rect_doc = QRectF(x_doc_gauche, y_doc_haut, largeur_doc, hauteur_doc)
-
-    chemin_doc = QPainterPath()
-    chemin_doc.addRoundedRect(rect_doc, rayon_coin, rayon_coin)
-
-    # Coin corné, toujours en haut à droite du document (fixe)
-    chemin_pli = QPainterPath()
-    chemin_pli.moveTo(x_doc_droite - coin_pli, y_doc_haut)
-    chemin_pli.lineTo(x_doc_droite, y_doc_haut)
-    chemin_pli.lineTo(x_doc_droite, y_doc_haut + coin_pli)
-    chemin_pli.closeSubpath()
-
-    chemin_doc = chemin_doc.subtracted(chemin_pli)
-
-    # Lignes de texte stylisées (3 barres arrondies), toujours au même endroit
-    largeur_ligne = largeur_doc * 0.55
-    epaisseur_ligne = taille * 0.06
-    x_ligne_gauche = x_doc_gauche + largeur_doc * 0.18
-
-    chemin_lignes = QPainterPath()
-    for fraction_y in (0.28, 0.5, 0.72):
-        y_ligne = y_doc_haut + hauteur_doc * fraction_y - epaisseur_ligne / 2
-        rect_ligne = QRectF(x_ligne_gauche, y_ligne, largeur_ligne, epaisseur_ligne)
-        chemin_lignes.addRoundedRect(
-            rect_ligne, epaisseur_ligne / 2, epaisseur_ligne / 2
-        )
-
-    chemin_doc = chemin_doc.united(chemin_lignes)
-
-    degrade_doc = QLinearGradient(QPointF(x_doc_gauche, cy), QPointF(x_doc_droite, cy))
-    degrade_doc.setColorAt(0.0, couleur_doc_debut)
-    degrade_doc.setColorAt(1.0, couleur_doc_fin)
-
-    # ============================================================
-    # FLÈCHE PLEINE HORIZONTALE -- emprise FIXE, mord sur le document
-    # ============================================================
-    # L'emprise (de x_fleche_gauche à x_fleche_droite) ne dépend jamais de
-    # `vers_la_droite` : elle démarre à l'intérieur du document (chevauchement
-    # volontaire) et va jusqu'au bord de l'icône. Seule l'extrémité qui porte
-    # la pointe change, ce qui équivaut à une rotation de 180° de la flèche
-    # autour de son propre centre.
-    chevauchement = taille * 0.12
-    x_fleche_gauche = x_doc_droite - chevauchement
-    x_fleche_droite = cx + taille / 2 - marge
-
-    hauteur_tige = taille * 0.16
-    largeur_pointe = taille * 0.42
-
-    longueur_totale = x_fleche_droite - x_fleche_gauche
-    longueur_pointe = longueur_totale * 0.55
-    longueur_tige = longueur_totale - longueur_pointe
-
-    if vers_la_droite:
-        x_queue = x_fleche_gauche
-        x_fin_tige = x_fleche_gauche + longueur_tige
-        x_pointe = x_fleche_droite
-    else:
-        x_queue = x_fleche_droite
-        x_fin_tige = x_fleche_droite - longueur_tige
-        x_pointe = x_fleche_gauche
-
-    chemin_fleche = QPainterPath()
-    chemin_fleche.moveTo(x_queue, cy - hauteur_tige / 2)
-    chemin_fleche.lineTo(x_fin_tige, cy - hauteur_tige / 2)
-    chemin_fleche.lineTo(x_fin_tige, cy - largeur_pointe / 2)
-    chemin_fleche.lineTo(x_pointe, cy)
-    chemin_fleche.lineTo(x_fin_tige, cy + largeur_pointe / 2)
-    chemin_fleche.lineTo(x_fin_tige, cy + hauteur_tige / 2)
-    chemin_fleche.lineTo(x_queue, cy + hauteur_tige / 2)
-    chemin_fleche.closeSubpath()
-
-    degrade_fleche = QLinearGradient(QPointF(x_queue, cy), QPointF(x_pointe, cy))
-    degrade_fleche.setColorAt(0.0, couleur_fleche_debut)
-    degrade_fleche.setColorAt(1.0, couleur_fleche_fin)
-
-    # ============================================================
-    # DESSIN (deux passes, une par couleur ; la flèche est dessinée
-    # après le document afin de visiblement "mordre" dessus)
-    # ============================================================
+    # Ombre portée
+    painter.save()
+    painter.translate(cote * taille * 0.10, taille * 0.45)
+    painter.scale(1.0, 0.16)
+    ombre = QRadialGradient(QPointF(0, 0), taille * 0.36)
+    ombre.setColorAt(0.0, QColor(40, 50, 80, 70))
+    ombre.setColorAt(1.0, QColor(40, 50, 80, 0))
     painter.setPen(Qt.PenStyle.NoPen)
+    painter.setBrush(QBrush(ombre))
+    painter.drawEllipse(QPointF(0, 0), taille * 0.36, taille * 0.36)
+    painter.restore()
 
-    painter.setBrush(QBrush(degrade_doc))
-    painter.drawPath(chemin_doc)
+    epaisseur = taille * 0.15
+    queue = QPointF(taille * (-0.02 if export else -0.46), taille * 0.20)
+    fleche = _chemin_fleche(queue=queue, longueur=taille * 0.47, epaisseur=epaisseur)
 
-    painter.setBrush(QBrush(degrade_fleche))
-    painter.drawPath(chemin_fleche)
+    # Carnet légèrement penché, évidé autour de la flèche
+    visible = QPainterPath()
+    visible.addRect(QRectF(-taille, -taille, 2 * taille, 2 * taille))
+    painter.save()
+    if not validee:
+        painter.setClipPath(visible.subtracted(_epaissir(fleche, taille * 0.065)))
+    painter.translate(cote * taille * 0.13, -taille * 0.01)
+    painter.rotate(cote * 5)
+    _dessiner_carnet(
+        painter=painter,
+        taille=taille,
+        couleurs=COULEURS_EXPORT if export else COULEURS_IMPORT,
+    )
+    painter.restore()
 
-    # Badge de validation (optionnel)
+    # Coche à la place de la flèche
     if validee:
+        painter.restore()
         _dessiner_badge_validation(painter=painter, centre=centre, taille=taille)
+        return
+
+    # Flèche
+    degrade = QLinearGradient(
+        QPointF(0, queue.y() - epaisseur * 1.5), QPointF(0, queue.y() + epaisseur * 1.5)
+    )
+    degrade.setColorAt(0.0, QColor(COULEURS_FLECHE[0]))
+    degrade.setColorAt(1.0, QColor(COULEURS_FLECHE[1]))
+    painter.fillPath(fleche, QBrush(degrade))
+
+    painter.restore()

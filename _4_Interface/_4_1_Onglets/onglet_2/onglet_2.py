@@ -147,20 +147,15 @@ class OngletSelectionnerDestinations(QWidget):
 
         # Bouton d'export des YAML
         self.telecharger_lieux_visites = QPushButtonIcone(
-            fonction_dessin=partial(_dessiner_icone_telechargement, vers_la_droite=True)
+            fonction_dessin=partial(_dessiner_icone_telechargement, export=True),
+            taille=40,
         )
         self.telecharger_lieux_visites.clicked.connect(self.exporter_yamls_visites)
 
         # Bouton d'import d'un YAML
         self.chargement_yaml_bouton = QPushButtonIcone(
-            fonction_dessin=partial(
-                _dessiner_icone_telechargement,
-                couleur_fleche_debut="#f778cc",
-                couleur_fleche_fin="#ff42e0",
-                couleur_doc_debut="#3214b8",
-                couleur_doc_fin="#5e73ea",
-                vers_la_droite=False,
-            )
+            fonction_dessin=partial(_dessiner_icone_telechargement, export=False),
+            taille=40,
         )
         self.chargement_yaml_bouton.clicked.connect(self.charger_yaml)
 
@@ -192,7 +187,7 @@ class OngletSelectionnerDestinations(QWidget):
         bloc_outils = Bloc(self.couleurs)
         bloc_outils.ajouter(toolbar_temp, stretch=1)
 
-        # Voyages effectués
+        # Liste des voyages
         self.liste_voyage_groupbox = Panneau(
             self.couleurs, icone=_dessiner_icone_valise
         )

@@ -5,7 +5,7 @@ titre_application : Outil de création de cartes
 # Titres d'onglets
 titre_onglet_1 : Cartes
 description_onglet_1 : Paramètres de création des cartes
-titre_onglet_2 : Voyages effectués
+titre_onglet_2 : Voyages
 titre_onglet_4 : Statistiques
 description_onglet_4 : En termes de pourcentage de la superficie visitée pour chaque pays
 titre_onglet_param_profil : Paramètres du profil
@@ -113,7 +113,7 @@ animation_immersive_fin : Toutes les cartes ont été ajoutées
 animation_immersive_retour : Revenir aux paramètres de carte
 
 # Onglet 2
-telecharger_lieux_visites : Exporter le fichier YAML des voyages effectués
+telecharger_lieux_visites : Exporter le fichier YAML des voyages
 bouton_ajouter_voyage : Ajouter un voyage
 bouton_modifier_voyage : Modifier ce voyage
 titre_liste_voyages : Liste des voyages
@@ -152,7 +152,7 @@ compagnons_liste_placeholder : Noms des compagnons de voyage
 compagnons_liste_tooltip : Ce champ est facultatif
 
 # Chargement des YAMLs
-description_titre_chargement_yaml : Importer la liste des voyages effectués dans l'application. L'ancien format avec les listes de régions ou départements par pays est également supporté.
+description_titre_chargement_yaml : Importer la liste des voyages dans l'application. L'ancien format avec les listes de régions ou départements par pays est également supporté.
 pop_up_yaml : Charger un fichier YAML
 
 # Onglet 4

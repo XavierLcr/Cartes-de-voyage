@@ -19,11 +19,12 @@ from PyQt6.QtGui import (
     QRadialGradient,
 )
 
-# 1 -- Fonction de création de l'icône ------------------------------------------
+
+# 1 -- Fonction de création de l'icône -----------------------------------------
 
 
 def _dessiner_icone_valise(painter: QPainter, centre: QPointF, taille: float) -> None:
-    """Icône "voyages effectués" : une valise glossy avec poignée arrondie,
+    """Icône "voyages" : une valise glossy avec poignée arrondie,
     sangle centrale et petite étiquette de destination. Même esprit que
     l'icône curseurs : formes rondes, dégradés doux, ombre portée."""
 

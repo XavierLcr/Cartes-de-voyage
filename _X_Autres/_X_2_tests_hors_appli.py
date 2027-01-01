@@ -1,6 +1,6 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
-# _X_Autres/                                                                   #
+# _X_Autres                                                                    #
 # X.2 – Script de tests de publication des cartes hors application             #
 ################################################################################
 
@@ -14,6 +14,7 @@ from PIL import Image
 sys.path.append(os.getcwd())
 
 import constantes
+
 
 # 1 -- Paramétrisation et import des données -----------------------------------
 

@@ -1,6 +1,6 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
-# _X_Autres/                                                                   #
+# _X_Autres                                                                    #
 # X.5 – Visualisation de la gare de campagne                                   #
 ################################################################################
 
@@ -55,10 +55,7 @@ class VisualisationGareCampagne(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
 
-        # ----------------------------------------------------------------------
         # Objets graphiques
-        # ----------------------------------------------------------------------
-
         self.train = TrainRegional(
             avec_motrice=True,
             nb_fenetres_wagon=4,
@@ -76,20 +73,14 @@ class VisualisationGareCampagne(QWidget):
             maison_a_gauche=True,
         )
 
-        # ----------------------------------------------------------------------
         # Paramètres de la gare
-        # ----------------------------------------------------------------------
-
         self.nom_pays = "Autriche"
         self.i = 7
         self.n = 18
 
         self.ouverture_barriere = 0.0
 
-        # ----------------------------------------------------------------------
         # Animation du train
-        # ----------------------------------------------------------------------
-
         self.animation_active = True
         self.vitesse = 110.0
         self.distance_parcourue = 0.0
@@ -107,9 +98,7 @@ class VisualisationGareCampagne(QWidget):
 
         self.setMinimumHeight(320)
 
-    # --------------------------------------------------------------------------
-    # Paramètres
-    # --------------------------------------------------------------------------
+    # 1.1 -- Paramètres --------------------------------------------------------
 
     def definir_nom_pays(self, nom: str) -> None:
         """Modifie le nom affiché sur le panneau de gare."""
@@ -169,9 +158,7 @@ class VisualisationGareCampagne(QWidget):
         """Modifie la vitesse visuelle du train."""
         self.vitesse = max(0.0, float(vitesse))
 
-    # --------------------------------------------------------------------------
-    # Animation
-    # --------------------------------------------------------------------------
+    # 1.2 -- Animation ---------------------------------------------------------
 
     def _actualiser_animation(self) -> None:
         """Actualise le défilement des rails et la rotation des roues."""
@@ -192,9 +179,7 @@ class VisualisationGareCampagne(QWidget):
 
         self.update()
 
-    # --------------------------------------------------------------------------
-    # Géométrie
-    # --------------------------------------------------------------------------
+    # 1.3 -- Géométrie ---------------------------------------------------------
 
     def _rect_scene(self) -> QRectF:
         """Zone complète de dessin."""
@@ -286,9 +271,7 @@ class VisualisationGareCampagne(QWidget):
 
         return self.distance_parcourue / circonference
 
-    # --------------------------------------------------------------------------
-    # Dessin
-    # --------------------------------------------------------------------------
+    # 1.4 -- Dessin ------------------------------------------------------------
 
     def _image(self, nom: str, cle: tuple, zone: QRectF, dessin) -> QPixmap:
         """Peint `zone` sur une image, gardée tant que `cle` ne change pas."""
@@ -344,10 +327,7 @@ class VisualisationGareCampagne(QWidget):
 
         y_rail = self.rails.y_roulement(rect_rails)
 
-        # ------------------------------------------------------------------
         # Gare derrière le train
-        # ------------------------------------------------------------------
-
         gare = self.gare
         zone_gare = rect_gare.adjusted(-20.0, 0.0, 20.0, 0.0)
         decor = self._image(
@@ -367,16 +347,10 @@ class VisualisationGareCampagne(QWidget):
             y_rail=y_rail,
         )
 
-        # ------------------------------------------------------------------
         # Rails
-        # ------------------------------------------------------------------
-
         self._peindre_rails(painter, rect_rails)
 
-        # ------------------------------------------------------------------
         # Train
-        # ------------------------------------------------------------------
-
         phase_roues = self._phase_roues(rect_train)
 
         self.train.peindre(
@@ -386,10 +360,7 @@ class VisualisationGareCampagne(QWidget):
             phase_roues=phase_roues,
         )
 
-        # ------------------------------------------------------------------
         # Éléments de gare devant le train
-        # ------------------------------------------------------------------
-
         self.gare.peindre_avant(
             painter=painter,
             rect=rect_gare,
@@ -416,10 +387,7 @@ class FenetreVisualisationGare(QMainWindow):
             560,
         )
 
-        # ----------------------------------------------------------------------
         # Widget principal
-        # ----------------------------------------------------------------------
-
         widget = QWidget()
         self.setCentralWidget(widget)
 
@@ -434,10 +402,7 @@ class FenetreVisualisationGare(QMainWindow):
 
         layout.setSpacing(14)
 
-        # ----------------------------------------------------------------------
         # Scène
-        # ----------------------------------------------------------------------
-
         self.visualisation = VisualisationGareCampagne()
 
         layout.addWidget(
@@ -445,10 +410,7 @@ class FenetreVisualisationGare(QMainWindow):
             stretch=1,
         )
 
-        # ----------------------------------------------------------------------
         # Ligne 1 : gare
-        # ----------------------------------------------------------------------
-
         ligne_gare = QHBoxLayout()
 
         ligne_gare.addWidget(QLabel("Pays :"))
@@ -501,10 +463,7 @@ class FenetreVisualisationGare(QMainWindow):
 
         self.checkbox_lampe.toggled.connect(self._modifier_lampadaire)
 
-        # ----------------------------------------------------------------------
         # Ligne 2 : animation
-        # ----------------------------------------------------------------------
-
         ligne_animation = QHBoxLayout()
 
         ligne_animation.addWidget(QLabel("Barrière :"))
@@ -564,10 +523,7 @@ class FenetreVisualisationGare(QMainWindow):
 
         layout.addLayout(ligne_animation)
 
-        # ----------------------------------------------------------------------
         # Connexions
-        # ----------------------------------------------------------------------
-
         self.nom_pays.textChanged.connect(self.visualisation.definir_nom_pays)
 
         self.spin_i.valueChanged.connect(self._modifier_progression)
@@ -584,10 +540,7 @@ class FenetreVisualisationGare(QMainWindow):
 
         self.slider_vitesse.valueChanged.connect(self._modifier_vitesse)
 
-        # ----------------------------------------------------------------------
         # Style léger
-        # ----------------------------------------------------------------------
-
         self.setStyleSheet("""
             QMainWindow {
                 background-color: #EEF3F5;
@@ -622,9 +575,7 @@ class FenetreVisualisationGare(QMainWindow):
             }
             """)
 
-    # --------------------------------------------------------------------------
-    # Slots
-    # --------------------------------------------------------------------------
+    # 2.1 -- Réactions aux boutons ---------------------------------------------
 
     def _modifier_progression(self) -> None:
         """Met à jour la borne de progression."""

@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
-# _0_Utilitaires/                                                              #
-# 0.1 – Fonctions génériques utiles                                            #
+# _0_Utilitaires                                                               #
+# 0.1 – Fonctions génériques                                                   #
 ################################################################################
 
 
@@ -310,7 +310,7 @@ def charger_gdfs(direction_base, max_niveau):
     return liste_gdfs
 
 
-## 3.3 -- Fonction d'écriture sécurisée d'un .yaml ------------------------------
+## 3.3 -- Fonction d'écriture sécurisée d'un .yaml -----------------------------
 
 
 def ecrire_yaml_securise(objet, chemin: str, sort_keys: bool = True):
@@ -388,7 +388,7 @@ def exporter_fichier(objet, direction_fichier, nom_fichier, sort_keys: bool = Tr
         raise ValueError(f"Extension non supportée : {extention}")
 
 
-## 3.4 -- Fonction créant les .yaml Pays × Région/Département/... --------------
+## 3.5 -- Fonction créant les .yaml Pays × Région/Département/... --------------
 
 
 def cree_yaml_un_pays(
@@ -442,7 +442,7 @@ def cree_yaml_un_pays(
     )
 
 
-## 3.5 -- Ouverture d'un dossier -----------------------------------------------
+## 3.6 -- Ouverture d'un dossier -----------------------------------------------
 
 
 def ouvrir_dossier(chemin: str):

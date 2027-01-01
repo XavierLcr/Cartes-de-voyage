@@ -212,6 +212,7 @@ class Coloriage:
         self.regions = {}
         self.mer = QColor("#CDEAF7")
         self.palette = [QColor("#7FA7DE")]
+        self.palettes_pays = {}
         self.visites = ()
 
     def couleur(self, pays: str) -> QColor:
@@ -220,7 +221,13 @@ class Coloriage:
         # Sans aucun voyage, toutes les terres sont coloriées, en exemple.
         if self.visites and pays not in self.visites:
             return NON_VISITE
-        return self.palette[crc32(pays.encode()) % len(self.palette)]
+        return self.couleur_visite(pays)
+
+    def couleur_visite(self, pays: str) -> QColor:
+        """Couleur d'un pays visité, prise dans sa palette ou dans celle de la carte."""
+
+        palette = self.palettes_pays.get(pays, self.palette)
+        return palette[crc32(pays.encode()) % len(palette)]
 
     def pays_de(self, clef: str) -> tuple | None:
         """Pays montrés par une vignette, ou None pour tous."""
@@ -325,9 +332,7 @@ def dessiner_feuilles_pays(painter: QPainter, zone: QRectF, coloriage: Coloriage
         painter.scale(echelle, echelle)
         painter.translate(-cadre.center())
         painter.setPen(QPen(FRONTIERE, 0.5 / echelle))
-        painter.setBrush(
-            coloriage.palette[crc32(nom.encode()) % len(coloriage.palette)]
-        )
+        painter.setBrush(coloriage.couleur_visite(nom))
         painter.drawPath(trace)
         painter.restore()
 

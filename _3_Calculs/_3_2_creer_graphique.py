@@ -12,17 +12,12 @@ import colorsys
 import json
 import os
 import random
-import textwrap
 
-import numpy as np
 from matplotlib.figure import Figure
-from matplotlib.patheffects import withStroke
-from shapely.ops import polylabel
 
 from _0_Utilitaires._0_15_dates import formater_temps_actuel
 from _0_Utilitaires._0_2_fonctions_graphiques import (
     generer_couleur_aleatoire_hex,
-    transformer_couleur_texte,
     rgb_to_hex,
 )
 from _0_Utilitaires._0_06_fonctions_utiles_traductions import traduire_pays
@@ -32,16 +27,16 @@ from _3_Calculs._3_6_coloriage import (
     COULEUR_DRAPEAU,
     DESSINS,
     DRAPEAUX,
-    PALIERS_VISITES,
     TEINTE_DRAPEAU,
     VISITES,
     couleur_du_pays,
+    couleur_visites,
     couleurs_drapeau,
     dessiner_legende,
-    palier_visites,
     placer_legende,
     remplir_territoires,
 )
+from _3_Calculs._3_7_reperes import ecrire_noms, entourer_petites_iles
 
 # Largeur de l'image, et hauteur à ne pas dépasser, en pouces
 LARGEUR_IMAGE = 7.75
@@ -149,137 +144,10 @@ def renvoyer_metadonnees(nom: str, **kwargs) -> dict | None:
     return metadonnees
 
 
-# 3 -- Ajout des noms des territoires ------------------------------------------
+# 3 -- Fonction d'ajout des couleurs -------------------------------------------
 
 
-## 3.1 -- Fonction de séparation des exclaves ----------------------------------
-
-
-def point_isolement(geom):
-    """Renvoie un point intérieur représentant une géométrie.
-
-    Pour un multipolygone, seule la partie de plus grande surface est utilisée.
-    """
-    if geom.geom_type == "MultiPolygon":
-        geom = max(geom.geoms, key=lambda g: g.area)
-
-    return polylabel(geom)
-
-
-## 3.2 -- Fonction d'ajout des noms des territoires ----------------------------
-
-
-def ajouter_labels_carte(
-    ax,
-    gdf,
-    colonne_label="subdivision",
-    colonne_couleur="couleur",
-    largeur_min=5,
-    facteur_retour_ligne=3,
-    espacement_lignes=0.8,
-    facteur_taille=0.5,
-    seuil_superficie: float = 0.3,
-    langue: None | str = None,
-    dict_trad_pays: dict = {},
-    sur_image: bool = False,
-):
-    """
-    Ajoute automatiquement des labels centrés sur une carte GeoPandas.
-
-    Parameters
-    ----------
-    ax : matplotlib axis
-        Axe matplotlib.
-
-    gdf : GeoDataFrame
-        GeoDataFrame contenant les géométries.
-
-    colonne_label : str
-        Colonne contenant les labels.
-
-    colonne_couleur : str
-        Colonne contenant les couleurs associées.
-
-    largeur_min : int
-        Largeur minimale des retours à la ligne.
-
-    facteur_retour_ligne : float
-        Facteur utilisé pour le wrapping du texte.
-
-    espacement_lignes : float
-        Espacement vertical des lignes.
-
-    facteur_taille : float
-        Facteur de taille du texte.
-
-    sur_image : bool
-        Écrit en blanc, avec un contour foncé, pour rester lisible sur un drapeau
-        ou un dessin.
-
-    """
-
-    gdf = gdf.copy()
-
-    # Dimensions des géométries
-    bounds = gdf.geometry.bounds
-    gdf["surface"] = gdf.geometry.area
-
-    gdf["largeur"] = bounds["maxx"] - bounds["minx"]
-    gdf["hauteur"] = bounds["maxy"] - bounds["miny"]
-
-    # Taille du texte adaptative
-    gdf["taille_texte"] = (
-        (np.minimum(gdf["largeur"], gdf["hauteur"]) * facteur_taille)
-        / np.sqrt(gdf[colonne_label].str.len())
-    ).clip(lower=0.005, upper=2)
-
-    # Centroïdes
-    centroïdes = gdf.geometry.apply(point_isolement)
-
-    for x, y, label, couleur, taille, largeur, surface in zip(
-        centroïdes.x,
-        centroïdes.y,
-        gdf[colonne_label],
-        gdf[colonne_couleur],
-        gdf["taille_texte"],
-        gdf["largeur"],
-        gdf["surface"],
-    ):
-
-        if surface < seuil_superficie:
-            continue
-
-        label_retour_ligne = "\n".join(
-            textwrap.wrap(
-                traduire_pays(pays=label, langue=langue, referentiel=dict_trad_pays),
-                width=max(largeur_min, int(largeur * facteur_retour_ligne)),
-                break_long_words=False,
-            )
-        )
-
-        ax.text(
-            x,
-            y,
-            label_retour_ligne,
-            fontsize=taille,
-            fontfamily=["Lucida Handwriting", "Arial", "sans-serif"],
-            ha="center",
-            va="center",
-            color="#FFFFFF" if sur_image else transformer_couleur_texte(couleur),
-            path_effects=(
-                [withStroke(linewidth=taille * 0.3, foreground="#1F2433")]
-                if sur_image
-                else None
-            ),
-            linespacing=espacement_lignes,
-            zorder=5,
-        )
-
-
-# 4 -- Fonction d'ajout des couleurs -------------------------------------------
-
-
-## 4.1 -- Attribution de la couleur à une ligne donnée -------------------------
+## 3.1 -- Attribution de la couleur à une ligne donnée -------------------------
 
 
 def attribuer_couleur_une_ligne(
@@ -301,7 +169,7 @@ def attribuer_couleur_une_ligne(
         return couleur_non_visites
 
     if coloriage == VISITES:
-        return PALIERS_VISITES[palier_visites(ligne["visites"])]
+        return couleur_visites(ligne["continent"], ligne["visites"])
 
     if coloriage in (DRAPEAUX, DESSINS):
         couleur = couleur_du_pays(coloriage, ligne["Pays"], chemin)
@@ -323,7 +191,7 @@ def attribuer_couleur_une_ligne(
     return generer_couleur_aleatoire_hex(preset=theme, teintes_autorisees=teintes)
 
 
-## 4.2 -- Fonction d'application à toute la table ------------------------------
+## 3.2 -- Fonction d'application à toute la table ------------------------------
 
 
 def ajouter_couleurs(
@@ -363,7 +231,7 @@ def ajouter_couleurs(
     return gdf
 
 
-# 5 -- Fonction de création de la carte ----------------------------------------
+# 4 -- Fonction de création de la carte ----------------------------------------
 
 
 def creer_image_carte(
@@ -463,6 +331,7 @@ def creer_image_carte(
     proportion = (ymax - ymin) / (xmax - xmin)
     largeur = min(LARGEUR_IMAGE, HAUTEUR_MAX_IMAGE / proportion)
     pixel = (xmax - xmin) / (largeur * dpi)
+    point = (xmax - xmin) / (largeur * 72)
     # Sans pyplot : une carte n'a pas besoin d'une fenêtre, même cachée
     fig = Figure(figsize=(largeur, largeur * proportion))
     ax = fig.add_axes((0, 0, 1, 1))
@@ -482,15 +351,14 @@ def creer_image_carte(
     # Drapeaux et dessins ; un trait sépare deux territoires du même pays
     sur_image = coloriage in (DRAPEAUX, DESSINS)
     if sur_image:
-        visites = gdf[gdf["visite"].astype(bool)]
         remplir_territoires(
             ax=ax,
-            gdf=visites,
+            gdf=gdf,
             coloriage=coloriage,
             chemin_drapeaux=chemin_drapeaux,
             pixel=pixel,
         )
-        visites.plot(
+        gdf[gdf["visite"].astype(bool)].plot(
             ax=ax,
             color="none",
             edgecolor="#2B3350",
@@ -559,19 +427,33 @@ def creer_image_carte(
                 aspect=None,
             )
 
+    # Cercles autour des îles visitées trop petites pour se voir
+    noms, noms_pays = (
+        [
+            traduire_pays(pays=lieu, langue=langue, referentiel=dict_trad_pays)
+            for lieu in gdf[colonne]
+        ]
+        for colonne in ("subdivision", "Pays")
+    )
+    entourer_petites_iles(
+        ax=ax,
+        gdf=gdf,
+        gdf_monde=gdf_monde,
+        point=point,
+        limites=limites,
+        fond=couleur_de_fond,
+        noms=noms if afficher_nom_lieu else None,
+        noms_pays=noms_pays,
+    )
+
     # Affichage du nom de la région
     if afficher_nom_lieu:
-        ajouter_labels_carte(
+        ecrire_noms(
             ax=ax,
             gdf=gdf,
-            colonne_label="subdivision",
-            colonne_couleur="couleur",
-            largeur_min=5,
-            facteur_retour_ligne=3,
-            espacement_lignes=0.8,
-            facteur_taille=0.5,
-            langue=langue,
-            dict_trad_pays=dict_trad_pays,
+            noms=noms,
+            point=point,
+            pixel=pixel,
             sur_image=sur_image,
         )
 
@@ -582,6 +464,7 @@ def creer_image_carte(
             image=dessiner_legende(
                 titre=titre_legende,
                 maximum=int(gdf["visites"].max()),
+                continents=list(gdf.loc[gdf["visites"] > 0, "continent"].unique()),
                 largeur=max(300, min(3000, round(0.2 * largeur * dpi))),
             ),
             limites=limites,

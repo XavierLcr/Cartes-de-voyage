@@ -15,7 +15,11 @@ from PyQt6.QtGui import QColor, QImage, QPainter, QPainterPath, QPen, QPixmap
 from PyQt6.QtWidgets import QSizePolicy, QWidget
 
 from _0_Utilitaires._0_2_fonctions_graphiques import generer_couleur_aleatoire_hex
-from _3_Calculs._3_6_coloriage import couleurs_drapeau, image_du_pays
+from _3_Calculs._3_6_coloriage import (
+    NUANCES_CONTINENTS,
+    couleurs_drapeau,
+    image_du_pays,
+)
 
 # Pays donnés en exemple lorsque le profil n'a encore aucun voyage
 PAYS_EXEMPLE = ["France", "Brazil", "Japan", "Senegal", "Canada", "Australia"]
@@ -73,6 +77,21 @@ def couleurs_des_drapeaux(
         couleurs.append(couleur)
 
     return couleurs
+
+
+def couleurs_des_visites(continents: list, nombre: int) -> list:
+    """Donne quelques nuances de chaque continent, de la plus claire à la plus foncée.
+
+    Plus il y a de continents, moins chacun en montre.
+    """
+
+    choisis = [nom for nom in NUANCES_CONTINENTS if nom in continents]
+    par_continent = min(5, max(1, nombre // len(choisis)))
+    return [
+        QColor(NUANCES_CONTINENTS[nom][round((i + 0.5) * 5 / par_continent - 0.5)])
+        for nom in choisis
+        for i in range(par_continent)
+    ]
 
 
 def images_des_pays(coloriage: str, chemin: str, pays: list) -> list[QPixmap]:

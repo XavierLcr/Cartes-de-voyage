@@ -10,24 +10,39 @@
 
 import os
 
+import geopandas as gpd
 import numpy as np
 import pytest
 import shapely
+from matplotlib.backends.backend_agg import FigureCanvasAgg
+from matplotlib.figure import Figure
 from PIL import Image
 
 import constantes
+from _0_Utilitaires._0_2_fonctions_graphiques import COULEURS_CONTINENTS
 from _3_Calculs._3_2_creer_graphique import creer_nom_fichier
 from _3_Calculs._3_5_projection import Projection, cadrer
 from _3_Calculs._3_6_coloriage import (
     COLORIAGES,
     DESSINS,
     DRAPEAUX,
+    NUANCES_CONTINENTS,
     VISITES,
     compter_visites,
+    continents_des_pays,
+    couleur_visites,
     couleurs_drapeau,
     palier_visites,
     regrouper_morceaux,
+    remplir_territoires,
     rogner_image,
+)
+from _3_Calculs._3_7_reperes import (
+    choisir_noms,
+    couper_nom,
+    nommer_cercles,
+    placer_nom,
+    reperer_petites_iles,
 )
 from _4_Interface._4_1_Onglets.onglet_1.onglet_1 import CARTES_A_PUBLIER
 from _4_Interface._4_1_Onglets.onglet_1.onglet_1_04_publication_cartes import (
@@ -225,7 +240,22 @@ def test_compter_visites(tables):
     assert compteur["France", 1, "Corse"] == 1
     assert compteur["Italy", 0, "Italy"] == 1
     assert compteur["Italy", 1, "Lazio"] == compteur["Italy", 2, "Lazio (ville)"] == 1
-    assert [palier_visites(n) for n in (0, 1, 2, 4, 9, 50)] == [1, 1, 2, 3, 5, 10]
+    assert [palier_visites(n) for n in (0, 1, 2, 4, 9, 50)] == [0, 0, 1, 2, 3, 4]
+
+
+def test_nuances_des_continents():
+    """Le nombre de visites fonce la couleur habituelle du continent."""
+
+    assert {nom: x[2] for nom, x in NUANCES_CONTINENTS.items()} == COULEURS_CONTINENTS
+    for nuances in NUANCES_CONTINENTS.values():
+        clartes = [sum(int(x[i : i + 2], 16) for i in (1, 3, 5)) for x in nuances]
+        assert clartes == sorted(clartes, reverse=True)
+
+    continents = continents_des_pays(constantes.liste_regions_monde)
+    assert set(continents.values()) == set(COULEURS_CONTINENTS)
+    assert continents["France"] == "Europe"
+    assert couleur_visites("Europe", 3) == COULEURS_CONTINENTS["Europe"]
+    assert couleur_visites(None, 1) == couleur_visites("Antarctica", 1)
 
 
 def test_couleurs_de_drapeau_sans_blanc():
@@ -250,6 +280,41 @@ def test_image_d_un_territoire():
         assert rogner_image(drapeau, 1, 4, 50, souplesse).size == (50, 200)
 
 
+def test_image_du_niveau_superieur():
+    """Un drapeau couvre le pays ou la région, mais ne se voit qu'aux lieux visités."""
+
+    # La France en trois bandes, dont la dernière est détaillée en départements
+    def lieu(x: int, largeur: int, visite: bool, region: str = ""):
+        return "France", visite, region, shapely.box(x, 0, x + largeur, 20)
+
+    lignes = [
+        lieu(0, 10, True),
+        lieu(10, 10, False),
+        lieu(20, 3, True, "Est"),
+        lieu(23, 7, False, "Est"),
+    ]
+    table = gpd.GeoDataFrame(lignes, columns=["Pays", "visite", "region", "geometry"])
+
+    figure = Figure(figsize=(3, 2), dpi=100)
+    axe = figure.add_axes((0, 0, 1, 1))
+    axe.set_axis_off()
+    remplir_territoires(
+        axe, table, DRAPEAUX, constantes.direction_donnees_drapeaux, pixel=0.1
+    )
+    axe.set_xlim(0, 30)
+    axe.set_ylim(0, 20)
+    toile = FigureCanvasAgg(figure)
+    toile.draw()
+    pixels = np.asarray(toile.buffer_rgba())[100, :, :3].astype(int)
+
+    # La région de l'ouest n'a que le bleu du pays ; le département, celui de sa région
+    for x in (30, 70, 205, 215):
+        rouge, _, bleu = pixels[x]
+        assert bleu > rouge + 30, x
+    for x in (120, 180, 250, 290):
+        assert (pixels[x] == 255).all(), x
+
+
 @pytest.mark.parametrize("coloriage", [DRAPEAUX, DESSINS, VISITES])
 def test_carte_coloriee(parametres, tables, coloriage):
     """Les drapeaux, les dessins et le nombre de visites colorient la carte."""
@@ -267,7 +332,72 @@ def test_carte_coloriee(parametres, tables, coloriage):
         assert (np.ptp(pixels, axis=1) > 30).mean() > 0.15
 
 
-# 4 -- Création ----------------------------------------------------------------
+# 4 -- Noms et petites îles ----------------------------------------------------
+
+
+def test_nom_dans_son_territoire():
+    """Un nom tient dans son territoire, sur plusieurs lignes s'il y gagne."""
+
+    nom = "Provence-Alpes-Côte d'Azur"
+    for largeur, hauteur in ((100, 100), (100, 12), (30, 90)):
+        zone = shapely.box(0, 0, largeur, hauteur)
+        lignes, taille, centre = placer_nom(zone, nom, taille_min=0.1, taille_max=50)
+        assert "".join(lignes).replace(" ", "") == nom.replace(" ", "")
+        cote = next(facon[1:] for facon in couper_nom(nom) if facon[0] == lignes)
+        moitie = np.array(cote) * taille / 2
+        cadre = shapely.box(*(centre - moitie), *(centre + moitie))
+        assert cadre.intersection(zone).area > 0.9 * cadre.area
+
+    assert len(placer_nom(shapely.box(0, 0, 100, 12), nom, 0.1, 50)[0]) == 1
+    assert len(placer_nom(shapely.box(0, 0, 30, 90), nom, 0.1, 50)[0]) > 2
+    assert placer_nom(shapely.box(0, 0, 3, 3), nom, taille_min=2, taille_max=50) is None
+
+
+def test_petites_iles_entourees():
+    """Seules les petites îles visitées, et les pays minuscules, ont un cercle."""
+
+    grand, region = shapely.box(0, 0, 100, 100), shapely.box(50, 50, 51, 51)
+    table = gpd.GeoDataFrame(
+        {
+            "Pays": ["A", "A", "A", "B", "C", "D"],
+            "visite": [False, True, True, True, True, False],
+        },
+        geometry=[
+            grand.difference(region),
+            region,  # petite région au milieu des terres
+            shapely.box(102, 50, 103, 51),  # île, près de la côte de son pays
+            shapely.MultiPolygon([shapely.box(200, y, 201, y + 1) for y in (0, 5)]),
+            shapely.box(100, 20, 101, 21),  # pays minuscule au bord d'un grand
+            shapely.box(150, 90, 151, 91),  # île non visitée
+        ],
+    )
+    cercles = reperer_petites_iles(table, None, point=1)
+    assert sorted(rangs for _, rangs in cercles) == [[2], [3], [4]]
+    for cercle, (rang,) in cercles:
+        assert cercle.contains(table.geometry[rang])
+
+    # L'île d'un grand pays garde son nom, et un pays minuscule est cité en entier
+    lieux, pays = [f"lieu {i}" for i in range(6)], [f"pays {x}" for x in table["Pays"]]
+    noms = choisir_noms(cercles, table, lieux, pays, point=1)
+    assert sorted(noms) == [("lieu 2",), ("pays B",), ("pays C",)]
+
+    # Les noms ne se chevauchent pas, et restent dans la carte
+    limites = (0, 230, -10, 110)
+    places = nommer_cercles([x for x, _ in cercles], noms, limites, point=1)
+    assert sorted(lignes for lignes, _, _ in places) == sorted(noms)
+
+
+def test_region_d_un_pays_moyen():
+    """Un pays bien visible n'est pas entouré, même si ses régions sont petites."""
+
+    x, y = (axe.ravel() for axe in np.meshgrid(np.arange(8), np.arange(8)))
+    lieux = gpd.GeoDataFrame(geometry=shapely.box(x, y, x + 1, y + 1))
+    for visites in ([0], [27], [18, 19, 20, 26, 27, 28, 34, 35, 36]):  # bord, centre
+        table = lieux.assign(Pays="Portugal", visite=lieux.index.isin(visites))
+        assert reperer_petites_iles(table, None, point=1) == [], visites
+
+
+# 5 -- Création ----------------------------------------------------------------
 
 
 @pytest.mark.parametrize("granularite", [0, 1])

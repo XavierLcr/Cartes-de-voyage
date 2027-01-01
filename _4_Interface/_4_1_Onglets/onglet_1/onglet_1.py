@@ -42,10 +42,12 @@ from _0_Utilitaires._0_23_journal import journal, signaler_erreur
 from _3_Calculs._3_6_coloriage import (
     COLORIAGES,
     DESSINS,
+    CONTINENT_INCONNU,
     DRAPEAUX,
-    PALIERS_VISITES,
+    NUANCES_CONTINENTS,
     TEINTE_DRAPEAU,
     VISITES,
+    continents_des_pays,
 )
 from _4_Interface._4_1_Onglets.onglet_1.onglet_1_01_godets import ChoixFond
 from _4_Interface._4_1_Onglets.onglet_1.onglet_1_02_vignettes import (
@@ -74,6 +76,7 @@ from _4_Interface._4_1_Onglets.onglet_1.onglet_1_10_nuancier import (
     Nuancier,
     couleurs_des_drapeaux,
     couleurs_des_teintes,
+    couleurs_des_visites,
     images_des_pays,
 )
 from _4_Interface._4_1_Onglets.onglet_1.onglet_1_11_curseur import (
@@ -285,6 +288,7 @@ class OngletParametres(QWidget):
 
         self.coloriage = Coloriage(self.constantes.direction_donnees_application)
         self.coloriage.regions = self.constantes.liste_regions_monde
+        self.continents = continents_des_pays(self.constantes.liste_regions_monde)
 
         ligne = QHBoxLayout()
         ligne.setSpacing(7)
@@ -658,18 +662,30 @@ class OngletParametres(QWidget):
         )
         teintes = self.constantes.liste_couleurs.get(teinte)
         nuances = self.constantes.liste_ambiances.get(theme) or {}
-        par_pays = teinte in COLORIAGES and teinte != VISITES
+        par_pays = teinte in COLORIAGES
 
         contenu = (teinte, theme, self.pays_visites if par_pays else None)
         if contenu == self.contenu_nuancier:
             return
         self.contenu_nuancier = contenu
 
-        nombre, images = Nuancier.NOMBRE, []
+        nombre, images, palettes = Nuancier.NOMBRE, [], {}
         if teintes:
             couleurs = couleurs_des_teintes(teintes, nuances, nombre)
         elif teinte == VISITES:
-            couleurs = [QColor(couleur) for couleur in PALIERS_VISITES.values()]
+            couleurs = couleurs_des_visites(
+                continents=[
+                    self.continents.get(pays, CONTINENT_INCONNU)
+                    for pays in self.pays_visites or PAYS_EXEMPLE
+                ],
+                nombre=nombre,
+            )
+            # Les vignettes ne comptent pas les visites : elles montrent les nuances
+            # les plus courantes de chaque continent.
+            palettes = {
+                pays: [QColor(x) for x in NUANCES_CONTINENTS[continent][:3]]
+                for pays, continent in self.continents.items()
+            }
         elif par_pays:
             pays = self.pays_visites or PAYS_EXEMPLE
             pays = random.sample(pays, min(DRAPEAUX_MAX, len(pays)))
@@ -685,6 +701,7 @@ class OngletParametres(QWidget):
         else:
             couleurs = []
 
+        self.coloriage.palettes_pays = palettes
         self.nuancier.afficher(couleurs, images)
         self._colorier_vignettes()
 

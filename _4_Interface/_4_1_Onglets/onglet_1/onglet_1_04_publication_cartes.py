@@ -274,6 +274,7 @@ class CreerCartes(QObject):
             chemin_drapeaux=self.constantes.direction_donnees_drapeaux,
             coloriage=self.coloriage,
             voyages=self.parametres.get("dictionnaire_voyages", {}),
+            regions_monde=self.constantes.liste_regions_monde,
             titre_legende=self.constantes.parametres_traduits.get(
                 "teintes_couleurs", {}
             )

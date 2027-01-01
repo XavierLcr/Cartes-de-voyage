@@ -20,7 +20,15 @@ from _0_Utilitaires._0_1_fonctions_utiles_gen import (
     voyages_vers_destinations_une_granu,
 )
 from _0_Utilitaires._0_06_fonctions_utiles_traductions import traduire_pays
-from _3_Calculs._3_6_coloriage import VISITES, compter_visites
+from _3_Calculs._3_6_coloriage import (
+    CONTINENT_INCONNU,
+    DESSINS,
+    DRAPEAUX,
+    VISITES,
+    compter_visites,
+    continents_des_pays,
+    regions_des_departements,
+)
 from _0_Utilitaires._0_23_journal import journal
 
 
@@ -314,6 +322,7 @@ def creer_multiples_cartes(
     dict_cartes: dict,
     direction_dossier,
     voyages: dict | None = None,
+    regions_monde: dict | None = None,
     **kwargs,
 ):
     """Crée successivement les cartes décrites dans ``dict_cartes``.
@@ -331,6 +340,7 @@ def creer_multiples_cartes(
         dict_cartes (dict): Cartes à produire et leurs listes de pays.
         direction_dossier: Dossier racine de destination.
         voyages (dict | None): Voyages, pour colorier selon le nombre de visites.
+        regions_monde (dict | None): Pays de chaque continent, pour ce même coloriage.
         **kwargs: Options transmises à ``creer_une_carte``. Les options
             ``tracker`` (avec une méthode ``notify``) et
             ``ouvrir_dossier_stockage`` pilotent respectivement les notifications
@@ -348,9 +358,27 @@ def creer_multiples_cartes(
         granularite_reste=granularite_reste,
     )
 
-    # Nombre de visites de chaque territoire
+    # Région de chaque département visité, qui partage son drapeau ou son dessin
+    if kwargs.get("coloriage") in (DRAPEAUX, DESSINS):
+        detail = df_temp["Granu"] == 2
+        regions = regions_des_departements(
+            pays=set(df_temp.loc[detail & df_temp["visite"].astype(bool), "Pays"]),
+            departements=liste_dfs[-1],
+        )
+        df_temp["region"] = [
+            regions.get((pays, lieu), "") if est_detaille else ""
+            for pays, lieu, est_detaille in zip(
+                df_temp["Pays"], df_temp["subdivision"], detail
+            )
+        ]
+
+    # Nombre de visites de chaque territoire, et continent qui donne sa couleur
     if kwargs.get("coloriage") == VISITES:
         compteur = compter_visites(voyages=voyages or {}, departements=liste_dfs[-1])
+        continents = continents_des_pays(regions_monde)
+        df_temp["continent"] = [
+            continents.get(pays, CONTINENT_INCONNU) for pays in df_temp["Pays"]
+        ]
         df_temp["visites"] = [
             compteur[clef]
             for clef in zip(df_temp["Pays"], df_temp["Granu"], df_temp["subdivision"])

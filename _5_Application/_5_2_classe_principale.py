@@ -56,7 +56,7 @@ from _4_Interface._4_2_Style._4_2_1_style_principal import style_dynamique_appli
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_10_curseurs import (
     _dessiner_icone_curseurs,
 )
-from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_17_valise import (
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_11_valise import (
     _dessiner_icone_valise,
 )
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_18_peinture import (

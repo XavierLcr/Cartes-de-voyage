@@ -12,16 +12,17 @@ import multiprocessing, os, sys, warnings
 # PyQt6
 from PyQt6.QtWidgets import QApplication, QSplashScreen
 from PyQt6.QtGui import QPixmap
-from PyQt6.QtCore import Qt
+from PyQt6.QtCore import Qt, qInstallMessageHandler
 
 # Scripts et fonctions du projet
 import constantes
-from _0_Utilitaires import _0_1_fonctions_utiles_gen
-from _0_Utilitaires._0_11_classes_pop_up import PopupErreur
+from _0_Utilitaires import _0_01_fonctions_generales
+from _0_Utilitaires._0_11_pop_up import PopupErreur
 from _0_Utilitaires._0_23_journal import (
     journal,
     lire_erreurs,
     noter_erreur_imprevue,
+    noter_message_qt,
 )
 from _5_Application._5_2_classe_principale import MesVoyagesApplication
 
@@ -36,7 +37,7 @@ os.environ["QT_LOGGING_RULES"] = "qt.text.font.db=false"
 ## 1.1 -- Superficie des territoires -------------------------------------------
 
 
-df_superficie = _0_1_fonctions_utiles_gen.ouvrir_fichier(
+df_superficie = _0_01_fonctions_generales.ouvrir_fichier(
     direction_fichier=constantes.direction_donnees_application,
     nom_fichier="table_superficie.pkl",
     defaut=None,
@@ -77,6 +78,7 @@ if __name__ == "__main__":
 
     # Une erreur imprévue est notée et signalée, sans fermer l'application
     sys.excepthook = noter_erreur_imprevue
+    qInstallMessageHandler(noter_message_qt)
 
     app = QApplication(sys.argv)
 

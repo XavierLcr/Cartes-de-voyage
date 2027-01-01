@@ -1,6 +1,6 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
-# _0_Utilitaires/                                                              #
+# _0_Utilitaires                                                               #
 # 0.23 – Journal des erreurs et messages à montrer à l'utilisateur             #
 ################################################################################
 
@@ -34,6 +34,9 @@ LONGUEUR_MAX_ERREUR = 20_000
 # Durée, en secondes, pendant laquelle une même erreur n'est notée qu'une fois :
 # un dessin qui échoue le fait à chaque image.
 DELAI_REPETITION = 60
+
+# Nombre d'appels notés avec un message de Qt, en partant du plus récent
+APPELS_MAX_QT = 6
 
 
 # 1 -- Écriture du journal -----------------------------------------------------
@@ -82,6 +85,8 @@ class FiltreRepetitions(logging.Filter):
         self.moments = {}
 
     def filter(self, record) -> bool:
+        """Refuse une erreur déjà écrite il y a peu."""
+
         erreur = record.exc_info[1] if record.exc_info else None
         clef = (record.getMessage(), lieu_erreur(erreur))
         moment = time.monotonic()
@@ -226,7 +231,7 @@ def lire_erreurs() -> dict:
             precisions.append(precision)
 
 
-# 3 -- Erreurs imprévues -------------------------------------------------------
+# 3 -- Erreurs imprévues et messages de Qt -------------------------------------
 
 
 _lieux_montres = set()
@@ -249,3 +254,18 @@ def noter_erreur_imprevue(type_erreur, erreur, trace):
     if lieu not in _lieux_montres:
         _lieux_montres.add(lieu)
         signaler_erreur("erreur_inattendue")
+
+
+def noter_message_qt(type_message, contexte, texte: str):
+    """
+    Note un avertissement de Qt, avec les lignes du projet qui l'ont provoqué.
+
+    À placer dans `qInstallMessageHandler` : Qt l'écrirait sinon dans le terminal,
+    sans dire d'où il vient, et l'application compilée n'en a pas.
+    """
+
+    if type_message.name in ("QtDebugMsg", "QtInfoMsg"):
+        return
+
+    lignes = "".join(traceback.format_stack()[:-1][-APPELS_MAX_QT:])
+    journal.warning("Message de Qt : %s\n%s", texte, lignes.rstrip())

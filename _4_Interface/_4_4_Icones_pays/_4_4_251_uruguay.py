@@ -8,7 +8,6 @@
 # 0 -- Initialisation ----------------------------------------------------------
 
 
-import math
 import random
 
 from PyQt6.QtCore import QPointF, QRectF, Qt
@@ -21,6 +20,7 @@ from PyQt6.QtGui import (
     QPen,
     QRadialGradient,
 )
+
 
 # 1 -- Fonction de création du dessin ------------------------------------------
 

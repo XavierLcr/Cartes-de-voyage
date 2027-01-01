@@ -152,7 +152,7 @@ def draw_united_arab_emirates_icon(painter: QPainter, centre: QPointF, taille: f
         horizon = 64
         sx, sy = 30, 61  # soleil bas, à gauche
 
-        # 1.1 -- Ciel doré de fin de journée
+        # 1.1 -- Ciel doré de fin de journée -----------------------------------
         painter.fillRect(
             QRectF(0, 0, 100, 100),
             degrade(0, horizon, "#4F9FE0", "#9FD0EE", "#FFE0B2", "#FFC283"),
@@ -173,7 +173,7 @@ def draw_united_arab_emirates_icon(painter: QPainter, centre: QPointF, taille: f
             courbe((x - 2 * e, y), (x - 1 * e, y - 1.3 * e), (x, y), "#5A4A4A", 0.4)
             courbe((x, y), (x + 1 * e, y - 1.3 * e), (x + 2 * e, y), "#5A4A4A", 0.4)
 
-        # 1.2 -- Rivage lointain, dans la brume de chaleur
+        # 1.2 -- Rivage lointain, dans la brume de chaleur ---------------------
         remplir(
             forme(
                 (70, horizon), (80, horizon - 1.4, 100, horizon - 2.4), (100, horizon)
@@ -198,7 +198,7 @@ def draw_united_arab_emirates_icon(painter: QPainter, centre: QPointF, taille: f
                 QColor(214, 170, 140, 150),
             )
 
-        # 1.3 -- Mer turquoise : reflets du soleil et ondulations
+        # 1.3 -- Mer turquoise : reflets du soleil et ondulations --------------
         painter.fillRect(
             QRectF(0, horizon, 100, 100 - horizon),
             degrade(horizon, 100, "#FFD9A6", "#69D3CC", "#1BA6B6", "#0D7798"),
@@ -235,7 +235,7 @@ def draw_united_arab_emirates_icon(painter: QPainter, centre: QPointF, taille: f
             y += pas
             pas *= 1.1
 
-        # 1.4 -- Île artificielle, plage et pont d'accès
+        # 1.4 -- Île artificielle, plage et pont d'accès -----------------------
         remplir(
             forme(
                 (43, horizon + 0.2),
@@ -266,7 +266,7 @@ def draw_united_arab_emirates_icon(painter: QPainter, centre: QPointF, taille: f
         palmier(83, horizon - 1.8, 1.1)
         palmier(86, horizon - 1.5, 0.8)
 
-        # 1.5 -- Burj Al Arab : mât argenté, voile blanche et restaurant suspendu
+        # 1.5 -- Burj Al Arab : mât, voile et restaurant suspendu --------------
         voile = forme(
             (54.4, 61.8),
             (54.4, 9.4),
@@ -340,7 +340,7 @@ def draw_united_arab_emirates_icon(painter: QPainter, centre: QPointF, taille: f
             trait((x, 57.8), (x, 62), QColor(255, 250, 235, 190), 0.25)
         halo(60, 60, 12, "#FFD08A", 90)
 
-        # 1.6 -- Reflet de la tour dans l'eau
+        # 1.6 -- Reflet de la tour dans l'eau ----------------------------------
         reflet = QLinearGradient(0, horizon + 1, 0, 90)
         reflet.setColorAt(0, QColor(255, 244, 232, 170))
         reflet.setColorAt(1, QColor(255, 244, 232, 0))
@@ -356,7 +356,7 @@ def draw_united_arab_emirates_icon(painter: QPainter, centre: QPointF, taille: f
             y += 1.3
         painter.restore()
 
-        # 1.7 -- Boutre traditionnel en bois, voile latine contre le soleil
+        # 1.7 -- Boutre traditionnel en bois, voile latine contre le soleil ----
         painter.save()
         painter.translate(29, 88)
         painter.scale(1.22, 1.22)
@@ -445,14 +445,14 @@ def draw_united_arab_emirates_icon(painter: QPainter, centre: QPointF, taille: f
         disque(20, 0.2, 3, 0.5, QColor(255, 255, 255, 235))
         painter.restore()
 
-        # 1.8 -- Premier plan : éclats et vaguelettes sur l'eau
+        # 1.8 -- Premier plan : éclats et vaguelettes sur l'eau ----------------
         for _ in range(18):
             x, y = hasard.uniform(2, 98), hasard.uniform(88, 99)
             trait(
                 (x, y), (x + hasard.uniform(3, 9), y), QColor(255, 255, 255, 110), 0.3
             )
 
-        # 1.9 -- Drapeau
+        # 1.9 -- Drapeau -------------------------------------------------------
         encadrer(3, 3, 23, 11.5, emirats)
     finally:
         painter.restore()

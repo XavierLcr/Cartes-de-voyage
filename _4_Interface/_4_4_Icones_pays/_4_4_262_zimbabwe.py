@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_4_Icones_pays                                                #
-# 4.4.262 – Zimbabwe                                                            #
+# 4.4.262 – Zimbabwe                                                           #
 ################################################################################
 
 
@@ -21,6 +21,7 @@ from PyQt6.QtGui import (
     QPen,
     QRadialGradient,
 )
+
 
 # 1 -- Fonction de création du dessin ------------------------------------------
 

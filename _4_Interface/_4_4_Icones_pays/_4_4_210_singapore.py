@@ -173,7 +173,7 @@ def draw_singapore_icon(painter: QPainter, centre: QPointF, taille: float):
 
         horizon = 60
 
-        # 1.1 -- Ciel de crépuscule, étoiles, lune et nuages
+        # 1.1 -- Ciel de crépuscule, étoiles, lune et nuages -------------------
         painter.fillRect(
             QRectF(0, 0, 100, 100),
             degrade(0, horizon, "#111846", "#3F3584", "#C25C93", "#FFB26B"),
@@ -195,12 +195,12 @@ def draw_singapore_icon(painter: QPainter, centre: QPointF, taille: float):
             disque(x + w / 2, y, w / 2, 1.1, QColor(255, 150, 140, 120))
             disque(x + w * 0.4, y - 0.7, w * 0.3, 0.8, QColor(255, 190, 160, 110))
 
-        # 1.2 -- Feux d'artifice
+        # 1.2 -- Feux d'artifice -----------------------------------------------
         feu_artifice(34.5, 14, 8.4, "#FF6FA8")
         feu_artifice(53, 9, 6.5, "#FFD34D", 12)
         feu_artifice(11, 27, 5.5, "#5DE0F5", 12)
 
-        # 1.3 -- Skyline lointaine
+        # 1.3 -- Skyline lointaine ---------------------------------------------
         immeubles = [
             (0, 6, 12),
             (5, 5, 17),
@@ -242,7 +242,7 @@ def draw_singapore_icon(painter: QPainter, centre: QPointF, taille: float):
         trait((38.5, horizon - 24), (38.5, horizon - 29), "#6D68B0", 0.3)
         disque(38.5, horizon - 29, 0.4, 0.4, "#FF5A5A")
 
-        # 1.4 -- Supertrees des Gardens by the Bay
+        # 1.4 -- Supertrees des Gardens by the Bay -----------------------------
         for x, h, r in ((90.5, 24, 4.6), (95.2, 29, 5.2), (99.5, 21, 4.2)):
             tronc = forme(
                 (x - 0.9, horizon),
@@ -289,7 +289,7 @@ def draw_singapore_icon(painter: QPainter, centre: QPointF, taille: float):
                 0.4,
             )
 
-        # 1.5 -- Marina Bay Sands : trois tours et SkyPark
+        # 1.5 -- Marina Bay Sands : trois tours et SkyPark ---------------------
         tours = [
             ((46, 55.5), (49.3, 57.4), 26.5),
             ((58, 67), (58.4, 66.6), 24.0),
@@ -359,7 +359,7 @@ def draw_singapore_icon(painter: QPainter, centre: QPointF, taille: float):
         for x in range(2, 100, 4):
             disque(x, horizon + 0.5, 0.3, 0.3, "#FFF7D8")
 
-        # 1.6 -- Baie : eau violette et reflets
+        # 1.6 -- Baie : eau violette et reflets --------------------------------
         painter.fillRect(
             QRectF(0, horizon + 1.4, 100, 100 - horizon),
             degrade(horizon, 100, "#C86A92", "#5B4A9A", "#243070", "#12194A"),
@@ -421,7 +421,7 @@ def draw_singapore_icon(painter: QPainter, centre: QPointF, taille: float):
             )
         halo(84, 82.5, 8, "#FFD98A", 80)
 
-        # 1.7 -- Quai au premier plan et Merlion
+        # 1.7 -- Quai au premier plan et Merlion -------------------------------
         remplir(
             poly([(0, 91.5), (36, 90.5), (47, 100), (0, 100)]),
             degrade(90, 100, "#444B86", "#262B5C"),
@@ -565,7 +565,7 @@ def draw_singapore_icon(painter: QPainter, centre: QPointF, taille: float):
         halo(44, 83.5, 7, "#FFE0A0", 190)
         disque(44, 83.5, 1.2, 1.2, "#FFF4C8")
 
-        # 1.8 -- Drapeau
+        # 1.8 -- Drapeau -------------------------------------------------------
         encadrer(3, 3, 19.5, 13, singapour)
     finally:
         painter.restore()

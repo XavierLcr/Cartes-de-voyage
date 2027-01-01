@@ -766,7 +766,7 @@ def draw_turks_and_caicos_islands_icon(
     for *_, points, _teinte, _rang in bassins:
         eaux.addPath(poly(points))
 
-    # 1.6 -- Drapeaux ----------------------------------------------------------
+    # 1.7 -- Drapeaux ----------------------------------------------------------
 
     def encadrer(x, y, l, h, motif):
         """Drapeau dans un cartouche arrondi, comme sur les autres pays."""
@@ -879,7 +879,7 @@ def draw_turks_and_caicos_islands_icon(
         painter.setClipRect(QRectF(0, 0, 100, 100), Qt.ClipOperation.IntersectClip)
         painter.setPen(Qt.PenStyle.NoPen)
 
-        # 2.1 -- Ciel des alizés -----------------------------------------------
+        # 1.7.1 -- Ciel des alizés ---------------------------------------------
         painter.fillRect(
             QRectF(0, 0, 100, HORIZON + 1),
             degrade((0, 0), (0, HORIZON), "#2386D6", "#6CBDEA", "#D9F3F2"),
@@ -893,7 +893,7 @@ def draw_turks_and_caicos_islands_icon(
         for x, y, e in nuages:
             nuage(x, y, e)
 
-        # 2.2 -- Lagon turquoise, récif et baleine -----------------------------
+        # 1.7.2 -- Lagon turquoise, récif et baleine ---------------------------
         painter.fillRect(
             QRectF(0, HORIZON, 100, 12),
             degrade((0, HORIZON), (0, 50), "#1667A6", "#0FA5BE", "#62E0CF", "#BFF4DC"),
@@ -926,7 +926,7 @@ def draw_turks_and_caicos_islands_icon(
         phare()
         trait((63, 49.2), (101, 49.2), "#FFFFFF", 0.55)
 
-        # 2.3 -- Terre blonde et bassins de saumure ----------------------------
+        # 1.7.3 -- Terre blonde et bassins de saumure --------------------------
         remplir(
             forme(
                 (-1, 49.4),
@@ -955,7 +955,7 @@ def draw_turks_and_caicos_islands_icon(
                 degrade((0, points[2][1]), (0, points[0][1]), clair, fonce),
             )
 
-        # 2.4 -- Reflets dans la saumure ---------------------------------------
+        # 1.7.4 -- Reflets dans la saumure -------------------------------------
         objets_salins = [
             (sol(-95, 4.5)[1], lambda m: moulin(*sol(-95, 4.5), 1 / 4.5, m)),
             (sol(-36, 3.15)[1], lambda m: tas_de_sel(*sol(-36, 3.15), 0.34, m)),
@@ -1013,7 +1013,7 @@ def draw_turks_and_caicos_islands_icon(
             trait(sol(X1, loin, -3.4), sol(X2, loin, -3.4), "#FFFFFF", 0.9 / loin)
             tracer(poly(points), QColor(255, 255, 255, 170), 0.55 / (1 + rang * 0.5))
 
-        # 2.5 -- Objets des salines, du plus lointain au plus proche -----------
+        # 1.7.5 -- Objets des salines, du plus lointain au plus proche ---------
         for X, z, rx in (
             (-95, 4.5, 3.0),
             (-36, 3.15, 6.5),
@@ -1040,7 +1040,7 @@ def draw_turks_and_caicos_islands_icon(
         sisal(97.5, 87.0, 1.1)
         sisal(86.0, 86.0, 0.75)
 
-        # 2.6 -- Platier calcaire et flaque de marée ---------------------------
+        # 1.7.6 -- Platier calcaire et flaque de marée -------------------------
         platier = forme(
             (-1, 87.5),
             (8, 85.0, 17, 87.6),
@@ -1090,13 +1090,13 @@ def draw_turks_and_caicos_islands_icon(
         tracer(flaque, "#7C664C", 0.8)
         courbe((35.0, 92.6), (40.0, 88.4), (49.0, 89.9), "#E8FFF8", 0.4)
 
-        # 2.7 -- Premier plan : cactus, lambi ----------------------------------
+        # 1.7.7 -- Premier plan : cactus, lambi --------------------------------
         cactus(28.0, 96.0, 5.4)
         cactus(13.0, 95.0, 9.2)
         cactus(3.0, 100.0, 4.2)
         lambi(79.0, 92.0)
 
-        # 2.8 -- Drapeaux ------------------------------------------------------
+        # 1.7.8 -- Drapeaux ----------------------------------------------------
         encadrer(3, 3, 20.8, 10.4, turques_et_caiques)
         encadrer(26.4, 3, 20.8, 10.4, union_jack)
     finally:

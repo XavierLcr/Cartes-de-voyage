@@ -21,6 +21,7 @@ from PyQt6.QtGui import (
     QRadialGradient,
 )
 
+
 # 1 -- Fonction de création du dessin ------------------------------------------
 
 
@@ -888,7 +889,7 @@ def draw_venezuela_icon(
         painter.setClipRect(QRectF(0, 0, 100, 100), Qt.ClipOperation.IntersectClip)
         painter.setPen(Qt.PenStyle.NoPen)
 
-        # 2.1 -- Ciel du matin -------------------------------------------------
+        # 1.3.1 -- Ciel du matin -----------------------------------------------
         painter.fillRect(
             QRectF(0, 0, 100, EAU),
             degrade((0, 0), (0, 48), "#2F78C4", "#7DB8E6", "#E9F0EA", "#FFE6C4"),
@@ -903,7 +904,7 @@ def draw_venezuela_icon(
         ):
             vapeur(x, y, rx, ry, a)
 
-        # 2.2 -- Auyán-tepui, Salto Ángel et forêt -----------------------------
+        # 1.3.2 -- Auyán-tepui, Salto Ángel et forêt ---------------------------
         paysage()
         # Arc-en-ciel né dans l'embrun.
         for i, couleur in enumerate(
@@ -920,7 +921,7 @@ def draw_venezuela_icon(
         ara(13.0, 41.0, 0.72, 1, 1.0)
         ara(26.5, 36.0, 0.52, 1, 0.55)
 
-        # 2.3 -- Lagune couleur thé et reflet du massif ------------------------
+        # 1.3.3 -- Lagune couleur thé et reflet du massif ----------------------
         lagune = QRectF(0, EAU, 100, 100 - EAU)
         painter.fillRect(
             lagune,
@@ -967,7 +968,7 @@ def draw_venezuela_icon(
 
         sauts_de_lagune()
 
-        # 2.4 -- Moriches et pirogue -------------------------------------------
+        # 1.3.4 -- Moriches et pirogue -----------------------------------------
         for x, y, h, penche in sorted(moriches, key=lambda m: m[1]):
             disque(x, y + 0.3, h * 0.12, h * 0.025, "#4A2A1E")
             moriche(x, y, h, penche)
@@ -996,7 +997,7 @@ def draw_venezuela_icon(
             painter.drawEllipse(QPointF(27.0, 78.0), r, r * 0.28)
             painter.setPen(Qt.PenStyle.NoPen)
 
-        # 2.5 -- Berges de sable rosé ------------------------------------------
+        # 1.3.5 -- Berges de sable rosé ----------------------------------------
         for berge in (
             forme((-1, 84), (13, 83.0, 22, 90.0), (30, 96.0, 42, 101), (-1, 101)),
             forme((54, 101), (59, 92.0, 70, 90.8), (84, 88.4, 101, 85.0), (101, 101)),
@@ -1016,7 +1017,7 @@ def draw_venezuela_icon(
                 )
             painter.restore()
 
-        # 2.6 -- Chigüires au bord de l'eau ------------------------------------
+        # 1.3.6 -- Chigüires au bord de l'eau ----------------------------------
         disque(73.5, 92.2, 17.0, 2.0, QColor(90, 45, 35, 105))
         capybara(78.0, 91.6, 0.95)
         tyran(81.0, 76.8, 1.0)
@@ -1032,7 +1033,7 @@ def draw_venezuela_icon(
                     0.45,
                 )
 
-        # 2.7 -- Premier plan : orchidées, araguaney et turpial ----------------
+        # 1.3.7 -- Premier plan : orchidées, araguaney et turpial --------------
         for x, y, long, large, angle, couleur in (
             (7, 101, 20, 3.0, -112, "#2D6A3C"),
             (11, 101, 22, 3.2, -62, "#3E8246"),

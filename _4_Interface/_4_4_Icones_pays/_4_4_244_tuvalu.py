@@ -59,7 +59,7 @@ def draw_tuvalu_icon(
     # Graine fixe : vaguelettes identiques à chaque dessin.
     alea = random.Random(244)
 
-    # 1.0 -- Outils de base ----------------------------------------------------
+    # 1.1 -- Outils de base ----------------------------------------------------
 
     def forme(depart, *segments):
         """Contour fermé : (x, y) = droite, (cx, cy, x, y) = courbe quadratique."""
@@ -131,7 +131,7 @@ def draw_tuvalu_icon(
             QColor(30, 45, 45, opacite),
         )
 
-    # 1.1 -- Géométrie de la langue de terre -----------------------------------
+    # 1.2 -- Géométrie de la langue de terre -----------------------------------
 
     # (ordonnée, abscisse de l'axe) : un long « S » qui fuit vers l'horizon.
     axe = [
@@ -194,7 +194,7 @@ def draw_tuvalu_icon(
         [(-1, HORIZON)] + [(x_terre(y, -0.49), y) for y in ordonnees] + [(-1, 101)]
     )
 
-    # 1.2 -- Ciel --------------------------------------------------------------
+    # 1.3 -- Ciel --------------------------------------------------------------
 
     def nuage(x, y, e):
         """Cumulus à base plate, éclairé par le soleil venant de la gauche."""
@@ -240,7 +240,7 @@ def draw_tuvalu_icon(
             "#3B3550",
         )
 
-    # 1.3 -- Végétation --------------------------------------------------------
+    # 1.4 -- Végétation --------------------------------------------------------
 
     def palmier(x, y, hauteur, penche):
         """Cocotier dont tous les détails sont proportionnels à sa hauteur."""
@@ -323,7 +323,7 @@ def draw_tuvalu_icon(
     def pied_palmier(y, t, facteur, penche):
         return x_terre(y, t), y, 44 * echelle(y) * facteur, penche
 
-    # 1.4 -- Constructions -----------------------------------------------------
+    # 1.5 -- Constructions -----------------------------------------------------
 
     def maison(x, y, toit_clair, toit_ombre):
         """Maison au toit de tôle, arêtes fuyant vers le même point d'horizon."""
@@ -624,7 +624,7 @@ def draw_tuvalu_icon(
                 trait((x, y), (x + 0.2, t), "#3E6B68", 0.18)
                 disque(x + 0.2, t, 0.8, 0.42, "#3E6B68")
 
-    # 1.5 -- Personnages du fatele ---------------------------------------------
+    # 1.6 -- Personnages du fatele ---------------------------------------------
 
     def danseuse(x, y, sens, haut_costume):
         """Jupe titi à lanières, couronne de fleurs (fou) et bras en mouvement."""
@@ -679,7 +679,7 @@ def draw_tuvalu_icon(
         courbe((-2.0, -4.4), (0.2, -2.6), (1.4, -2.6), peau, 0.65)
         painter.restore()
 
-    # 1.6 -- Premier plan ------------------------------------------------------
+    # 1.7 -- Premier plan ------------------------------------------------------
 
     def pulaka(x, y, longueur, angle):
         """Grande feuille en fer de flèche du taro des marais."""
@@ -734,7 +734,7 @@ def draw_tuvalu_icon(
                 )
             disque(fx, fy, r * 0.3, r * 0.22, "#F2A31C")
 
-    # 1.7 -- Drapeau -----------------------------------------------------------
+    # 1.8 -- Drapeau -----------------------------------------------------------
 
     def encadrer(x, y, l, h, motif):
         """Drapeau dans un cartouche arrondi, comme sur les autres pays."""
@@ -828,7 +828,7 @@ def draw_tuvalu_icon(
         painter.setClipRect(QRectF(0, 0, 100, 100), Qt.ClipOperation.IntersectClip)
         painter.setPen(Qt.PenStyle.NoPen)
 
-        # 2.1 -- Ciel de fin d'après-midi --------------------------------------
+        # 1.8.1 -- Ciel de fin d'après-midi ------------------------------------
         painter.fillRect(
             QRectF(0, 0, 100, HORIZON + 0.5),
             degrade((0, 0), (0, HORIZON), "#3D78C2", "#82B6E0", "#F6DCC0", "#FFC78C"),
@@ -844,7 +844,7 @@ def draw_tuvalu_icon(
         fregate(84, 9, 0.5)
         fregate(66, 21, 0.33)
 
-        # 2.2 -- Lagon et ses reflets ------------------------------------------
+        # 1.8.2 -- Lagon et ses reflets ----------------------------------------
         painter.fillRect(
             QRectF(0, HORIZON, 100, 100 - HORIZON),
             degrade((0, HORIZON), (0, 100), "#F4C79A", "#77C5BF", "#27A6AC", "#14788F"),
@@ -896,7 +896,7 @@ def draw_tuvalu_icon(
 
         motus()
 
-        # 2.3 -- Océan, houle et récif -----------------------------------------
+        # 1.8.3 -- Océan, houle et récif ---------------------------------------
         remplir(
             ocean,
             degrade((0, HORIZON), (0, 100), "#6D8FB0", "#1F6495", "#104A7A", "#0A355E"),
@@ -941,7 +941,7 @@ def draw_tuvalu_icon(
             )
         painter.restore()
 
-        # 2.4 -- La langue de terre --------------------------------------------
+        # 1.8.4 -- La langue de terre ------------------------------------------
         remplir(terre, degrade((0, HORIZON), (0, 100), "#E6C9A0", sable, "#E3C48C"))
         remplir(
             bande(-0.40, 0.36),
@@ -970,7 +970,7 @@ def draw_tuvalu_icon(
                     0.2 + 0.9 * echelle(y1),
                 )
 
-        # 2.5 -- Objets dressés, du plus lointain au plus proche ---------------
+        # 1.8.5 -- Objets dressés, du plus lointain au plus proche -------------
         objets = []
         for y, t, f, penche in palmiers:
             x, y0, hauteur, _ = pied_palmier(y, t, f, penche)
@@ -1013,7 +1013,7 @@ def draw_tuvalu_icon(
         for _, dessin in sorted(objets, key=lambda o: o[0]):
             dessin()
 
-        # 2.6 -- Sur le lagon --------------------------------------------------
+        # 1.8.6 -- Sur le lagon ------------------------------------------------
         for x, y, e in pirogues:
             disque(x + 3.0 * e, y + 2.0 * e, 21 * e, 3.2 * e, QColor(5, 50, 70, 70))
             pirogue(x, y, e)
@@ -1032,7 +1032,7 @@ def draw_tuvalu_icon(
                     0.45 * e,
                 )
 
-        # 2.7 -- Premier plan : pulaka et couronne de fleurs -------------------
+        # 1.8.7 -- Premier plan : pulaka et couronne de fleurs -----------------
         disque(7, 100, 17, 6.5, "#5D4A30")
         for x, y, longueur, angle in (
             (7, 93, 19, -48),
@@ -1045,7 +1045,7 @@ def draw_tuvalu_icon(
             pulaka(x, y, longueur, angle)
         couronne(31.0, 92.5)
 
-        # 2.8 -- Drapeau -------------------------------------------------------
+        # 1.8.8 -- Drapeau -----------------------------------------------------
         encadrer(3, 3, 23, 11.5, tuvalu)
     finally:
         painter.restore()

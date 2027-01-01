@@ -22,6 +22,7 @@ from PyQt6.QtGui import (
     QRadialGradient,
 )
 
+
 # 1 -- Fonction de création du dessin ------------------------------------------
 
 
@@ -165,7 +166,7 @@ def draw_western_sahara_icon(
             arc(x, y, x + e, y - 1.2 * e, x + 2 * e, y - e, "#D9727C", 0.45 * e)
             ligne(x - 1.6 * e, y + 0.1, x + 1.8 * e, y + 0.1, "#E99A9C", 0.35 * e)
 
-    # 1.3 -- Océan, lagune et plateaux ----------------------------------------
+    # 1.3 -- Océan, lagune et plateaux -----------------------------------------
 
     HORIZON = 48.0
 

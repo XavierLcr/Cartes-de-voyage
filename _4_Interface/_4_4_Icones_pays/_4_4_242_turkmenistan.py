@@ -310,7 +310,7 @@ def draw_turkmenistan_icon(painter: QPainter, centre: QPointF, taille: float):
         cx, cy = 50, 64  # centre du cratère
         rx, ry = 48, 23  # rayon du bord, en perspective
 
-        # 1.1 -- Nuit du Karakoum : Voie lactée et étoiles
+        # 1.1 -- Nuit du Karakoum : Voie lactée et étoiles ---------------------
         painter.fillRect(
             QRectF(0, 0, 100, 100),
             degrade(0, 46, "#07091C", "#141640", "#2D2058", "#5A2D5E"),
@@ -347,11 +347,11 @@ def draw_turkmenistan_icon(painter: QPainter, centre: QPointF, taille: float):
             trait((x - 1.2, y), (x + 1.2, y), QColor(255, 255, 255, 110), 0.15)
             trait((x, y - 1.2), (x, y + 1.2), QColor(255, 255, 255, 110), 0.15)
 
-        # 1.2 -- Lueur du feu qui monte dans le ciel
+        # 1.2 -- Lueur du feu qui monte dans le ciel ---------------------------
         halo(cx, 44, 56, 40, "#FF7A2A", 120)
         halo(cx, 50, 30, 18, "#FFB04A", 120)
 
-        # 1.3 -- Dunes lointaines et campement de yourtes
+        # 1.3 -- Dunes lointaines et campement de yourtes ----------------------
         remplir(
             poly(
                 [
@@ -394,7 +394,7 @@ def draw_turkmenistan_icon(painter: QPainter, centre: QPointF, taille: float):
         yourte(17.4, 44.8, 0.8)
         yourte(87, 43.6, 0.9)
 
-        # 1.4 -- Fumée qui monte, éclairée par en dessous
+        # 1.4 -- Fumée qui monte, éclairée par en dessous ----------------------
         for x, y, r, a in (
             (44, 36, 9, 60),
             (56, 32, 11, 55),
@@ -406,7 +406,7 @@ def draw_turkmenistan_icon(painter: QPainter, centre: QPointF, taille: float):
         for x, y in ((50, 20), (46, 14), (54, 10)):
             halo(x, y, 9, 5, "#5A2E48", 55)
 
-        # 1.5 -- Le cratère : bord effondré, parois en terre brûlée
+        # 1.5 -- Le cratère : bord effondré, parois en terre brûlée ------------
         # Sol du désert tout autour du cratère
         remplir(
             poly([(0, 48), (100, 48), (100, 100), (0, 100)]),
@@ -460,7 +460,7 @@ def draw_turkmenistan_icon(painter: QPainter, centre: QPointF, taille: float):
             a, b = pts[k], pts[k + 1]
             trait(a, b, QColor(255, 128, 50, 120), 0.7)
 
-        # 1.6 -- Visiteurs debout sur le bord du fond
+        # 1.6 -- Visiteurs debout sur le bord du fond --------------------------
         silhouette(72.4, 40.8, 6.2, coude=True)
         silhouette(75.6, 41.2, 5.6)
         silhouette(79, 41.8, 5.9)
@@ -488,7 +488,7 @@ def draw_turkmenistan_icon(painter: QPainter, centre: QPointF, taille: float):
                 0.3,
             )
 
-        # 1.7 -- Fond du cratère : braises et jets de gaz enflammé
+        # 1.7 -- Fond du cratère : braises et jets de gaz enflammé -------------
         sol = QPainterPath()
         sol.addEllipse(QPointF(cx, cy + 6), 33, 12.6)
         sg = QRadialGradient(cx, cy + 6, 34)
@@ -527,7 +527,7 @@ def draw_turkmenistan_icon(painter: QPainter, centre: QPointF, taille: float):
             l = 2.0 + t * 3.6
             flamme(x, y, h, l, hasard.uniform(-1.8, 1.8) * (0.5 + t))
 
-        # 1.8 -- Étincelles et air chaud
+        # 1.8 -- Étincelles et air chaud ---------------------------------------
         for _ in range(70):
             x = hasard.gauss(cx, 14)
             y = hasard.uniform(18, 62)
@@ -551,7 +551,7 @@ def draw_turkmenistan_icon(painter: QPainter, centre: QPointF, taille: float):
                 1.2,
             )
 
-        # 1.9 -- Bord proche du cratère, en ombre chinoise
+        # 1.9 -- Bord proche du cratère, en ombre chinoise ---------------------
         pente = poly(
             [
                 (0, 100),
@@ -634,7 +634,7 @@ def draw_turkmenistan_icon(painter: QPainter, centre: QPointF, taille: float):
             x, y = hasard.uniform(0, 100), hasard.uniform(90, 99)
             disque(x, y, hasard.uniform(0.6, 1.4), hasard.uniform(0.3, 0.6), "#0D0812")
 
-        # 1.10 -- Drapeau
+        # 1.10 -- Drapeau ------------------------------------------------------
         encadrer(3, 3, 19.5, 13, turkmenistan)
     finally:
         painter.restore()

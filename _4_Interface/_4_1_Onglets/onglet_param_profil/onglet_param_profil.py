@@ -73,7 +73,7 @@ from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_26_copies_secours import (
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_30_dossier import (
     _dessiner_icone_dossier,
 )
-from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_38_langues import (
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_31_langues import (
     _dessiner_icone_langues,
 )
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_39_jour_et_nuit import (

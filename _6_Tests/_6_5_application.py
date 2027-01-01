@@ -18,6 +18,8 @@ from PyQt6.QtGui import QImage, QMouseEvent, QPainter, QPixmap
 from PyQt6.QtTest import QTest
 from PyQt6.QtWidgets import QApplication
 
+import constantes
+from _3_Calculs._3_6_coloriage import COLORIAGES
 from _4_Interface._4_1_Onglets.onglet_2.onglet_2_ajout_voyage import CreerVoyage
 from _4_Interface._4_1_Onglets.onglet_2.onglet_2_arbre_cartes import (
     ROLE_CONTENU,
@@ -517,6 +519,28 @@ def test_reglage_enregistre_tout_seul(camille, qtbot):
     qtbot.waitUntil(
         lambda: lire_disque(camille)["Camille"]["couleur"] != avant, timeout=4000
     )
+
+
+@pytest.mark.parametrize("langue", ["français", "japonais"])
+def test_ordre_des_teintes(camille, langue):
+    """Les teintes spéciales viennent en tête, suivies d'une séparation."""
+
+    onglet = camille.onglet_parametres
+    onglet.set_langue(langue)
+    noms = constantes.parametres_traduits["teintes_couleurs"][langue]
+    liste = onglet.color_combo
+    textes = [liste.itemText(i) for i in range(liste.count())]
+    n = len(COLORIAGES)
+    assert textes[:n] == [noms[clef] for clef in COLORIAGES]
+    assert not liste.model().item(n).isEnabled()  # séparation, impossible à choisir
+    assert sorted(textes[:n] + textes[n + 1 :]) == sorted(noms.values())
+
+    # Le choix du profil est retrouvé ; sans choix, ce n'est pas une teinte spéciale
+    for choix in ("Montagne", COLORIAGES[2]):
+        onglet.restaurer_listes(couleur=choix)
+        assert liste.currentText() == noms[choix]
+    onglet.restaurer_listes(couleur=None)
+    assert liste.currentText() == textes[n + 1] != ""
 
 
 def test_rien_ecrit_sans_changement(camille, qtbot):

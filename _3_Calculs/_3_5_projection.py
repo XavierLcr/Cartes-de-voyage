@@ -106,8 +106,8 @@ def _recoller(morceaux, lignes):
     """
 
     bornes = shapely.bounds(morceaux)
-    ouest = (bornes[:, 0] <= -180 + 1e-6) & (bornes[:, 2] < 0)
-    est = (bornes[:, 2] >= 180 - 1e-6) & (bornes[:, 0] > 0)
+    ouest = (bornes[:, 0] <= -180 + LARGEUR_FENTES) & (bornes[:, 2] < 0)
+    est = (bornes[:, 2] >= 180 - LARGEUR_FENTES) & (bornes[:, 0] > 0)
     a_reunir = np.intersect1d(lignes[ouest], lignes[est])
     if len(a_reunir) == 0:
         return morceaux, lignes

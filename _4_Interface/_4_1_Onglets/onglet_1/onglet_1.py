@@ -28,6 +28,7 @@ from PyQt6.QtWidgets import (
 from _0_Utilitaires._0_1_fonctions_utiles_gen import (
     obtenir_clef_par_valeur,
 )
+from _0_Utilitaires._0_07_fonctions_voyages import trier_noms
 from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import (
     reset_combo,
     restaurer_valeur_combo,
@@ -604,15 +605,17 @@ class OngletParametres(QWidget):
             valeurs=liste_granularite[:-1], valeur_initiale_index=None
         )
 
-        # Mise à jour des teintes
+        # Mise à jour des teintes : d'abord celles qui dépendent des pays ou des visites
+        teintes = self.constantes.parametres_traduits.get("teintes_couleurs", {}).get(
+            self.langue, {}
+        )
+        speciales = [teintes[clef] for clef in COLORIAGES if clef in teintes]
+        autres = [nom for clef, nom in teintes.items() if clef not in COLORIAGES]
         reset_combo(
             combo=self.color_combo,
-            items=sorted(
-                self.constantes.parametres_traduits.get("teintes_couleurs", {})
-                .get(self.langue, {})
-                .values()
-            ),
+            items=speciales + sorted(autres, key=trier_noms),
         )
+        self.color_combo.insertSeparator(len(speciales))
 
         # Mise à jour de l'ambiance
         reset_combo(
@@ -1079,6 +1082,8 @@ class OngletParametres(QWidget):
             self.color_combo: {
                 "dict_key": "teintes_couleurs",
                 "valeur": kwargs.get("couleur"),
+                # Sans choix, la première teinte après la séparation
+                "defaut": len(COLORIAGES) + 1,
             },
         }
 
@@ -1089,7 +1094,7 @@ class OngletParametres(QWidget):
                 dict_parent=trads.get(config["dict_key"], {}),
                 langue=self.langue,
                 valeur=config["valeur"] or None,
-                defaut_index=0,
+                defaut_index=config.get("defaut", 0),
             )
 
         # Couleur de la mer

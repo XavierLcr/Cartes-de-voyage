@@ -8,12 +8,63 @@
 # 0 -- Initialisation ----------------------------------------------------------
 
 
-from PyQt6.QtCore import QPointF, Qt
+from PyQt6.QtCore import QPointF, QRect, Qt
 from PyQt6.QtGui import QColor, QPainter, QPalette, QPen, QPolygonF
-from PyQt6.QtWidgets import QComboBox
+from PyQt6.QtWidgets import QComboBox, QStyledItemDelegate, QStyleOptionViewItem
 
 
-# 1 -- Liste déroulante --------------------------------------------------------
+# 1 -- Lignes de la liste ------------------------------------------------------
+
+
+class LigneDeListe(QStyledItemDelegate):
+    """Lignes d'une liste déroulante, et trait qui sépare deux groupes de choix.
+
+    Windows donne aux lignes une hauteur minimale, quel que soit leur texte : la
+    hauteur est donc fixée ici.
+    """
+
+    # Espace au-dessus et au-dessous d'un texte, et hauteur d'une séparation
+    MARGE = 4
+    HAUTEUR_SEPARATION = 9
+
+    @staticmethod
+    def est_separation(ligne) -> bool:
+        """Reconnaît une ligne ajoutée par `insertSeparator`."""
+
+        return ligne.data(Qt.ItemDataRole.AccessibleDescriptionRole) == "separator"
+
+    def sizeHint(self, option, index):
+        """Donne la taille d'une ligne, qui s'adapte au texte et à l'icône."""
+
+        taille = super().sizeHint(option, index)
+        if self.est_separation(index):
+            taille.setHeight(self.HAUTEUR_SEPARATION)
+            return taille
+
+        ligne = QStyleOptionViewItem(option)
+        self.initStyleOption(ligne, index)
+        hauteur = ligne.fontMetrics.height()
+        if ligne.features & QStyleOptionViewItem.ViewItemFeature.HasDecoration:
+            hauteur = max(hauteur, ligne.decorationSize.height())
+        taille.setHeight(hauteur + 2 * self.MARGE)
+        return taille
+
+    def paint(self, painter, option, index):
+        """Dessine une ligne, ou le trait de séparation."""
+
+        if not self.est_separation(index):
+            super().paint(painter, option, index)
+            return
+
+        couleur = QColor(option.palette.color(QPalette.ColorRole.Text))
+        couleur.setAlphaF(0.25)
+        zone = option.rect
+        painter.fillRect(
+            QRect(zone.left() + 6, zone.center().y(), zone.width() - 12, 1), couleur
+        )
+
+
+# 2 -- Liste déroulante --------------------------------------------------------
 
 
 class ListeDeroulante(QComboBox):
@@ -26,6 +77,15 @@ class ListeDeroulante(QComboBox):
     # Demi-largeur de la flèche et distance de son centre au bord droit
     DEMI_LARGEUR = 4.0
     DISTANCE_BORD = 14.0
+
+    # Nombre de lignes visibles sans faire défiler la liste
+    LIGNES_VISIBLES = 16
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+
+        self.setItemDelegate(LigneDeListe(self))
+        self.setMaxVisibleItems(self.LIGNES_VISIBLES)
 
     def showPopup(self):
         """Ouvre la liste, assez large pour lire les choix en entier."""

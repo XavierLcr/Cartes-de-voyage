@@ -427,7 +427,7 @@ def creer_image_carte(
                 aspect=None,
             )
 
-    # Cercles autour des îles visitées trop petites pour se voir
+    # Affichage du nom de la région
     noms, noms_pays = (
         [
             traduire_pays(pays=lieu, langue=langue, referentiel=dict_trad_pays)
@@ -435,6 +435,18 @@ def creer_image_carte(
         ]
         for colonne in ("subdivision", "Pays")
     )
+    ecrits = []
+    if afficher_nom_lieu:
+        ecrits = ecrire_noms(
+            ax=ax,
+            gdf=gdf,
+            noms=noms,
+            point=point,
+            pixel=pixel,
+            sur_image=sur_image,
+        )
+
+    # Cercles autour des îles visitées trop petites pour se voir
     entourer_petites_iles(
         ax=ax,
         gdf=gdf,
@@ -444,18 +456,8 @@ def creer_image_carte(
         fond=couleur_de_fond,
         noms=noms if afficher_nom_lieu else None,
         noms_pays=noms_pays,
+        ecrits=ecrits,
     )
-
-    # Affichage du nom de la région
-    if afficher_nom_lieu:
-        ecrire_noms(
-            ax=ax,
-            gdf=gdf,
-            noms=noms,
-            point=point,
-            pixel=pixel,
-            sur_image=sur_image,
-        )
 
     # Légende du nombre de visites
     if coloriage == VISITES:

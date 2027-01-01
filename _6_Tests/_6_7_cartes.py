@@ -38,6 +38,7 @@ from _3_Calculs._3_6_coloriage import (
     rogner_image,
 )
 from _3_Calculs._3_7_reperes import (
+    cadre_du_nom,
     choisir_noms,
     couper_nom,
     nommer_cercles,
@@ -203,17 +204,18 @@ def test_tchouktchie_entiere(tables, monde):
 
 
 def test_moities_bien_recollees(tables):
-    """Aucune fente ne reste entre les deux moitiés de la Tchouktchie."""
+    """Aucune fente ne reste entre les deux moitiés d'une terre de Tchouktchie."""
 
     regions = tables[0][1]
     morceaux = shapely.get_parts(
         np.array(regions.geometry[regions["name_1"] == "Chukot"])
     )
     reunis, _ = _recoller(morceaux, np.zeros(len(morceaux), dtype=int))
-    principal = reunis[np.argmax(shapely.area(reunis))]
-    for longitude in (179.9995, 180, 180.001, 180.002):
-        points = shapely.points(longitude, np.linspace(66, 68.5, 2000))
-        assert shapely.contains(principal, points).all(), longitude
+    continent, wrangel = reunis[np.argsort(-shapely.area(reunis))][:2]
+    for terre, sud, nord in ((continent, 66, 68.5), (wrangel, 71, 71.5)):
+        for longitude in (179.9995, 180, 180.001, 180.002):
+            points = shapely.points(longitude, np.linspace(sud, nord, 2000))
+            assert shapely.contains(terre, points).all(), (sud, longitude)
 
 
 def test_monde_sans_coupure(tables):
@@ -399,6 +401,16 @@ def test_petites_iles_entourees():
     limites = (0, 230, -10, 110)
     places = nommer_cercles([x for x, _ in cercles], noms, limites, point=1)
     assert sorted(lignes for lignes, _, _ in places) == sorted(noms)
+
+    # Ils laissent aussi la place aux noms déjà écrits sur les territoires
+    ecrits = [cadre_du_nom(*place) for place in places]
+    deplaces = nommer_cercles(
+        [x for x, _ in cercles], noms, limites, point=1, ecrits=ecrits
+    )
+    assert deplaces
+    for place in deplaces:
+        cadre = cadre_du_nom(*place)
+        assert all(cadre.intersection(x).area <= 0.02 * cadre.area for x in ecrits)
 
 
 def test_region_d_un_pays_moyen():

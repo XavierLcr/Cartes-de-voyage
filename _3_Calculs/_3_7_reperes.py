@@ -55,8 +55,10 @@ EPAISSEUR_CERCLE = 0.5
 # Un pays qui occupe moins de place, en points carrés, est minuscule
 SURFACE_MINUSCULE = 4
 
-# Deux îles plus proches partagent un cercle : un archipel n'en a que quelques-uns
+# Deux îles plus proches partagent un cercle : un archipel n'en a que quelques-uns.
+# Celles de deux pays doivent l'être bien plus, comme aux Antilles.
 ECART_ILES = 7.5
+ECART_PAYS = 2
 
 # Taille du nom écrit sous un cercle
 TAILLE_NOM_ILE = 5
@@ -255,7 +257,17 @@ def _dessiner_noms(ax, places: list, couleurs: list, contours: list, point: floa
         )
 
 
-def ecrire_noms(ax, gdf, noms: list, point: float, pixel: float, sur_image: bool):
+def cadre_du_nom(lignes: tuple, taille: float, centre):
+    """Renvoie le rectangle occupé par un nom."""
+
+    l = taille * max(couper_nom(ligne)[0][1] for ligne in lignes) / 2
+    h = taille * INTERLIGNE * len(lignes) / 2
+    return shapely.box(centre[0] - l, centre[1] - h, centre[0] + l, centre[1] + h)
+
+
+def ecrire_noms(
+    ax, gdf, noms: list, point: float, pixel: float, sur_image: bool
+) -> list:
     """
     Écrit le nom de chaque territoire, aussi grand que sa place le permet.
 
@@ -264,6 +276,8 @@ def ecrire_noms(ax, gdf, noms: list, point: float, pixel: float, sur_image: bool
     pixel : taille d'un pixel de l'image, dans ces mêmes coordonnées.
     sur_image : les lieux visités portent un drapeau ou un dessin. Leur nom est
     écrit en blanc, avec un contour foncé, pour rester lisible.
+
+    Renvoie le rectangle occupé par chaque nom écrit.
     """
 
     morceaux, lignes = shapely.get_parts(np.array(gdf.geometry), return_index=True)
@@ -293,6 +307,7 @@ def ecrire_noms(ax, gdf, noms: list, point: float, pixel: float, sur_image: bool
         contours.append(ENCRE if detache else None)
 
     _dessiner_noms(ax, places, couleurs, contours, point)
+    return [cadre_du_nom(*place) for place in places]
 
 
 # 2 -- Cercles autour des petites îles -----------------------------------------
@@ -303,6 +318,16 @@ def lister_pays_minuscules(gdf, point: float) -> set:
 
     surfaces = gdf.geometry.area.groupby(gdf["Pays"].to_numpy()).sum()
     return set(surfaces.index[surfaces < SURFACE_MINUSCULE * point**2])
+
+
+def reunir_proches(formes, ecart: float) -> list:
+    """Réunit de proche en proche les formes voisines ; donne leurs numéros."""
+
+    zones = shapely.get_parts(
+        shapely.union_all(shapely.buffer(formes, ecart / 2, quad_segs=4))
+    )
+    numeros, rangs = shapely.STRtree(formes).query(zones, predicate="intersects")
+    return [rangs[numeros == i] for i in range(len(zones))]
 
 
 def reperer_petites_iles(gdf, gdf_monde, point: float) -> list:
@@ -352,15 +377,21 @@ def reperer_petites_iles(gdf, gdf_monde, point: float) -> list:
     if len(iles) == 0:
         return []
 
-    # Réunion des îles proches les unes des autres
-    zones = shapely.get_parts(
-        shapely.union_all(shapely.buffer(iles, ECART_ILES / 2 * point, quad_segs=4))
+    # Réunion des îles proches d'un même pays, puis de celles de pays voisins
+    archipels = []
+    for nom in np.unique(pays[lignes]):
+        siennes = np.flatnonzero(pays[lignes] == nom)
+        archipels += [
+            siennes[groupe]
+            for groupe in reunir_proches(iles[siennes], ECART_ILES * point)
+        ]
+    enveloppes = np.array(
+        [shapely.convex_hull(shapely.multipolygons(iles[x])) for x in archipels]
     )
-    numeros, rangs = shapely.STRtree(iles).query(zones, predicate="intersects")
 
     cercles = []
-    for i in range(len(zones)):
-        groupe = rangs[numeros == i]
+    for voisins in reunir_proches(enveloppes, ECART_PAYS * point):
+        groupe = np.concatenate([archipels[i] for i in voisins])
         enveloppe = shapely.convex_hull(shapely.multipolygons(iles[groupe]))
         surfaces = shapely.area(iles[groupe])
 
@@ -419,7 +450,13 @@ def choisir_noms(cercles: list, gdf, noms: list, noms_pays: list, point: float) 
     return choix
 
 
-def nommer_cercles(cercles: list, noms: list, limites: tuple, point: float) -> list:
+def nommer_cercles(
+    cercles: list,
+    noms: list,
+    limites: tuple,
+    point: float,
+    ecrits: list | None = None,
+) -> list:
     """
     Cherche où écrire le nom des îles entourées, à côté de leur cercle.
 
@@ -427,37 +464,39 @@ def nommer_cercles(cercles: list, noms: list, limites: tuple, point: float) -> l
     noms : lignes à écrire pour chaque cercle. Un archipel peut avoir plusieurs
     cercles : seul le plus grand porte alors son nom.
     limites : limites de la carte (xmin, xmax, ymin, ymax).
+    ecrits : rectangles des noms déjà écrits sur la carte, à ne pas recouvrir.
 
     Renvoie les lignes, la taille et le centre de chaque nom.
     """
 
     xmin, xmax, ymin, ymax = limites
     taille = TAILLE_NOM_ILE * point
-    occupes = list(cercles)
+    occupes = [*cercles, *(ecrits or [])]
     places = {}
     for cercle, lignes in sorted(zip(cercles, noms), key=lambda x: -x[0].area):
         if lignes in places:
             continue
-        l = taille * max(couper_nom(ligne)[0][1] for ligne in lignes)
-        h = taille * INTERLIGNE * len(lignes)
+        a, b, c, d = cadre_du_nom(lignes, taille, (0, 0)).bounds
+        l, h = c - a, d - b
         a, b, c, d = cercle.bounds
         x, y = (a + c) / 2, (b + d) / 2
 
-        # Dessous de préférence, puis dessus, à droite et à gauche
+        # Dessous de préférence, puis dessus, sur les côtés et enfin en biais
         for centre in (
             (x, b - h / 2),
             (x, d + h / 2),
             (c + l / 2, y),
             (a - l / 2, y),
+            (c + l / 2, b - h / 2),
+            (a - l / 2, b - h / 2),
+            (c + l / 2, d + h / 2),
+            (a - l / 2, d + h / 2),
         ):
-            cadre = shapely.box(
-                centre[0] - l / 2,
-                centre[1] - h / 2,
-                centre[0] + l / 2,
-                centre[1] + h / 2,
+            cadre = cadre_du_nom(lignes, taille, centre)
+            gauche, bas, droite, haut = cadre.bounds
+            dans_la_carte = (
+                xmin <= gauche and droite <= xmax and ymin <= bas and haut <= ymax
             )
-            a, b, c, d = cadre.bounds
-            dans_la_carte = xmin <= a and c <= xmax and ymin <= b and d <= ymax
             libre = not any(
                 cadre.intersection(occupe).area > 0.02 * cadre.area
                 for occupe in occupes
@@ -479,6 +518,7 @@ def entourer_petites_iles(
     fond: str,
     noms: list | None,
     noms_pays: list,
+    ecrits: list | None = None,
 ) -> None:
     """
     Entoure les petites îles visitées, et teinte l'intérieur du cercle.
@@ -487,6 +527,7 @@ def entourer_petites_iles(
     fond : couleur de la mer, « none » si elle est transparente.
     noms : nom de chaque ligne de la table, à écrire près des cercles, ou None.
     noms_pays : nom du pays de chaque ligne.
+    ecrits : rectangles des noms déjà écrits sur la carte.
     """
 
     cercles = reperer_petites_iles(gdf=gdf, gdf_monde=gdf_monde, point=point)
@@ -523,6 +564,7 @@ def entourer_petites_iles(
         noms=choisir_noms(cercles, gdf, noms, noms_pays, point),
         limites=limites,
         point=point,
+        ecrits=ecrits,
     )
     _dessiner_noms(
         ax,

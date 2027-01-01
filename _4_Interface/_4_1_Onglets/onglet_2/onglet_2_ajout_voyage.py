@@ -19,7 +19,6 @@ from PyQt6.QtWidgets import (
     QLabel,
     QPushButton,
     QLineEdit,
-    QStyledItemDelegate,
     QStyleOptionViewItem,
 )
 from PyQt6.QtCore import QRectF, Qt, QSize, QTimer
@@ -34,7 +33,7 @@ from _0_Utilitaires._0_07_fonctions_voyages import (
 )
 from _0_Utilitaires._0_11_classes_pop_up import PopupInfo, PopupOuiNon
 from _0_Utilitaires._0_16_selecteur_valeurs import SelecteurValeurs
-from _0_Utilitaires._0_18_liste_deroulante import ListeDeroulante
+from _0_Utilitaires._0_18_liste_deroulante import LigneDeListe, ListeDeroulante
 from _0_Utilitaires._0_19_lieux_de_vie import est_lieu_de_vie
 from _4_Interface._4_1_Onglets.onglet_2.onglet_2_bloc import Bloc
 from _4_Interface._4_1_Onglets.onglet_2.onglet_2_compagnons_voyage import SaisieTags
@@ -83,7 +82,7 @@ SANS_DATE, PERIODE, EN_COURS = range(3)
 # 1 -- Pop-up d'ajout d'un voyage ----------------------------------------------
 
 
-class DrapeauxListe(QStyledItemDelegate):
+class DrapeauxListe(LigneDeListe):
     """Ajoute les drapeaux à une liste de pays, au moment où ils apparaissent."""
 
     def __init__(self, direction_drapeaux: str, parent=None):

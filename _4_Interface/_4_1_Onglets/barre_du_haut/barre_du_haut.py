@@ -56,7 +56,7 @@ from _4_Interface._4_1_Onglets.onglet_2.onglet_2_01_dessin import (
     ecrire,
     police,
 )
-from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_21_ajout_profil import (
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_15_ajout_profil import (
     _dessiner_icone_ajout_profil,
 )
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_23_balai import (

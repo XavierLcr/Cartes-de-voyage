@@ -52,7 +52,7 @@ from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_12_peinture import (
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_14_statistiques import (
     _dessiner_icone_courbes,
 )
-from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_21_ajout_profil import (
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_15_ajout_profil import (
     _dessiner_icone_ajout_profil,
 )
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_22_telecharger import (

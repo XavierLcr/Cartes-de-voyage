@@ -174,7 +174,6 @@ titre_graphique_n_voyages : Pays visités le plus grand nombre de fois
 y_label_n_voyages : Nombre de visites
 # Calendrier des visites
 titre_sous_onglet_4_5 : Calendrier des visites
-titre_graphique_calendrier_voyages : Voyages effectués au cours de la période sélectionnée
 # Tableau de bord de l'individu
 titre_sous_onglet_4_6 : Votre tableau de bord
 4_6_3_voyages_effectues : Voyages effectués
@@ -191,6 +190,7 @@ attente_label_4_7 : La génération de votre portrait peut prendre plusieurs min
 modele_4_7_tooltip : La création du portrait du voyageur se fait à l'aide de l'Intelligence artificielle. Il est nécessaire d'avoir téléchargé Ollama ainsi qu'au moins un modèle. Voici quelques modèles conseillés
 probleme_label_4_7_ollama : Afin d'utiliser cette fonctionnalité, il est nécessaire d'installer Ollama et de télécharger au moins un modèle
 probleme_label_4_7_modele : Ollama est détecté, mais aucun modèle ne semble installé. Voici une liste de modèles conseillés
+probleme_label_4_7_vide : Le modèle choisi n'a rien écrit, sans doute car il est trop petit. Voici une liste de modèles conseillés
 
 # Onglet 4 - Recommandations
 titre_sous_onglet_4_3 : Suggestions de destinations

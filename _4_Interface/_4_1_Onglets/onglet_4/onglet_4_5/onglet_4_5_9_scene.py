@@ -22,7 +22,7 @@ from PyQt6.QtWidgets import QSizePolicy, QToolTip, QWidget
 
 from _0_Utilitaires._0_15_dates import date_en_lettres, nom_du_mois
 from _0_Utilitaires._0_19_lieux_de_vie import garder_voyages
-from _0_Utilitaires._0_2_fonctions_graphiques import COULEURS_CONTINENTS
+from _0_Utilitaires._0_02_couleurs import COULEURS_CONTINENTS
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_5.onglet_4_5_1_calculs import (
     Sejour,
     Voyage,

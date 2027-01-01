@@ -25,6 +25,7 @@ from PyQt6.QtGui import (
     QPainterPath,
 )
 
+from _0_Utilitaires._0_02_couleurs import avec_alpha, melanger
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_5.onglet_4_5_1_calculs import (
     graduer_annees,
     graduer_mois,
@@ -33,13 +34,8 @@ from _4_Interface._4_1_Onglets.onglet_4.onglet_4_5.onglet_4_5_2_cadre import (
     Cadre,
     Images,
 )
+from _4_Interface._4_3_Dessins._4_3_0_outils import courbe, crayon
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_36_maison import silhouette_maison
-from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import (
-    courbe,
-    crayon,
-    melanger,
-    translucide,
-)
 
 # Bois, de l'ombre à la lumière, et couleur des textes gravés
 BOIS = ("#8A5A34", "#C08A54", "#DDAE74")
@@ -51,6 +47,7 @@ POLICE = "Palatino Linotype"
 
 
 def _police(taille: float, graisse: QFont.Weight = QFont.Weight.Bold) -> QFont:
+    """Police des inscriptions gravées."""
     fonte = QFont(POLICE)
     fonte.setPixelSize(max(8, round(taille)))
     fonte.setWeight(graisse)
@@ -69,7 +66,7 @@ def _graver(
 
     aligne = aligne or Qt.AlignmentFlag.AlignCenter
     painter.setFont(fonte)
-    painter.setPen(translucide(images.lumiere.toile("#FFE9C4"), 150))
+    painter.setPen(avec_alpha(images.lumiere.toile("#FFE9C4"), 150))
     painter.drawText(zone.translated(0, 0.9), int(aligne), texte)
     painter.setPen(images.lumiere.toile(GRAVURE))
     painter.drawText(zone, int(aligne), texte)
@@ -117,7 +114,7 @@ def _planche(
             for j in range(points + 1)
         ]
         painter.setPen(
-            crayon(translucide(eclairer(sombre), 80 if k % 2 else 52), 0.9 * u)
+            crayon(avec_alpha(eclairer(sombre), 80 if k % 2 else 52), 0.9 * u)
         )
         painter.drawPath(courbe(veine))
     painter.restore()
@@ -154,7 +151,7 @@ def dessiner_poutre(painter: QPainter, cadre: Cadre, images: Images) -> None:
             centre = QPointF(x, poutre.top() + part * poutre.height())
             painter.setBrush(images.lumiere("#4A3A34"))
             painter.drawEllipse(centre, 1.9 * u, 1.9 * u)
-            painter.setBrush(translucide("#FFFFFF", 120))
+            painter.setBrush(avec_alpha("#FFFFFF", 120))
             painter.drawEllipse(centre - QPointF(0.6, 0.6) * u, 0.6 * u, 0.6 * u)
 
 
@@ -171,7 +168,7 @@ def _encoche(
 
     painter.setPen(crayon(images.lumiere.toile("#5A3318"), 1.3 * u))
     painter.drawLine(QPointF(x, haut), QPointF(x, bas))
-    painter.setPen(crayon(translucide(images.lumiere.toile("#FFE9C4"), 130), 0.8 * u))
+    painter.setPen(crayon(avec_alpha(images.lumiere.toile("#FFE9C4"), 130), 0.8 * u))
     painter.drawLine(QPointF(x + 1.2 * u, haut), QPointF(x + 1.2 * u, bas))
 
 
@@ -343,7 +340,7 @@ def dessiner_panneau(
     painter.setPen(Qt.PenStyle.NoPen)
     painter.fillPath(
         silhouette_maison(6.6 * u).translated(0, 0.9),
-        translucide(images.lumiere.toile("#FFE9C4"), 150),
+        avec_alpha(images.lumiere.toile("#FFE9C4"), 150),
     )
     painter.fillPath(silhouette_maison(6.6 * u), images.lumiere.toile("#A33B2E"))
     painter.restore()

@@ -16,7 +16,8 @@ import random
 from PyQt6.QtCore import QPointF, QRectF, QSizeF, Qt
 from PyQt6.QtGui import QColor, QFont, QLinearGradient, QPainter, QPainterPath
 
-from _0_Utilitaires._0_2_fonctions_graphiques import dessiner_image_mobile
+from _0_Utilitaires._0_02_couleurs import avec_alpha, melanger
+from _0_Utilitaires._0_24_images import dessiner_image_mobile
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_5.onglet_4_5_1_calculs import (
     LIMITES_KM,
     PARTS_ETAGES,
@@ -25,15 +26,8 @@ from _4_Interface._4_1_Onglets.onglet_4.onglet_4_5.onglet_4_5_2_cadre import (
     Cadre,
     Images,
 )
-from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import (
-    courbe,
-    crayon,
-    melanger,
-    translucide,
-)
-from _4_Interface._4_3_Dessins._4_3_6_Paysages._4_3_6_1_campagne import (
-    _dessiner_nuage,
-)
+from _4_Interface._4_3_Dessins._4_3_0_outils import courbe, crayon
+from _4_Interface._4_3_Dessins._4_3_6_Paysages._4_3_6_0_outils import dessiner_nuage
 
 # Ciel en plein jour, du sommet à l'horizon : place et couleur
 CIEL = ((0.0, "#3E83CC"), (0.30, "#6CB1E8"), (0.68, "#A9DAF3"), (1.0, "#EAF6F6"))
@@ -143,7 +137,7 @@ def dessiner_etages(painter: QPainter, cadre: Cadre, nuit: float) -> None:
     for limite, part in zip(LIMITES_KM, PARTS_ETAGES):
         altitude += part
         y = cadre.y_altitude(altitude)
-        ligne = crayon(translucide(encre, 95 if clair else 120), 1.0)
+        ligne = crayon(avec_alpha(encre, 95 if clair else 120), 1.0)
         ligne.setDashPattern([1, 5])
         painter.setPen(ligne)
         painter.drawLine(
@@ -215,7 +209,7 @@ class CielVivant:
                 ("nuage", k),
                 QSizeF(largeur * 1.2, haut),
                 ratio,
-                lambda p, k=k, l=largeur, h=haut: _dessiner_nuage(
+                lambda p, k=k, l=largeur, h=haut: dessiner_nuage(
                     p, random.Random(70 + k), l * 0.6, h * 0.86, l
                 ),
                 teinter=True,
@@ -245,7 +239,7 @@ class CielVivant:
             cadre.rect.left() + part * largeur,
             cadre.y_altitude(vol["altitude"]) + 9 * u * math.sin(4 * vol["part"]),
         )
-        couleur = translucide(images.lumiere("#33466B"), 215)
+        couleur = avec_alpha(images.lumiere("#33466B"), 215)
         painter.setBrush(Qt.BrushStyle.NoBrush)
         for k in range(vol["nombre"]):
             rang = (k + 1) // 2

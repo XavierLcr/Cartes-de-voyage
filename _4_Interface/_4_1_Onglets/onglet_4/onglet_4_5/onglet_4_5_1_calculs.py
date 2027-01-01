@@ -17,7 +17,7 @@ from operator import attrgetter
 
 import numpy as np
 
-from _0_Utilitaires._0_07_fonctions_voyages import date_fin_effective
+from _0_Utilitaires._0_07_voyages import date_fin_effective
 from _0_Utilitaires._0_19_lieux_de_vie import (
     est_lieu_de_vie,
     garder_voyages,

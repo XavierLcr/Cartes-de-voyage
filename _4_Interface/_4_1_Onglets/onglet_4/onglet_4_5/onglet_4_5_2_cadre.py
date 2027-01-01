@@ -17,10 +17,11 @@ from collections.abc import Callable
 from PyQt6.QtCore import QPointF, QRectF, QSizeF, Qt
 from PyQt6.QtGui import QPainter, QPainterPath, QPixmap
 
+from _0_Utilitaires._0_02_couleurs import avec_alpha
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_2.onglet_4_6_2_2_lumiere import (
     LumiereGardee,
 )
-from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import translucide
+
 
 # 1 -- Mesures de la scène -----------------------------------------------------
 
@@ -199,4 +200,4 @@ class Images:
             ("#16204A", 0.52 * self.palette["nuit"]),
         ):
             if force > 0.005:
-                crayon.fillRect(zone, translucide(couleur, round(255 * force)))
+                crayon.fillRect(zone, avec_alpha(couleur, round(255 * force)))

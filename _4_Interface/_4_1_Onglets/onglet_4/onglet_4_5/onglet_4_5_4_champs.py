@@ -16,20 +16,17 @@ import random
 from PyQt6.QtCore import QPointF, QRectF, QSizeF, Qt
 from PyQt6.QtGui import QColor, QLinearGradient, QPainter, QPainterPath
 
+from _0_Utilitaires._0_02_couleurs import melanger
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_5.onglet_4_5_2_cadre import (
     Cadre,
     Images,
 )
-from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import (
-    courbe,
-    crayon,
-    melanger,
-)
+from _4_Interface._4_3_Dessins._4_3_0_outils import courbe, crayon
+from _4_Interface._4_3_Dessins._4_3_6_Paysages._4_3_6_0_outils import dessiner_arbre
 from _4_Interface._4_3_Dessins._4_3_6_Paysages._4_3_6_1_campagne import (
-    _dessiner_arbre,
-    _dessiner_botte,
-    _dessiner_peuplier,
-    _dessiner_vache,
+    dessiner_botte,
+    dessiner_peuplier,
+    dessiner_vache,
 )
 
 # Culture et maison de chaque lieu de vie, dans l'ordre des emménagements
@@ -116,6 +113,8 @@ def _rangs(
 
 
 def _plant_lavande(painter, lumiere):
+    """Dessine un pied de lavande."""
+
     def planter(centre, taille, hasard):
         for couleur, dy, rx, ry in (
             ("#6D54A6", 0, 5.0, 3.1),
@@ -131,6 +130,8 @@ def _plant_lavande(painter, lumiere):
 
 
 def _plant_vigne(painter, lumiere):
+    """Dessine un pied de vigne."""
+
     def planter(centre, taille, hasard):
         for couleur, dx, dy, r in (
             ("#3F7434", 0, 0, 4.4),
@@ -151,6 +152,8 @@ def _plant_vigne(painter, lumiere):
 
 
 def _plant_tournesol(painter, lumiere):
+    """Dessine un tournesol."""
+
     def planter(centre, taille, hasard):
         painter.setBrush(lumiere("#41702F"))
         painter.drawEllipse(
@@ -260,6 +263,7 @@ class _Macon:
         self.nuit = images.palette["nuit"]
 
     def forme(self, couleur: str, *points: tuple) -> None:
+        """Remplit un polygone."""
         chemin = QPainterPath(QPointF(*points[0]))
         for point in points[1:]:
             chemin.lineTo(*point)
@@ -275,6 +279,7 @@ class _Macon:
         self.p.fillRect(QRectF(x, y, l, h), teinte)
 
     def trait(self, couleur: str, epaisseur: float, *points: tuple) -> None:
+        """Trace une ligne brisée."""
         self.p.setPen(crayon(self.lumiere(couleur), epaisseur))
         for a, b in zip(points, points[1:]):
             self.p.drawLine(QPointF(*a), QPointF(*b))
@@ -295,6 +300,7 @@ class _Macon:
         self.trait("#FFFFFF", 0.012, (x, y), (x, y + h))
 
     def porte(self, x: float, couleur: str, l=0.11, h=0.22, ronde=False) -> None:
+        """Dessine une porte posée au sol, arrondie en haut si `ronde`."""
         self.p.setBrush(self.lumiere(couleur))
         r = l / 2 if ronde else 0.01
         self.p.drawRoundedRect(QRectF(x - l / 2, -h, l, h + r), r, r)
@@ -523,17 +529,15 @@ def _sujet(
 
     hasard, lumiere = random.Random(graine), images.lumiere
     if nom == "arbre":
-        _dessiner_arbre(
+        dessiner_arbre(
             p, hasard, x, y, taille, QColor("#5C8A41"), QColor("#76563D"), details=26
         )
     elif nom == "peuplier":
-        _dessiner_peuplier(
-            p, hasard, x, y, taille, QColor("#6E9A48"), QColor("#76563D")
-        )
+        dessiner_peuplier(p, hasard, x, y, taille, QColor("#6E9A48"), QColor("#76563D"))
     elif nom == "botte":
-        _dessiner_botte(p, x - taille / 2, y, taille)
+        dessiner_botte(p, x - taille / 2, y, taille)
     elif nom == "vache":
-        _dessiner_vache(p, hasard, x, y, taille)
+        dessiner_vache(p, hasard, x, y, taille)
     elif nom == "cypres":
         _dessiner_cypres(p, lumiere, x, y, taille)
     elif nom == "pin":

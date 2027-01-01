@@ -17,6 +17,7 @@ from dataclasses import dataclass
 from PyQt6.QtCore import QPointF, QRectF, QSizeF, Qt
 from PyQt6.QtGui import QColor, QPainter, QPainterPath, QPixmap, QRadialGradient
 
+from _0_Utilitaires._0_02_couleurs import avec_alpha, melanger
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_5.onglet_4_5_1_calculs import (
     BALLON,
     CERF_VOLANT,
@@ -24,11 +25,7 @@ from _4_Interface._4_1_Onglets.onglet_4.onglet_4_5.onglet_4_5_1_calculs import (
     Voyage,
 )
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_5.onglet_4_5_2_cadre import Images
-from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import (
-    crayon,
-    melanger,
-    translucide,
-)
+from _4_Interface._4_3_Dessins._4_3_0_outils import crayon
 from _4_Interface._4_3_Dessins._4_3_4_Transports import _4_3_4_8_cerf_volant as cv
 from _4_Interface._4_3_Dessins._4_3_4_Transports import _4_3_4_9_ballon as bl
 from _4_Interface._4_3_Dessins._4_3_4_Transports._4_3_4_6_montgolfiere import (
@@ -113,12 +110,12 @@ def _tresser(painter: QPainter, images: Images, panier: QRectF, echelle: float) 
         for k in range(-1, n + 1):
             # Un brin sur deux passe devant le montant
             x = panier.left() + (k + 0.5 * (rang % 2)) * large
-            painter.setPen(crayon(translucide(toile("#7A5330"), 105), 0.34 * haut))
+            painter.setPen(crayon(avec_alpha(toile("#7A5330"), 105), 0.34 * haut))
             painter.drawLine(
                 QPointF(x + 0.16 * large, y + 0.26 * haut),
                 QPointF(x + 0.84 * large, y + 0.26 * haut),
             )
-            painter.setPen(crayon(translucide(toile("#F3D9A8"), 190), 0.34 * haut))
+            painter.setPen(crayon(avec_alpha(toile("#F3D9A8"), 190), 0.34 * haut))
             painter.drawLine(
                 QPointF(x + 0.16 * large, y - 0.10 * haut),
                 QPointF(x + 0.84 * large, y - 0.10 * haut),
@@ -287,7 +284,7 @@ def dessiner_fil(
     nuit = images.palette["nuit"]
     painter.setBrush(Qt.BrushStyle.NoBrush)
     painter.setPen(
-        crayon(translucide(melanger("#33415F", "#D6DEF4", nuit), alpha), epaisseur)
+        crayon(avec_alpha(melanger("#33415F", "#D6DEF4", nuit), alpha), epaisseur)
     )
     painter.drawPath(fil)
 

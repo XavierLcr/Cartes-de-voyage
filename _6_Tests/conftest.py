@@ -20,8 +20,8 @@ import pytest
 import yaml
 
 import constantes
-from _0_Utilitaires import _0_11_classes_pop_up, _0_17_compte_email
-from _0_Utilitaires._0_1_fonctions_utiles_gen import ouvrir_fichier
+from _0_Utilitaires import _0_11_pop_up, _0_17_compte_email
+from _0_Utilitaires._0_01_fonctions_generales import ouvrir_fichier
 from _0_Utilitaires._0_23_journal import (
     chemin_du_journal,
     configurer_journal,
@@ -129,7 +129,7 @@ def isolement(tmp_path_factory):
             "PopupSaisieTexte": lambda: FENETRES.texte,
         }.items():
             remplacement.setattr(
-                getattr(_0_11_classes_pop_up, nom),
+                getattr(_0_11_pop_up, nom),
                 "montrer",
                 remplacer_fenetre(nom, reponse),
             )

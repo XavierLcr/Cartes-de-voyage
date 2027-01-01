@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
-# _4_Interface/_4_1_Onglets                                                    #
-# Barre du haut : dessin des plaques, des vis, des crochets et de la clef      #
+# _4_Interface/_4_1_Onglets/barre_du_haut                                      #
+# Barre du haut 1 – Dessin des plaques, des vis, des crochets et de la clef    #
 ################################################################################
 
 
@@ -21,15 +21,15 @@ from PyQt6.QtGui import (
     QRadialGradient,
 )
 
+from _0_Utilitaires._0_02_couleurs import avec_alpha, melanger
 from _4_Interface._4_1_Onglets.onglet_1.onglet_1_03_bouton import (
     LAITON,
     LAITON_CLAIR,
     LAITON_SOMBRE,
 )
-from _4_Interface._4_1_Onglets.onglet_2.onglet_2_dessin import (
+from _4_Interface._4_1_Onglets.onglet_2.onglet_2_01_dessin import (
     couleur_element,
     couleur_lisible,
-    melanger,
 )
 
 NUIT = "#141B3A"  # ombres
@@ -43,14 +43,6 @@ GRAVURE_LAITON = "#3A2509"
 
 
 # 1 -- Couleurs ----------------------------------------------------------------
-
-
-def transparente(couleur, alpha: int) -> QColor:
-    """Donne la même couleur, plus ou moins transparente."""
-
-    couleur = QColor(couleur)
-    couleur.setAlpha(alpha)
-    return couleur
 
 
 def couleur_mur(couleurs: dict) -> QColor:
@@ -181,9 +173,7 @@ def dessiner_plaque(painter: QPainter, zone: QRectF, teintes: dict, graine: int)
 
     contour = contour_plaque(zone)
     for decalage, alpha in ((0.9, 44), (2.0, 26), (3.2, 10)):
-        painter.fillPath(
-            contour.translated(0, decalage), transparente("#141A3C", alpha)
-        )
+        painter.fillPath(contour.translated(0, decalage), avec_alpha("#141A3C", alpha))
     metal = QLinearGradient(zone.topLeft(), zone.bottomLeft())
     for hauteur, couleur in zip(HAUTEURS_REFLETS, teintes["reflets"]):
         metal.setColorAt(hauteur, couleur)
@@ -194,14 +184,14 @@ def dessiner_plaque(painter: QPainter, zone: QRectF, teintes: dict, graine: int)
     painter.translate(zone.topLeft())
     rayures = stries(graine, int(zone.width()), int(zone.height()))
     for traits, couleur in zip(rayures, ("#FFFFFF", NUIT)):
-        painter.setPen(QPen(transparente(couleur, 12), 0.6))
+        painter.setPen(QPen(avec_alpha(couleur, 12), 0.6))
         painter.drawLines(*traits)
     painter.restore()
 
     painter.setBrush(Qt.BrushStyle.NoBrush)
     painter.setPen(QPen(teintes["bord"], 0.9))
     painter.drawPath(contour)
-    painter.setPen(QPen(transparente(teintes["gravure"], 80), 0.8))
+    painter.setPen(QPen(avec_alpha(teintes["gravure"], 80), 0.8))
     painter.drawPath(contour_plaque(zone.adjusted(3, 2.7, -3, -2.7)))
 
 
@@ -216,7 +206,7 @@ def dessiner_vis(painter: QPainter, centre: QPointF, rayon: float):
     painter.setBrush(reflet)
     painter.drawEllipse(centre, rayon, rayon)
     fente = QPointF(rayon, -rayon) * 0.6
-    painter.setPen(QPen(transparente(LAITON_SOMBRE, 200), 0.6))
+    painter.setPen(QPen(avec_alpha(LAITON_SOMBRE, 200), 0.6))
     painter.drawLine(centre - fente, centre + fente)
 
 
@@ -227,7 +217,7 @@ def dessiner_crochet(painter: QPainter, centre: QPointF):
     """Dessine un crochet de laiton, vissé dans le mur."""
 
     painter.setPen(Qt.PenStyle.NoPen)
-    painter.setBrush(transparente(NUIT, 50))
+    painter.setBrush(avec_alpha(NUIT, 50))
     painter.drawEllipse(centre + QPointF(0, 1), 3.6, 3.6)
     dessiner_vis(painter, centre, 3.3)
 
@@ -278,7 +268,7 @@ def dessiner_clef(painter: QPainter, crochet: QPointF, angle: float):
     painter.translate(crochet + QPointF(3, 5))
     painter.rotate(angle)
     painter.translate(0, 3)
-    painter.fillPath(clef.translated(0.8, 1.3), transparente(NUIT, 70))
+    painter.fillPath(clef.translated(0.8, 1.3), avec_alpha(NUIT, 70))
     painter.fillPath(clef, degrade_laiton(QRectF(-6, 0, 12, 1), horizontal=True))
     painter.setPen(QPen(QColor(LAITON_SOMBRE), 0.7))
     painter.setBrush(Qt.BrushStyle.NoBrush)

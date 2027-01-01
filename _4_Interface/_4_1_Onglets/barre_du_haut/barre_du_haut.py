@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
-# _4_Interface/_4_1_Onglets                                                    #
-# Barre du haut : les plaques des pages, la clef et l'étiquette du profil      #
+# _4_Interface/_4_1_Onglets/barre_du_haut                                      #
+# Barre du haut – Plaques des pages, clef et étiquette du profil               #
 ################################################################################
 
 
@@ -30,12 +30,13 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
+from _0_Utilitaires._0_02_couleurs import melanger
 from _0_Utilitaires._0_15_dates import poids_moments
 from _0_Utilitaires._0_18_liste_deroulante import ListeDeroulante
 from _0_Utilitaires._0_20_textes import ajuster_texte, ecrire_lignes
-from _0_Utilitaires._0_21_mouvement import Mouvement
-from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import creer_icone
-from _4_Interface._4_1_Onglets.barre_du_haut_dessin import (
+from _0_Utilitaires._0_21_mouvement import Mouvement, RepereClavier, Survolable
+from _0_Utilitaires._0_03_fonctions_pyqt6 import creer_icone
+from _4_Interface._4_1_Onglets.barre_du_haut.barre_du_haut_1_dessin import (
     NUIT,
     contour_plaque,
     couleur_mur,
@@ -50,10 +51,9 @@ from _4_Interface._4_1_Onglets.onglet_1.onglet_1_03_bouton import (
     LAITON_CLAIR,
     LAITON_SOMBRE,
 )
-from _4_Interface._4_1_Onglets.onglet_2.onglet_2_dessin import (
+from _4_Interface._4_1_Onglets.onglet_2.onglet_2_01_dessin import (
     couleurs_onglet,
     ecrire,
-    melanger,
     police,
 )
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_21_ajout_profil import (
@@ -81,7 +81,7 @@ HAUTEUR_BARRE = HAUTEUR_MUR + 4  # avec un peu d'air avant la page
 # 1 -- Plaques des pages -------------------------------------------------------
 
 
-class PlaquesPages(QTabBar):
+class PlaquesPages(RepereClavier, QTabBar):
     """
     Une plaque gravée par page, comme sur les portes des chambres d'hôtel.
 
@@ -111,7 +111,6 @@ class PlaquesPages(QTabBar):
         self.place = 10_000  # largeur laissée à toutes les plaques
         self._ouvertures = []
         self._survols = []
-        self._au_clavier = False
         self._mesures = {}
 
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
@@ -161,15 +160,6 @@ class PlaquesPages(QTabBar):
 
         self._survoler(-1)
         super().leaveEvent(event)
-
-    def focusInEvent(self, event):
-        """Le repère du clavier ne s'affiche pas après un simple clic."""
-
-        self._au_clavier = event.reason() in (
-            Qt.FocusReason.TabFocusReason,
-            Qt.FocusReason.BacktabFocusReason,
-        )
-        super().focusInEvent(event)
 
     # 1.2 -- Largeur des plaques -----------------------------------------------
 
@@ -307,7 +297,7 @@ class PlaquesPages(QTabBar):
             HAUTEUR_PLAQUE,
         )
         dessiner_plaque(painter, zone, teintes, graine=index)
-        if index == self.currentIndex() and self.hasFocus() and self._au_clavier:
+        if index == self.currentIndex() and self.repere_visible():
             painter.setPen(QPen(teintes["gravure"], 1.3, Qt.PenStyle.DotLine))
             painter.drawPath(contour_plaque(zone.adjusted(3, 2.7, -3, -2.7)))
 
@@ -350,7 +340,7 @@ class PlaquesPages(QTabBar):
 # 2 -- Étiquette du profil -----------------------------------------------------
 
 
-class ListeProfils(ListeDeroulante):
+class ListeProfils(Survolable, ListeDeroulante):
     """Nom du profil, écrit sur l'étiquette ; un clic ouvre la liste."""
 
     LARGEURS = (88, 150)  # la plus petite, puis la plus grande
@@ -366,7 +356,6 @@ class ListeProfils(ListeDeroulante):
         self.setFixedHeight(HAUTEUR_ETIQUETTE - 6)
         self.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToContents)
         self.currentIndexChanged.connect(self.updateGeometry)
-        self._survol = Mouvement(self, duree=160)
 
     def sizeHint(self) -> QSize:
         """
@@ -395,18 +384,6 @@ class ListeProfils(ListeDeroulante):
 
         return police(self.font(), 13, QFont.Weight.Bold)
 
-    def enterEvent(self, event):
-        """Le nom s'éclaire quand la souris arrive."""
-
-        self._survol.aller(1)
-        super().enterEvent(event)
-
-    def leaveEvent(self, event):
-        """Le nom redevient sobre quand la souris repart."""
-
-        self._survol.aller(0)
-        super().leaveEvent(event)
-
     def paintEvent(self, event):
         """Écrit le nom sur le papier de l'étiquette, puis la flèche."""
 
@@ -428,7 +405,7 @@ class ListeProfils(ListeDeroulante):
         self.dessiner_fleche(self.couleurs["texte"])
 
 
-class BoutonEtiquette(QAbstractButton):
+class BoutonEtiquette(Survolable, QAbstractButton):
     """Petit bouton de l'étiquette : une icône, qui s'éclaire au survol."""
 
     TAILLE = 27
@@ -447,19 +424,6 @@ class BoutonEtiquette(QAbstractButton):
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self.setFocusPolicy(Qt.FocusPolicy.TabFocus)
         self.setFixedSize(self.TAILLE, self.TAILLE)
-        self._survol = Mouvement(self, duree=160)
-
-    def enterEvent(self, event):
-        """L'icône s'éclaire quand la souris arrive."""
-
-        self._survol.aller(1)
-        super().enterEvent(event)
-
-    def leaveEvent(self, event):
-        """L'icône redevient sobre quand la souris repart."""
-
-        self._survol.aller(0)
-        super().leaveEvent(event)
 
     def paintEvent(self, event):
         """Dessine l'icône, un peu réduite pendant le clic."""

@@ -49,7 +49,7 @@ from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_11_valise import (
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_12_peinture import (
     _dessiner_icone_peinture,
 )
-from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_20_statistiques import (
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_14_statistiques import (
     _dessiner_icone_courbes,
 )
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_21_ajout_profil import (

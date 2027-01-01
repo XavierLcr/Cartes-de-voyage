@@ -65,7 +65,7 @@ from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_12_peinture import (
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_13_bulle_info import (
     _dessiner_icone_information,
 )
-from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_20_statistiques import (
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_14_statistiques import (
     _dessiner_icone_courbes,
 )
 from _5_Application._5_1_gestion_sauvegarde import Sauvegarde

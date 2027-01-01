@@ -9,7 +9,7 @@
 
 import os, sys
 
-from _0_Utilitaires._0_1_fonctions_utiles_gen import ouvrir_fichier
+from _0_Utilitaires._0_01_fonctions_generales import ouvrir_fichier
 from _0_Utilitaires._0_15_dates import periode_particuliere
 from _0_Utilitaires._0_23_journal import configurer_journal
 
@@ -93,22 +93,6 @@ parametres_application_defaut = {
     ## Classement
     "top_n_pays": None,
     "pct_ndigits": None,
-    ## Hémicycle
-    "min_width": 500,
-    "min_height": 300,
-    "n_rangees": 9,
-    "points_base": 15,
-    "points_increment": 4,
-    "transparence_alpha": 40,
-    "couleurs_continents": {
-        "Africa": "#F0E68C",  # Désert
-        "Antarctica": "#A7C9E6",  # Glace
-        "Asia": "#EE211E",  # Rouge
-        "Europe": "#9A0EE6",  # Violet
-        "North America": "#1310CE",  # Bleu océan
-        "Oceania": "#1EC3CF",  # Bleu lagon
-        "South America": "#23E958",  # Vert forêt
-    },
 }
 
 # Import
@@ -244,7 +228,7 @@ centres_des_lieux = ouvrir_fichier(
 )
 
 
-## 3.3 -- Import des paramètres accessibles à l'utilisateur –––––––––––––-------
+## 3.3 -- Import des paramètres accessibles à l'utilisateur --------------------
 
 
 ### Import des phrases de l'interface ------------------------------------------

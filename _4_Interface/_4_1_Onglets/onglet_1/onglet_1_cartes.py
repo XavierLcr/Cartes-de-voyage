@@ -107,7 +107,7 @@ from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_37_palette import (
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_38_imprimante import (
     _dessiner_icone_imprimante,
 )
-from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_46_teintes import (
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_39_teintes import (
     _dessiner_icone_teintes,
 )
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_47_pinceau import (

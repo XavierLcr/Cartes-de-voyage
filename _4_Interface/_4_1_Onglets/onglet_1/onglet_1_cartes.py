@@ -89,7 +89,7 @@ from _4_Interface._4_1_Onglets.onglet_2.onglet_2_01_dessin import (
     couleur_element,
     couleurs_onglet,
 )
-from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_29_email import (
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_22_email import (
     _dessiner_icone_email,
 )
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_30_stylo import (

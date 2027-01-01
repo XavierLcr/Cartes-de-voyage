@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
-# _0_Utilitaires/                                                              #
-# 0.5 – Fonction testant si une table est isid                                 #
+# _0_Utilitaires                                                               #
+# 0.5 – Contrôle des identifiants d'une table                                  #
 ################################################################################
 
 

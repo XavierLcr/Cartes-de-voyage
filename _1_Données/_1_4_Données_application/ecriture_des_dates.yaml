@@ -1,4 +1,4 @@
-# Écriture des dates et des durées, créée par 2_2_4_creer_yaml_dates.py.
+# Écriture des dates et des durées, créée par _2_2_4_creer_yaml_dates.py.
 #
 # - jour et periode : formats de date de Qt. Ceux d'une période dépendent de ce qui
 #   change entre ses deux dates : l'année, le mois ou seulement le jour.

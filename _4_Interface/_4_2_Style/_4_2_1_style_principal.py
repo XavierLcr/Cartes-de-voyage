@@ -253,6 +253,11 @@ def style_dynamique_application(
         essais=limite_essais,
     )
 
+    # Taille en points et non en pixels : pour ouvrir une liste déroulante, le style de
+    # Windows 11 relit la taille en points, qui vaut -1 si la police est en pixels,
+    # d'où l'alerte « QFont::setPointSize ». Un pixel vaut 0,75 point.
+    font_size_listes = 0.75 * font_size
+
     return f"""
             QWidget {{
                 background-color: {couleur_widget};
@@ -366,6 +371,7 @@ def style_dynamique_application(
             }}
 
             QComboBox {{
+                font-size: {font_size_listes}pt;
                 background-color: rgba(180, 200, 220, 35);
                 color: {couleur_widget_texte};
                 border: 1px solid rgba(150, 175, 195, 55);

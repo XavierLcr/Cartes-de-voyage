@@ -130,7 +130,7 @@ STYLE_LISTE = """
         padding: 2px 8px;
         padding-right: 24px;
         min-height: 20px;
-        font-size: 12px;
+        font-size: 9pt;
     }
 """
 

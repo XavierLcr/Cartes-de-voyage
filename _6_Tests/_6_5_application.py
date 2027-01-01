@@ -16,7 +16,7 @@ import pytest
 from PyQt6.QtCore import QDate, QEvent, QPoint, QPointF, Qt
 from PyQt6.QtGui import QImage, QMouseEvent, QPainter, QPixmap
 from PyQt6.QtTest import QTest
-from PyQt6.QtWidgets import QApplication
+from PyQt6.QtWidgets import QApplication, QComboBox
 
 import constantes
 from _0_Utilitaires._0_13_modele_local import LLMClient
@@ -171,6 +171,16 @@ def test_souvenir_du_jour(camille):
         carte._anim.setCurrentTime(carte._anim.duration())
         assert carte.textes[0] == attendu
         assert not carte.grab().isNull()
+
+
+def test_listes_deroulantes(camille):
+    """La police des listes est en points : en pixels, Windows 11 alerte."""
+
+    listes = camille.findChildren(QComboBox)
+    assert len(listes) > 5
+    for liste in listes:
+        liste.ensurePolished()
+        assert liste.font().pointSizeF() > 0, liste.objectName() or type(liste)
 
 
 def test_arrivee_des_panneaux(camille, qtbot):

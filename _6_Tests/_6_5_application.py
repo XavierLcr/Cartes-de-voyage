@@ -13,10 +13,11 @@ from datetime import date, timedelta
 from itertools import combinations
 
 import pytest
+import yaml
 from PyQt6.QtCore import QDate, QEvent, QPoint, QPointF, QRectF, Qt
 from PyQt6.QtGui import QImage, QMouseEvent, QPainter, QPixmap
 from PyQt6.QtTest import QTest
-from PyQt6.QtWidgets import QApplication, QComboBox
+from PyQt6.QtWidgets import QApplication, QComboBox, QFileDialog
 
 import constantes
 from _0_Utilitaires._0_13_modele_local import LLMClient
@@ -650,6 +651,34 @@ def test_ajouter_modifier_supprimer_un_voyage(camille, fenetres, monkeypatch):
     fenetres.oui = True
     onglet.creer_voyage_ui(clef=clef)
     assert clef not in voyages() and len(voyages()) == 7
+
+
+def test_importer_un_ancien_fichier(camille, tmp_path, monkeypatch, fenetres):
+    """Un fichier où les lieux sont dans region et dep donne les mêmes voyages."""
+
+    avant = copy.deepcopy(camille.voyages)
+    ancien = {
+        "voyage_0000000001": {
+            "nom": "Fjords",
+            "date_debut": "2019-06-01",
+            "date_fin": "2019-06-09",
+            "region": {"Norway": ["Oslo"]},
+            "dep": {"France": ["Morbihan"]},
+        }
+    }
+    chemin = tmp_path / "anciens voyages.yaml"
+    chemin.write_text(yaml.safe_dump(ancien, allow_unicode=True), encoding="utf-8")
+    monkeypatch.setattr(QFileDialog, "getOpenFileName", lambda *args: (str(chemin), ""))
+
+    camille.onglet_voyages.charger_yaml()
+    (clef,) = set(camille.voyages) - set(avant)
+    enregistre = lire_disque(camille)["Camille"]["dictionnaire_voyages"][clef]
+    assert enregistre["granu_1"] == {"Norway": ["Oslo"]}
+    assert enregistre["granu_2"] == {"France": ["Morbihan"]}
+    assert "region" not in enregistre and enregistre["reference"]["distance"] > 0
+    assert camille.grab().isNull() is False
+
+    camille.modifier_voyages(avant)
 
 
 def test_note_et_commentaire(camille, monkeypatch):

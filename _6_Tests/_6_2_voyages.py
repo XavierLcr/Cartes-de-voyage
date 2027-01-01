@@ -21,6 +21,7 @@ from _0_Utilitaires._0_07_voyages import (
     est_a_venir,
     lire_commentaire,
     lire_note,
+    moderniser_voyages,
     separer_voyages,
     trier_noms,
     trier_voyages,
@@ -186,6 +187,29 @@ def test_type_de_fichier_importe(voyages, profils):
     assert detecter_type_yaml(voyages) is True
     assert detecter_type_yaml(ancien["dictionnaire_regions"]) == "granu_1"
     assert detecter_type_yaml(ancien["dictionnaire_departements"]) == "granu_2"
+
+
+def test_voyages_anciens(voyages):
+    """Les anciens noms region et dep deviennent granu_1 et granu_2."""
+
+    assert moderniser_voyages(voyages) == voyages
+
+    anciens = {
+        "voyage_1": {"nom": "A", "region": {"Japan": ["Kyoto"]}, "dep": {}},
+        "voyage_2": {"nom": "B", "region": None, "dep": {"France": ["Morbihan"]}},
+        # Importé puis modifié : les lieux actuels l'emportent
+        "voyage_3": {
+            "nom": "C",
+            "granu_1": {"Peru": ["Cusco"]},
+            "region": {"Peru": []},
+        },
+    }
+    assert moderniser_voyages(anciens) == {
+        "voyage_1": {"nom": "A", "granu_1": {"Japan": ["Kyoto"]}, "granu_2": {}},
+        "voyage_2": {"nom": "B", "granu_1": {}, "granu_2": {"France": ["Morbihan"]}},
+        "voyage_3": {"nom": "C", "granu_1": {"Peru": ["Cusco"]}, "granu_2": {}},
+    }
+    assert "region" in anciens["voyage_1"]
 
 
 # 3 -- Lieux de vie et distances -----------------------------------------------

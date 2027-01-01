@@ -22,6 +22,9 @@ from constantes import hierarchie_par_pays, pays_differentes_langues
 # Nombre d'étoiles de la meilleure note d'un voyage
 NOTE_MAX = 5
 
+# Noms donnés aux lieux d'un voyage jusqu'en décembre 2026
+ANCIENNES_CLEFS = {"region": "granu_1", "dep": "granu_2"}
+
 
 # 1 -- Création d'un voyage ----------------------------------------------------
 
@@ -137,7 +140,10 @@ def separer_voyages(voyages: dict, jour: date | None = None) -> tuple[dict, dict
     return faits, a_venir
 
 
-# 2 -- Fonction de détection du type d'un YAML chargé --------------------------
+# 2 -- Voyages lus dans un fichier ---------------------------------------------
+
+
+## 2.1 -- Détection du type d'un YAML chargé -----------------------------------
 
 
 def detecter_type_yaml(dictionnaire: dict):
@@ -163,6 +169,28 @@ def detecter_type_yaml(dictionnaire: dict):
                 return "granu_2"
 
     return "granu_1"
+
+
+## 2.2 -- Voyages des anciennes versions ---------------------------------------
+
+
+def moderniser_voyages(voyages: dict) -> dict:
+    """
+    Renvoie les voyages avec les noms de clefs actuels.
+
+    Les versions précédentes rangeaient les lieux dans ``region`` et ``dep``. Un
+    voyage déjà au format actuel est renvoyé tel quel.
+    """
+
+    resultat = {}
+    for clef, voyage in voyages.items():
+        if any(ancienne in (voyage or {}) for ancienne in ANCIENNES_CLEFS):
+            voyage = dict(voyage)
+            for ancienne, actuelle in ANCIENNES_CLEFS.items():
+                lieux = voyage.pop(ancienne, None)
+                voyage[actuelle] = voyage.get(actuelle) or lieux or {}
+        resultat[clef] = voyage
+    return resultat
 
 
 # 3 -- Créer l'identifiant d'un voyage -----------------------------------------

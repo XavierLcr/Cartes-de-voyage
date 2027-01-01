@@ -8,6 +8,7 @@
 # 0 -- Initialisation ----------------------------------------------------------
 
 
+import copy
 import os
 from datetime import datetime, timedelta
 
@@ -53,6 +54,20 @@ def test_profils_retrouves(dossier, profils):
     sauvegarde = Sauvegarde(dossier)
     assert sauvegarde.renvoyer_liste_profils() == sorted(profils)
     assert sauvegarde.renvoyer_profil("Camille") == profils["Camille"]
+
+
+def test_anciens_noms_des_lieux(tmp_path, profils):
+    """Une sauvegarde où les lieux sont dans region et dep s'ouvre normalement."""
+
+    attendus = copy.deepcopy(profils["Camille"]["dictionnaire_voyages"])
+    for voyage in profils["Camille"]["dictionnaire_voyages"].values():
+        voyage["region"] = voyage.pop("granu_1")
+        voyage["dep"] = voyage.pop("granu_2")
+    with open(tmp_path / NOM_FICHIER, "w", encoding="utf-8") as fichier:
+        yaml.safe_dump(profils, fichier, allow_unicode=True)
+
+    profil = Sauvegarde(str(tmp_path)).renvoyer_profil("Camille")
+    assert profil["dictionnaire_voyages"] == attendus
 
 
 def test_enregistrement(dossier, profils):

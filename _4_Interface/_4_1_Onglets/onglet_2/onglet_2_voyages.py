@@ -33,6 +33,7 @@ from _0_Utilitaires._0_07_voyages import (
     detecter_type_yaml,
     voyage_id,
     creer_voyage,
+    moderniser_voyages,
     separer_voyages,
     trier_voyages,
 )
@@ -271,8 +272,8 @@ class OngletVoyages(QWidget):
 
             # Ce sont des voyages
             if type_yaml is True:
-                for clef in data.keys():
-                    self.ajouter_voyage(voyage=data.get(clef), clef=None)
+                for voyage in moderniser_voyages(data).values():
+                    self.ajouter_voyage(voyage=voyage, clef=None)
 
             elif type_yaml in ("granu_1", "granu_2"):
                 for clef, valeur in data.items():

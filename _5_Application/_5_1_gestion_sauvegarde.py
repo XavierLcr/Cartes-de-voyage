@@ -18,6 +18,7 @@ from datetime import datetime
 import yaml
 
 from _0_Utilitaires._0_01_fonctions_generales import exporter_fichier
+from _0_Utilitaires._0_07_voyages import moderniser_voyages
 from _0_Utilitaires._0_15_dates import formater_temps_actuel
 from _0_Utilitaires._0_23_journal import journal, signaler_erreur
 
@@ -245,6 +246,11 @@ class Sauvegarde(dict):
             )
 
         self.sauvegarde = contenu or {}
+        for profil in self.sauvegarde.values():
+            if profil and profil.get("dictionnaire_voyages"):
+                profil["dictionnaire_voyages"] = moderniser_voyages(
+                    profil["dictionnaire_voyages"]
+                )
         self.voyages_enregistres = extraire_voyages(self.sauvegarde)
 
         # Les profils récupérés redeviennent la sauvegarde principale.

@@ -53,7 +53,7 @@ from _4_Interface._4_1_Onglets.onglet_param_profil.onglet_param_profil import (
     OngletParametresProfil,
 )
 from _4_Interface._4_2_Style._4_2_1_style_principal import style_dynamique_application
-from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_16_curseurs import (
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_10_curseurs import (
     _dessiner_icone_curseurs,
 )
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_17_valise import (

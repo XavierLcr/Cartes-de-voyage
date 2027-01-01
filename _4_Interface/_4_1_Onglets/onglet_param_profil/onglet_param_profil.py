@@ -76,7 +76,7 @@ from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_30_dossier import (
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_31_langues import (
     _dessiner_icone_langues,
 )
-from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_39_jour_et_nuit import (
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_32_jour_et_nuit import (
     _dessiner_icone_jour_et_nuit,
 )
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_40_profil import (

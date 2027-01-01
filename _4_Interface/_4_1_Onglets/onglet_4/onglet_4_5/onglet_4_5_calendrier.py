@@ -35,7 +35,7 @@ from _4_Interface._4_1_Onglets.onglet_4.onglet_4_5.onglet_4_5_9_scene import (
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_24_calendrier import (
     _dessiner_icone_calendrier,
 )
-from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_39_jour_et_nuit import (
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_32_jour_et_nuit import (
     _dessiner_icone_jour_et_nuit,
 )
 from _4_Interface._4_3_Dessins._4_3_4_Transports._4_3_4_6_montgolfiere import (

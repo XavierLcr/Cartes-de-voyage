@@ -62,7 +62,7 @@ from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_11_valise import (
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_12_peinture import (
     _dessiner_icone_peinture,
 )
-from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_19_bulle_info import (
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_13_bulle_info import (
     _dessiner_icone_information,
 )
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_20_statistiques import (

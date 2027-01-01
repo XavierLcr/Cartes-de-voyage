@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
-# _5_Application/                                                              #
-# 5.1 – Classe de gestion de la sauvegarde                                     #
+# _5_Application                                                               #
+# 5.1 – Gestion de la sauvegarde                                               #
 ################################################################################
 
 
@@ -17,7 +17,7 @@ from datetime import datetime
 
 import yaml
 
-from _0_Utilitaires._0_1_fonctions_utiles_gen import exporter_fichier
+from _0_Utilitaires._0_01_fonctions_generales import exporter_fichier
 from _0_Utilitaires._0_15_dates import formater_temps_actuel
 from _0_Utilitaires._0_23_journal import journal, signaler_erreur
 
@@ -153,6 +153,7 @@ class CopiesSecours:
 
 
 class Sauvegarde(dict):
+    """Profils enregistrés : lecture, modification et écriture du fichier."""
 
     def __init__(self, chemin_sauvegarde):
         super().__init__()
@@ -293,6 +294,7 @@ class Sauvegarde(dict):
         return self.sauvegarde == {}
 
     def actualiser_profil(self, parametres: dict, date_publication: bool):
+        """Enregistre un profil, et la date si des cartes viennent d'être publiées."""
 
         # Création d'un nom de profil si nécessaire
         if parametres["nom"] is None or parametres["nom"] in [""]:

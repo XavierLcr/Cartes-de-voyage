@@ -1,6 +1,6 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
-# _5_Application/                                                              #
+# _5_Application                                                               #
 # 5.2 – Classe principale de l'application                                     #
 ################################################################################
 
@@ -19,12 +19,12 @@ from PyQt6.QtGui import QIcon
 from PyQt6.QtCore import Qt, QTimer, pyqtSignal
 
 # Scripts et fonctions du projet
-from _0_Utilitaires._0_1_fonctions_utiles_gen import (
+from _0_Utilitaires._0_01_fonctions_generales import (
     voyages_vers_destinations,
     obtenir_clef_par_valeur,
 )
-from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import creer_icone
-from _0_Utilitaires._0_07_fonctions_voyages import (
+from _0_Utilitaires._0_03_fonctions_pyqt6 import creer_icone
+from _0_Utilitaires._0_07_voyages import (
     destinations_vers_voyages,
     separer_voyages,
 )
@@ -32,7 +32,7 @@ from _0_Utilitaires._0_19_lieux_de_vie import (
     actualiser_references,
     references_manquantes,
 )
-from _0_Utilitaires._0_11_classes_pop_up import (
+from _0_Utilitaires._0_11_pop_up import (
     PopupErreur,
     PopupInfo,
     PopupOuiNon,
@@ -43,13 +43,15 @@ from _0_Utilitaires._0_23_journal import (
     lire_erreurs,
     signaler_erreur,
 )
-from _4_Interface._4_1_Onglets.barre_du_haut import PagesApplication
-from _4_Interface._4_1_Onglets.onglet_1 import onglet_1
-from _4_Interface._4_1_Onglets.onglet_2 import onglet_2
-from _4_Interface._4_1_Onglets.onglet_2.onglet_2_dessin import couleurs_onglet
-from _4_Interface._4_1_Onglets.onglet_4 import onglet_4
-from _4_Interface._4_1_Onglets.onglet_info import onglet_info
-from _4_Interface._4_1_Onglets.onglet_param_profil import onglet_param_profil
+from _4_Interface._4_1_Onglets.barre_du_haut.barre_du_haut import PagesApplication
+from _4_Interface._4_1_Onglets.onglet_1.onglet_1_cartes import OngletCartes
+from _4_Interface._4_1_Onglets.onglet_2.onglet_2_01_dessin import couleurs_onglet
+from _4_Interface._4_1_Onglets.onglet_2.onglet_2_voyages import OngletVoyages
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_statistiques import OngletStatistiques
+from _4_Interface._4_1_Onglets.onglet_info.onglet_info import OngletInformations
+from _4_Interface._4_1_Onglets.onglet_param_profil.onglet_param_profil import (
+    OngletParametresProfil,
+)
 from _4_Interface._4_2_Style._4_2_1_style_principal import style_dynamique_application
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_16_curseurs import (
     _dessiner_icone_curseurs,
@@ -82,6 +84,7 @@ ECHECS_AVANT_MESSAGE = 3
 
 
 class MesVoyagesApplication(QWidget):
+    """Fenêtre de l'application : elle réunit les pages et le profil ouvert."""
 
     # Une erreur est à montrer. Le signal peut venir d'un autre fil.
     signal_erreur = pyqtSignal()
@@ -123,8 +126,7 @@ class MesVoyagesApplication(QWidget):
             chemin_sauvegarde=constantes.direction_donnees_application
         )
 
-        # === Barre du haut : pages et profil sélectionné ===
-
+        # Barre du haut : pages et profil sélectionné
         self.liste_onglets = PagesApplication(
             objet_fete=self.constantes.dict_themes_temporaires.get("objet")
         )
@@ -141,9 +143,8 @@ class MesVoyagesApplication(QWidget):
             lambda: self.initialiser_sauvegarde(reinitialiser=True)
         )
 
-        # === Premier onglet ===
-
-        self.onglet_parametres = onglet_1.OngletParametres(
+        # Page : Cartes
+        self.onglet_cartes = OngletCartes(
             constantes=self.constantes,
             fct_traduction=self.traduire_depuis_id,
         )
@@ -152,32 +153,28 @@ class MesVoyagesApplication(QWidget):
             lambda: self.initialiser_sauvegarde(reinitialiser=False)
         )
         # Publication des cartes
-        self.onglet_parametres.creation_cartes_bouton.clicked.connect(
-            self.publier_cartes
-        )
+        self.onglet_cartes.creation_cartes_bouton.clicked.connect(self.publier_cartes)
         # Mise à jour du style
-        self.onglet_parametres.utiliser_theme.stateChanged.connect(
+        self.onglet_cartes.utiliser_theme.stateChanged.connect(
             lambda: self.set_style(theme_application=None)
         )
-        self.onglet_parametres.color_combo.currentTextChanged.connect(
+        self.onglet_cartes.color_combo.currentTextChanged.connect(
             lambda: self.set_style(theme_application=None)
         )
-        self.onglet_parametres.theme_combo.currentTextChanged.connect(
+        self.onglet_cartes.theme_combo.currentTextChanged.connect(
             lambda: self.set_style(theme_application=None)
         )
 
-        # === Deuxième onglet ===
-
-        self.onglet_selection_destinations = onglet_2.OngletSelectionnerDestinations(
+        # Page : Voyages
+        self.onglet_voyages = OngletVoyages(
             constantes=self.constantes,
             fct_traduire=self.traduire_depuis_id,
             longueur=self.longueur_id_voyage,
         )
-        self.onglet_selection_destinations.dict_modif.connect(self.modifier_voyages)
+        self.onglet_voyages.dict_modif.connect(self.modifier_voyages)
 
-        # === Quatrième onglet ===
-
-        self.onglet_statistiques = onglet_4.OngletTopPays(
+        # Page : Statistiques
+        self.onglet_statistiques = OngletStatistiques(
             constantes=self.constantes,
             table_superficie=df_superficie,
             parent=None,
@@ -187,9 +184,8 @@ class MesVoyagesApplication(QWidget):
             self.actualiser_modele_IA
         )
 
-        # === Cinquième onglet ===
-
-        self.onglet_param_profil = onglet_param_profil.OngletParametresProfil(
+        # Page : Paramètres du profil
+        self.onglet_param_profil = OngletParametresProfil(
             constantes=self.constantes, fct_traduction=self.traduire_depuis_id
         )
 
@@ -210,9 +206,8 @@ class MesVoyagesApplication(QWidget):
             lambda: self.supprimer_clef(self.nom_individu.currentText())
         )
 
-        # == Sixième onglet ===
-
-        self.onglet_description_application = onglet_info.OngletInformations(
+        # Page : Informations
+        self.onglet_informations = OngletInformations(
             fct_traduire=self.traduire_depuis_id,
             version_logiciel=self.constantes.version_logiciel,
             adresse_contact=self.constantes.adresse_contact,
@@ -221,18 +216,18 @@ class MesVoyagesApplication(QWidget):
             direction_donnees=self.constantes.direction_donnees_application,
             regions_monde=self.constantes.liste_regions_monde,
         )
-        self.onglet_description_application.signal_etape.connect(self.ouvrir_etape)
+        self.onglet_informations.signal_etape.connect(self.ouvrir_etape)
 
         # === Mise en forme === #
 
         # Création des onglets
         self.liste_onglets.addTab(
-            self.onglet_parametres,
+            self.onglet_cartes,
             creer_icone(_dessiner_icone_peinture, taille_px=64),
             "Cartes",
         )
         self.liste_onglets.addTab(
-            self.onglet_selection_destinations,
+            self.onglet_voyages,
             creer_icone(_dessiner_icone_valise, taille_px=64),
             "Voyages",
         )
@@ -247,7 +242,7 @@ class MesVoyagesApplication(QWidget):
             "",
         )
         self.liste_onglets.addTab(
-            self.onglet_description_application,
+            self.onglet_informations,
             creer_icone(_dessiner_icone_information, taille_px=64),
             "Informations",
         )
@@ -255,14 +250,13 @@ class MesVoyagesApplication(QWidget):
         self.liste_onglets.currentChanged.connect(self.changement_onglet)
 
         main_layout = QVBoxLayout(self)
-        # main_layout.addLayout(layout_top)
         main_layout.addWidget(self.liste_onglets)
 
         self.initialiser_sauvegarde(reinitialiser=True)
 
         # À la première utilisation, l'application s'ouvre sur le mode d'emploi.
         if self.sauvegarde.sauvegarde_vide():
-            self.liste_onglets.setCurrentWidget(self.onglet_description_application)
+            self.liste_onglets.setCurrentWidget(self.onglet_informations)
 
         # Enregistrement régulier des paramètres modifiés
         self.timer_enregistrement = QTimer(self)
@@ -280,6 +274,8 @@ class MesVoyagesApplication(QWidget):
 
         # Une fois la fenêtre affichée, signale les problèmes de l'ouverture.
         QTimer.singleShot(500, self.signaler_problemes_ouverture)
+
+    # 1.1 -- Erreurs -----------------------------------------------------------
 
     def signaler_problemes_ouverture(self):
         """Prévient des problèmes rencontrés avant l'affichage de la fenêtre."""
@@ -313,6 +309,8 @@ class MesVoyagesApplication(QWidget):
         finally:
             self.erreur_affichee = False
 
+    # 1.2 -- Langue et couleurs ------------------------------------------------
+
     def set_langue_interface(self, langue: str | None = None):
         """Met à jour les textes des widgets selon la langue sélectionnée."""
 
@@ -338,21 +336,21 @@ class MesVoyagesApplication(QWidget):
 
         # Onglet 1
         self.liste_onglets.setTabText(
-            self.liste_onglets.indexOf(self.onglet_parametres),
+            self.liste_onglets.indexOf(self.onglet_cartes),
             self.traduire_depuis_id("titre_onglet_1"),
         )
         self.liste_onglets.setTabToolTip(
-            self.liste_onglets.indexOf(self.onglet_parametres),
+            self.liste_onglets.indexOf(self.onglet_cartes),
             self.traduire_depuis_id("description_onglet_1"),
         )
-        self.onglet_parametres.set_langue(langue=self.langue)
+        self.onglet_cartes.set_langue(langue=self.langue)
 
         # Onglet 2
         self.liste_onglets.setTabText(
-            self.liste_onglets.indexOf(self.onglet_selection_destinations),
+            self.liste_onglets.indexOf(self.onglet_voyages),
             self.traduire_depuis_id("titre_onglet_2"),
         )
-        self.onglet_selection_destinations.set_langue(langue=self.langue)
+        self.onglet_voyages.set_langue(langue=self.langue)
 
         # Onglet des statistiques
         self.liste_onglets.setTabText(
@@ -375,10 +373,10 @@ class MesVoyagesApplication(QWidget):
 
         # Onglet informationnel titre_informations
         self.liste_onglets.setTabText(
-            self.liste_onglets.indexOf(self.onglet_description_application),
+            self.liste_onglets.indexOf(self.onglet_informations),
             self.traduire_depuis_id("titre_informations"),
         )
-        self.onglet_description_application.set_langue()
+        self.onglet_informations.set_langue()
 
     def traduire_depuis_id(
         self,
@@ -427,6 +425,7 @@ class MesVoyagesApplication(QWidget):
         )
 
     def set_style(self, theme_application: bool | None = None):
+        """Applique à toutes les pages le thème et les teintes choisis."""
 
         if theme_application is not None:
             self.theme_application = theme_application
@@ -440,7 +439,7 @@ class MesVoyagesApplication(QWidget):
             theme_temp = self.constantes.liste_ambiances.get(
                 obtenir_clef_par_valeur(
                     dictionnaire=params_trad["themes_cartes"].get(self.langue, {}),
-                    valeur=self.onglet_parametres.theme_combo.currentText(),
+                    valeur=self.onglet_cartes.theme_combo.currentText(),
                 )
             )
 
@@ -448,7 +447,7 @@ class MesVoyagesApplication(QWidget):
             teinte_temp = self.constantes.liste_couleurs.get(
                 obtenir_clef_par_valeur(
                     dictionnaire=params_trad["teintes_couleurs"].get(self.langue, {}),
-                    valeur=self.onglet_parametres.color_combo.currentText(),
+                    valeur=self.onglet_cartes.color_combo.currentText(),
                 )
             )
 
@@ -457,18 +456,18 @@ class MesVoyagesApplication(QWidget):
 
         # Sortie si une valeur n'existe pas
         if theme_temp is None or teinte_temp is None:
-            self.onglet_parametres.utiliser_theme.setEnabled(False)
-            self.onglet_parametres.utiliser_theme.setChecked(checked=False)
+            self.onglet_cartes.utiliser_theme.setEnabled(False)
+            self.onglet_cartes.utiliser_theme.setChecked(checked=False)
             theme_temp = theme_temp or {}
             teinte_temp = teinte_temp or None
         else:
             # Bouton de style
-            self.onglet_parametres.utiliser_theme.setEnabled(True)
+            self.onglet_cartes.utiliser_theme.setEnabled(True)
 
         # Appliquer les styles dynamiques
         style_temp = (
             0
-            if self.onglet_parametres.utiliser_theme.isChecked()
+            if self.onglet_cartes.utiliser_theme.isChecked()
             else 1 if self.theme_application else 2
         )
 
@@ -494,7 +493,7 @@ class MesVoyagesApplication(QWidget):
         )
 
         # Onglet 1
-        self.onglet_parametres.set_style(
+        self.onglet_cartes.set_style(
             style=style_temp,
             teintes=teinte_temp,
             preset=theme_temp,
@@ -502,7 +501,7 @@ class MesVoyagesApplication(QWidget):
         )
 
         # Onglet 2
-        self.onglet_selection_destinations.set_style(
+        self.onglet_voyages.set_style(
             style=style_temp,
             teinte=teinte_temp,
             nuances=theme_temp,
@@ -526,14 +525,17 @@ class MesVoyagesApplication(QWidget):
         )
 
         # Onglet informationnel
-        self.onglet_description_application.set_style(
+        self.onglet_informations.set_style(
             style=style_temp,
             teinte=teinte_temp,
             nuances=theme_temp,
             sombre=not self.theme_application,
         )
 
+    # 1.3 -- Enregistrement automatique ----------------------------------------
+
     def creer_liste_parametres(self):
+        """Paramètres de toutes les pages, à enregistrer avec le profil."""
 
         return (
             {
@@ -544,7 +546,7 @@ class MesVoyagesApplication(QWidget):
                 "dictionnaire_voyages": self.voyages,
             }
             # Onglet des paramètres de cartes
-            | self.onglet_parametres.creer_dict_parametres()
+            | self.onglet_cartes.creer_dict_parametres()
             # Onglet de statistiques
             | self.onglet_statistiques.creer_dict_parametres()
             # Onglet des paramètres de profil
@@ -552,6 +554,7 @@ class MesVoyagesApplication(QWidget):
         )
 
     def exporter_liste_parametres(self, date_publication: bool = True):
+        """Enregistre le profil, et l'ajoute à la liste s'il est nouveau."""
 
         # Récupération des paramètres
         parametres = self.creer_liste_parametres()
@@ -578,7 +581,7 @@ class MesVoyagesApplication(QWidget):
         self.etat_enregistre = self.lire_etat()
 
         # Gestion des autres onglets
-        self.onglet_selection_destinations.set_nom_individu(nom=parametres["nom"])
+        self.onglet_voyages.set_nom_individu(nom=parametres["nom"])
 
     def lire_etat(self) -> dict:
         """Renvoie une copie de l'état actuel du profil affiché."""
@@ -660,7 +663,10 @@ class MesVoyagesApplication(QWidget):
 
         super().closeEvent(event)
 
+    # 1.4 -- Voyages et cartes -------------------------------------------------
+
     def set_dictionnaire_destinations(self, dictionnaire: dict):
+        """Change les voyages, et met à jour les pages qui s'en servent."""
 
         # Profils enregistrés avant l'arrivée des lieux de vie
         if references_manquantes(dictionnaire):
@@ -669,7 +675,7 @@ class MesVoyagesApplication(QWidget):
             )
 
         self.voyages = dictionnaire
-        self.onglet_selection_destinations.set_voyages(dictionnaire=self.voyages)
+        self.onglet_voyages.set_voyages(dictionnaire=self.voyages)
 
         # Un voyage à venir ne donne encore ni statistique, ni pays visité
         dict_temp = voyages_vers_destinations(
@@ -681,22 +687,23 @@ class MesVoyagesApplication(QWidget):
             self.liste_onglets.indexOf(self.onglet_statistiques),
             bool_temp,
         )
-        self.onglet_description_application.set_statistiques_disponibles(bool_temp)
+        self.onglet_informations.set_statistiques_disponibles(bool_temp)
 
         self.onglet_statistiques.set_dicts_granu(dict_nv=copy.deepcopy(dictionnaire))
-        self.onglet_parametres.set_pays_visites(
+        self.onglet_cartes.set_pays_visites(
             sorted({pays for granu in dict_temp.values() for pays in granu or {}})
         )
 
     def publier_cartes(self):
+        """Enregistre le profil, puis lance la création des cartes."""
 
         # Export
         self.exporter_liste_parametres(date_publication=True)
 
         # Publication des cartes
-        self.onglet_parametres.fonction_principale(
-            settings=self.creer_liste_parametres()
-        )
+        self.onglet_cartes.fonction_principale(settings=self.creer_liste_parametres())
+
+    # 1.5 -- Profils -----------------------------------------------------------
 
     def initialiser_sauvegarde(self, reinitialiser: bool):
         """Enregistre le profil affiché, puis charge celui qui est sélectionné."""
@@ -717,6 +724,7 @@ class MesVoyagesApplication(QWidget):
         self.etat_enregistre = self.lire_etat()
 
     def charger_profil(self, reinitialiser: bool):
+        """Affiche le profil choisi, ou un profil vide."""
 
         if not reinitialiser:
             nom = self.nom_individu.currentText()
@@ -730,7 +738,7 @@ class MesVoyagesApplication(QWidget):
             sauv = {}
 
         self.liste_onglets.setCurrentIndex(
-            self.liste_onglets.indexOf(self.onglet_parametres)
+            self.liste_onglets.indexOf(self.onglet_cartes)
         )
 
         # Onglet des paramètres du profil
@@ -739,10 +747,10 @@ class MesVoyagesApplication(QWidget):
         self.set_langue_interface()
 
         # Onglet des paramètres de cartes
-        self.onglet_parametres.initialiser_onglet(**sauv)
+        self.onglet_cartes.initialiser_onglet(**sauv)
 
         # Onglet de sélection des destinations
-        self.onglet_selection_destinations.initialiser_onglet(nom=nom)
+        self.onglet_voyages.initialiser_onglet(nom=nom)
 
         # Onglet de statistiques
         self.onglet_statistiques.initialiser_onglet(**sauv)
@@ -770,6 +778,7 @@ class MesVoyagesApplication(QWidget):
         self.set_style()
 
     def supprimer_clef(self, clef):
+        """Supprime un profil, après confirmation."""
 
         # Pop-up afin de s'assurer de la décision
         if not PopupOuiNon(traducteur=self.traduire_depuis_id).montrer(
@@ -797,9 +806,10 @@ class MesVoyagesApplication(QWidget):
 
     def set_dossier(self, dossier):
         self.dossier = dossier
-        self.onglet_selection_destinations.set_dossier(dossier=dossier)
+        self.onglet_voyages.set_dossier(dossier=dossier)
 
     def ajouter_profil(self):
+        """Demande un nom, puis crée le profil."""
 
         nouveau_profil = PopupSaisieTexte(
             traducteur=self.traduire_depuis_id, parent=self
@@ -884,7 +894,9 @@ class MesVoyagesApplication(QWidget):
         self.profil_actif = self.etat_enregistre["nom"] = nouveau
         self.nom_individu.setItemText(self.nom_individu.findText(ancien), nouveau)
         self.nom_individu.updateGeometry()  # L'étiquette suit la longueur du nom.
-        self.onglet_selection_destinations.set_nom_individu(nom=nouveau)
+        self.onglet_voyages.set_nom_individu(nom=nouveau)
+
+    # 1.6 -- Pages -------------------------------------------------------------
 
     def ouvrir_etape(self, etape: str):
         """Ouvre l'onglet d'une étape du mode d'emploi."""
@@ -892,8 +904,8 @@ class MesVoyagesApplication(QWidget):
         self.liste_onglets.setCurrentWidget(
             {
                 "profil": self.onglet_param_profil,
-                "voyages": self.onglet_selection_destinations,
-                "cartes": self.onglet_parametres,
+                "voyages": self.onglet_voyages,
+                "cartes": self.onglet_cartes,
                 "statistiques": self.onglet_statistiques,
             }[etape]
         )

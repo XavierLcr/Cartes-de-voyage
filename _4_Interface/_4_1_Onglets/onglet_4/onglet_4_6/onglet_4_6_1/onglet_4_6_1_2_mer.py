@@ -20,12 +20,8 @@ from collections.abc import Callable
 from PyQt6.QtCore import QPointF, QRectF, Qt
 from PyQt6.QtGui import QColor, QLinearGradient, QPainter, QPainterPath, QPixmap
 
-from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import (
-    crayon,
-    melanger,
-    preparer,
-    translucide,
-)
+from _0_Utilitaires._0_02_couleurs import avec_alpha, melanger
+from _4_Interface._4_3_Dessins._4_3_0_outils import crayon, preparer
 from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_03_poissons import _dessiner_poisson
 from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_04_raie import _dessiner_raie
 from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_05_tortue_de_mer import (
@@ -45,7 +41,6 @@ from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_13_fond_marin import (
     _dessiner_corail,
     _dessiner_rocher,
 )
-
 
 ## 0.2 -- Variables globales ---------------------------------------------------
 
@@ -438,7 +433,7 @@ class MerAnimee:
         )
         painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_SourceAtop)
         painter.fillRect(
-            QRectF(0, 0, cote, cote), translucide(eau, round(255 * min(0.8, voile)))
+            QRectF(0, 0, cote, cote), avec_alpha(eau, round(255 * min(0.8, voile)))
         )
         painter.end()
 
@@ -497,7 +492,7 @@ class MerAnimee:
             voile = 0.30 + 0.25 * palette["nuit"]
             painter.fillRect(
                 QRectF(0, 0, rect.width(), rect.height()),
-                translucide(eau, round(255 * voile)),
+                avec_alpha(eau, round(255 * voile)),
             )
             painter.end()
             self._images_fond[i] = image
@@ -526,7 +521,7 @@ class MerAnimee:
         painter.setPen(Qt.PenStyle.NoPen)
 
         # Vagues du fond, puis l'eau
-        painter.setBrush(translucide(melanger(haut, palette["ciel_bas"], 0.45), 235))
+        painter.setBrush(avec_alpha(melanger(haut, palette["ciel_bas"], 0.45), 235))
         painter.drawPath(self._chemin_surface(rect, arriere=True))
 
         eau = QLinearGradient(0, niveau - hauteur_mer * 0.05, 0, rect.bottom())
@@ -578,11 +573,11 @@ class MerAnimee:
             x += math.sin(self._temps * 2.2 + bulle["phase"]) * hauteur_mer * 0.018
             # Elles grossissent en remontant
             r = hauteur_mer * bulle["rayon"] * (1.25 - 0.55 * bulle["y"])
-            painter.setPen(crayon(translucide(ecume, 165), 0.7))
-            painter.setBrush(translucide(ecume, 40))
+            painter.setPen(crayon(avec_alpha(ecume, 165), 0.7))
+            painter.setBrush(avec_alpha(ecume, 40))
             painter.drawEllipse(QPointF(x, y), r, r)
             painter.setPen(Qt.PenStyle.NoPen)
-            painter.setBrush(translucide(ecume, 220))
+            painter.setBrush(avec_alpha(ecume, 220))
             painter.drawEllipse(QPointF(x - r * 0.35, y - r * 0.35), r * 0.24, r * 0.24)
 
         self._dessiner_animaux(painter, rect, palette, profil, hauteur_mer, ratio)
@@ -591,9 +586,9 @@ class MerAnimee:
         # Ligne d'écume à la surface
         ligne = self._chemin_surface(rect, ferme=False)
         painter.setBrush(Qt.BrushStyle.NoBrush)
-        painter.setPen(crayon(translucide(ecume, 70), hauteur_mer * 0.060))
+        painter.setPen(crayon(avec_alpha(ecume, 70), hauteur_mer * 0.060))
         painter.drawPath(ligne.translated(0, hauteur_mer * 0.030))
-        painter.setPen(crayon(translucide(ecume, 225), 1.5))
+        painter.setPen(crayon(avec_alpha(ecume, 225), 1.5))
         painter.drawPath(ligne)
 
     def _dessiner_bouees(
@@ -622,7 +617,7 @@ class MerAnimee:
             )
             # La partie immergée se voit à travers l'eau
             immerge = QRectF(x - taille * 0.30, y + 0.5, taille * 0.60, taille * 0.26)
-            painter.fillRect(immerge, translucide(palette["mer_haut"], 120))
+            painter.fillRect(immerge, avec_alpha(palette["mer_haut"], 120))
 
     def _dessiner_animaux(
         self,

@@ -8,10 +8,12 @@
 # 0 -- Initialisation ----------------------------------------------------------
 
 
-from _0_Utilitaires._0_2_fonctions_graphiques import interpoler_couleurs
-from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import _QColor_avec_alpha
+from _0_Utilitaires._0_02_couleurs import (
+    avec_alpha,
+    interpoler_couleurs,
+    renvoyer_couleur_texte,
+)
 from _0_Utilitaires._0_15_dates import poids_moments
-from _4_Interface._4_2_Style._4_2_1_style_principal import renvoyer_couleur_texte
 
 
 # 1 -- Thème du widget ---------------------------------------------------------
@@ -125,4 +127,4 @@ class CompteurTheme:
             style=0, couleur=self._PALETTE["centre"].name()
         )
         # -- Ajout de la couleur de la piste
-        self._PALETTE["piste"] = _QColor_avec_alpha(self._PALETTE["texte"], alpha=25)
+        self._PALETTE["piste"] = avec_alpha(self._PALETTE["texte"], alpha=25)

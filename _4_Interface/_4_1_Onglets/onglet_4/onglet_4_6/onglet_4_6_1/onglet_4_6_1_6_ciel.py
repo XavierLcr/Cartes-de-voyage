@@ -23,8 +23,8 @@ from PyQt6.QtGui import (
     QRadialGradient,
 )
 
-from _0_Utilitaires._0_2_fonctions_graphiques import dessiner_image_mobile
-from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import translucide
+from _0_Utilitaires._0_02_couleurs import avec_alpha
+from _0_Utilitaires._0_24_images import dessiner_image_mobile
 from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_11_mouette import _dessiner_mouette
 from _4_Interface._4_3_Dessins._4_3_3_Ciel_vegetation._4_3_3_1_etoile import Etoiles
 
@@ -144,9 +144,7 @@ class CielMarin:
             t = i / 10
             # Décroissance douce, sans limite visible dans le ciel
             clarte = (1 - t * t * (3 - 2 * t)) ** 1.5
-            halo.setColorAt(
-                t, translucide(palette["halo"], round(245 * force * clarte))
-            )
+            halo.setColorAt(t, avec_alpha(palette["halo"], round(245 * force * clarte)))
         painter.setPen(Qt.PenStyle.NoPen)
         painter.setBrush(halo)
         painter.drawEllipse(astre.center(), rayon, rayon)
@@ -178,9 +176,9 @@ class CielMarin:
         painter.scale(largeur, largeur)
         # Le dessous se fond dans le ciel
         degrade = QLinearGradient(0, -0.36, 0, 0.08)
-        degrade.setColorAt(0.0, translucide(couleur, 250))
-        degrade.setColorAt(0.55, translucide(couleur, 215))
-        degrade.setColorAt(1.0, translucide(couleur, 70))
+        degrade.setColorAt(0.0, avec_alpha(couleur, 250))
+        degrade.setColorAt(0.55, avec_alpha(couleur, 215))
+        degrade.setColorAt(1.0, avec_alpha(couleur, 70))
         painter.setPen(Qt.PenStyle.NoPen)
         painter.setBrush(degrade)
         painter.drawPath(forme)

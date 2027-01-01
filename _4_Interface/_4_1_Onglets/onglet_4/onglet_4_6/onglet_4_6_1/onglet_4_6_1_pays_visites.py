@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_1_Onglets/onglet_4/onglet_4_6/onglet_4_6_1                   #
-# Onglet 4.6.1.X – Compteur de pays visités                                    #
+# Onglet 4.6.1 – Compteur de pays visités                                      #
 ################################################################################
 
 
@@ -10,9 +10,6 @@
 
 from __future__ import annotations
 
-import math
-import time
-from collections.abc import Callable
 
 from PyQt6.QtCore import (
     QEasingCurve,
@@ -21,16 +18,12 @@ from PyQt6.QtCore import (
     QRectF,
     QSize,
     Qt,
-    QTimer,
     pyqtProperty,
 )
-from PyQt6.QtGui import QColor, QPainter, QPainterPath, QPen, QPixmap
-from PyQt6.QtWidgets import QSizePolicy, QWidget
+from PyQt6.QtGui import QColor, QPainter, QPainterPath, QPen
+from PyQt6.QtWidgets import QWidget
 
-from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import ombre_onglet_4_6
-from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_1.onglet_4_6_1_1_theme import (
-    CompteurTheme,
-)
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_0_scene import SceneAnimee
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_1.onglet_4_6_1_2_mer import (
     MerAnimee,
 )
@@ -55,7 +48,7 @@ from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_1.onglet_4_6_1_7_b
 # 1 -- Classe du compteur ------------------------------------------------------
 
 
-class CompteurCirculaireWidget(QWidget):
+class CompteurCirculaireWidget(SceneAnimee):
     """
     Compteur de pays visités, sous la forme d'une plage au bord de l'eau.
 
@@ -74,9 +67,6 @@ class CompteurCirculaireWidget(QWidget):
 
     INTERVALLE_ANIMATION_MS = 30
 
-    # Les couleurs suivent l'heure : elles sont recalculées toutes les minutes
-    INTERVALLE_COULEURS_S = 60
-
     # Verser du sable prend plus de temps que de faire défiler un nombre
     FACTEUR_VERSEMENT = 1.7
 
@@ -94,9 +84,8 @@ class CompteurCirculaireWidget(QWidget):
         n_poissons: int = 6,
         n_bouees: int = 2,
     ) -> None:
-        super().__init__(parent)
+        super().__init__(fonction_traduction, parent)
 
-        self.fonction_traduction = fonction_traduction
         self.maximum = max(1, maximum)  # jamais 0, évite la division par zéro
         self.duree_animation = duree_animation
 
@@ -117,21 +106,10 @@ class CompteurCirculaireWidget(QWidget):
         self._bernard = BernardLErmite(self._sable)
         self._mer = MerAnimee(n_bulles=18, n_poissons=n_poissons, n_bouees=n_bouees)
 
-        # Images des parties immobiles : nom -> (clé, image)
-        self._couches = {}
-
         self.setMinimumSize(140, 90)
-        self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Preferred)
-        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
 
         # Animations
         self._saluer = False
-        self._timer = QTimer(self)
-        self._timer.setInterval(self.INTERVALLE_ANIMATION_MS)
-        self._timer.timeout.connect(self._animer)
-        self._instant = time.monotonic()
-        self._instant_couleurs = self._instant
-        self._temps = 0.0
 
         self._anim_versement = QPropertyAnimation(self, b"progression", self)
         self._anim_versement.setStartValue(0.0)
@@ -154,6 +132,8 @@ class CompteurCirculaireWidget(QWidget):
         return self._progression
 
     def _set_progression(self, progression: float) -> None:
+        """Place le nombre et le sable à un moment de l'animation (0 à 1)."""
+
         self._progression = progression
 
         if self.target_value >= self._valeur_depart:
@@ -241,80 +221,19 @@ class CompteurCirculaireWidget(QWidget):
         self.label_text = self.fonction_traduction("granularite_pays_visites")
         self.update()
 
-    def set_style(self, style: int | None = None) -> None:
-        self._PALETTE = CompteurTheme()._PALETTE
-        if style is not None:
-            self.setGraphicsEffect(ombre_onglet_4_6(style=style, parent=self))
-        self.update()
-
     def sizeHint(self) -> QSize:
         return QSize(240, 150)
 
     # 1.3 -- Animation continue ------------------------------------------------
 
-    def showEvent(self, event) -> None:
-        super().showEvent(event)
-        self._PALETTE = CompteurTheme()._PALETTE
-        self._instant = self._instant_couleurs = time.monotonic()
-        self._timer.start()
-
-    def hideEvent(self, event) -> None:
-        self._timer.stop()
-        super().hideEvent(event)
-
-    def _animer(self) -> None:
-        """Fait avancer le ciel, la mer et la plage du temps réellement écoulé."""
-
-        maintenant = time.monotonic()
-        delta_s = min(0.1, maintenant - self._instant)
-        self._instant = maintenant
-        self._temps += delta_s
-
-        if maintenant - self._instant_couleurs > self.INTERVALLE_COULEURS_S:
-            self._instant_couleurs = maintenant
-            self._PALETTE = CompteurTheme()._PALETTE
+    def _avancer(self, delta_s: float) -> None:
+        """Fait avancer le ciel, la mer et la plage."""
 
         self._ciel.avancer(delta_s)
         self._mer.avancer(delta_s)
         self._bernard.avancer(delta_s, self._rect_carte())
-        self.update()
 
     # 1.4 -- Rendu -------------------------------------------------------------
-
-    def _couche(self, nom: str, cle: tuple, dessin: Callable, ratio: float) -> QPixmap:
-        """Image d'une partie immobile, redessinée seulement si sa clé change."""
-
-        cle = (
-            self.width(),
-            self.height(),
-            ratio,
-            *cle,
-            *(
-                valeur.rgba() if isinstance(valeur, QColor) else valeur
-                for valeur in self._PALETTE.values()
-            ),
-        )
-        if self._couches.get(nom, (None,))[0] == cle:
-            return self._couches[nom][1]
-
-        image = QPixmap(
-            math.ceil(self.width() * ratio), math.ceil(self.height() * ratio)
-        )
-        image.setDevicePixelRatio(ratio)
-        image.fill(Qt.GlobalColor.transparent)
-        painter = QPainter(image)
-        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        painter.setRenderHint(QPainter.RenderHint.TextAntialiasing)
-        dessin(painter)
-        painter.end()
-
-        self._couches[nom] = (cle, image)
-        return image
-
-    def _rect_carte(self) -> QRectF:
-        """Place de la carte dans le widget."""
-
-        return QRectF(0, 0, self.width(), self.height()).adjusted(2, 2, -2, -2)
 
     def paintEvent(self, event) -> None:
         painter = QPainter(self)

@@ -19,12 +19,8 @@ from PyQt6.QtGui import (
     QTransform,
 )
 
-from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import (
-    crayon,
-    melanger,
-    ruban,
-    translucide,
-)
+from _0_Utilitaires._0_02_couleurs import avec_alpha, melanger
+from _4_Interface._4_3_Dessins._4_3_0_outils import crayon, ruban
 
 
 # 1 -- Classe de la bouteille --------------------------------------------------
@@ -137,17 +133,17 @@ class BouteilleVerre:
         painter.setTransform(self._rotation, True)
 
         teinte = QLinearGradient(x0, 0, x1, 0)
-        teinte.setColorAt(0.0, translucide(verre, 120))
-        teinte.setColorAt(0.22, translucide(clair, 62))
-        teinte.setColorAt(0.60, translucide(clair, 48))
-        teinte.setColorAt(1.0, translucide(verre, 135))
+        teinte.setColorAt(0.0, avec_alpha(verre, 120))
+        teinte.setColorAt(0.22, avec_alpha(clair, 62))
+        teinte.setColorAt(0.60, avec_alpha(clair, 48))
+        teinte.setColorAt(1.0, avec_alpha(verre, 135))
         painter.setPen(Qt.PenStyle.NoPen)
         painter.setBrush(teinte)
         painter.drawPath(self._contour())
 
         largeur = self.rect.width() * 0.44
-        painter.setPen(crayon(translucide(melanger(verre, "#10303A", 0.45), 150), 0.9))
-        painter.setBrush(translucide(verre, 70))
+        painter.setPen(crayon(avec_alpha(melanger(verre, "#10303A", 0.45), 150), 0.9))
+        painter.setBrush(avec_alpha(verre, 70))
         painter.drawEllipse(
             QPointF(self.rect.center().x(), self.rect.top()),
             largeur / 2,
@@ -174,15 +170,15 @@ class BouteilleVerre:
         exterieur = self._contour()
         paroi = exterieur.subtracted(self._contour(w * 0.042))
         epaisseur = QLinearGradient(x0, 0, rect.right(), 0)
-        epaisseur.setColorAt(0.0, translucide(sombre, 120))
-        epaisseur.setColorAt(0.5, translucide(verre, 105))
-        epaisseur.setColorAt(1.0, translucide(sombre, 150))
+        epaisseur.setColorAt(0.0, avec_alpha(sombre, 120))
+        epaisseur.setColorAt(0.5, avec_alpha(verre, 105))
+        epaisseur.setColorAt(1.0, avec_alpha(sombre, 150))
         painter.setPen(Qt.PenStyle.NoPen)
         painter.setBrush(epaisseur)
         painter.drawPath(paroi)
 
         painter.setBrush(Qt.BrushStyle.NoBrush)
-        painter.setPen(crayon(translucide(sombre, 205), max(1.0, w * 0.022)))
+        painter.setPen(crayon(avec_alpha(sombre, 205), max(1.0, w * 0.022)))
         painter.drawPath(exterieur)
 
         # Grand reflet courbe à gauche, plus fin à droite
@@ -218,11 +214,11 @@ class BouteilleVerre:
         # Bague du goulot
         bague = QRectF(cx - w * 0.235, haut - h * 0.012, w * 0.47, h * 0.052)
         verre_bague = QLinearGradient(bague.left(), 0, bague.right(), 0)
-        verre_bague.setColorAt(0.0, translucide(verre, 235))
-        verre_bague.setColorAt(0.28, translucide(melanger(verre, "#FFFFFF", 0.70), 235))
-        verre_bague.setColorAt(0.65, translucide(verre, 225))
-        verre_bague.setColorAt(1.0, translucide(sombre, 225))
-        painter.setPen(crayon(translucide(sombre, 215), max(0.9, w * 0.018)))
+        verre_bague.setColorAt(0.0, avec_alpha(verre, 235))
+        verre_bague.setColorAt(0.28, avec_alpha(melanger(verre, "#FFFFFF", 0.70), 235))
+        verre_bague.setColorAt(0.65, avec_alpha(verre, 225))
+        verre_bague.setColorAt(1.0, avec_alpha(sombre, 225))
+        painter.setPen(crayon(avec_alpha(sombre, 215), max(0.9, w * 0.018)))
         painter.setBrush(verre_bague)
         painter.drawRoundedRect(bague, h * 0.024, h * 0.024)
 

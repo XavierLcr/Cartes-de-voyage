@@ -25,11 +25,11 @@ from PyQt6.QtGui import (
     QConicalGradient,
 )
 
-from _0_Utilitaires._0_2_fonctions_graphiques import (
+from _0_Utilitaires._0_02_couleurs import (
+    avec_alpha,
     interpoler_couleurs,
     renvoyer_couleur_texte,
 )
-from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import _QColor_avec_alpha
 
 
 # 1 -- Classe du cercle de données ---------------------------------------------
@@ -69,9 +69,7 @@ class CercleDonnees:
         # Épaisseur de l'arc / diamètre du cercle.
         self._arc_epaisseur_ratio = arc_width_ratio
 
-    # ---------------------------------------------------------------
-    # Halo "presque plein"
-    # ---------------------------------------------------------------
+    # 1.1 -- Halo "presque plein" ----------------------------------------------
     def dessiner_glow(
         self,
         painter: QPainter,
@@ -88,20 +86,14 @@ class CercleDonnees:
         rayon = side_cercle * (0.52 + 0.14 * glow_opacity)
         halo = QRadialGradient(cercle_rect.center(), rayon)
         couleur = palette["cercle_tour"]
-        halo.setColorAt(
-            0.0, _QColor_avec_alpha(couleur, alpha=round(230 * glow_opacity))
-        )
-        halo.setColorAt(
-            0.70, _QColor_avec_alpha(couleur, alpha=round(190 * glow_opacity))
-        )
-        halo.setColorAt(1.0, _QColor_avec_alpha(couleur, alpha=0))
+        halo.setColorAt(0.0, avec_alpha(couleur, alpha=round(230 * glow_opacity)))
+        halo.setColorAt(0.70, avec_alpha(couleur, alpha=round(190 * glow_opacity)))
+        halo.setColorAt(1.0, avec_alpha(couleur, alpha=0))
         painter.setPen(Qt.PenStyle.NoPen)
         painter.setBrush(halo)
         painter.drawEllipse(cercle_rect.center(), rayon, rayon)
 
-    # ---------------------------------------------------------------
-    # Géométrie de l'arc
-    # ---------------------------------------------------------------
+    # 1.2 -- Géométrie de l'arc ------------------------------------------------
     @staticmethod
     def _point_sur_arc(
         rect: QRectF, _angle_depart_deg: float, percent: float
@@ -136,9 +128,7 @@ class CercleDonnees:
         )
         return debut, milieu, fin
 
-    # ---------------------------------------------------------------
-    # Rendu
-    # ---------------------------------------------------------------
+    # 1.3 -- Rendu -------------------------------------------------------------
     def dessiner(
         self,
         painter: QPainter,

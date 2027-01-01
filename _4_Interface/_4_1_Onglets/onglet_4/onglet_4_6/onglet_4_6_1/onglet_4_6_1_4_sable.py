@@ -24,16 +24,12 @@ from PyQt6.QtGui import (
     QPolygonF,
 )
 
+from _0_Utilitaires._0_02_couleurs import avec_alpha, melanger
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_1.onglet_4_6_1_5_bouteille import (
     BouteilleVerre,
     dessiner_bouchon,
 )
-from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import (
-    crayon,
-    melanger,
-    ruban,
-    translucide,
-)
+from _4_Interface._4_3_Dessins._4_3_0_outils import crayon, ruban
 from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_01_etoile_de_mer import (
     _dessiner_etoile_mer,
 )
@@ -184,11 +180,11 @@ class SableEtDecorMarin:
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
 
         for couleur, n, taille in (
-            (translucide(melanger(fonce, "#5A3A1E", 0.35), 120), 900, 1.0),
-            (translucide(fonce, 190), 1100, 1.3),
-            (translucide(melanger(clair, "#FFFFFF", 0.35 * eclat), 200), 1100, 1.2),
-            (translucide(melanger(clair, "#FFFFFF", 0.75 * eclat), 215), 260, 1.0),
-            (translucide(melanger(fonce, "#3A2414", 0.60), 170), 130, 1.1),
+            (avec_alpha(melanger(fonce, "#5A3A1E", 0.35), 120), 900, 1.0),
+            (avec_alpha(fonce, 190), 1100, 1.3),
+            (avec_alpha(melanger(clair, "#FFFFFF", 0.35 * eclat), 200), 1100, 1.2),
+            (avec_alpha(melanger(clair, "#FFFFFF", 0.75 * eclat), 215), 260, 1.0),
+            (avec_alpha(melanger(fonce, "#3A2414", 0.60), 170), 130, 1.1),
         ):
             pinceau = QPen(couleur, taille)
             pinceau.setCapStyle(Qt.PenCapStyle.RoundCap)
@@ -249,9 +245,7 @@ class SableEtDecorMarin:
                     + 0.9 * math.sin(0.19 * (x - rect.left()) / echelle + 0.7 * k)
                 )
                 creux.lineTo(x, y) if i else creux.moveTo(x, y)
-            painter.setPen(
-                crayon(translucide(melanger(fonce, "#5A3A1E", 0.3), 70), 1.5)
-            )
+            painter.setPen(crayon(avec_alpha(melanger(fonce, "#5A3A1E", 0.3), 70), 1.5))
             painter.drawPath(creux)
             painter.setPen(crayon(QColor(255, 255, 255, 60), 1.0))
             painter.drawPath(creux.translated(0, 1.4 * echelle))
@@ -269,10 +263,10 @@ class SableEtDecorMarin:
             QPointF(rect.left() + rect.width() * self.sur_pente(0.69), rect.bottom()),
         )
         eau = palette["mer_bas"]
-        noye.setColorAt(0.0, translucide(eau, 0))
-        noye.setColorAt(0.16, translucide(melanger(fonce, "#4A2F1C", 0.50), 78))
-        noye.setColorAt(0.45, translucide(melanger(eau, "#4A3A3C", 0.45), 105))
-        noye.setColorAt(1.0, translucide(eau, 150))
+        noye.setColorAt(0.0, avec_alpha(eau, 0))
+        noye.setColorAt(0.16, avec_alpha(melanger(fonce, "#4A2F1C", 0.50), 78))
+        noye.setColorAt(0.45, avec_alpha(melanger(eau, "#4A3A3C", 0.45), 105))
+        noye.setColorAt(1.0, avec_alpha(eau, 150))
         painter.fillPath(chemin, noye)
         painter.restore()
 
@@ -328,7 +322,7 @@ class SableEtDecorMarin:
             for i in range(7):
                 xi = debut + (fin - debut) * i / 6
                 points.append((xi, self.y_plage(rect, xi) - 0.2))
-            painter.setBrush(translucide(palette["ecume"], alpha))
+            painter.setBrush(avec_alpha(palette["ecume"], alpha))
             painter.drawPath(
                 ruban(
                     points,
@@ -548,7 +542,7 @@ class SableEtDecorMarin:
         painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_SourceAtop)
         painter.fillRect(
             QRectF(0, 0, cote, cote),
-            translucide(palette["mer_bas"], round(255 * force)),
+            avec_alpha(palette["mer_bas"], round(255 * force)),
         )
         painter.end()
 

@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
-# _4_Interface/_4_1_Onglets/onglet_info/                                       #
-# Onglet d'informations générales                                              #
+# _4_Interface/_4_1_Onglets/onglet_info                                        #
+# Onglet d'informations – Onglet complet                                       #
 ################################################################################
 
 
@@ -20,13 +20,13 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from _0_Utilitaires._0_1_fonctions_utiles_gen import (
+from _0_Utilitaires._0_01_fonctions_generales import (
     montrer_fichier,
     ouvrir_lien,
 )
 from _0_Utilitaires._0_23_journal import chemin_du_journal
-from _4_Interface._4_1_Onglets.onglet_2.onglet_2_bloc import Bloc, Panneau
-from _4_Interface._4_1_Onglets.onglet_2.onglet_2_dessin import couleurs_onglet
+from _4_Interface._4_1_Onglets.onglet_2.onglet_2_02_bloc import Bloc, Panneau
+from _4_Interface._4_1_Onglets.onglet_2.onglet_2_01_dessin import couleurs_onglet
 from _4_Interface._4_1_Onglets.onglet_info.onglet_info_1_banniere import (
     HAUTEUR_BANNIERE,
     BanniereInformations,
@@ -267,6 +267,7 @@ class OngletInformations(QWidget):
 
     @staticmethod
     def _creer_petit_bouton() -> QPushButton:
+        """Crée un petit bouton de la page."""
         bouton = QPushButton()
         bouton.setObjectName("petitBouton")
         return bouton

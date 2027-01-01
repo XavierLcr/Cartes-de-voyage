@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
-# _4_Interface/_4_1_Onglets/onglet_info/                                       #
-# Onglet d'informations – Itinéraire en quatre étapes et textes                #
+# _4_Interface/_4_1_Onglets/onglet_info                                        #
+# Onglet d'informations 2 – Itinéraire en quatre étapes et textes              #
 ################################################################################
 
 
@@ -14,13 +14,10 @@ from PyQt6.QtCore import QPointF, QRectF, Qt, pyqtSignal
 from PyQt6.QtGui import QColor, QFont, QPainter, QPainterPath, QPen
 from PyQt6.QtWidgets import QHBoxLayout, QLabel, QVBoxLayout, QWidget
 
+from _0_Utilitaires._0_02_couleurs import melanger
 from _0_Utilitaires._0_20_textes import ajuster_texte, ecrire_lignes
 from _0_Utilitaires._0_21_mouvement import Mouvement
-from _4_Interface._4_1_Onglets.onglet_2.onglet_2_dessin import (
-    ecrire,
-    melanger,
-    police,
-)
+from _4_Interface._4_1_Onglets.onglet_2.onglet_2_01_dessin import ecrire, police
 from _4_Interface._4_1_Onglets.onglet_info.onglet_info_1_banniere import ENCRE_ROUTE
 
 

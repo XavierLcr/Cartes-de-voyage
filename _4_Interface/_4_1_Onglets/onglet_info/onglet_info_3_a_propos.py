@@ -1,6 +1,6 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
-# _4_Interface/_4_1_Onglets/onglet_info/                                       #
+# _4_Interface/_4_1_Onglets/onglet_info                                        #
 # Onglet d'informations 3 – Fenêtre sur les données, les droits et les sources #
 ################################################################################
 
@@ -25,7 +25,7 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import ajuster_fenetre_a_ecran
+from _0_Utilitaires._0_03_fonctions_pyqt6 import ajuster_fenetre_a_ecran
 from _0_Utilitaires._0_17_compte_email import lire_compte_email, oublier_compte_email
 from _4_Interface._4_1_Onglets.onglet_info.onglet_info_2_cartes import creer_texte
 

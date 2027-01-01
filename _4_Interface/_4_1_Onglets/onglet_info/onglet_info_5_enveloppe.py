@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
-# _4_Interface/_4_1_Onglets/onglet_info/                                       #
-# Onglet d'informations – Enveloppe par avion, pour écrire un message          #
+# _4_Interface/_4_1_Onglets/onglet_info                                        #
+# Onglet d'informations 5 – Enveloppe par avion, pour écrire un message        #
 ################################################################################
 
 
@@ -12,12 +12,10 @@ from PyQt6.QtCore import QPointF, QRectF, QSize, Qt
 from PyQt6.QtGui import QColor, QFont, QLinearGradient, QPainter, QPainterPath, QPen
 from PyQt6.QtWidgets import QAbstractButton, QSizePolicy
 
+from _0_Utilitaires._0_02_couleurs import melanger
 from _0_Utilitaires._0_20_textes import ajuster_texte, ecrire_lignes
-from _0_Utilitaires._0_21_mouvement import Mouvement
-from _4_Interface._4_1_Onglets.onglet_2.onglet_2_dessin import (
-    dessiner_cachet,
-    melanger,
-)
+from _0_Utilitaires._0_21_mouvement import Survolable
+from _4_Interface._4_1_Onglets.onglet_2.onglet_2_01_dessin import dessiner_cachet
 from _4_Interface._4_1_Onglets.onglet_info.onglet_info_1_banniere import ENCRE_ROUTE
 
 BLEU_AVION = "#3F6FC4"  # liseré des enveloppes par avion, avec l'encre rouge
@@ -26,7 +24,7 @@ BLEU_AVION = "#3F6FC4"  # liseré des enveloppes par avion, avec l'encre rouge
 # 1 -- Enveloppe ---------------------------------------------------------------
 
 
-class BoutonEnveloppe(QAbstractButton):
+class BoutonEnveloppe(Survolable, QAbstractButton):
     """Enveloppe par avion : l'adresse au milieu, le timbre oblitéré à droite."""
 
     HAUTEUR = 58
@@ -44,7 +42,6 @@ class BoutonEnveloppe(QAbstractButton):
         self.setFixedHeight(self.HAUTEUR)
         self.setMaximumWidth(self.LARGEUR_MAX)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
-        self._survol = Mouvement(self, duree=160)
 
     def sizeHint(self) -> QSize:
         """L'enveloppe prend la place disponible, jusqu'à sa largeur maximale."""
@@ -56,18 +53,6 @@ class BoutonEnveloppe(QAbstractButton):
 
         self.couleurs = couleurs
         self.update()
-
-    def enterEvent(self, event):
-        """L'enveloppe se soulève quand la souris arrive."""
-
-        self._survol.aller(1)
-        super().enterEvent(event)
-
-    def leaveEvent(self, event):
-        """L'enveloppe se repose quand la souris repart."""
-
-        self._survol.aller(0)
-        super().leaveEvent(event)
 
     # 1.1 -- Dessin ------------------------------------------------------------
 

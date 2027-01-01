@@ -1,6 +1,6 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
-# _4_Interface/_4_1_Onglets/onglet_info/                                       #
+# _4_Interface/_4_1_Onglets/onglet_info                                        #
 # Onglet d'informations 1 – Bannière                                           #
 ################################################################################
 
@@ -12,7 +12,7 @@ from PyQt6.QtCore import QEasingCurve, QPointF, QRectF, Qt, QVariantAnimation
 from PyQt6.QtGui import QColor, QPainter, QPainterPath, QPen, QPixmap
 from PyQt6.QtWidgets import QLabel, QSizePolicy, QVBoxLayout, QWidget
 
-from _0_Utilitaires._0_07_fonctions_voyages import table_pays_visites
+from _0_Utilitaires._0_07_voyages import table_pays_visites
 from _4_Interface._4_1_Onglets.onglet_1.onglet_1_03_bouton import (
     HAUTEUR_ETABLI,
     LARGEUR_TALON,
@@ -20,7 +20,7 @@ from _4_Interface._4_1_Onglets.onglet_1.onglet_1_03_bouton import (
     dessiner_decoupe,
     dessiner_papier,
 )
-from _4_Interface._4_1_Onglets.onglet_2.onglet_2_dessin import (
+from _4_Interface._4_1_Onglets.onglet_2.onglet_2_01_dessin import (
     couleurs_onglet,
     dessiner_cachet,
     silhouette_avion,
@@ -34,6 +34,7 @@ from _4_Interface._4_1_Onglets.onglet_info.onglet_info_4_dessins import (
 from _4_Interface._4_3_Dessins._4_3_4_Transports._4_3_4_2_avion._4_3_4_2_2_avion_ligne import (
     _dessiner_avion_ligne,
 )
+
 
 # 1 -- Constantes --------------------------------------------------------------
 
@@ -185,6 +186,7 @@ class BanniereInformations(QWidget):
         return QRectF(self.rect()).adjusted(1, 1, -1, -4)
 
     def _zone_carte(self) -> QRectF:
+        """Zone de la carte du monde, à droite du billet."""
         zone = self._zone_billet()
         zone.setLeft(zone.right() - LARGEUR_CARTE)
         return zone

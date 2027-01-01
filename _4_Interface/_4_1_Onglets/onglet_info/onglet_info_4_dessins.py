@@ -1,6 +1,6 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
-# _4_Interface/_4_1_Onglets/onglet_info/                                       #
+# _4_Interface/_4_1_Onglets/onglet_info                                        #
 # Onglet d'informations 4 – Dessins de la bannière                             #
 ################################################################################
 
@@ -22,6 +22,12 @@ from PyQt6.QtGui import (
     QPolygonF,
 )
 
+from _0_Utilitaires._0_02_couleurs import (
+    degrade,
+    degrade_gauche_droite,
+    degrade_haut_bas,
+    melanger,
+)
 from _4_Interface._4_1_Onglets.onglet_1.onglet_1_02_vignettes import (
     _projeter,
     _tracer,
@@ -32,12 +38,8 @@ from _4_Interface._4_1_Onglets.onglet_1.onglet_1_03_bouton import (
     LAITON,
     LAITON_CLAIR,
     LAITON_SOMBRE,
-    _degrade,
 )
-from _4_Interface._4_1_Onglets.onglet_2.onglet_2_dessin import (
-    melanger,
-    silhouette_avion,
-)
+from _4_Interface._4_1_Onglets.onglet_2.onglet_2_01_dessin import silhouette_avion
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_7.onglet_4_7_2_mappemonde import (
     terres_hemisphere,
 )
@@ -123,7 +125,7 @@ def dessiner_valise(painter: QPainter, base: QPointF) -> None:
     coque = QPainterPath()
     coque.addRoundedRect(QRectF(0, 8, 64, 44), 5.5, 5.5)
     painter.setPen(Qt.PenStyle.NoPen)
-    painter.setBrush(_degrade(0, 8, 0, 52, CUIR[0], CUIR[1]))
+    painter.setBrush(degrade_haut_bas(8, 52, CUIR[0], CUIR[1]))
     painter.drawPath(coque)
     coins = QPainterPath()
     for x in (0, 64):
@@ -145,7 +147,7 @@ def dessiner_valise(painter: QPainter, base: QPointF) -> None:
         painter.setBrush(QColor(255, 255, 255, 26))
         painter.drawRect(QRectF(x, 8, 1.4, 44))
         painter.setPen(QPen(QColor(LAITON_SOMBRE), 0.5))
-        painter.setBrush(_degrade(x, 15, x + 6, 21, LAITON_CLAIR, LAITON))
+        painter.setBrush(degrade((x, 15), (x + 6, 21), LAITON_CLAIR, LAITON))
         painter.drawRoundedRect(QRectF(x - 1.1, 14.5, 7.7, 6.2), 1.2, 1.2)
         painter.setBrush(QColor(CUIR[3]))
         painter.drawRect(QRectF(x + 1.0, 16.3, 3.5, 2.6))
@@ -172,7 +174,9 @@ def dessiner_globe_bureau(painter: QPainter, base: QPointF, rayon: float) -> Non
     painter.setBrush(QColor(50, 25, 10, 80))
     painter.drawEllipse(QRectF(base.x() - 15, base.y() - 2.4, 31, 5))
     painter.setPen(QPen(QColor(LAITON_SOMBRE), 0.5))
-    painter.setBrush(_degrade(base.x() - 2, 0, base.x() + 2, 0, LAITON_CLAIR, LAITON))
+    painter.setBrush(
+        degrade_gauche_droite(base.x() - 2, base.x() + 2, LAITON_CLAIR, LAITON)
+    )
     painter.drawRect(QRectF(base.x() - 1.5, base.y() - 12.5, 3, 7.5))
     pied = QPainterPath(base + QPointF(-13, 0))
     pied.cubicTo(
@@ -182,7 +186,7 @@ def dessiner_globe_bureau(painter: QPainter, base: QPointF, rayon: float) -> Non
     pied.cubicTo(base + QPointF(4, -3.4), base + QPointF(13, -5), base + QPointF(13, 0))
     pied.closeSubpath()
     painter.setPen(QPen(QColor(CUIR[3]), 0.7))
-    painter.setBrush(_degrade(0, base.y() - 8, 0, base.y(), BOIS[1], CUIR[2]))
+    painter.setBrush(degrade_haut_bas(base.y() - 8, base.y(), BOIS[1], CUIR[2]))
     painter.drawPath(pied)
 
     # Sphère, inclinée comme la Terre

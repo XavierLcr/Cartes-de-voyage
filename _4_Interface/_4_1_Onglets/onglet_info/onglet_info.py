@@ -46,7 +46,7 @@ from _4_Interface._4_1_Onglets.onglet_info.onglet_info_5_enveloppe import (
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_11_valise import (
     _dessiner_icone_valise,
 )
-from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_18_peinture import (
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_12_peinture import (
     _dessiner_icone_peinture,
 )
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_20_statistiques import (

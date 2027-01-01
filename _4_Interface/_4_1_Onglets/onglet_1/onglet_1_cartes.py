@@ -98,7 +98,7 @@ from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_23_stylo import (
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_35_carte_pliee import (
     _dessiner_icone_carte_pliee,
 )
-from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_43_loupe import (
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_36_loupe import (
     _dessiner_icone_loupe,
 )
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_44_palette import (

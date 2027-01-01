@@ -1,6 +1,6 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
-# _X_Autres/                                                                   #
+# _X_Autres                                                                    #
 # X.3 – Visualisation du TGV                                                   #
 ################################################################################
 
@@ -27,7 +27,8 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from _4_Interface._4_3_Dessins._4_3_4_Transports._4_3_4_3_TGV._4_3_4_3_3_TGV import TGV
+from _4_Interface._4_3_Dessins._4_3_4_Transports._4_3_4_3_TGV._4_3_4_3_tgv import TGV
+
 
 # 1 -- Zone d'aperçu -----------------------------------------------------------
 
@@ -55,9 +56,7 @@ class ApercuTGV(QWidget):
 
         self.setMinimumHeight(480)
 
-    # --------------------------------------------------------------------------
-    # États
-    # --------------------------------------------------------------------------
+    # 1.1 -- États -------------------------------------------------------------
 
     def _generer_etats(self):
 
@@ -68,9 +67,7 @@ class ApercuTGV(QWidget):
         self.pays_allumes = self._generer_etats()
         self.update()
 
-    # --------------------------------------------------------------------------
-    # Dessin
-    # --------------------------------------------------------------------------
+    # 1.2 -- Dessin ------------------------------------------------------------
 
     def paintEvent(self, event):
 
@@ -83,19 +80,13 @@ class ApercuTGV(QWidget):
             QColor("#DDE3E7"),
         )
 
-        # ----------------------------------------------------------------------
         # Sécurité sur le nombre de wagons
-        # ----------------------------------------------------------------------
-
         nb_wagons = min(
             self.nb_wagons,
             self.nb_passagers,
         )
 
-        # ----------------------------------------------------------------------
         # Création du TGV
-        # ----------------------------------------------------------------------
-
         tgv = TGV(
             nb_pays=self.nb_passagers,
             nb_wagons=nb_wagons,
@@ -105,10 +96,7 @@ class ApercuTGV(QWidget):
             halo_fenetres=self.halo_fenetres,
         )
 
-        # ----------------------------------------------------------------------
         # Zone disponible
-        # ----------------------------------------------------------------------
-
         marge_x = self.width() * 0.035
         marge_y = self.height() * 0.12
 
@@ -119,10 +107,7 @@ class ApercuTGV(QWidget):
             self.height() - 2 * marge_y,
         )
 
-        # ----------------------------------------------------------------------
         # Dessin
-        # ----------------------------------------------------------------------
-
         tgv.peindre(
             painter=painter,
             rect=rect_tgv,
@@ -130,10 +115,7 @@ class ApercuTGV(QWidget):
             adapter=True,
         )
 
-        # ----------------------------------------------------------------------
         # Informations
-        # ----------------------------------------------------------------------
-
         painter.setPen(QColor("#24292C"))
 
         texte = (
@@ -166,10 +148,7 @@ class FenetreTest(QWidget):
 
         layout_principal = QVBoxLayout(self)
 
-        # ----------------------------------------------------------------------
         # Aperçu
-        # ----------------------------------------------------------------------
-
         self.apercu = ApercuTGV()
 
         layout_principal.addWidget(
@@ -177,10 +156,7 @@ class FenetreTest(QWidget):
             stretch=1,
         )
 
-        # ----------------------------------------------------------------------
         # Première ligne de contrôles
-        # ----------------------------------------------------------------------
-
         controles_1 = QHBoxLayout()
 
         # Nombre de pays
@@ -248,10 +224,7 @@ class FenetreTest(QWidget):
 
         layout_principal.addLayout(controles_1)
 
-        # ----------------------------------------------------------------------
         # Deuxième ligne : perspective + couleur des fenêtres
-        # ----------------------------------------------------------------------
-
         controles_2 = QHBoxLayout()
 
         # Perspective
@@ -311,9 +284,7 @@ class FenetreTest(QWidget):
 
         layout_principal.addLayout(controles_2)
 
-    # --------------------------------------------------------------------------
-    # Contrôles
-    # --------------------------------------------------------------------------
+    # 2.1 -- Contrôles ---------------------------------------------------------
 
     def _changer_nb_passagers(
         self,
@@ -374,9 +345,7 @@ class FenetreTest(QWidget):
 
         self.apercu.update()
 
-    # --------------------------------------------------------------------------
-    # Couleur des fenêtres
-    # --------------------------------------------------------------------------
+    # 2.2 -- Couleur des fenêtres ----------------------------------------------
 
     def _choisir_couleur_fenetres(self):
 
@@ -415,9 +384,7 @@ class FenetreTest(QWidget):
             }}
             """)
 
-    # --------------------------------------------------------------------------
-    # Halo des fenêtres
-    # --------------------------------------------------------------------------
+    # 2.3 -- Halo des fenêtres -------------------------------------------------
 
     def _changer_halo(
         self,

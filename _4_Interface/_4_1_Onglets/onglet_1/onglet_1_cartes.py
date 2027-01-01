@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
-# _4_Interface/_4_1_Onglets/onglet_1/                                          #
-# Onglet 1 – Création de l'onglet complet                                      #
+# _4_Interface/_4_1_Onglets/onglet_1                                           #
+# Onglet 1 – Cartes à publier : onglet complet                                 #
 ################################################################################
 
 
@@ -25,16 +25,16 @@ from PyQt6.QtWidgets import (
     QStackedWidget,
 )
 
-from _0_Utilitaires._0_1_fonctions_utiles_gen import (
+from _0_Utilitaires._0_01_fonctions_generales import (
     obtenir_clef_par_valeur,
 )
-from _0_Utilitaires._0_07_fonctions_voyages import trier_noms
-from _0_Utilitaires._0_3_fonctions_utiles_pyqt6 import (
+from _0_Utilitaires._0_07_voyages import trier_noms
+from _0_Utilitaires._0_03_fonctions_pyqt6 import (
     reset_combo,
     restaurer_valeur_combo,
 )
-from _0_Utilitaires._0_11_classes_pop_up import PopupInfo
-from _0_Utilitaires._0_12_toggle_checkbox import ToggleSwitch
+from _0_Utilitaires._0_11_pop_up import PopupInfo
+from _0_Utilitaires._0_12_interrupteur import Interrupteur
 from _0_Utilitaires._0_16_selecteur_valeurs import SelecteurValeurs
 from _0_Utilitaires._0_17_compte_email import lire_compte_email
 from _0_Utilitaires._0_18_liste_deroulante import ListeDeroulante
@@ -84,8 +84,8 @@ from _4_Interface._4_1_Onglets.onglet_1.onglet_1_11_curseur import (
     CurseurQualite,
     dessiner_icone_qualite,
 )
-from _4_Interface._4_1_Onglets.onglet_2.onglet_2_bloc import Bloc, Fiche, Panneau
-from _4_Interface._4_1_Onglets.onglet_2.onglet_2_dessin import (
+from _4_Interface._4_1_Onglets.onglet_2.onglet_2_02_bloc import Bloc, Fiche, Panneau
+from _4_Interface._4_1_Onglets.onglet_2.onglet_2_01_dessin import (
     couleur_element,
     couleurs_onglet,
 )
@@ -150,7 +150,8 @@ CARTES_A_PUBLIER = (
 # 1 -- Classe de l'onglet des paramètres de cartes -----------------------------
 
 
-class OngletParametres(QWidget):
+class OngletCartes(QWidget):
+    """Page des cartes à publier : choix des cartes, de leur aspect et création."""
 
     def __init__(self, constantes, fct_traduction):
 
@@ -160,10 +161,7 @@ class OngletParametres(QWidget):
         self.fonction_traduction = fct_traduction
         self.langue = "français"
 
-        # --------------------------------------------------------------------------
         # Processus de création des cartes
-        # --------------------------------------------------------------------------
-
         self.processus_creation = None
         self.file_messages_creation = None
 
@@ -171,17 +169,11 @@ class OngletParametres(QWidget):
         self.timer_messages_creation.setInterval(30)
         self.timer_messages_creation.timeout.connect(self._lire_messages_creation)
 
-        # --------------------------------------------------------------------------
         # Pages de l'onglet
-        # --------------------------------------------------------------------------
-
         self.layout_principal = QStackedLayout()
         self.setLayout(self.layout_principal)
 
-        # --------------------------------------------------------------------------
         # Page 1 : paramètres des cartes
-        # --------------------------------------------------------------------------
-
         self.page_parametres = QWidget()
 
         layout = QVBoxLayout(self.page_parametres)
@@ -189,10 +181,7 @@ class OngletParametres(QWidget):
 
         self.layout_principal.addWidget(self.page_parametres)
 
-        # --------------------------------------------------------------------------
         # Page 2 : animation immersive (uniquement pour le mode "immersif")
-        # --------------------------------------------------------------------------
-
         # Valeurs possibles : "immersif", "animation", "classique"
         self.mode_progression = "classique"
 
@@ -210,10 +199,7 @@ class OngletParametres(QWidget):
         self.progression = None
         self._indice_publication = 0
 
-        # --------------------------------------------------------------------------
         # Panneaux
-        # --------------------------------------------------------------------------
-
         self.couleurs = couleurs_onglet(style=1)
         self.elements = []  # blocs, fiches et vignettes, qui suivent les couleurs
         self.contenu_nuancier = None
@@ -230,10 +216,7 @@ class OngletParametres(QWidget):
         layout.addLayout(ligne, stretch=60)
         self._colorier_vignettes()
 
-        # --------------------------------------------------------------------------
         # Zone d'action : bouton « Créer cartes » OU progression locale
-        # --------------------------------------------------------------------------
-
         # Bouton de création
         self.creation_cartes_bouton = BoutonCreationCartes(
             fonction_traduction=self.fonction_traduction, parent=self
@@ -255,7 +238,7 @@ class OngletParametres(QWidget):
         # l'en retirerait.
         layout.addWidget(self.zone_action)
 
-    # 2 -- Construction des panneaux -------------------------------------------
+    # 1.1 -- Construction des panneaux -----------------------------------------
 
     def _creer_bloc(self, icone) -> Bloc:
         """Crée un bloc qui suivra les couleurs de l'onglet."""
@@ -360,7 +343,7 @@ class OngletParametres(QWidget):
         self.elements += self.fiches
 
         # Possibilité d'écrire le nom du territoire sur la carte
-        self.labellisation_checkbox = ToggleSwitch()
+        self.labellisation_checkbox = Interrupteur()
         self.label_labellisation = TexteAjuste(self.labellisation_checkbox)
         self.bloc_labellisation = self._creer_bloc(_dessiner_icone_stylo_plume)
         self.bloc_labellisation.ajouter(self.label_labellisation, stretch=1)
@@ -404,7 +387,7 @@ class OngletParametres(QWidget):
         self.bloc_fond.ajouter(self.fond)
 
         # Utilisation ou non du thème dans l'interface
-        self.utiliser_theme = ToggleSwitch()
+        self.utiliser_theme = Interrupteur()
         self.label_utiliser_theme = TexteAjuste(self.utiliser_theme)
         self.bloc_utiliser_theme = self._creer_bloc(_dessiner_icone_fenetre_coloree)
         self.bloc_utiliser_theme.ajouter(self.label_utiliser_theme, stretch=1)
@@ -468,7 +451,7 @@ class OngletParametres(QWidget):
         self.curseur_qualite.valueChanged.connect(lambda _: bloc_qualite.update())
 
         # Possibilité d'envoi par e-mail
-        self.email_checkbox = ToggleSwitch()
+        self.email_checkbox = Interrupteur()
         # `clicked` ne réagit qu'à l'utilisateur, pas au chargement d'un profil
         self.email_checkbox.clicked.connect(self._cocher_envoi_email)
         self.label_envoi_email = TexteAjuste(self.email_checkbox)
@@ -494,9 +477,10 @@ class OngletParametres(QWidget):
         )
         return self.panneau_publication
 
-    # 3 -- Langue et style -----------------------------------------------------
+    # 1.2 -- Langue et style ---------------------------------------------------
 
     def set_langue(self, langue: str | None):
+        """Traduit tous les textes de la page."""
 
         # Les listes déroulantes vont être recréées : leurs choix sont relus dans
         # l'ancienne langue, puis rétablis dans la nouvelle.
@@ -749,7 +733,7 @@ class OngletParametres(QWidget):
         # Exemples de couleurs
         self.maj_nuancier()
 
-    # 4 -- Progression de la création ------------------------------------------
+    # 1.3 -- Progression de la création ----------------------------------------
 
     def _afficher_progression(self, n: int) -> None:
         """
@@ -819,9 +803,12 @@ class OngletParametres(QWidget):
             i=self._indice_publication, nom_pays=libelle_pays
         )
 
-    # 5 -- Vérifications -------------------------------------------------------
+    # 1.4 -- Vérifications -----------------------------------------------------
 
     def soulever_probleme(self, dict_voyages: dict, dossier_stockage: str):
+        """
+        Prévient si les cartes ne peuvent pas être créées. Renvoie True dans ce cas.
+        """
 
         # Pas de problème au départ
         probleme = False
@@ -901,7 +888,7 @@ class OngletParametres(QWidget):
         if coche and not self.verifier_compte_email():
             self.email_checkbox.setChecked(False)
 
-    # 6 -- Processus de création -----------------------------------------------
+    # 1.5 -- Processus de création ---------------------------------------------
 
     def lancer_creation_cartes_processus(self, settings) -> None:
         """
@@ -1033,24 +1020,19 @@ class OngletParametres(QWidget):
             self.file_messages_creation = None
 
     def fonction_principale(self, settings):
+        """Vérifie les paramètres, puis lance la création des cartes."""
 
         # Modification du type d'animation
         self.set_mode_progression(mode=settings.get("type_animation", 0))
 
-        # ----------------------------------------------------------------------
         # Vérification des paramètres
-        # ----------------------------------------------------------------------
-
         if self.soulever_probleme(
             dict_voyages=settings["dictionnaire_voyages"],
             dossier_stockage=settings["dossier_stockage"],
         ):
             return
 
-        # ----------------------------------------------------------------------
         # Création des cartes
-        # ----------------------------------------------------------------------
-
         creation = CreerCartes(params=settings, constantes=self.constantes)
         nb_cartes = len(creation.liste_cartes)
 
@@ -1067,7 +1049,7 @@ class OngletParametres(QWidget):
         self.lancer_creation_cartes_processus(settings=settings)
         self._afficher_progression(n=nb_cartes)
 
-    # 7 -- Initialisation et export des paramètres -----------------------------
+    # 1.6 -- Initialisation et export des paramètres ---------------------------
 
     def restaurer_listes(self, **kwargs):
         """Sélectionne dans les listes déroulantes les valeurs d'un profil."""
@@ -1103,6 +1085,7 @@ class OngletParametres(QWidget):
         self.cartes_pays_detail.setCurrentIndex(kwargs.get("cartes_pays_detail", 0))
 
     def initialiser_onglet(self, **kwargs):
+        """Remet la page dans l'état enregistré avec le profil."""
 
         # Indicatrices
         checkboxes = {
@@ -1154,6 +1137,7 @@ class OngletParametres(QWidget):
         self.restaurer_listes(**kwargs)
 
     def creer_dict_parametres(self):
+        """Paramètres de la page, à enregistrer avec le profil."""
 
         langue = self.langue
         trad_temp = self.constantes.parametres_traduits
@@ -1188,7 +1172,7 @@ class OngletParametres(QWidget):
         }
 
     def set_mode_progression(self, mode: int):
-
+        """Choisit la façon de montrer l'avancement (0, 1 ou 2)."""
         self.mode_progression = {
             0: "classique",
             1: "animation",

@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
-# _4_Interface/_4_1_Onglets/onglet_1/                                          #
-# Onglet 1.03 – Bouton de création des cartes                                  #
+# _4_Interface/_4_1_Onglets/onglet_1                                           #
+# Onglet 1.3 – Bouton de création des cartes                                   #
 ################################################################################
 
 
@@ -18,7 +18,6 @@ from PyQt6.QtGui import (
     QFont,
     QFontMetricsF,
     QImage,
-    QLinearGradient,
     QPainter,
     QPainterPath,
     QPen,
@@ -34,12 +33,20 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from _0_Utilitaires._0_2_fonctions_graphiques import ENCRE
-from _4_Interface._4_1_Onglets.onglet_2.onglet_2_dessin import (
-    couleurs_onglet,
-    dessiner_cachet,
+from _0_Utilitaires._0_02_couleurs import (
+    ENCRE,
+    degrade,
+    degrade_gauche_droite,
+    degrade_haut_bas,
+    degrade_horizontal,
+    degrade_vertical,
     melanger,
 )
+from _4_Interface._4_1_Onglets.onglet_2.onglet_2_01_dessin import (
+    couleurs_onglet,
+    dessiner_cachet,
+)
+
 
 # 1 -- Constantes --------------------------------------------------------------
 
@@ -226,23 +233,6 @@ def _dessiner_carte(painter: QPainter, nom: str, rect: QRectF) -> None:
 # 3 -- Outils de dessin --------------------------------------------------------
 
 
-def _degrade(x1: float, y1: float, x2: float, y2: float, *couleurs) -> QLinearGradient:
-    """Dégradé d'un point à l'autre, réparti également entre les couleurs."""
-
-    degrade = QLinearGradient(x1, y1, x2, y2)
-    for k, couleur in enumerate(couleurs):
-        degrade.setColorAt(k / (len(couleurs) - 1), QColor(couleur))
-    return degrade
-
-
-def _vertical(rect: QRectF, *couleurs) -> QLinearGradient:
-    return _degrade(0, rect.top(), 0, rect.bottom(), *couleurs)
-
-
-def _horizontal(rect: QRectF, *couleurs) -> QLinearGradient:
-    return _degrade(rect.left(), 0, rect.right(), 0, *couleurs)
-
-
 def _adoucir(t: float) -> float:
     """Passage progressif de 0 à 1."""
 
@@ -292,7 +282,7 @@ def _dessiner_socle(painter: QPainter) -> None:
     ceinture.cubicTo(83, 56.5, 81, 55, 82, 52)
     ceinture.closeSubpath()
     painter.setPen(QPen(QColor(FONTE_SOMBRE), 0.6))
-    painter.setBrush(_degrade(0, 51, 0, HAUTEUR_PRESSE, FONTE, FONTE_SOMBRE))
+    painter.setBrush(degrade_haut_bas(51, HAUTEUR_PRESSE, FONTE, FONTE_SOMBRE))
     painter.drawPath(ceinture)
 
     # Dessus de la table, vu légèrement d'en haut.
@@ -300,13 +290,15 @@ def _dessiner_socle(painter: QPainter) -> None:
         [QPointF(22, 43), QPointF(74, 43), QPointF(84, 48), QPointF(12, 48)]
     )
     painter.setPen(Qt.PenStyle.NoPen)
-    painter.setBrush(_degrade(12, 0, 84, 0, ACIER, ACIER_CLAIR, ACIER, ACIER_SOMBRE))
+    painter.setBrush(
+        degrade_gauche_droite(12, 84, ACIER, ACIER_CLAIR, ACIER, ACIER_SOMBRE)
+    )
     painter.drawPolygon(dessus)
 
     feuille = QPolygonF(
         [QPointF(33, 44), QPointF(63, 44), QPointF(67, 48.1), QPointF(29, 48.1)]
     )
-    painter.setBrush(_degrade(0, 44, 0, 48, PAPIER_OMBRE, PAPIER))
+    painter.setBrush(degrade_haut_bas(44, 48, PAPIER_OMBRE, PAPIER))
     painter.drawPolygon(feuille)
 
 
@@ -315,7 +307,7 @@ def _dessiner_tranche_table(painter: QPainter) -> None:
 
     chant = QRectF(11, 48, 74, 4.6)
     painter.setPen(QPen(QColor(FONTE_SOMBRE), 0.6))
-    painter.setBrush(_vertical(chant, FONTE_CLAIRE, FONTE, FONTE_SOMBRE))
+    painter.setBrush(degrade_vertical(chant, FONTE_CLAIRE, FONTE, FONTE_SOMBRE))
     painter.drawRoundedRect(chant, 1.2, 1.2)
     painter.setPen(QPen(QColor(LAITON), 0.7))
     painter.drawLine(QPointF(13.5, 50.4), QPointF(82.5, 50.4))
@@ -330,7 +322,7 @@ def _dessiner_tirage(painter: QPainter) -> None:
     devant.quadTo(48, 61.6, 28, 60.6)
     devant.cubicTo(28.8, 56, 28.5, 52, 29, 48)
     painter.fillPath(devant.translated(0.8, 1.2), QColor(8, 14, 34, 80))
-    painter.fillPath(devant, _degrade(0, 48, 0, 61, "#FFFFFF", PAPIER, "#DCE4F1"))
+    painter.fillPath(devant, degrade_haut_bas(48, 61, "#FFFFFF", PAPIER, "#DCE4F1"))
     cadre = QRectF(30.4, 47.6, 35.2, 11.8)
     _dessiner_carte(painter, "Monde", cadre)
 
@@ -340,7 +332,9 @@ def _dessiner_platine(painter: QPainter, descente: float) -> None:
 
     vis = QRectF(45, 19, 6, 12 + descente)
     painter.setPen(QPen(QColor(FONTE_SOMBRE), 0.5))
-    painter.setBrush(_horizontal(vis, ACIER_SOMBRE, ACIER_CLAIR, ACIER, ACIER_SOMBRE))
+    painter.setBrush(
+        degrade_horizontal(vis, ACIER_SOMBRE, ACIER_CLAIR, ACIER, ACIER_SOMBRE)
+    )
     painter.drawRect(vis)
     painter.setPen(QPen(QColor(40, 50, 72, 190), 0.75))
     for k in range(9):
@@ -354,10 +348,10 @@ def _dessiner_platine(painter: QPainter, descente: float) -> None:
         [QPointF(42, y), QPointF(54, y), QPointF(62, y + 3.6), QPointF(34, y + 3.6)]
     )
     painter.setPen(QPen(QColor(FONTE_SOMBRE), 0.6))
-    painter.setBrush(_degrade(34, 0, 62, 0, FONTE_CLAIRE, FONTE, FONTE_SOMBRE))
+    painter.setBrush(degrade_gauche_droite(34, 62, FONTE_CLAIRE, FONTE, FONTE_SOMBRE))
     painter.drawPolygon(collier)
     plateau = QRectF(31, y + 3.4, 34, 4.2)
-    painter.setBrush(_horizontal(plateau, FONTE_REFLET, FONTE_CLAIRE, FONTE))
+    painter.setBrush(degrade_horizontal(plateau, FONTE_REFLET, FONTE_CLAIRE, FONTE))
     painter.drawRoundedRect(plateau, 0.9, 0.9)
     painter.setPen(QPen(QColor(LAITON), 0.6))
     painter.drawLine(QPointF(32.5, y + 5.6), QPointF(63.5, y + 5.6))
@@ -368,7 +362,9 @@ def _dessiner_bati(painter: QPainter) -> None:
 
     bati = _tracer_bati()
     painter.setPen(QPen(QColor(FONTE_SOMBRE), 0.7))
-    painter.setBrush(_degrade(18, 10, 80, 46, FONTE_CLAIRE, FONTE, FONTE, FONTE_SOMBRE))
+    painter.setBrush(
+        degrade((18, 10), (80, 46), FONTE_CLAIRE, FONTE, FONTE, FONTE_SOMBRE)
+    )
     painter.drawPath(bati)
 
     # Lumière sur l'arête supérieure gauche.
@@ -377,7 +373,7 @@ def _dessiner_bati(painter: QPainter) -> None:
     reflet.cubicTo(21.6, 18, 30.5, 14, 40, 13.6)
     reflet.lineTo(55, 13.6)
     painter.setBrush(Qt.BrushStyle.NoBrush)
-    painter.setPen(QPen(_degrade(21, 40, 56, 13, FONTE_CLAIRE, FONTE_REFLET), 0.9))
+    painter.setPen(QPen(degrade((21, 40), (56, 13), FONTE_CLAIRE, FONTE_REFLET), 0.9))
     painter.drawPath(reflet)
 
     # Filet au milieu de la fonte, interrompu par le médaillon.
@@ -394,7 +390,7 @@ def _dessiner_bati(painter: QPainter) -> None:
 
     # Médaillon : une rose des vents.
     painter.setPen(QPen(QColor(LAITON_SOMBRE), 0.7))
-    painter.setBrush(_degrade(43, 11, 53, 22, LAITON_CLAIR, LAITON, LAITON_SOMBRE))
+    painter.setBrush(degrade((43, 11), (53, 22), LAITON_CLAIR, LAITON, LAITON_SOMBRE))
     painter.drawEllipse(QPointF(48, 16.5), 5.4, 5.4)
     painter.setPen(Qt.PenStyle.NoPen)
     painter.setBrush(QColor(FONTE))
@@ -422,7 +418,7 @@ def _dessiner_levier(painter: QPainter, rotation: float, descente: float) -> Non
     # Tige de la vis, entre le bâti et le moyeu.
     tige = QRectF(45.6, y, 4.8, 12.4 - y)
     painter.setPen(QPen(QColor(FONTE_SOMBRE), 0.5))
-    painter.setBrush(_horizontal(tige, ACIER_SOMBRE, ACIER_CLAIR, ACIER_SOMBRE))
+    painter.setBrush(degrade_horizontal(tige, ACIER_SOMBRE, ACIER_CLAIR, ACIER_SOMBRE))
     painter.drawRect(tige)
 
     def bras(sens: int) -> None:
@@ -453,7 +449,9 @@ def _dessiner_levier(painter: QPainter, rotation: float, descente: float) -> Non
     bras(-proche)
     moyeu = QRectF(43.6, y - 3.0, 8.8, 6.0)
     painter.setPen(QPen(QColor(LAITON_SOMBRE), 0.6))
-    painter.setBrush(_horizontal(moyeu, LAITON, LAITON_CLAIR, LAITON, LAITON_SOMBRE))
+    painter.setBrush(
+        degrade_horizontal(moyeu, LAITON, LAITON_CLAIR, LAITON, LAITON_SOMBRE)
+    )
     painter.drawRoundedRect(moyeu, 1.8, 1.8)
     bras(proche)
 
@@ -522,7 +520,7 @@ def dessiner_feuilles(
     # Crochets de laiton.
     for x in (0.0, largeur):
         painter.setPen(QPen(QColor(LAITON_SOMBRE), 0.6))
-        painter.setBrush(_degrade(x - 2, -2, x + 2, 2, LAITON_CLAIR, LAITON))
+        painter.setBrush(degrade((x - 2, -2), (x + 2, 2), LAITON_CLAIR, LAITON))
         painter.drawEllipse(QPointF(x, 0), 2.1, 2.1)
 
     pas = largeur / nombre
@@ -544,7 +542,7 @@ def dessiner_feuilles(
         # Pince.
         pince = QRectF(-1.7, -2.2, 3.4, 6.4)
         painter.setPen(QPen(QColor("#8E3A47"), 0.5))
-        painter.setBrush(_horizontal(pince, "#FF9C93", "#E5606A", "#B9414F"))
+        painter.setBrush(degrade_horizontal(pince, "#FF9C93", "#E5606A", "#B9414F"))
         painter.drawRoundedRect(pince, 0.9, 0.9)
         painter.restore()
 
@@ -684,7 +682,7 @@ class BoutonCreationCartes(QPushButton):
     # 7.2 -- Animation ---------------------------------------------------------
 
     def _actualiser(self) -> None:
-
+        """Avance l'animation du temps écoulé, puis redessine le bouton."""
         self._avancer(min(self._chronometre.restart() / 1000, 0.05))
         self.update()
 
@@ -715,7 +713,7 @@ class BoutonCreationCartes(QPushButton):
     # 7.3 -- Événements --------------------------------------------------------
 
     def _survoler(self, actif: bool) -> None:
-
+        """Note le survol, et lance l'animation si nécessaire."""
         self._survole = actif
         if actif and not self._minuterie.isActive():
             self._chronometre.start()

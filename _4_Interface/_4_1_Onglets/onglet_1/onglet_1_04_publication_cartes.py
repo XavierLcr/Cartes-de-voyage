@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
-# _4_Interface/_4_1_Onglets/onglet_1/                                          #
-# Onglet 1.04 – Création des cartes                                            #
+# _4_Interface/_4_1_Onglets/onglet_1                                           #
+# Onglet 1.4 – Création des cartes                                             #
 ################################################################################
 
 
@@ -13,17 +13,17 @@ from PyQt6.QtCore import pyqtSignal, QObject
 
 from _0_Utilitaires._0_19_lieux_de_vie import garder_voyages
 from _3_Calculs._3_3_envoyer_email import solution_echec_email
-from _3_Calculs._3_4_carte_main import (
+from _3_Calculs._3_4_creer_toutes_les_cartes import (
     creer_multiples_cartes,
     lister_cartes_a_publier,
 )
 from _3_Calculs._3_6_coloriage import COLORIAGES
-from _0_Utilitaires._0_1_fonctions_utiles_gen import (
+from _0_Utilitaires._0_01_fonctions_generales import (
     charger_gdfs,
     ouvrir_fichier,
     voyages_vers_destinations_une_granu,
 )
-from _0_Utilitaires._0_07_fonctions_voyages import (
+from _0_Utilitaires._0_07_voyages import (
     creer_liste_destinations,
     separer_voyages,
     trier_voyages,
@@ -35,6 +35,8 @@ from _0_Utilitaires._0_23_journal import journal
 
 
 class TrackerPays(QObject):
+    """Annonce le pays dont la carte est en cours de création."""
+
     tracker_pays_en_cours = pyqtSignal(str)
 
     def notify(self, libelle_pays: str):
@@ -100,6 +102,7 @@ class CreerCartes(QObject):
         return -1 if clef not in [0, 1, 2] else clef
 
     def recuperer_continents(self):
+        """Régions du monde dont la carte est demandée, avec leurs pays."""
 
         dict_bouton_continent = {
             "afrique": ["Africa"],
@@ -137,6 +140,7 @@ class CreerCartes(QObject):
         return liste_regions_temp
 
     def recuperer_pays(self):
+        """Pays dont la carte détaillée est demandée, ou None."""
 
         index_temp = self.parametres.get("cartes_pays_detail", 0)
 
@@ -206,9 +210,9 @@ class CreerCartes(QObject):
         return liste_dfs, gdf_eau
 
     def run(self):
+        """Crée les cartes, les envoie si demandé, et signale la fin du travail."""
 
-        # === Ajustement des variables ===
-
+        # Ajustement des variables
         dict_regions = voyages_vers_destinations_une_granu(
             dict_voyages=self.parametres.get("dictionnaire_voyages", {}), clef="granu_1"
         )

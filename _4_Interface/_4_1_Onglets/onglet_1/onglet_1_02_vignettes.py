@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
-# _4_Interface/_4_1_Onglets/onglet_1/                                          #
-# Onglet 1.02 – Vignettes des cartes à publier                                 #
+# _4_Interface/_4_1_Onglets/onglet_1                                           #
+# Onglet 1.2 – Vignettes des cartes à publier                                  #
 ################################################################################
 
 
@@ -24,15 +24,15 @@ from PyQt6.QtGui import (
 )
 from PyQt6.QtWidgets import QAbstractButton, QSizePolicy
 
-from _0_Utilitaires._0_1_fonctions_utiles_gen import ouvrir_fichier
+from _0_Utilitaires._0_01_fonctions_generales import ouvrir_fichier
+from _0_Utilitaires._0_02_couleurs import melanger
 from _0_Utilitaires._0_20_textes import ajuster_texte, ecrire_lignes
-from _0_Utilitaires._0_21_mouvement import Mouvement
+from _0_Utilitaires._0_21_mouvement import Mouvement, RepereClavier
 from _4_Interface._4_1_Onglets.onglet_1.onglet_1_03_bouton import _tracer_carte
-from _4_Interface._4_1_Onglets.onglet_2.onglet_2_dessin import (
+from _4_Interface._4_1_Onglets.onglet_2.onglet_2_01_dessin import (
     couleur_lisible,
     couleurs_pastille,
     dessiner_coche,
-    melanger,
 )
 
 # Partie du monde montrée par chaque vignette, en degrés : ouest, est, sud et nord.
@@ -361,7 +361,7 @@ def dessiner_icone_visite(
 # 3 -- Vignette ----------------------------------------------------------------
 
 
-class VignetteCarte(QAbstractButton):
+class VignetteCarte(RepereClavier, QAbstractButton):
     """
     Carte à publier ou non, montrée comme elle sera : pays visités, couleurs et mer.
 
@@ -385,7 +385,6 @@ class VignetteCarte(QAbstractButton):
         self.couleurs = couleurs
         self._image = None
         self._texte = None
-        self._au_clavier = False
 
         self.setCheckable(True)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -457,15 +456,6 @@ class VignetteCarte(QAbstractButton):
             self._eclairer()
             self.update()
         return resultat
-
-    def focusInEvent(self, event):
-        """Le repère du clavier ne s'affiche pas après un simple clic."""
-
-        self._au_clavier = event.reason() in (
-            Qt.FocusReason.TabFocusReason,
-            Qt.FocusReason.BacktabFocusReason,
-        )
-        super().focusInEvent(event)
 
     # 3.3 -- Dessin ------------------------------------------------------------
 
@@ -540,7 +530,7 @@ class VignetteCarte(QAbstractButton):
             painter.setPen(QPen(self.couleurs["bord"], 1))
         painter.drawPath(carte)
         self._dessiner_case(painter, choisie)
-        if self.hasFocus() and self._au_clavier:
+        if self.repere_visible():
             painter.setBrush(Qt.BrushStyle.NoBrush)
             painter.setPen(QPen(self.couleurs["texte"], 1.2, Qt.PenStyle.DotLine))
             painter.drawRoundedRect(zone.adjusted(4, 4, -4, -4), 6, 6)

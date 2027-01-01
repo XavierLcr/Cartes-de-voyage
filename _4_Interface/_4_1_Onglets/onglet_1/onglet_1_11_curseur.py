@@ -1,6 +1,6 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
-# _4_Interface/_4_1_Onglets/onglet_1/                                          #
+# _4_Interface/_4_1_Onglets/onglet_1                                           #
 # Onglet 1.11 – Curseur de la qualité, et son icône plus ou moins nette        #
 ################################################################################
 
@@ -12,10 +12,10 @@ from PyQt6.QtCore import QPointF, QRectF, QSize, Qt
 from PyQt6.QtGui import QColor, QImage, QPainter, QPainterPath, QPen, QPolygonF
 from PyQt6.QtWidgets import QSizePolicy, QSlider
 
-from _4_Interface._4_1_Onglets.onglet_2.onglet_2_dessin import (
-    couleurs_pastille,
-    melanger,
-)
+from _0_Utilitaires._0_02_couleurs import melanger
+from _0_Utilitaires._0_21_mouvement import RepereClavier
+from _4_Interface._4_1_Onglets.onglet_2.onglet_2_01_dessin import couleurs_pastille
+
 
 # 1 -- Icône -------------------------------------------------------------------
 
@@ -75,7 +75,7 @@ def dessiner_icone_qualite(
 # 2 -- Curseur -----------------------------------------------------------------
 
 
-class CurseurQualite(QSlider):
+class CurseurQualite(RepereClavier, QSlider):
     """Curseur dont le rail s'épaissit avec la qualité, façon réglette."""
 
     RAYON = 8.0  # celui du bouton
@@ -85,7 +85,6 @@ class CurseurQualite(QSlider):
 
         super().__init__(Qt.Orientation.Horizontal, parent)
         self.couleurs = couleurs
-        self._au_clavier = False
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
 
@@ -132,15 +131,6 @@ class CurseurQualite(QSlider):
 
         self.setSliderDown(False)
         self.update()
-
-    def focusInEvent(self, event):
-        """Le repère du clavier ne s'affiche pas après un simple clic."""
-
-        self._au_clavier = event.reason() in (
-            Qt.FocusReason.TabFocusReason,
-            Qt.FocusReason.BacktabFocusReason,
-        )
-        super().focusInEvent(event)
 
     # 2.2 -- Dessin ------------------------------------------------------------
 
@@ -191,7 +181,7 @@ class CurseurQualite(QSlider):
         painter.setPen(QPen(contour, 2.2))
         painter.setBrush(QColor("#FFFFFF"))
         painter.drawEllipse(QPointF(x, y), rayon - 1, rayon - 1)
-        if self.hasFocus() and self._au_clavier:
+        if self.repere_visible():
             painter.setBrush(Qt.BrushStyle.NoBrush)
             painter.setPen(QPen(self.couleurs["texte"], 1.0, Qt.PenStyle.DotLine))
             painter.drawEllipse(QPointF(x, y), rayon + 1.8, rayon + 1.8)

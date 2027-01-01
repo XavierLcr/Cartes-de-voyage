@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
-# _4_Interface/_4_1_Onglets/onglet_1/                                          #
-# Onglet 1.06 – Animation légère                                               #
+# _4_Interface/_4_1_Onglets/onglet_1                                           #
+# Onglet 1.6 – Animation légère                                                #
 ################################################################################
 
 
@@ -42,10 +42,11 @@ from PyQt6.QtWidgets import (
 )
 
 from _0_Utilitaires._0_15_dates import est_jour_militaire
-from _4_Interface._4_3_Dessins._4_3_4_Transports._4_3_4_2_avion._4_3_4_2_X_avion import (
+from _4_Interface._4_3_Dessins._4_3_4_Transports._4_3_4_2_avion._4_3_4_2_avion import (
     Avion,
 )
 from _4_Interface._4_3_Dessins._4_3_6_Paysages import _4_3_6_5_vue_du_ciel as ciel
+
 
 # 1 -- Constantes --------------------------------------------------------------
 
@@ -336,7 +337,7 @@ class VueDuCiel(QWidget):
         self._progression = max(0.0, min(1.0, progression))
 
     def demarrer(self) -> None:
-
+        """Lance l'animation, si elle ne tourne pas déjà."""
         if not self.timer.isActive():
             self.chronometre.start()
             self.timer.start()
@@ -377,7 +378,7 @@ class VueDuCiel(QWidget):
         return montee - adoucie((t - DEBUT_DESCENTE) / (TOUCHER - DEBUT_DESCENTE))
 
     def _actualiser(self) -> None:
-
+        """Avance l'animation du temps écoulé, puis redessine la vue."""
         self._avancer(min(self.chronometre.restart() / 1000, 0.05))
         self.update()
 
@@ -723,24 +724,24 @@ class AnimationCreationLegere(QWidget):
     # 4.1 -- API publique : textes ---------------------------------------------
 
     def set_texte_haut(self, texte):
-
+        """Change le texte du haut."""
         self._texte_haut = str(texte)
         self.update()
 
     def set_texte_bas(self, texte):
-
+        """Change le texte du bas."""
         self._texte_bas = str(texte)
         self.update()
 
     # 4.2 -- API publique : progression ----------------------------------------
 
     def set_maximum(self, maximum):
-
+        """Change le nombre de cartes à créer."""
         self._maximum = max(0, int(maximum))
         self.set_valeur(self._valeur)
 
     def set_valeur(self, valeur):
-
+        """Change le nombre de cartes créées."""
         self._valeur = max(0, min(int(valeur), self._maximum))
         self.vue.set_progression(self._valeur / max(1, self._maximum))
         self.update()

@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_1_Onglets/onglet_1                                           #
-# Onglet 1 – Nuancier : exemples des couleurs que prendront les cartes         #
+# Onglet 1.10 – Nuancier : exemples des couleurs que prendront les cartes      #
 ################################################################################
 
 
@@ -14,7 +14,7 @@ from PyQt6.QtCore import QPointF, QRectF, Qt
 from PyQt6.QtGui import QColor, QImage, QPainter, QPainterPath, QPen, QPixmap
 from PyQt6.QtWidgets import QSizePolicy, QWidget
 
-from _0_Utilitaires._0_2_fonctions_graphiques import generer_couleur_aleatoire_hex
+from _0_Utilitaires._0_02_couleurs import generer_couleur_aleatoire_hex
 from _3_Calculs._3_6_coloriage import (
     NUANCES_CONTINENTS,
     couleurs_drapeau,

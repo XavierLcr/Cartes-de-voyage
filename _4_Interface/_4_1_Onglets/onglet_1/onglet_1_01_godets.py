@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
-# _4_Interface/_4_1_Onglets/onglet_1/                                          #
-# Onglet 1.01 – Godets de peinture, pour la couleur de l'arrière-plan          #
+# _4_Interface/_4_1_Onglets/onglet_1                                           #
+# Onglet 1.1 – Godets de peinture, pour la couleur de l'arrière-plan           #
 ################################################################################
 
 
@@ -12,19 +12,20 @@ from PyQt6.QtCore import QPointF, QRectF, QSize, Qt, pyqtSignal
 from PyQt6.QtGui import QColor, QPainter, QPainterPath, QPen
 from PyQt6.QtWidgets import QAbstractButton, QButtonGroup, QHBoxLayout, QWidget
 
-from _0_Utilitaires._0_21_mouvement import Mouvement
+from _0_Utilitaires._0_02_couleurs import melanger
+from _0_Utilitaires._0_21_mouvement import Mouvement, RepereClavier
 from _4_Interface._4_1_Onglets.onglet_1.onglet_1_02_vignettes import remplir_mer
-from _4_Interface._4_1_Onglets.onglet_2.onglet_2_dessin import (
+from _4_Interface._4_1_Onglets.onglet_2.onglet_2_01_dessin import (
     couleur_lisible,
     couleurs_pastille,
     dessiner_coche,
-    melanger,
 )
+
 
 # 1 -- Godet -------------------------------------------------------------------
 
 
-class Godet(QAbstractButton):
+class Godet(RepereClavier, QAbstractButton):
     """Petit godet d'aquarelle : une couleur au creux d'un bord de porcelaine."""
 
     TAILLE = 23
@@ -36,7 +37,6 @@ class Godet(QAbstractButton):
         self.clef = clef
         self.couleur = couleur
         self.couleurs = couleurs
-        self._au_clavier = False
 
         self.setCheckable(True)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -63,15 +63,6 @@ class Godet(QAbstractButton):
 
         super().leaveEvent(event)
         self._relief.aller(1.0 if self.isChecked() else 0.0)
-
-    def focusInEvent(self, event):
-        """Le repère du clavier ne s'affiche pas après un simple clic."""
-
-        self._au_clavier = event.reason() in (
-            Qt.FocusReason.TabFocusReason,
-            Qt.FocusReason.BacktabFocusReason,
-        )
-        super().focusInEvent(event)
 
     def keyPressEvent(self, event):
         """Les flèches passent d'un godet à l'autre."""
@@ -118,7 +109,7 @@ class Godet(QAbstractButton):
             cote = 1.5 * r
             coche = QRectF(centre.x() - cote / 2, centre.y() - cote / 2, cote, cote)
             dessiner_coche(painter, coche, encre)
-        if self.hasFocus() and self._au_clavier:
+        if self.repere_visible():
             painter.setBrush(Qt.BrushStyle.NoBrush)
             painter.setPen(QPen(self.couleurs["texte"], 1.0, Qt.PenStyle.DotLine))
             painter.drawEllipse(centre, 11.0, 11.0)

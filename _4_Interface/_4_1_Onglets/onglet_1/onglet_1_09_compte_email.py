@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
-# _4_Interface/_4_1_Onglets/onglet_1/                                          #
-# Onglet 1.09 – Fenêtre de saisie du compte d'envoi des e-mails                #
+# _4_Interface/_4_1_Onglets/onglet_1                                           #
+# Onglet 1.9 – Fenêtre de saisie du compte d'envoi des e-mails                 #
 ################################################################################
 
 
@@ -25,9 +25,8 @@ from _0_Utilitaires._0_17_compte_email import (
     enregistrer_compte_email,
     ouvrir_connexion_smtp,
 )
-from _0_Utilitaires._0_1_fonctions_utiles_gen import ouvrir_lien
+from _0_Utilitaires._0_01_fonctions_generales import ouvrir_lien
 from _0_Utilitaires._0_23_journal import journal
-
 
 LIEN_MOT_DE_PASSE = "https://myaccount.google.com/apppasswords"
 
@@ -47,6 +46,8 @@ class VerificationCompte(QThread):
         self.mot_de_passe = mot_de_passe
 
     def run(self):
+        """Essaie le compte, l'enregistre s'il fonctionne, et signale le résultat."""
+
         try:
             with ouvrir_connexion_smtp(self.adresse, self.mot_de_passe):
                 pass

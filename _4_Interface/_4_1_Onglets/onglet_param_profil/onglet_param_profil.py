@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
-# _4_Interface/_4_1_Onglets/onglet_param_profil/                               #
-# Onglet des paramètres du profil                                              #
+# _4_Interface/_4_1_Onglets/onglet_param_profil                                #
+# Paramètres du profil – Onglet complet                                        #
 ################################################################################
 
 
@@ -24,10 +24,10 @@ from PyQt6.QtWidgets import (
 )
 from PyQt6.QtCore import Qt, QTimer, pyqtSignal
 
-from _0_Utilitaires._0_1_fonctions_utiles_gen import (
+from _0_Utilitaires._0_01_fonctions_generales import (
     obtenir_clef_par_valeur,
 )
-from _0_Utilitaires._0_12_toggle_checkbox import TexteInterrupteur, ToggleSwitch
+from _0_Utilitaires._0_12_interrupteur import TexteInterrupteur, Interrupteur
 from _0_Utilitaires._0_16_selecteur_valeurs import SelecteurValeurs
 from _0_Utilitaires._0_18_liste_deroulante import ListeDeroulante
 from _4_Interface._4_1_Onglets.onglet_1.onglet_1_05_barre_progression import (
@@ -39,15 +39,15 @@ from _4_Interface._4_1_Onglets.onglet_1.onglet_1_06_animation_legere import (
 from _4_Interface._4_1_Onglets.onglet_1.onglet_1_08_animation_immersive import (
     AnimationTrainPublication,
 )
-from _4_Interface._4_1_Onglets.onglet_2.onglet_2_bloc import Bloc, Panneau
-from _4_Interface._4_1_Onglets.onglet_2.onglet_2_dessin import (
+from _4_Interface._4_1_Onglets.onglet_2.onglet_2_02_bloc import Bloc, Panneau
+from _4_Interface._4_1_Onglets.onglet_2.onglet_2_01_dessin import (
     couleur_element,
     couleurs_onglet,
 )
-from _4_Interface._4_1_Onglets.onglet_param_profil.onglet_param_profil_switch import (
-    BoutonSwitch,
+from _4_Interface._4_1_Onglets.onglet_param_profil.onglet_param_profil_1_interrupteur import (
+    InterrupteurTheme,
 )
-from _4_Interface._4_1_Onglets.onglet_param_profil.onglet_param_profil_vignettes import (
+from _4_Interface._4_1_Onglets.onglet_param_profil.onglet_param_profil_2_vignettes import (
     Vignette,
     dessiner_carte_marine,
     dessiner_ciel,
@@ -110,6 +110,7 @@ class BoutonChemin(QPushButton):
         self._raccourcir()
 
     def _raccourcir(self):
+        """Coupe le milieu du chemin, s'il est trop long pour le bouton."""
 
         self.setText(
             self.fontMetrics().elidedText(
@@ -130,6 +131,7 @@ class BoutonChemin(QPushButton):
 
 
 class OngletParametresProfil(QWidget):
+    """Page des paramètres du profil : langue, dossier, e-mail et animations."""
 
     # Signaux
     signal_dossier = pyqtSignal(str)
@@ -249,7 +251,7 @@ class OngletParametresProfil(QWidget):
         self.bloc_email.ajouter(self.email_input, stretch=8)
 
         # Thème de l'application
-        self.theme_application_bouton = BoutonSwitch()
+        self.theme_application_bouton = InterrupteurTheme()
         self.theme_application_bouton.stateChanged.connect(self.set_theme_application)
         self.label_theme = self._creer_texte()
         bloc_theme = self._creer_bloc(_dessiner_icone_jour_et_nuit)
@@ -266,7 +268,7 @@ class OngletParametresProfil(QWidget):
         # Dossier de stockage, et son ouverture après la publication des cartes
         self.dossier_stockage_bouton = BoutonChemin()
         self.dossier_stockage_bouton.clicked.connect(self.choisir_dossier)
-        self.dossier_stockage_ouverture = ToggleSwitch()
+        self.dossier_stockage_ouverture = Interrupteur()
         self.label_ouverture = TexteInterrupteur(self.dossier_stockage_ouverture)
         self.label_ouverture.setWordWrap(False)
         self.bloc_dossier = self._creer_bloc(_dessiner_icone_dossier)
@@ -275,7 +277,7 @@ class OngletParametresProfil(QWidget):
         self.bloc_dossier.ajouter(self.dossier_stockage_ouverture)
 
         # Cartes à faible granularité
-        self.sortir_cartes_granu_inf = ToggleSwitch()
+        self.sortir_cartes_granu_inf = Interrupteur()
         self.label_granu_inf = TexteInterrupteur(self.sortir_cartes_granu_inf)
         self.bloc_granu_inf = self._creer_bloc(_dessiner_icone_pays_continents)
         self.bloc_granu_inf.ajouter(self.label_granu_inf, stretch=1)
@@ -349,7 +351,7 @@ class OngletParametresProfil(QWidget):
         animation.set_valeur(5)
 
     def _creer_barre(self, largeur: int, hauteur: int) -> QWidget:
-
+        """Crée la barre de progression montrée en exemple."""
         barre = BarreProgressionVoyage(
             theme="sombre" if self.couleurs["sombre"] else "clair"
         )
@@ -357,14 +359,14 @@ class OngletParametresProfil(QWidget):
         return barre
 
     def _creer_avion(self, largeur: int, hauteur: int) -> QWidget:
-
+        """Crée l'animation de l'avion montrée en exemple."""
         avion = AnimationCreationLegere()
         self._illustrer(avion, largeur)
         avion.montrer_en_route()
         return avion
 
     def _creer_train(self, largeur: int, hauteur: int) -> QWidget:
-
+        """Crée l'animation du train montrée en exemple."""
         # Plus petit que d'habitude, le train va moins vite.
         train = AnimationTrainPublication(n=1, vitesse=largeur * 0.4)
         train.resize(largeur, hauteur)
@@ -399,7 +401,7 @@ class OngletParametresProfil(QWidget):
     # 2.3 -- Langue et style ---------------------------------------------------
 
     def get_langue(self):
-
+        """Lit la langue choisie, et l'annonce à l'application."""
         self.langue = obtenir_clef_par_valeur(
             dictionnaire=self.dict_langues,
             valeur=self.langues_dispos.currentText(),
@@ -407,6 +409,7 @@ class OngletParametresProfil(QWidget):
         self.signal_langue.emit(self.langue)
 
     def set_langue(self):
+        """Traduit tous les textes de la page."""
 
         trad = self.fonction_traduction
 
@@ -520,12 +523,13 @@ class OngletParametresProfil(QWidget):
         return self.dossier_stockage
 
     def set_dossier(self, dossier):
-
+        """Change le dossier des cartes, et l'annonce à l'application."""
         self.dossier_stockage = dossier
         self.set_langue()
         self.signal_dossier.emit(self.dossier_stockage)
 
     def choisir_dossier(self):
+        """Demande un dossier à l'utilisateur."""
         dossier = QFileDialog.getExistingDirectory(
             self, self.fonction_traduction("dossier_stockage_pop_up")
         )
@@ -555,6 +559,7 @@ class OngletParametresProfil(QWidget):
         return LIMITES_DE_CARTES[self.limite_de_cartes.obtenir_valeur()]
 
     def set_limite_de_cartes(self, n_limite: int | None):
+        """Change le nombre maximal de cartes (None : aucune limite)."""
         self.limite_de_cartes.definir_valeur(
             index=LIMITES_DE_CARTES.index(
                 n_limite if n_limite in LIMITES_DE_CARTES else None
@@ -571,6 +576,7 @@ class OngletParametresProfil(QWidget):
         return self.type_animation.checkedId()
 
     def initialiser_param_profil(self, **kwargs):
+        """Remet la page dans l'état enregistré avec le profil."""
 
         # Récupération des valeurs avec des valeurs par défaut
         langue = kwargs.get("langue", None)
@@ -610,6 +616,7 @@ class OngletParametresProfil(QWidget):
         self.set_email(email=adresse_email)
 
     def creer_dict_parametres(self):
+        """Paramètres de la page, à enregistrer avec le profil."""
 
         return {
             # Adresse e-mail

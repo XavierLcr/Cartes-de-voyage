@@ -1,11 +1,11 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
-# _4_Interface/_4_1_Onglets/onglet_param_profil/                               #
-# Onglet du bouton Switch                                                      #
+# _4_Interface/_4_1_Onglets/onglet_param_profil                                #
+# Paramètres du profil 1 – Interrupteur du thème clair ou sombre               #
 ################################################################################
 
 
-# 0 -- Introduction ------------------------------------------------------------
+# 0 -- Initialisation ----------------------------------------------------------
 
 
 from PyQt6.QtWidgets import QWidget
@@ -26,10 +26,12 @@ from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_08_lune_avec_phase import (
     phase_lunaire,
 )
 
+
 # 1 -- Bouton Switch -----------------------------------------------------------
 
 
-class BoutonSwitch(QWidget):
+class InterrupteurTheme(QWidget):
+    """Interrupteur entre le thème clair (soleil) et le thème sombre (lune)."""
 
     stateChanged = pyqtSignal(bool)
 
@@ -45,9 +47,11 @@ class BoutonSwitch(QWidget):
         self._animation.setDuration(300)
         self._animation.setEasingCurve(QEasingCurve.Type.InOutQuad)
 
-    # ========= API PUBLIQUE =========
+    # 1.1 -- API publique ------------------------------------------------------
 
     def set_position(self, checked: bool):
+        """Change le thème, avec une animation."""
+
         if self._checked == checked:
             return
 
@@ -60,10 +64,7 @@ class BoutonSwitch(QWidget):
 
         self.stateChanged.emit(checked)
 
-    def get_position(self) -> bool:
-        return self._checked
-
-    # ========= PROPRIÉTÉ ANIMÉE =========
+    # 1.2 -- Propriété animée --------------------------------------------------
 
     def get_anim_pos(self):
         return self._anim_pos
@@ -74,22 +75,19 @@ class BoutonSwitch(QWidget):
 
     animPos = pyqtProperty(float, fget=get_anim_pos, fset=set_anim_pos)
 
-    # ========= EVENTS =========
+    # 1.3 -- Évènements --------------------------------------------------------
 
     def mousePressEvent(self, event):
         self.set_position(checked=not self._checked)
 
-    # ========= PAINT =========
+    # 1.4 -- Dessin ------------------------------------------------------------
 
     def paintEvent(self, event):
 
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
 
-        # =========================================================
         # Fond
-        # =========================================================
-
         painter.setPen(Qt.PenStyle.NoPen)
 
         painter.setBrush(
@@ -105,10 +103,7 @@ class BoutonSwitch(QWidget):
             self.height() / 2,
         )
 
-        # =========================================================
         # Curseur
-        # =========================================================
-
         margin = self.height() / 10
 
         d = self.height() - 2 * margin
@@ -121,10 +116,7 @@ class BoutonSwitch(QWidget):
 
         painter.drawEllipse(knob_rect)
 
-        # =========================================================
         # Icône
-        # =========================================================
-
         center = knob_rect.center()
 
         if self._checked:

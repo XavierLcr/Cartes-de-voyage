@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
-# _4_Interface/_4_1_Onglets/onglet_param_profil/                               #
-# Vignettes animées du suivi de la progression                                 #
+# _4_Interface/_4_1_Onglets/onglet_param_profil                                #
+# Paramètres du profil 2 – Vignettes animées du suivi de la progression        #
 ################################################################################
 
 
@@ -23,11 +23,12 @@ from PyQt6.QtGui import (
 )
 from PyQt6.QtWidgets import QAbstractButton, QSizePolicy, QWidget
 
-from _4_Interface._4_1_Onglets.onglet_2.onglet_2_dessin import (
+from _0_Utilitaires._0_02_couleurs import melanger
+from _0_Utilitaires._0_21_mouvement import RepereClavier
+from _4_Interface._4_1_Onglets.onglet_2.onglet_2_01_dessin import (
     couleurs_pastille,
     dessiner_coche,
     ecrire,
-    melanger,
     police,
 )
 
@@ -137,7 +138,7 @@ def dessiner_ciel(painter: QPainter, zone: QRectF, couleurs: dict):
 # 2 -- Vignette ----------------------------------------------------------------
 
 
-class Vignette(QAbstractButton):
+class Vignette(RepereClavier, QAbstractButton):
     """
     Choix illustré par une vraie animation, avec son nom en dessous.
 
@@ -180,7 +181,6 @@ class Vignette(QAbstractButton):
         self.animation = None
         self.image = QPixmap()
         self.a_jour = False
-        self._au_clavier = False
 
         self.setCheckable(True)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -254,7 +254,7 @@ class Vignette(QAbstractButton):
     # 2.2 -- Mouvement ---------------------------------------------------------
 
     def _animer(self):
-
+        """Lance l'animation de la vignette, si son image est prête."""
         if self.a_jour and not self._horloge.isActive():
             self.animation.demarrer()
             self._horloge.start()
@@ -295,15 +295,6 @@ class Vignette(QAbstractButton):
             self._attente.start()
 
     # 2.3 -- Clavier -----------------------------------------------------------
-
-    def focusInEvent(self, event):
-        """Le repère du clavier ne s'affiche pas après un simple clic."""
-
-        self._au_clavier = event.reason() in (
-            Qt.FocusReason.TabFocusReason,
-            Qt.FocusReason.BacktabFocusReason,
-        )
-        super().focusInEvent(event)
 
     def keyPressEvent(self, event):
         """Les flèches passent d'une vignette à l'autre, que l'on choisit ainsi."""
@@ -403,7 +394,7 @@ class Vignette(QAbstractButton):
         else:
             painter.setPen(QPen(self.couleurs["bord"], 1))
         painter.drawPath(carte)
-        if self.hasFocus() and self._au_clavier:
+        if self.repere_visible():
             painter.setPen(QPen(self.couleurs["texte"], 1.2, Qt.PenStyle.DotLine))
             painter.drawRoundedRect(zone.adjusted(4, 4, -4, -4), 7, 7)
         painter.end()

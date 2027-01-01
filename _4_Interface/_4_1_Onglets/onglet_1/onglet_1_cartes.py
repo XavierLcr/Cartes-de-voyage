@@ -119,7 +119,7 @@ from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_41_pot_de_peinture import (
 from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_42_fenetre_coloree import (
     _dessiner_icone_fenetre_coloree,
 )
-from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_50_image import (
+from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_43_image import (
     _dessiner_icone_image,
 )
 

@@ -13,12 +13,8 @@ import math
 from PyQt6.QtCore import QPointF, Qt
 from PyQt6.QtGui import QColor, QPainter, QPainterPath
 
-from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import (
-    courbe,
-    crayon,
-    melanger,
-    preparer,
-)
+from _0_Utilitaires._0_02_couleurs import melanger
+from _4_Interface._4_3_Dessins._4_3_0_outils import courbe, crayon, preparer
 
 # Pointes de la voile, dont la hauteur vaut 1 : haut, droite, bas et gauche.
 # L'origine est au croisement des baguettes, où s'attache le fil.

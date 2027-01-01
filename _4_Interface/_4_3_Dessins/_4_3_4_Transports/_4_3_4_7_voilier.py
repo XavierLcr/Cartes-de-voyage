@@ -24,11 +24,8 @@ from PyQt6.QtGui import (
     QPolygonF,
 )
 
-from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import (
-    crayon,
-    preparer,
-    translucide,
-)
+from _0_Utilitaires._0_02_couleurs import avec_alpha
+from _4_Interface._4_3_Dessins._4_3_0_outils import crayon, preparer
 
 # Le voilier est décrit dans un repère où sa longueur, beaupré compris, vaut
 # environ 1. Il va vers la droite et la ligne de flottaison est en y = 0.
@@ -111,7 +108,7 @@ def _dessiner_voiles(
     """Dessine les deux focs, puis la grand-voile qui porte le nombre."""
 
     g = 0.010 * math.sin(phase * 1.1)
-    couture = crayon(translucide(eclairer("#7F97B4"), 120), 0.004)
+    couture = crayon(avec_alpha(eclairer("#7F97B4"), 120), 0.004)
     bord = crayon(eclairer("#8CA0BA"), 0.007)
 
     # Focs : le premier est tendu jusqu'au bout du beaupré
@@ -182,7 +179,7 @@ def _dessiner_mature(painter: QPainter, phase: float, eclairer: Callable) -> Non
         )
 
     # Cordages
-    painter.setPen(crayon(translucide(eclairer("#4C5A6E"), 190), 0.005))
+    painter.setPen(crayon(avec_alpha(eclairer("#4C5A6E"), 190), 0.005))
     for depart, arrivee in (
         ((0.090, -0.915), (0.600, -0.228)),
         ((0.090, -0.915), (-0.350, -0.857)),
@@ -247,7 +244,7 @@ def _dessiner_coque(painter: QPainter, eclairer: Callable, nuit: float) -> None:
         # Les hublots s'allument avec la nuit
         painter.setBrush(eclairer("#BFE0F2"))
         painter.drawEllipse(QPointF(x, -0.172), 0.016, 0.016)
-        painter.setBrush(translucide("#FFD680", round(255 * nuit)))
+        painter.setBrush(avec_alpha("#FFD680", round(255 * nuit)))
         painter.drawEllipse(QPointF(x, -0.172), 0.016, 0.016)
 
     # Coque : la tonture remonte vers l'étrave
@@ -277,7 +274,7 @@ def _dessiner_coque(painter: QPainter, eclairer: Callable, nuit: float) -> None:
     tonture = QPainterPath(QPointF(-0.520, -0.128))
     tonture.cubicTo(-0.25, -0.080, 0.12, -0.078, 0.420, -0.150)
     painter.setBrush(Qt.BrushStyle.NoBrush)
-    painter.setPen(crayon(translucide(eclairer("#0F2440"), 120), 0.004))
+    painter.setPen(crayon(avec_alpha(eclairer("#0F2440"), 120), 0.004))
     for dy in (0.026, 0.044):
         painter.drawPath(tonture.translated(0, dy))
     painter.setPen(crayon(eclairer("#F3E3B8"), 0.010))

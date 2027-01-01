@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_3_Dessins/_4_3_4_Transports                                  #
-# 4.3.4.5 – Classe de création de rails                                        #
+# 4.3.4.5 – Rails                                                              #
 ################################################################################
 
 
@@ -12,50 +12,18 @@ import math
 import random
 
 from PyQt6.QtCore import QPointF, QRectF, Qt
-from PyQt6.QtGui import QColor, QLinearGradient, QPainter, QPainterPath, QPen, QPolygonF
+from PyQt6.QtGui import QColor, QPainter, QPainterPath, QPen, QPolygonF
+
+from _0_Utilitaires._0_02_couleurs import (
+    assombrir,
+    avec_alpha,
+    degrade_haut_bas,
+    eclaircir,
+    melanger,
+)
 
 
-# 1 -- Fonctions utilitaires ---------------------------------------------------
-
-
-def _avec_alpha(couleur: QColor | str, alpha: int) -> QColor:
-    """Retourne une copie de la couleur avec l'alpha demandé."""
-    c = QColor(couleur)
-    c.setAlpha(max(0, min(255, alpha)))
-    return c
-
-
-def _melanger(couleur_1: QColor | str, couleur_2: QColor | str, t: float) -> QColor:
-    """Mélange deux couleurs en RGB : `t=0` donne la première, `t=1` la seconde."""
-    c1, c2 = QColor(couleur_1), QColor(couleur_2)
-    t = max(0.0, min(1.0, t))
-
-    return QColor(
-        round(c1.red() * (1 - t) + c2.red() * t),
-        round(c1.green() * (1 - t) + c2.green() * t),
-        round(c1.blue() * (1 - t) + c2.blue() * t),
-    )
-
-
-def _eclaircir(couleur: QColor | str, t: float = 0.20) -> QColor:
-    """Éclaircit une couleur."""
-    return _melanger(couleur, "#FFFFFF", t)
-
-
-def _assombrir(couleur: QColor | str, t: float = 0.20) -> QColor:
-    """Assombrit une couleur."""
-    return _melanger(couleur, "#000000", t)
-
-
-def _vertical(y1: float, y2: float, *etapes: tuple) -> QLinearGradient:
-    """Dégradé du haut vers le bas, à partir de couples (position, couleur)."""
-    degrade = QLinearGradient(0.0, y1, 0.0, y2)
-    for position, couleur in etapes:
-        degrade.setColorAt(position, QColor(couleur))
-    return degrade
-
-
-# 2 -- Classe de création des rails --------------------------------------------
+# 1 -- Classe de création des rails --------------------------------------------
 
 
 class Rails:
@@ -117,9 +85,7 @@ class Rails:
         self._cle_pierres = None
         self._pierres = ([], [])
 
-    # --------------------------------------------------------------------------
-    # Animation
-    # --------------------------------------------------------------------------
+    # 1.1 -- Animation ---------------------------------------------------------
 
     @property
     def periode(self) -> float:
@@ -138,9 +104,7 @@ class Rails:
         """Replace la voie à sa position initiale."""
         self.decalage = 0.0
 
-    # --------------------------------------------------------------------------
-    # Géométrie
-    # --------------------------------------------------------------------------
+    # 1.2 -- Géométrie ---------------------------------------------------------
 
     @classmethod
     def y_roulement(cls, rect: QRectF) -> float:
@@ -151,9 +115,7 @@ class Rails:
         """
         return rect.top() + rect.height() * cls.Y_RAIL_AVANT
 
-    # --------------------------------------------------------------------------
-    # Ballast
-    # --------------------------------------------------------------------------
+    # 1.3 -- Ballast -----------------------------------------------------------
 
     def _semer_pierres(self, h: float, y1: float, y2: float, graine: int) -> list:
         """
@@ -166,12 +128,12 @@ class Rails:
         periode = self.periode
 
         teintes = [
-            _assombrir(self.couleur_ballast, 0.24),
-            _assombrir(self.couleur_ballast, 0.14),
-            _assombrir(self.couleur_ballast, 0.04),
-            _melanger(self.couleur_ballast, "#A08B74", 0.40),
-            _eclaircir(self.couleur_ballast, 0.14),
-            _eclaircir(self.couleur_ballast, 0.32),
+            assombrir(self.couleur_ballast, 0.24),
+            assombrir(self.couleur_ballast, 0.14),
+            assombrir(self.couleur_ballast, 0.04),
+            melanger(self.couleur_ballast, "#A08B74", 0.40),
+            eclaircir(self.couleur_ballast, 0.14),
+            eclaircir(self.couleur_ballast, 0.32),
         ]
         traces = [QPainterPath() for _ in teintes]
         ombres = QPainterPath()
@@ -212,7 +174,7 @@ class Rails:
 
             y += rayon * 1.35
 
-        return [(_assombrir(self.couleur_ballast, 0.42), ombres), *zip(teintes, traces)]
+        return [(assombrir(self.couleur_ballast, 0.42), ombres), *zip(teintes, traces)]
 
     def _preparer_pierres(self, h: float) -> None:
         """Calcule les pierres du dessus et du talus pour cette taille de voie."""
@@ -249,7 +211,7 @@ class Rails:
 
         painter.fillRect(
             QRectF(rect.left(), y1, rect.width(), y2 - y1),
-            _assombrir(self.couleur_ballast, 0.22),
+            assombrir(self.couleur_ballast, 0.22),
         )
         self._dessiner_pierres(painter, rect, x_motif, self._pierres[0])
 
@@ -260,13 +222,13 @@ class Rails:
 
         painter.fillRect(
             QRectF(rect.left(), y1, rect.width(), h * (self.Y_PIED - self.Y_TALUS)),
-            _assombrir(self.couleur_ballast, 0.30),
+            assombrir(self.couleur_ballast, 0.30),
         )
         self._dessiner_pierres(painter, rect, x_motif, self._pierres[1])
 
         painter.fillRect(
             QRectF(rect.left(), y1, rect.width(), rect.bottom() - y1),
-            _vertical(
+            degrade_haut_bas(
                 y1,
                 rect.bottom(),
                 (0.0, QColor(255, 255, 255, 30)),
@@ -276,9 +238,7 @@ class Rails:
             ),
         )
 
-    # --------------------------------------------------------------------------
-    # Traverses
-    # --------------------------------------------------------------------------
+    # 1.4 -- Traverses ---------------------------------------------------------
 
     def _dessiner_traverse(
         self, painter: QPainter, rect: QRectF, x: float, numero: int
@@ -287,7 +247,7 @@ class Rails:
         h = rect.height()
         alea = random.Random(numero)
 
-        couleur = _melanger(
+        couleur = melanger(
             self.couleur_traverse,
             alea.choice(("#8C7B6A", "#4E3A2C")),
             alea.uniform(0, 0.4),
@@ -306,11 +266,11 @@ class Rails:
 
         # Dessus
         painter.setBrush(
-            _vertical(
+            degrade_haut_bas(
                 y_fond,
                 y_bout,
-                (0.0, _assombrir(couleur, 0.16)),
-                (1.0, _eclaircir(couleur, 0.20)),
+                (0.0, assombrir(couleur, 0.16)),
+                (1.0, eclaircir(couleur, 0.20)),
             )
         )
         painter.drawPolygon(
@@ -326,11 +286,11 @@ class Rails:
 
         # Bout scié
         painter.setBrush(
-            _vertical(
+            degrade_haut_bas(
                 y_bout,
                 y_bas,
-                (0.0, _assombrir(couleur, 0.18)),
-                (1.0, _assombrir(couleur, 0.50)),
+                (0.0, assombrir(couleur, 0.18)),
+                (1.0, assombrir(couleur, 0.50)),
             )
         )
         painter.drawRect(QRectF(x - demi, y_bout, 2 * demi, y_bas - y_bout))
@@ -338,7 +298,7 @@ class Rails:
         # Fil du bois, dans la longueur de la traverse
         if self.texture_bois:
             painter.setPen(
-                QPen(_avec_alpha(_assombrir(couleur, 0.55), 110), max(0.5, h * 0.006))
+                QPen(avec_alpha(assombrir(couleur, 0.55), 110), max(0.5, h * 0.006))
             )
             for k in (-0.55, -0.12, 0.38, 0.70):
                 k += alea.uniform(-0.12, 0.12)
@@ -346,12 +306,10 @@ class Rails:
                     QPointF(x + k * fond, y_fond), QPointF(x + k * demi, y_bout)
                 )
 
-        painter.setPen(QPen(_eclaircir(couleur, 0.38), max(0.6, h * 0.008)))
+        painter.setPen(QPen(eclaircir(couleur, 0.38), max(0.6, h * 0.008)))
         painter.drawLine(QPointF(x - demi, y_bout), QPointF(x + demi, y_bout))
 
-    # --------------------------------------------------------------------------
-    # Rails métalliques
-    # --------------------------------------------------------------------------
+    # 1.5 -- Rails métalliques -------------------------------------------------
 
     def _dessiner_attaches(
         self,
@@ -370,14 +328,14 @@ class Rails:
 
         painter.setPen(Qt.PenStyle.NoPen)
         for x in positions:
-            painter.setBrush(_melanger(self.couleur_boulon, "#6B4A38", 0.35))
+            painter.setBrush(melanger(self.couleur_boulon, "#6B4A38", 0.35))
             painter.drawRect(QRectF(x - demi, y - haut * 0.4, 2 * demi, haut * 1.2))
 
             for cote in (-0.58, 0.58):
                 centre = QPointF(x + cote * demi, y + haut * 0.05)
                 painter.setBrush(self.couleur_boulon)
                 painter.drawEllipse(centre, haut * 0.72, haut * 0.62)
-                painter.setBrush(_eclaircir(self.couleur_boulon, 0.42))
+                painter.setBrush(eclaircir(self.couleur_boulon, 0.42))
                 painter.drawEllipse(
                     centre - QPointF(0.0, haut * 0.18), haut * 0.40, haut * 0.26
                 )
@@ -390,10 +348,10 @@ class Rails:
 
         `recul` atténue le contraste du rail arrière (0 : aucun recul).
         """
-        rouille = _melanger(self.couleur_rail, "#7B4B33", 0.55)
+        rouille = melanger(self.couleur_rail, "#7B4B33", 0.55)
 
         def teinte(couleur: QColor) -> QColor:
-            return _melanger(couleur, self.couleur_ballast, recul)
+            return melanger(couleur, self.couleur_ballast, recul)
 
         for debut, fin, haut, bas in (
             # Ombre sous le patin
@@ -402,29 +360,29 @@ class Rails:
             (
                 0.80,
                 1.00,
-                teinte(_eclaircir(rouille, 0.22)),
-                teinte(_assombrir(rouille, 0.30)),
+                teinte(eclaircir(rouille, 0.22)),
+                teinte(assombrir(rouille, 0.30)),
             ),
             # Âme, dans l'ombre du champignon
             (
                 0.38,
                 0.82,
-                teinte(_assombrir(rouille, 0.58)),
-                teinte(_assombrir(rouille, 0.12)),
+                teinte(assombrir(rouille, 0.58)),
+                teinte(assombrir(rouille, 0.12)),
             ),
             # Champignon et table de roulement
             (
                 0.10,
                 0.42,
-                teinte(_eclaircir(self.couleur_rail, 0.24)),
-                teinte(_assombrir(self.couleur_rail, 0.25)),
+                teinte(eclaircir(self.couleur_rail, 0.24)),
+                teinte(assombrir(self.couleur_rail, 0.25)),
             ),
             (0.00, 0.15, teinte(QColor("#F2F6F8")), teinte(QColor("#B9C3C9"))),
         ):
             y1, y2 = y + debut * hauteur, y + fin * hauteur
             painter.fillRect(
                 QRectF(rect.left(), y1, rect.width(), y2 - y1),
-                _vertical(y1, y2, (0.0, haut), (1.0, bas)),
+                degrade_haut_bas(y1, y2, (0.0, haut), (1.0, bas)),
             )
 
     def _dessiner_joint(
@@ -434,9 +392,7 @@ class Rails:
         demi = hauteur * 1.5
 
         painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(
-            _eclaircir(_melanger(self.couleur_rail, "#7B4B33", 0.40), 0.12)
-        )
+        painter.setBrush(eclaircir(melanger(self.couleur_rail, "#7B4B33", 0.40), 0.12))
         painter.drawRect(QRectF(x - demi, y + hauteur * 0.44, 2 * demi, hauteur * 0.36))
 
         if self.boulons:
@@ -452,9 +408,7 @@ class Rails:
         painter.setBrush(QColor(25, 22, 20, 210))
         painter.drawRect(QRectF(x - hauteur * 0.05, y, hauteur * 0.10, hauteur * 0.44))
 
-    # --------------------------------------------------------------------------
-    # Dessin principal
-    # --------------------------------------------------------------------------
+    # 1.6 -- Dessin principal --------------------------------------------------
 
     def peindre(
         self, painter: QPainter, rect: QRectF, decalage: float | None = None

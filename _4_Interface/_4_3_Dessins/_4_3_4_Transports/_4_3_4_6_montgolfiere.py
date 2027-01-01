@@ -21,63 +21,8 @@ from PyQt6.QtGui import (
     QRadialGradient,
 )
 
-# 1 -- Fonctions utilitaires ---------------------------------------------------
 
-
-# 1.1 -- Conversion en QColor --------------------------------------------------
-
-
-def _qcolor(
-    couleur: QColor | str,
-) -> QColor:
-    """Convertit une couleur en QColor si nécessaire."""
-
-    if isinstance(
-        couleur,
-        QColor,
-    ):
-        return QColor(
-            couleur,
-        )
-
-    return QColor(
-        couleur,
-    )
-
-
-# 1.2 -- Assombrissement d'une couleur ----------------------------------------
-
-
-def _assombrir(
-    couleur: QColor,
-    facteur: int = 115,
-) -> QColor:
-    """
-    Retourne une version légèrement plus sombre d'une couleur.
-
-    Plus ``facteur`` est élevé, plus la couleur est sombre.
-    """
-
-    return couleur.darker(
-        facteur,
-    )
-
-
-# 1.3 -- Éclaircissement d'une couleur ----------------------------------------
-
-
-def _eclaircir(
-    couleur: QColor,
-    facteur: int = 115,
-) -> QColor:
-    """Retourne une version légèrement plus claire d'une couleur."""
-
-    return couleur.lighter(
-        facteur,
-    )
-
-
-# 2 -- Classe Montgolfiere -----------------------------------------------------
+# 1 -- Classe Montgolfiere -----------------------------------------------------
 
 
 class Montgolfiere:
@@ -90,7 +35,7 @@ class Montgolfiere:
     Toutes les dimensions sont exprimées relativement à ``taille``.
     """
 
-    # 2.1 -- Initialisation ----------------------------------------------------
+    # 1.1 -- Initialisation ----------------------------------------------------
 
     def __init__(
         self,
@@ -119,10 +64,7 @@ class Montgolfiere:
             taille,
         )
 
-        # ----------------------------------------------------------------------
         # Dimensions relatives
-        # ----------------------------------------------------------------------
-
         self.largeur_ballon = float(
             largeur_ballon,
         )
@@ -143,42 +85,36 @@ class Montgolfiere:
             espace_nacelle,
         )
 
-        # ----------------------------------------------------------------------
         # Couleurs
-        # ----------------------------------------------------------------------
-
-        self.couleur_ballon = _qcolor(
+        self.couleur_ballon = QColor(
             couleur_ballon,
         )
 
-        self.couleur_ballon_secondaire = _qcolor(
+        self.couleur_ballon_secondaire = QColor(
             couleur_ballon_secondaire,
         )
 
-        self.couleur_ballon_centre = _qcolor(
+        self.couleur_ballon_centre = QColor(
             couleur_ballon_centre,
         )
 
-        self.couleur_nacelle = _qcolor(
+        self.couleur_nacelle = QColor(
             couleur_nacelle,
         )
 
-        self.couleur_nacelle_claire = _qcolor(
+        self.couleur_nacelle_claire = QColor(
             couleur_nacelle_claire,
         )
 
-        self.couleur_cordes = _qcolor(
+        self.couleur_cordes = QColor(
             couleur_cordes,
         )
 
-        self.couleur_contour = _qcolor(
+        self.couleur_contour = QColor(
             couleur_contour,
         )
 
-        # ----------------------------------------------------------------------
         # Traits
-        # ----------------------------------------------------------------------
-
         self.epaisseur_contour = float(
             epaisseur_contour,
         )
@@ -196,12 +132,13 @@ class Montgolfiere:
             int(nombre_bandes),
         )
 
-    # 2.2 -- Dimensions absolues ----------------------------------------------
+    # 1.2 -- Dimensions absolues -----------------------------------------------
 
     def _dimensions(
         self,
         echelle: float,
     ) -> dict:
+        """Dimensions absolues du ballon et de la nacelle."""
 
         taille = self.taille * echelle
 
@@ -214,7 +151,7 @@ class Montgolfiere:
             "espace_nacelle": taille * self.espace_nacelle,
         }
 
-    # 2.3 -- Création du contour du ballon ------------------------------------
+    # 1.3 -- Création du contour du ballon -------------------------------------
 
     def _creer_chemin_ballon(
         self,
@@ -268,7 +205,7 @@ class Montgolfiere:
         path.closeSubpath()
         return path
 
-    # 2.4 -- Panneaux courbes de l'enveloppe -----------------------------------
+    # 1.4 -- Panneaux courbes de l'enveloppe -----------------------------------
 
     @staticmethod
     def _meridien(facteur: float) -> QPainterPath:
@@ -293,6 +230,8 @@ class Montgolfiere:
         return chemin
 
     def _dessiner_ballon(self, painter, centre_x, haut, largeur, hauteur):
+        """Dessine l'enveloppe et ses panneaux."""
+
         # Travailler dans ce repère permet de garder les panneaux cohérents
         # lorsque largeur et hauteur sont modifiées indépendamment.
         contour = self._creer_chemin_ballon(0, 0, 1, 1)
@@ -402,6 +341,7 @@ class Montgolfiere:
         largeur_ballon: float,
         rect_nacelle: QRectF,
     ):
+        """Dessine les cordes, du ballon à la nacelle."""
 
         pen = QPen(
             self.couleur_cordes,
@@ -452,7 +392,7 @@ class Montgolfiere:
             ),
         )
 
-    # 2.5 -- Flamme animée, ancrée sur le brûleur ------------------------------
+    # 1.5 -- Flamme animée, ancrée sur le brûleur ------------------------------
 
     @staticmethod
     def _chemin_flamme(rect, hauteur, largeur, phase, nervosite=1.0):
@@ -486,6 +426,8 @@ class Montgolfiere:
     def _dessiner_bruleur(
         self, painter, centre_x, bas_ballon, largeur, rect, phase=0.0
     ):
+        """Dessine le brûleur et sa flamme."""
+
         espace = rect.top() - bas_ballon
         if not self.afficher_bruleur or espace < 7:
             return
@@ -578,7 +520,7 @@ class Montgolfiere:
         finally:
             painter.restore()
 
-    # 2.6 -- Dessin de la nacelle ---------------------------------------------
+    # 1.6 -- Dessin de la nacelle ----------------------------------------------
 
     def _dessiner_nacelle(
         self,
@@ -595,19 +537,13 @@ class Montgolfiere:
         h = rect.height()
         w = rect.width()
 
-        # --------------------------------------------------------------------------
         # Silhouette générale
-        # --------------------------------------------------------------------------
-
         rayon = min(h * 0.24, w * 0.12)
 
         capsule = QPainterPath()
         capsule.addRoundedRect(rect, rayon, rayon)
 
-        # --------------------------------------------------------------------------
         # Ombre inférieure
-        # --------------------------------------------------------------------------
-
         ombre = QRectF(
             rect.left() + rayon * 0.5,
             rect.top() + h * 0.12,
@@ -623,10 +559,7 @@ class Montgolfiere:
             rayon,
         )
 
-        # --------------------------------------------------------------------------
         # Corps principal
-        # --------------------------------------------------------------------------
-
         degrade = QLinearGradient(
             rect.left(),
             rect.top(),
@@ -661,10 +594,7 @@ class Montgolfiere:
         painter.setBrush(degrade)
         painter.drawPath(capsule)
 
-        # --------------------------------------------------------------------------
         # Reflet supérieur
-        # --------------------------------------------------------------------------
-
         marge = max(1.5, h * 0.13)
 
         reflet = QRectF(
@@ -686,10 +616,7 @@ class Montgolfiere:
             reflet.height() / 2,
         )
 
-        # --------------------------------------------------------------------------
         # Liseré intérieur
-        # --------------------------------------------------------------------------
-
         inset = max(1.0, min(h * 0.07, 2.0))
 
         interieur = rect.adjusted(
@@ -800,10 +727,7 @@ class Montgolfiere:
 
         bas_ballon = haut + hauteur_ballon
 
-        # ----------------------------------------------------------------------
         # Rectangle de la nacelle
-        # ----------------------------------------------------------------------
-
         y_nacelle = bas_ballon + espace_nacelle
 
         rect_nacelle = QRectF(
@@ -824,10 +748,7 @@ class Montgolfiere:
         ):
             return QRectF()
 
-        # ----------------------------------------------------------------------
         # Dessin
-        # ----------------------------------------------------------------------
-
         painter.save()
 
         painter.setRenderHint(
@@ -871,7 +792,7 @@ class Montgolfiere:
         return rect_nacelle
 
 
-# 3 -- Fenêtre de test autonome ------------------------------------------------
+# 2 -- Fenêtre de test autonome ------------------------------------------------
 
 if __name__ == "__main__":
 

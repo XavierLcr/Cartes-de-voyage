@@ -11,11 +11,8 @@
 from PyQt6.QtCore import QPointF, Qt
 from PyQt6.QtGui import QColor, QPainter, QPainterPath, QRadialGradient
 
-from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import (
-    crayon,
-    melanger,
-    preparer,
-)
+from _0_Utilitaires._0_02_couleurs import melanger
+from _4_Interface._4_3_Dessins._4_3_0_outils import crayon, preparer
 
 # Place du ballon autour de son centre, pour une hauteur de 1 : gauche, haut,
 # droite et bas. Le fil part du bas du nœud, en (0, BAS_DU_NOEUD).

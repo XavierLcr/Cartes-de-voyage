@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_3_Dessins/_4_3_4_Transports/_4_3_4_2_avion                   #
-# 4.3.4.2.2 – Fonction de dessin d'un avion de ligne                           #
+# 4.3.4.2.2 – Avion de ligne                                                   #
 ################################################################################
 
 
@@ -14,16 +14,11 @@ from functools import lru_cache
 from typing import NamedTuple
 
 from PyQt6.QtCore import QLineF, QPointF, QRectF, Qt
-from PyQt6.QtGui import (
-    QBrush,
-    QColor,
-    QLinearGradient,
-    QPainter,
-    QPainterPath,
-    QPen,
-)
+from PyQt6.QtGui import QColor, QPainter, QPainterPath, QPen
 
-from _4_Interface._4_3_Dessins._4_3_4_Transports._4_3_4_2_avion._4_3_4_2_1_lumieres import (
+from _0_Utilitaires._0_02_couleurs import degrade
+from _4_Interface._4_3_Dessins._4_3_0_outils import contour
+from _4_Interface._4_3_Dessins._4_3_4_Transports._4_3_4_2_avion._4_3_4_2_1_outils import (
     dessiner_lumiere_avion,
 )
 
@@ -58,31 +53,11 @@ class _Formes(NamedTuple):
     nacelle: QPainterPath
 
 
-def _contour(depart: tuple, *etapes: tuple, ferme: bool = True) -> QPainterPath:
-    """
-    Trace un contour. Chaque étape contient deux nombres (segment droit), quatre
-    (courbe à un point de contrôle) ou six (courbe à deux points de contrôle).
-    """
-
-    chemin = QPainterPath(QPointF(*depart))
-    for etape in etapes:
-        if len(etape) == 2:
-            chemin.lineTo(*etape)
-        elif len(etape) == 4:
-            chemin.quadTo(*etape)
-        else:
-            chemin.cubicTo(*etape)
-
-    if ferme:
-        chemin.closeSubpath()
-    return chemin
-
-
 @lru_cache(maxsize=1)
 def _formes() -> _Formes:
     """Prépare une seule fois les contours, indépendants de la taille."""
 
-    fuselage = _contour(
+    fuselage = contour(
         (36.35, 0.0),
         (36.2, 1.9, 32.6, 3.4, 27.5, RAYON_FUSELAGE),
         (-11.0, RAYON_FUSELAGE),
@@ -94,17 +69,17 @@ def _formes() -> _Formes:
     )
 
     # La couleur de la compagnie couvre l'arrière, avec un bord en vague.
-    vague = _contour(
+    vague = contour(
         (-13.5, -4.0), (-17.5, -1.2, -20.5, 1.2, -24.5, 4.0), (-38, 4), (-38, -4)
     )
-    filet = _contour(
+    filet = contour(
         (-10.6, -4.0),
         (-14.6, -1.2, -17.6, 1.2, -21.6, 4.0),
         (-23.4, 4.0),
         (-19.4, 1.2, -16.4, -1.2, -12.4, -4.0),
     )
 
-    aile = _contour(
+    aile = contour(
         (17.0, 2.8),
         (13.0, 5.6, 8.6, 10.0),
         (-12.4, 37.9),
@@ -113,7 +88,7 @@ def _formes() -> _Formes:
         (-8.8, 15.4),
         (-7.4, 11.4, -8.2, 2.8),
     )
-    empennage = _contour(
+    empennage = contour(
         (-22.6, 1.4),
         (-33.4, 14.0),
         (-34.4, 15.2, -35.8, 15.2),
@@ -122,17 +97,17 @@ def _formes() -> _Formes:
     )
 
     # Les ombres sont limitées aux surfaces qui les reçoivent.
-    ombre_derive = _contour((-24.0, 0.3), (-32.4, 5.2), (-37.0, 5.2), (-37.4, 0.3))
-    ombre_fuselage = _contour((-20.0, 3.0), (20.0, 3.0), (20.0, 6.8), (-20.0, 6.8))
+    ombre_derive = contour((-24.0, 0.3), (-32.4, 5.2), (-37.0, 5.2), (-37.4, 0.3))
+    ombre_fuselage = contour((-20.0, 3.0), (20.0, 3.0), (20.0, 6.8), (-20.0, 6.8))
 
     return _Formes(
         aile=aile,
-        bord_attaque=_contour(
+        bord_attaque=contour(
             (17.0, 2.8), (13.0, 5.6, 8.6, 10.0), (-12.4, 37.9), ferme=False
         ),
-        ailette=_contour((-11.9, 38.5), (-17.6, 40.0), (-18.6, 39.4), (-14.4, 38.7)),
+        ailette=contour((-11.9, 38.5), (-17.6, 40.0), (-18.6, 39.4), (-14.4, 38.7)),
         empennage=empennage,
-        carenage=_contour(
+        carenage=contour(
             (19.0, 0.0),
             (16.5, 4.3, 7.0, 4.7),
             (-3.0, 4.7),
@@ -141,7 +116,7 @@ def _formes() -> _Formes:
         fuselage=fuselage,
         livree=vague.intersected(fuselage),
         filet=filet.intersected(fuselage),
-        pare_brise=_contour(
+        pare_brise=contour(
             (30.9, 2.65),
             (33.6, 2.3, 34.9, 1.1, 34.9, 0.0),
             (34.9, -1.1, 33.6, -2.3, 30.9, -2.65),
@@ -149,7 +124,7 @@ def _formes() -> _Formes:
             (32.9, -1.4, 33.3, -0.7, 33.3, 0.0),
             (33.3, 0.7, 32.9, 1.4, 31.6, 1.7),
         ),
-        derive=_contour(
+        derive=contour(
             (-19.5, 0.0),
             (-25.0, 0.62, -30.0, 0.62),
             (-37.6, 0.45),
@@ -160,7 +135,7 @@ def _formes() -> _Formes:
         ombre_derive=ombre_derive.intersected(empennage.united(fuselage)),
         ombre_fuselage=ombre_fuselage.intersected(aile),
         # Nacelle dont l'entrée d'air est à l'abscisse 0 et l'axe à la distance 0.
-        nacelle=_contour(
+        nacelle=contour(
             (0.0, -1.75),
             (-2.2, -2.25, -5.2, -1.75),
             (-7.6, -0.85),
@@ -172,15 +147,6 @@ def _formes() -> _Formes:
 
 
 # 2 -- Parties de l'avion ------------------------------------------------------
-
-
-def _degrade(p1: tuple, p2: tuple, *couleurs: QColor) -> QBrush:
-    """Dégradé régulier entre deux points."""
-
-    degrade = QLinearGradient(QPointF(*p1), QPointF(*p2))
-    for i, couleur in enumerate(couleurs):
-        degrade.setColorAt(i / (len(couleurs) - 1), couleur)
-    return QBrush(degrade)
 
 
 def _dessiner_reacteurs(
@@ -200,7 +166,7 @@ def _dessiner_reacteurs(
         painter.save()
         painter.translate(x, y)
         painter.setBrush(
-            _degrade((0, -2.1), (0, 2.1), nacelle.lighter(108), nacelle.darker(128))
+            degrade((0, -2.1), (0, 2.1), nacelle.lighter(108), nacelle.darker(128))
         )
         painter.drawPath(_formes().nacelle)
 
@@ -220,7 +186,7 @@ def _dessiner_aile(painter: QPainter, claire: QColor, foncee: QColor) -> None:
     for x, y in ((-7.2, 8.2), (-9.0, 13.6), (-10.9, 20.4), (-13.0, 26.8)):
         painter.drawRoundedRect(QRectF(x - 2.4, y - 0.5, 6.4, 1.0), 0.5, 0.5)
 
-    painter.setBrush(_degrade((10.0, 3.0), (-13.0, 38.0), claire, foncee))
+    painter.setBrush(degrade((10.0, 3.0), (-13.0, 38.0), claire, foncee))
     painter.drawPath(formes.aile)
 
     # Panneaux mobiles : volets, aérofreins et aileron.
@@ -260,7 +226,7 @@ def _dessiner_fuselage(
     bas = (0.0, RAYON_FUSELAGE)
 
     painter.setBrush(
-        _degrade(
+        degrade(
             haut,
             bas,
             couleur.darker(106),
@@ -275,7 +241,7 @@ def _dessiner_fuselage(
     painter.setBrush(couleur_accent)
     painter.drawPath(formes.filet)
     painter.setBrush(
-        _degrade(
+        degrade(
             haut,
             bas,
             couleur_livree.lighter(112),
@@ -324,7 +290,7 @@ def _dessiner_fuselage(
     painter.setBrush(QColor(20, 30, 40, 46))
     painter.drawPath(formes.ombre_derive)
     painter.setBrush(
-        _degrade(
+        degrade(
             (0, -0.6),
             (0, 0.6),
             couleur_livree.lighter(165),
@@ -387,7 +353,7 @@ def _dessiner_avion_ligne(
             entree=couleur_entree_moteur,
         )
 
-        painter.setBrush(_degrade((-24, 2), (-35, 15), claire, foncee))
+        painter.setBrush(degrade((-24, 2), (-35, 15), claire, foncee))
         painter.drawPath(formes.empennage)
         painter.setPen(QPen(foncee.darker(125), 0.26))
         painter.drawLine(QLineF(-31.4, 2.2, -35.6, 14.6))
@@ -415,7 +381,7 @@ def _dessiner_avion_ligne(
     painter.drawPath(formes.carenage)
     painter.scale(1.0, -1.0)
     painter.setBrush(
-        _degrade((0, 3.4), (0, 6.8), QColor(20, 30, 40, 70), QColor(20, 30, 40, 0))
+        degrade((0, 3.4), (0, 6.8), QColor(20, 30, 40, 70), QColor(20, 30, 40, 0))
     )
     painter.drawPath(formes.ombre_fuselage)
 

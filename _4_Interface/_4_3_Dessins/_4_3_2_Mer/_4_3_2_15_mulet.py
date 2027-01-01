@@ -16,11 +16,7 @@ from collections.abc import Callable
 from PyQt6.QtCore import QPointF, Qt
 from PyQt6.QtGui import QColor, QPainter, QPainterPath
 
-from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import (
-    courbe,
-    crayon,
-    preparer,
-)
+from _4_Interface._4_3_Dessins._4_3_0_outils import courbe, crayon, preparer
 
 # Le mulet est décrit dans un repère où sa longueur vaut 1, le museau à droite.
 # Demi-hauteur du corps à plusieurs abscisses, du museau à la queue

@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_3_Dessins/_4_3_2_Mer                                         #
-# 4.3.2.10 – Script de création d'un poulpe                                    #
+# 4.3.2.10 – Poulpe                                                            #
 ################################################################################
 
 
@@ -13,14 +13,13 @@ import math
 from PyQt6.QtCore import QPointF, Qt
 from PyQt6.QtGui import QColor, QPainter, QPainterPath, QRadialGradient
 
-from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import (
+from _0_Utilitaires._0_02_couleurs import avec_alpha, melanger
+from _4_Interface._4_3_Dessins._4_3_0_outils import (
     courbe,
     crayon,
     dessiner_oeil,
-    melanger,
     preparer,
     ruban,
-    translucide,
 )
 
 # Écartement des bras, de part et d'autre du corps : d'abord ceux du fond
@@ -186,7 +185,7 @@ def _dessiner_poulpe(
 
     # Taches claires du manteau
     painter.setPen(Qt.PenStyle.NoPen)
-    painter.setBrush(translucide(melanger(teinte, "#FFFFFF", 0.55), 150))
+    painter.setBrush(avec_alpha(melanger(teinte, "#FFFFFF", 0.55), 150))
     for x, y, r in (
         (0.085, -0.285, 0.026),
         (0.035, -0.335, 0.017),

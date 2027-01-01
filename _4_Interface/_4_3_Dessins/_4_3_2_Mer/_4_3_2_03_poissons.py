@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_3_Dessins/_4_3_2_Mer                                         #
-# 4.3.2.3 – Script de création de poissons tropicaux                           #
+# 4.3.2.3 – Poissons tropicaux                                                 #
 ################################################################################
 
 
@@ -13,15 +13,13 @@ import math
 from PyQt6.QtCore import QPointF, Qt
 from PyQt6.QtGui import QColor, QLinearGradient, QPainter, QPainterPath
 
-from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import (
+from _0_Utilitaires._0_02_couleurs import avec_alpha, degrade_haut_bas, melanger
+from _4_Interface._4_3_Dessins._4_3_0_outils import (
     courbe,
     crayon,
-    degrade_haut_bas,
     dessiner_oeil,
-    melanger,
     nageoire,
     preparer,
-    translucide,
 )
 
 # Demi-hauteur du corps, forme de la queue et couleurs de chaque espèce
@@ -248,7 +246,7 @@ def _dessiner_poisson(
     painter.setPen(trait)
     painter.setBrush(degrade_queue)
     painter.drawPath(_chemin_queue(fiche["queue"]))
-    painter.setPen(crayon(translucide(contour, 90), 0.010))
+    painter.setPen(crayon(avec_alpha(contour, 90), 0.010))
     for y in (-0.07, 0.0, 0.07):
         painter.drawLine(QPointF(-0.31, y * 0.35), QPointF(-0.42, y))
     painter.restore()
@@ -311,11 +309,11 @@ def _dessiner_poisson(
 
     # Ouïe et bouche
     if espece != "clown":
-        painter.setPen(crayon(translucide(contour, 130), 0.014))
+        painter.setPen(crayon(avec_alpha(contour, 130), 0.014))
         ouie = QPainterPath(QPointF(0.185, -h * 0.42))
         ouie.quadTo(0.135, 0.0, 0.185, h * 0.45)
         painter.drawPath(ouie)
-    painter.setPen(crayon(translucide(contour, 200), 0.014))
+    painter.setPen(crayon(avec_alpha(contour, 200), 0.014))
     bouche = QPainterPath(QPointF(0.445, 0.032))
     bouche.quadTo(0.415, 0.052, 0.385, 0.040)
     painter.drawPath(bouche)

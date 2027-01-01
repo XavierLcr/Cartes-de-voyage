@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_3_Dessins/_4_3_2_Mer                                         #
-# 4.3.2.7 – Script de création d'un requin                                     #
+# 4.3.2.7 – Requin                                                             #
 ################################################################################
 
 
@@ -13,15 +13,13 @@ import math
 from PyQt6.QtCore import QPointF, Qt
 from PyQt6.QtGui import QColor, QPainter, QPainterPath
 
-from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import (
+from _0_Utilitaires._0_02_couleurs import avec_alpha, degrade_haut_bas, melanger
+from _4_Interface._4_3_Dessins._4_3_0_outils import (
     courbe,
     crayon,
-    degrade_haut_bas,
     dessiner_oeil,
-    melanger,
     nageoire,
     preparer,
-    translucide,
 )
 
 
@@ -178,7 +176,7 @@ def _dessiner_requin(
     painter.drawPath(corps)
 
     # Ouïes
-    painter.setPen(crayon(translucide(contour, 170), 0.011))
+    painter.setPen(crayon(avec_alpha(contour, 170), 0.011))
     for i in range(4):
         x = 0.225 - i * 0.026
         fente = QPainterPath(QPointF(x + 0.006, -0.048))
@@ -189,7 +187,7 @@ def _dessiner_requin(
     dessiner_oeil(painter, 0.345, -0.030, 0.021, regard=0.15)
     painter.setPen(crayon(contour, 0.013))
     painter.drawLine(QPointF(0.318, -0.060), QPointF(0.372, -0.050))
-    painter.setPen(crayon(translucide(contour, 180), 0.010))
+    painter.setPen(crayon(avec_alpha(contour, 180), 0.010))
     painter.drawLine(QPointF(0.440, -0.016), QPointF(0.448, -0.010))
 
     # Nageoire pectorale, au premier plan

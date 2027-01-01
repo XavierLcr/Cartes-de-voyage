@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_3_Dessins/_4_3_2_Mer                                         #
-# 4.3.2.4 – Script de création d'une raie aigle                                #
+# 4.3.2.4 – Raie aigle                                                         #
 ################################################################################
 
 
@@ -13,11 +13,10 @@ import math
 from PyQt6.QtCore import QPointF, Qt
 from PyQt6.QtGui import QColor, QPainter, QPainterPath
 
-from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import (
+from _0_Utilitaires._0_02_couleurs import degrade_haut_bas, melanger
+from _4_Interface._4_3_Dessins._4_3_0_outils import (
     crayon,
-    degrade_haut_bas,
     dessiner_oeil,
-    melanger,
     nageoire,
     preparer,
     ruban,

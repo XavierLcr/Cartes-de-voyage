@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_3_Dessins/_4_3_2_Mer                                         #
-# 4.3.2.6 – Script de création d'un poisson-globe                              #
+# 4.3.2.6 – Poisson-globe                                                      #
 ################################################################################
 
 
@@ -13,15 +13,13 @@ import math
 from PyQt6.QtCore import QPointF, QRectF, Qt
 from PyQt6.QtGui import QColor, QPainter, QPainterPath
 
-from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import (
+from _0_Utilitaires._0_02_couleurs import avec_alpha, degrade_haut_bas, melanger
+from _4_Interface._4_3_Dessins._4_3_0_outils import (
     courbe,
     crayon,
-    degrade_haut_bas,
     dessiner_oeil,
-    melanger,
     nageoire,
     preparer,
-    translucide,
 )
 
 
@@ -113,7 +111,7 @@ def _dessiner_poisson_globe(
     # Taches du dos et petits piquants du flanc
     painter.save()
     painter.setClipPath(corps, Qt.ClipOperation.IntersectClip)
-    painter.setBrush(translucide(melanger(teinte, "#5A3410", 0.55), 190))
+    painter.setBrush(avec_alpha(melanger(teinte, "#5A3410", 0.55), 190))
     for x, y, r in (
         (-0.20, -0.13, 0.036),
         (-0.10, -0.205, 0.040),
@@ -125,7 +123,7 @@ def _dessiner_poisson_globe(
         (-0.17, -0.235, 0.026),
     ):
         painter.drawEllipse(QPointF(x, y), r, r * 0.85)
-    painter.setPen(crayon(translucide(contour, 120), 0.012))
+    painter.setPen(crayon(avec_alpha(contour, 120), 0.012))
     for x, y in (
         (-0.18, 0.13),
         (-0.07, 0.19),
@@ -164,7 +162,7 @@ def _dessiner_poisson_globe(
             ((-0.13, 0.065), (0.0, 0.040)),
         )
     )
-    painter.setPen(crayon(translucide(contour, 110), 0.009))
+    painter.setPen(crayon(avec_alpha(contour, 110), 0.009))
     for y in (-0.030, 0.0, 0.026):
         painter.drawLine(QPointF(-0.035, y * 0.7), QPointF(-0.125, y))
     painter.restore()

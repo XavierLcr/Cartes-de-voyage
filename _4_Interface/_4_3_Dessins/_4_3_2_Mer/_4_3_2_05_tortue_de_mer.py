@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_3_Dessins/_4_3_2_Mer                                         #
-# 4.3.2.5 – Script de création d'une tortue de mer                             #
+# 4.3.2.5 – Tortue de mer                                                      #
 ################################################################################
 
 
@@ -13,15 +13,13 @@ import math
 from PyQt6.QtCore import QPointF, Qt
 from PyQt6.QtGui import QColor, QPainter, QPainterPath
 
-from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import (
+from _0_Utilitaires._0_02_couleurs import avec_alpha, degrade_haut_bas, melanger
+from _4_Interface._4_3_Dessins._4_3_0_outils import (
     courbe,
     crayon,
-    degrade_haut_bas,
     dessiner_oeil,
-    melanger,
     nageoire,
     preparer,
-    translucide,
 )
 
 
@@ -61,7 +59,7 @@ def _dessiner_patte(
     painter.drawPath(patte)
 
     painter.setPen(Qt.PenStyle.NoPen)
-    painter.setBrush(translucide(contour, 105))
+    painter.setBrush(avec_alpha(contour, 105))
     for i, (px, py) in enumerate(
         ((0.16, -0.06), (0.36, -0.08), (0.56, -0.06), (0.30, 0.03), (0.52, 0.03))
     ):
@@ -133,7 +131,7 @@ def _dessiner_tortue(
     )
     painter.drawPath(tete)
     painter.setPen(Qt.PenStyle.NoPen)
-    painter.setBrush(translucide(contour, 95))
+    painter.setBrush(avec_alpha(contour, 95))
     for x, y, r in (
         (0.345, -0.108, 0.018),
         (0.300, -0.068, 0.016),

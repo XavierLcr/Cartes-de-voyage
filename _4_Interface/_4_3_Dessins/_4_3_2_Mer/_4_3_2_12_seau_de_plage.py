@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_3_Dessins/_4_3_2_Mer                                         #
-# 4.3.2.12 – Script de création d'un seau de plage                             #
+# 4.3.2.12 – Seau de plage                                                     #
 ################################################################################
 
 
@@ -13,12 +13,8 @@ import math
 from PyQt6.QtCore import QPointF, Qt
 from PyQt6.QtGui import QColor, QLinearGradient, QPainter, QPainterPath
 
-from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import (
-    crayon,
-    melanger,
-    nageoire,
-    preparer,
-)
+from _0_Utilitaires._0_02_couleurs import melanger
+from _4_Interface._4_3_Dessins._4_3_0_outils import crayon, nageoire, preparer
 
 
 # 1 -- Fonction de création du seau --------------------------------------------

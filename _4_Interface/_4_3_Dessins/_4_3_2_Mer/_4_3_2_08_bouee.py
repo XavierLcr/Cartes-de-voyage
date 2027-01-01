@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_3_Dessins/_4_3_2_Mer                                         #
-# 4.3.2.8 – Script de création d'une bouée                                     #
+# 4.3.2.8 – Bouée                                                              #
 ################################################################################
 
 
@@ -13,13 +13,8 @@ import math
 from PyQt6.QtCore import QPointF, QRectF, Qt
 from PyQt6.QtGui import QColor, QLinearGradient, QPainter, QPainterPath
 
-from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import (
-    courbe,
-    crayon,
-    melanger,
-    preparer,
-    translucide,
-)
+from _0_Utilitaires._0_02_couleurs import avec_alpha, melanger
+from _4_Interface._4_3_Dessins._4_3_0_outils import courbe, crayon, preparer
 
 
 # 1 -- Cordage -----------------------------------------------------------------
@@ -134,7 +129,7 @@ def _dessiner_bouee(
     reflet = QPainterPath(QPointF(-0.130, -0.175))
     reflet.quadTo(-0.120, -0.245, -0.055, -0.268)
     painter.drawPath(reflet)
-    painter.setPen(crayon(translucide("#4B5563", 255), 0.026))
+    painter.setPen(crayon(avec_alpha("#4B5563", 255), 0.026))
     painter.drawEllipse(QPointF(0, 0.195), 0.032, 0.034)
 
     painter.restore()

@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_3_Dessins/_4_3_2_Mer                                         #
-# 4.3.2.9 – Script de création d'une ancre marine                              #
+# 4.3.2.9 – Ancre marine                                                       #
 ################################################################################
 
 
@@ -11,13 +11,8 @@
 from PyQt6.QtCore import QPointF, Qt
 from PyQt6.QtGui import QColor, QPainter, QPainterPath
 
-from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import (
-    courbe,
-    crayon,
-    melanger,
-    nageoire,
-    preparer,
-)
+from _0_Utilitaires._0_02_couleurs import melanger
+from _4_Interface._4_3_Dessins._4_3_0_outils import courbe, crayon, nageoire, preparer
 
 
 # 1 -- Fonction de création de l'ancre -----------------------------------------

@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_3_Dessins/_4_3_2_Mer                                         #
-# 4.3.2.1 – Script de création d'une étoile de mer                             #
+# 4.3.2.1 – Étoile de mer                                                      #
 ################################################################################
 
 
@@ -14,13 +14,8 @@ import random
 from PyQt6.QtCore import QPointF, Qt
 from PyQt6.QtGui import QColor, QPainter, QRadialGradient
 
-from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import (
-    courbe,
-    crayon,
-    melanger,
-    preparer,
-    translucide,
-)
+from _0_Utilitaires._0_02_couleurs import avec_alpha, melanger
+from _4_Interface._4_3_Dessins._4_3_0_outils import courbe, crayon, preparer
 
 
 # 1 -- Fonction de création de l'étoile de mer ---------------------------------
@@ -89,7 +84,7 @@ def _dessiner_etoile_mer(
 
     # Granules : une rangée au milieu de chaque bras, et une de chaque côté
     painter.setPen(Qt.PenStyle.NoPen)
-    painter.setBrush(translucide(melanger(couleur, "#FFFFFF", 0.72), 235))
+    painter.setBrush(avec_alpha(melanger(couleur, "#FFFFFF", 0.72), 235))
     for angle, longueur, pli in bras:
         for i in range(6):
             t = 0.10 + 0.78 * i / 5

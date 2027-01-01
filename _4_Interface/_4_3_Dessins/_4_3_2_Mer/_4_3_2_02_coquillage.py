@@ -1,7 +1,7 @@
 ################################################################################
 # Projet de cartes de voyage                                                   #
 # _4_Interface/_4_3_Dessins/_4_3_2_Mer                                         #
-# 4.3.2.2 – Script de création de coquillages                                  #
+# 4.3.2.2 – Coquillages                                                        #
 ################################################################################
 
 
@@ -13,14 +13,8 @@ import math
 from PyQt6.QtCore import QPointF, Qt
 from PyQt6.QtGui import QColor, QPainter, QPainterPath, QRadialGradient, QTransform
 
-from _4_Interface._4_3_Dessins._4_3_2_Mer._4_3_2_00_outils import (
-    crayon,
-    degrade_haut_bas,
-    melanger,
-    nageoire,
-    preparer,
-    translucide,
-)
+from _0_Utilitaires._0_02_couleurs import avec_alpha, degrade_haut_bas, melanger
+from _4_Interface._4_3_Dessins._4_3_0_outils import crayon, nageoire, preparer
 
 
 # 1 -- Coquille Saint-Jacques --------------------------------------------------
@@ -76,7 +70,7 @@ def _dessiner_saint_jacques(painter: QPainter, couleur: QColor, contour: QColor)
     painter.setBrush(Qt.BrushStyle.NoBrush)
     for rayon, alpha in ((0.42, 70), (0.60, 80), (0.77, 95)):
         painter.setPen(
-            crayon(translucide(melanger(couleur, "#8E3B34", 0.6), alpha), 0.05)
+            crayon(avec_alpha(melanger(couleur, "#8E3B34", 0.6), alpha), 0.05)
         )
         strie = QPainterPath(bord(angles[0], rayon))
         for a, b in zip(angles, angles[1:]):
@@ -89,7 +83,7 @@ def _dessiner_saint_jacques(painter: QPainter, couleur: QColor, contour: QColor)
         painter.setPen(crayon(QColor(255, 255, 255, 120), 0.022))
         painter.drawLine(pied, bord(milieu, 1.0))
     for angle in angles[1:-1]:
-        painter.setPen(crayon(translucide(contour, 150), 0.018))
+        painter.setPen(crayon(avec_alpha(contour, 150), 0.018))
         painter.drawLine(pied, bord(angle, 1.0))
     painter.restore()
 
@@ -198,7 +192,7 @@ def _dessiner_vis(
             painter.setBrush(Qt.BrushStyle.NoBrush)
             alpha = round(150 * math.cos(cap))
             painter.setPen(
-                crayon(translucide(melanger(couleur, "#7A2E1E", 0.65), alpha), 0.030)
+                crayon(avec_alpha(melanger(couleur, "#7A2E1E", 0.65), alpha), 0.030)
             )
             painter.drawPath(bande)
 

@@ -404,6 +404,26 @@ def test_centres_des_regions():
     assert regions.loc[ecarts > 200, ["name_0", "name_1"]].values.tolist() == []
 
 
+def test_superficies_des_regions():
+    """Les superficies des régions sont en km², et justes partout dans le monde."""
+
+    regions, departements = (
+        ouvrir_fichier(
+            direction_fichier=constantes.direction_donnees_application,
+            nom_fichier=nom,
+            defaut=None,
+        )
+        for nom in ("caracteristiques_des_regions.pkl", "table_superficie.pkl")
+    )
+    colonnes = ["name_0", "name_1"]
+    trouvees = regions.set_index(colonnes)["superficie"]
+    attendues = departements.groupby(colonnes)["superficie"].sum() / 1e6
+
+    assert trouvees["France", "Bretagne"] == pytest.approx(27_200, rel=0.02)
+    rapports = trouvees / attendues.reindex(trouvees.index)
+    assert rapports[~rapports.between(0.98, 1.02)].to_dict() == {}
+
+
 def test_drapeaux():
     """Chaque pays a son drapeau, ou celui de l'ONU à défaut."""
 

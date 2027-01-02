@@ -118,7 +118,8 @@ latitudes, longitudes = situer_centres(sommer_morceaux(gdf_1["geometry"].to_nump
 gdf_cons = gdf_1.assign(
     latitude=latitudes,
     longitude=longitudes,
-    superficie=gdf_1["geometry"].area,
+    # En km², avec une projection qui conserve les superficies
+    superficie=gdf_1["geometry"].to_crs(epsg=8857).area / 1e6,
 ).drop(columns=["geometry"])
 
 

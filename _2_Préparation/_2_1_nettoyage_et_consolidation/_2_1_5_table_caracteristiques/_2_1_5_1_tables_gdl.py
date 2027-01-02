@@ -17,8 +17,10 @@ from _0_Utilitaires._0_01_fonctions_generales import (
     exporter_fichier,
 )
 from _0_Utilitaires._0_04_nettoyage_donnees import (
+    accorder_regions,
     mapping_pays,
     remplacer_valeurs_colonne,
+    simplifier_nom,
     valeurs_contenues,
     derniere_valeur_valide_par_ligne,
 )
@@ -115,7 +117,35 @@ def eclater_parentheses(texte):
     return [base] + elements
 
 
-## 2.2 -- Fonction de nettoyage ------------------------------------------------
+## 2.2 -- Fonction séparant les régions qui sont des pays ----------------------
+
+
+def separer_pays(df: pd.DataFrame, gdf) -> pd.DataFrame:
+    """
+    Change en pays les régions qui en sont un dans la table du GADM.
+
+    La Guadeloupe devient ainsi un pays. La Géorgie des États-Unis reste une région,
+    car le GADM la range aussi dans son pays.
+    """
+
+    pays = {simplifier_nom(nom): nom for nom in gdf["name_0"].unique()}
+    regions = set(zip(gdf["name_0"], gdf["name_1"].map(simplifier_nom)))
+
+    df = df.replace({"Region": {"French Guyana": "French Guiana"}})
+    noms = df["Region"].map(simplifier_nom)
+    nouveaux = noms.map(pays)
+    connues = pd.Series(
+        [couple in regions for couple in zip(df["Country"], noms)], index=df.index
+    )
+    mask = nouveaux.notna() & (nouveaux != df["Country"]) & ~connues
+
+    df.loc[mask, "Country"] = nouveaux[mask]
+    df.loc[mask, "Region"] = "Total"
+
+    return df
+
+
+## 2.3 -- Fonction de nettoyage ------------------------------------------------
 
 
 def nettoyer_GDL(df: pd.DataFrame, gdf, mapping: dict, annee: str, nom_col: str):
@@ -127,15 +157,7 @@ def nettoyer_GDL(df: pd.DataFrame, gdf, mapping: dict, annee: str, nom_col: str)
     df = remplacer_valeurs_colonne(df, "Country", mapping=mapping)
 
     # Décalage des régions qui sont des pays dans la table du GADM
-    df["Country"] = df.apply(
-        lambda row: (
-            row["Region"]
-            if row["Region"]
-            in (set(df["Region"].unique()) & set(gdf["name_0"].unique()))
-            else row["Country"]
-        ),
-        axis=1,
-    )
+    df = separer_pays(df, gdf=gdf)
 
     # Renommage
     df = df.rename(columns={"Country": "name_0", "Region": "name_1", annee: nom_col})
@@ -146,6 +168,9 @@ def nettoyer_GDL(df: pd.DataFrame, gdf, mapping: dict, annee: str, nom_col: str)
     # Séparation des régions regroupées entre parenthèses
     df["name_1"] = df["name_1"].apply(eclater_parentheses)
     df = df.explode("name_1")
+
+    # Noms exacts des régions dans la table du GADM
+    df["name_1"] = accorder_regions(df["name_0"], df["name_1"], gdf=gdf)
 
     # Homogénéisation des valeurs si nécessaire (conservation de la moyenne si doublons)
     df = df.groupby(["name_0", "name_1"], as_index=False)[nom_col].mean()

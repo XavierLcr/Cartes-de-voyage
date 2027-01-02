@@ -353,6 +353,8 @@ gdf_cons = normaliser_min_max(gdf_cons, colonnes_a_exclure)
 ## 3.3 -- Pondération des colonnes ---------------------------------------------
 
 
+# La distance entre deux régions additionne les carrés des écarts. Pour que son poids
+# soit respecté, un groupe est donc divisé par la racine de son nombre de colonnes.
 for pattern, pondération in {
     "alimentation": 2.25,
     "religion": 1,
@@ -362,7 +364,7 @@ for pattern, pondération in {
 }.items():
     colonnes_i = [col for col in gdf_cons.columns if pattern in col.lower()]
     for col in colonnes_i:
-        gdf_cons[col] = pondération * gdf_cons[col] / len(colonnes_i)
+        gdf_cons[col] = pondération * gdf_cons[col] / np.sqrt(len(colonnes_i))
 
 
 ## 3.4 -- Assignation du type "float" aux colonnes -----------------------------

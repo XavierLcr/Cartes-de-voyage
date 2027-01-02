@@ -16,6 +16,7 @@ import re
 from datetime import date
 
 import numpy as np
+import pandas as pd
 import pytest
 import shapely
 
@@ -27,6 +28,7 @@ from _0_Utilitaires._0_01_fonctions_generales import (
     situer_centres,
     sommer_morceaux,
 )
+from _0_Utilitaires._0_04_nettoyage_donnees import accorder_regions
 from _0_Utilitaires._0_15_dates import dans, il_y_a, periode_en_lettres
 from _4_Interface._4_3_Dessins._4_3_8_Fetes._4_3_8_1_objets_pendus import OBJETS
 
@@ -422,6 +424,48 @@ def test_superficies_des_regions():
     assert trouvees["France", "Bretagne"] == pytest.approx(27_200, rel=0.02)
     rapports = trouvees / attendues.reindex(trouvees.index)
     assert rapports[~rapports.between(0.98, 1.02)].to_dict() == {}
+
+
+def test_noms_des_regions():
+    """Une région est reconnue malgré ses accents, mais seulement dans son pays."""
+
+    gadm = pd.DataFrame(
+        [("Albania", "Durrës"), ("Poland", "Łódzkie"), ("France", "Île-de-France")],
+        columns=["name_0", "name_1"],
+    )
+    pays = pd.Series(["Albania", "Poland", "France", "Italy", "France"])
+    regions = pd.Series(["Durres", "Lodzkie", " Ile de France", "Durres", "Total"])
+    assert accorder_regions(pays, regions, gdf=gadm) == [
+        *("Durrës", "Łódzkie", "Île-de-France", "Durres", "Total")
+    ]
+
+
+def test_caracteristiques_des_regions():
+    """Chaque groupe de colonnes a son poids, et chaque région ses valeurs."""
+
+    regions = ouvrir_fichier(
+        direction_fichier=constantes.direction_donnees_application,
+        nom_fichier="caracteristiques_des_regions.pkl",
+        defaut=None,
+    ).set_index(["name_0", "name_1"])
+
+    # Plus grande distance possible entre deux régions, pour un groupe de colonnes
+    for groupe, poids in {
+        "alimentation": 2.25,
+        "religion": 1,
+        "temperature": 2,
+        "environnement": 1.6,
+        "langue": 1.2,
+    }.items():
+        colonnes = [colonne for colonne in regions if colonne.startswith(groupe)]
+        distance = np.sqrt((regions[colonnes].max() ** 2).sum())
+        assert distance == pytest.approx(poids), groupe
+
+    # Les régions d'Albanie ont des accents, et un État américain s'appelle Géorgie
+    temperatures = regions["temperature"]
+    assert temperatures["Albania"].nunique() > 5
+    americaines = temperatures["United States"]
+    assert americaines["Georgia"] > americaines["Virginia"]
 
 
 def test_drapeaux():

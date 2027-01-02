@@ -29,6 +29,9 @@ from _0_Utilitaires._0_04_nettoyage_donnees import (
 )
 from _0_Utilitaires._0_05_isid import isid
 
+# En 2020, le Covid a fait chuter le tourisme, et tous les pays n'ont pas de valeur
+ANNEE_MAX = 2019
+
 
 # 1 -- Import des données ------------------------------------------------------
 
@@ -69,6 +72,11 @@ df_tourisme.rename(
     inplace=True,
 )
 
+
+# Suppression des années trop récentes
+df_tourisme = df_tourisme[
+    [col for col in df_tourisme if not col.isdigit() or int(col) <= ANNEE_MAX]
+]
 
 # Récupération de la valeur la plus récente
 df_tourisme["tourisme"] = derniere_valeur_valide_par_ligne(df=df_tourisme)

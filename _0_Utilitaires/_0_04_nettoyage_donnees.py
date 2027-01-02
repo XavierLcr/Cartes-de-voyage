@@ -8,7 +8,15 @@
 # 0 -- Initialisation ----------------------------------------------------------
 
 
+import re
+import unicodedata
+
 import pandas as pd
+
+# Lettres qui ne se séparent pas de leur accent ou de leur barre
+LETTRES = str.maketrans(
+    {"ł": "l", "ø": "o", "đ": "d", "ð": "d", "ı": "i", "ə": "a", "æ": "ae", "œ": "oe"}
+)
 
 
 # 1 -- Remplacement des noms des pays dans une colonne -------------------------
@@ -168,3 +176,29 @@ def derniere_valeur_valide_par_ligne(df: pd.DataFrame) -> pd.Series:
         ),
         axis=1,
     )
+
+
+# 5 -- Rapprochement des noms de régions ---------------------------------------
+
+
+def simplifier_nom(nom: str) -> str:
+    """Réduit un nom à ses lettres et à ses chiffres, sans accents ni majuscules."""
+
+    nom = unicodedata.normalize("NFKD", str(nom).casefold().translate(LETTRES))
+    return re.sub(r"[^a-z0-9]", "", nom)
+
+
+def accorder_regions(pays: pd.Series, regions: pd.Series, gdf) -> list:
+    """Donne aux régions leur nom exact dans la table du GADM.
+
+    « Durres » devient « Durrës ». Une région inconnue garde son nom.
+    """
+
+    noms = {
+        (pays_gadm, simplifier_nom(region)): region
+        for pays_gadm, region in zip(gdf["name_0"], gdf["name_1"])
+    }
+    return [
+        noms.get((pays_i, simplifier_nom(region)), region)
+        for pays_i, region in zip(pays, regions)
+    ]

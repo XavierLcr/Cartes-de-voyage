@@ -8,6 +8,8 @@
 # 0 -- Initialisation ----------------------------------------------------------
 
 
+from typing import NamedTuple
+
 import numba
 import numpy as np
 import pandas as pd
@@ -232,6 +234,53 @@ def calculer_recommandations(
     return df_reste
 
 
+## 1.4 -- Traits des régions, comparés à ceux des régions visitées -------------
+
+
+# Thèmes dans l'ordre de leurs icônes
+THEMES = ("climat", "cuisine", "langues", "mer", "montagne", "richesse")
+
+
+class Trait(NamedTuple):
+    """Trait d'une région, et s'il se retrouve dans une région visitée."""
+
+    theme: str
+    # None si la région n'a pas ce trait, ou s'il est inconnu
+    valeur: object
+    commun: bool
+
+
+def comparer_traits(
+    df_regions: pd.DataFrame, df_voyages: pd.DataFrame, df_traits: pd.DataFrame
+) -> list[list[Trait]]:
+    """
+    Donne les traits de chaque région, toujours dans l'ordre des thèmes.
+
+    Pour les langues, celle d'une région visitée passe avant la principale.
+    """
+
+    traits = df_traits.set_index(["name_0", "name_1"])
+    visites = df_voyages.loc[df_voyages["N"] > 0, ["pays", "subdivision"]]
+    df_vus = traits[traits.index.isin(pd.MultiIndex.from_frame(visites))]
+    vus = {theme: set(df_vus[theme]) for theme in THEMES if theme != "langues"}
+    vus["langues"] = {langue for langues in df_vus["langues"] for langue in langues}
+
+    resultat = []
+    for region in zip(df_regions["name_0"], df_regions["name_1"]):
+        ligne = []
+        for theme in THEMES:
+            valeur = traits.at[region, theme]
+            if theme == "langues":
+                communes = [langue for langue in valeur if langue in vus["langues"]]
+                valeur = (*communes, *valeur, None)[0]
+            # Ni mer ni montagne, ou richesse inconnue
+            valeur = valeur or None
+            commun = valeur is not None and valeur in vus[theme]
+            ligne.append(Trait(theme, valeur, commun))
+        resultat.append(ligne)
+    return resultat
+
+
 # 2 -- Classe de calcul du tableau de recommandations --------------------------
 
 
@@ -246,6 +295,7 @@ class WorkerRecommandation(QObject):
         alpha: float,
         beta: float,
         df_caracteristiques: pd.DataFrame,
+        df_traits: pd.DataFrame | None,
         df_superficie: pd.DataFrame,
         dict_voyages: dict,
         par_pays: bool,
@@ -254,6 +304,7 @@ class WorkerRecommandation(QObject):
         """Mémorise les données et les paramètres nécessaires au calcul."""
         super().__init__()
         self.df_caracteristiques = df_caracteristiques
+        self.df_traits = df_traits
         self.df_superficie = df_superficie
         self.dict_voyages = dict_voyages
 
@@ -267,20 +318,28 @@ class WorkerRecommandation(QObject):
         """Construit la table des visites puis celle des recommandations."""
 
         # Table de comptage des visites
-        df_temp = nombre_visites_par_region(
+        df_visites = nombre_visites_par_region(
             dict_voyages=self.dict_voyages, df_superficie=self.df_superficie
         )
 
         # Table des recommandations
         df_temp = calculer_recommandations(
             df_caracteristiques=self.df_caracteristiques,
-            df_voyages=df_temp,
+            df_voyages=df_visites,
             top_n=self.top_n,
             alpha=self.alpha,
             beta=self.beta,
             par_pays=self.par_pays,
             n_par_pays=self.n_par_pays,
         )
+
+        # Traits à dessiner, aucun si leur table manque
+        traits = [[] for _ in range(len(df_temp))]
+        if self.df_traits is not None:
+            traits = comparer_traits(
+                df_regions=df_temp, df_voyages=df_visites, df_traits=self.df_traits
+            )
+        df_temp["traits"] = pd.Series(traits, dtype=object)
 
         # Renvoi
         return df_temp

@@ -12,6 +12,7 @@ import copy
 from datetime import date, timedelta
 from itertools import combinations
 
+import numpy as np
 import pytest
 import yaml
 from PyQt6.QtCore import QDate, QEvent, QPoint, QPointF, QRectF, Qt
@@ -29,8 +30,12 @@ from _4_Interface._4_1_Onglets.onglet_2.onglet_2_08_arbre_cartes import (
 )
 from _4_Interface._4_1_Onglets.onglet_2.onglet_2_01_dessin import couleurs_onglet
 from _4_Interface._4_1_Onglets.onglet_2.onglet_2_07_souvenir import NoteEtoiles
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_3.onglet_4_3_1_calculs import Trait
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_3.onglet_4_3_2_reco_par_pays import (
     CarteRecommandationPays,
+)
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_3.onglet_4_3_4_reco_simple import (
+    CarteRecommandationSimple,
 )
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_5.onglet_4_5_1_calculs import Sejour
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_5.onglet_4_5_2_cadre import (
@@ -202,6 +207,43 @@ def test_volets_par_la_tranche(qtbot):
     for milliemes in range(480, 521, 2):
         carte._temps = milliemes / 1000 * carte.DUREE_BASCULE
         carte.grab()
+
+
+@pytest.mark.parametrize("par_pays", (True, False))
+def test_icones_des_suggestions(qtbot, par_pays):
+    """Les icônes gardent leur place, s'allument ou laissent un vide."""
+
+    def dessiner(*traits):
+        if par_pays:
+            carte = CarteRecommandationPays(
+                lambda clef: clef, "Islande", "", [""], animer=False, traits=[traits]
+            )
+        else:
+            carte = CarteRecommandationSimple(1, "Islande", "", "", traits=traits)
+        qtbot.addWidget(carte)
+        carte.resize(600 if par_pays else 210, carte.minimumHeight())
+        image = carte.grab().toImage().convertToFormat(QImage.Format.Format_RGB32)
+        octets = image.constBits().asstring(image.sizeInBytes())
+        return np.frombuffer(octets, np.uint8).reshape(image.height(), -1, 4)
+
+    vide, mer = Trait("climat", None, False), Trait("mer", True, True)
+    fond = dessiner(vide, vide)
+    allumee, eteinte = dessiner(vide, mer), dessiner(vide, mer._replace(commun=False))
+    ailleurs = dessiner(mer, vide)
+
+    def colonnes(image):
+        """Colonnes où l'image diffère de celle sans icône."""
+        return set(np.flatnonzero((image != fond).any(axis=(0, 2))))
+
+    assert colonnes(allumee) and colonnes(eteinte) <= colonnes(allumee)
+    assert min(colonnes(allumee)) > max(colonnes(ailleurs))
+    # L'icône éteinte est grise ou beige, sans le bleu de la mer
+    place = sorted(colonnes(allumee))
+    bleus = [
+        (image[:, place, 0].astype(int) - image[:, place, 2]).max()
+        for image in (allumee, eteinte)
+    ]
+    assert bleus[0] > bleus[1] + 40
 
 
 def test_panneaux_qui_poussent(camille):

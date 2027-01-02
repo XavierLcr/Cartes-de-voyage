@@ -31,6 +31,11 @@ from _0_Utilitaires._0_01_fonctions_generales import (
 from _0_Utilitaires._0_04_nettoyage_donnees import accorder_regions
 from _0_Utilitaires._0_15_dates import dans, il_y_a, periode_en_lettres
 from _4_Interface._4_3_Dessins._4_3_8_Fetes._4_3_8_1_objets_pendus import OBJETS
+from _4_Interface._4_3_Dessins._4_3_9_Traits._4_3_9_1_climats import CLIMATS
+from _4_Interface._4_3_Dessins._4_3_9_Traits._4_3_9_2_cuisines import CUISINES
+from _4_Interface._4_3_Dessins._4_3_9_Traits._4_3_9_4_langue_et_richesse import (
+    LETTRES,
+)
 
 # Parties du projet utilisées par l'application
 DOSSIERS = ("_0_Utilitaires", "_3_Calculs", "_4_Interface", "_5_Application")
@@ -466,6 +471,78 @@ def test_caracteristiques_des_regions():
     assert temperatures["Albania"].nunique() > 5
     americaines = temperatures["United States"]
     assert americaines["Georgia"] > americaines["Virginia"]
+
+
+@pytest.fixture(scope="module")
+def traits() -> pd.DataFrame:
+    """Traits de toutes les régions, dessinés dans les suggestions."""
+
+    return constantes.df_traits_des_regions.set_index(["name_0", "name_1"])
+
+
+@pytest.mark.parametrize(
+    "pays, region, mer, montagne",
+    (
+        ("Austria", "Tirol", False, True),
+        ("France", "Bretagne", True, False),
+        ("France", "Corse", True, True),
+        ("France", "Centre-Val de Loire", False, False),
+        ("Germany", "Bayern", False, True),
+        ("Norway", "Oslo", True, False),
+        ("Turkey", "Istanbul", True, False),
+        # Mer Caspienne, puis Grands Lacs
+        ("Kazakhstan", "Atyrau", True, False),
+        ("United States", "Michigan", False, False),
+        # Frontières mal superposées, ou tout près de la mer
+        ("Mongolia", None, False, None),
+        ("Switzerland", None, False, None),
+        ("Vatican City", None, False, False),
+        # Îles coupées en districts minuscules
+        ("Maldives", None, True, False),
+    ),
+)
+def test_mer_et_montagne(traits, pays, region, mer, montagne):
+    """La mer et la montagne sont là où on les attend."""
+
+    lignes = traits.loc[[pays]] if region is None else traits.loc[[(pays, region)]]
+    assert set(lignes["mer"]) == {mer}
+    assert montagne is None or set(lignes["montagne"]) == {montagne}
+
+
+def test_traits_des_regions(traits):
+    """Chaque région suggérée a ses traits, et chaque trait a son dessin."""
+
+    regions = constantes.df_caracteristiques_pays[["name_0", "name_1"]]
+    assert set(traits.index) == set(regions.itertuples(index=False, name=None))
+
+    # Seules trois petites îles de l'Atlantique n'ont pas toutes un climat connu
+    assert set(traits.index[traits["climat"].isna()].get_level_values(0)) <= {
+        "Saint Helena, Ascension and Tris"
+    }
+    assert set(traits["climat"].dropna()) == set(CLIMATS)
+    assert set(traits["cuisine"].dropna()) == set(CUISINES)
+    assert set(traits["richesse"]) == {0, 1, 2, 3, 4}
+
+    langues = {langue for liste in traits["langues"] for langue in liste}
+    assert set(LETTRES) <= langues
+
+
+def test_cuisines_et_langues(traits):
+    """La table écrite à la main couvre tous les pays habités, sans faute de nom."""
+
+    pays_traits = ouvrir_fichier(
+        direction_fichier=constantes.direction_donnees_application,
+        nom_fichier="traits_des_pays.yaml",
+        defaut={},
+    )
+    assert set(constantes.emojis_pays) & set(traits.index.levels[0]) <= {
+        *pays_traits,
+        "Antarctica",
+    }
+    for pays, trait in pays_traits.items():
+        assert trait["cuisine"] in CUISINES, pays
+        assert trait["langues"], pays
+        assert set(trait.get("regions", {})) <= set(traits.loc[pays].index), pays
 
 
 def test_drapeaux():

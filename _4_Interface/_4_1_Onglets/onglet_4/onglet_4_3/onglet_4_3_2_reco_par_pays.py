@@ -26,6 +26,7 @@ from _4_Interface._4_1_Onglets.onglet_4.onglet_4_3.onglet_4_3_8_dessin import (
     police_technique,
     police_titre,
 )
+from _4_Interface._4_3_Dessins._4_3_9_Traits._4_3_9_traits import dessiner_traits
 
 
 # 1 -- Classe de recommandations par pays --------------------------------------
@@ -37,8 +38,9 @@ class CarteRecommandationPays(QWidget):
 
     Une affiche de voyage illustre le pays à gauche. À droite, son nom figure
     dans un bandeau et chaque région apparaît sur un volet mécanique, avec un
-    numéro de voie et un statut. Les volets basculent l'un après l'autre
-    lorsque le tableau devient visible pour la première fois.
+    numéro de voie et les icônes de ses traits, en couleurs s'ils rappellent un
+    voyage. Les volets basculent l'un après l'autre lorsque le tableau devient
+    visible pour la première fois.
     """
 
     # Dimensions, en pixels
@@ -49,13 +51,15 @@ class CarteRecommandationPays(QWidget):
     HAUTEUR_LIGNE = 30
     ESPACEMENT_LIGNE = 3
     COTE_AFFICHE_MAX = 104
+    COTE_ICONE = 20
+    PAS_ICONE = 25
 
     # Bascule des volets, en millisecondes
     DUREE_BASCULE = 380
     DECALAGE_BASCULE = 130
 
     N_VOIES = 12
-    STATUTS = ("onglet_4_3_decouvrir", "onglet_4_3_explorer")
+    COULEUR_ETEINTE = "#45494A"
 
     def __init__(
         self,
@@ -66,17 +70,23 @@ class CarteRecommandationPays(QWidget):
         parent=None,
         fonction_dessin_icone=None,
         animer: bool = True,
+        traits: list[list] | None = None,
     ):
-        """Crée la carte d'un pays et ses dimensions selon son nombre de régions."""
+        """
+        Crée la carte d'un pays et ses dimensions selon son nombre de régions.
+
+        traits : ceux de chaque région, dans le même ordre pour toutes.
+        """
         super().__init__(parent)
 
         self.pays_nom = pays_nom
         self.emoji = emoji
         self.regions = regions
+        self.traits = traits or [[] for _ in regions]
         self.fonction_traduction = fonction_traduction
         self.fonction_dessin_icone = fonction_dessin_icone
 
-        self.voies, self.statuts = self._attribuer_voies_et_statuts(regions)
+        self.voies = self._attribuer_voies(regions)
 
         # Partie immobile du tableau (cadre, affiche, bandeau)
         self._fond: QPixmap | None = None
@@ -101,20 +111,19 @@ class CarteRecommandationPays(QWidget):
         self._a_animer = animer
 
     @classmethod
-    def _attribuer_voies_et_statuts(cls, regions: list[str]):
-        """Attribue à chaque région une voie et un statut décoratifs.
+    def _attribuer_voies(cls, regions: list[str]) -> list[int]:
+        """Attribue à chaque région une voie décorative.
 
         Le tirage dépend uniquement du nom des régions : une même suggestion
         garde sa voie d'un affichage à l'autre. Les voies d'un même tableau
         sont toutes différentes, dans la limite des voies disponibles.
         """
-        voies, statuts = [], []
+        voies = []
         for region in regions:
             alea = random.Random(region)
             libres = [v for v in range(1, cls.N_VOIES + 1) if v not in voies]
             voies.append(alea.choice(libres or range(1, cls.N_VOIES + 1)))
-            statuts.append(alea.choice(cls.STATUTS))
-        return voies, statuts
+        return voies
 
     # 1.1 -- Animation ---------------------------------------------------------
 
@@ -158,7 +167,8 @@ class CarteRecommandationPays(QWidget):
 
         numero = min(38.0, rect.width() * 0.08)
         voie = min(58.0, rect.width() * 0.12)
-        statut = min(118.0, rect.width() * 0.25)
+        icones = self.PAS_ICONE * max(map(len, self.traits), default=0)
+        traits = min(icones + 8.0, rect.width() * 0.36)
 
         def colonne(gauche: float, largeur: float) -> QRectF:
             return QRectF(gauche, rect.top(), largeur, rect.height())
@@ -166,10 +176,10 @@ class CarteRecommandationPays(QWidget):
         return {
             "numero": colonne(rect.left(), numero),
             "region": colonne(
-                rect.left() + numero + 10, rect.width() - numero - voie - statut - 18
+                rect.left() + numero + 10, rect.width() - numero - voie - traits - 18
             ),
-            "voie": colonne(rect.right() - statut - voie, voie),
-            "statut": colonne(rect.right() - statut, statut),
+            "voie": colonne(rect.right() - traits - voie, voie),
+            "traits": colonne(rect.right() - traits, traits),
         }
 
     # 1.3 -- Dessin principal --------------------------------------------------
@@ -261,7 +271,7 @@ class CarteRecommandationPays(QWidget):
     # 1.4 -- Bandeau du pays ---------------------------------------------------
 
     def _dessiner_entete(self, painter: QPainter, rect: QRectF):
-        """Dessine le bandeau du pays et les titres des colonnes."""
+        """Dessine le bandeau du pays et le titre de la colonne des voies."""
 
         painter.setBrush(degrade_vertical(rect, (0.0, "#34433F"), (1.0, "#1F2B29")))
         painter.setPen(QPen(QColor("#4F5F5A"), 0.7))
@@ -299,19 +309,18 @@ class CarteRecommandationPays(QWidget):
             zone_pays, Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft, texte
         )
 
-        # Titres de colonnes
-        for clef in ("voie", "statut"):
-            texte = ajuster_texte(
-                painter,
-                texte=self.fonction_traduction(f"onglet_4_3_{clef}").upper(),
-                famille=police_technique(),
-                largeur=colonnes[clef].width() - 4,
-                taille_max=7,
-                taille_min=5,
-                espacement=0.08,
-            )
-            painter.setPen(QColor("#B5B2A4"))
-            painter.drawText(colonnes[clef], Qt.AlignmentFlag.AlignCenter, texte)
+        # Titre de colonne
+        texte = ajuster_texte(
+            painter,
+            texte=self.fonction_traduction("onglet_4_3_voie").upper(),
+            famille=police_technique(),
+            largeur=colonnes["voie"].width() - 4,
+            taille_max=7,
+            taille_min=5,
+            espacement=0.08,
+        )
+        painter.setPen(QColor("#B5B2A4"))
+        painter.drawText(colonnes["voie"], Qt.AlignmentFlag.AlignCenter, texte)
 
     # 1.5 -- Volets mécaniques -------------------------------------------------
 
@@ -395,7 +404,7 @@ class CarteRecommandationPays(QWidget):
     # 1.6 -- Destination -------------------------------------------------------
 
     def _dessiner_destination(self, painter: QPainter, rect: QRectF, numero: int):
-        """Écrit une région avec son numéro, sa voie et son statut."""
+        """Écrit une région avec son numéro, sa voie et ses icônes."""
 
         colonnes = self._colonnes(rect)
         centre = Qt.AlignmentFlag.AlignCenter
@@ -405,7 +414,7 @@ class CarteRecommandationPays(QWidget):
         for x in (
             colonnes["numero"].right(),
             colonnes["voie"].left(),
-            colonnes["statut"].left(),
+            colonnes["traits"].left(),
         ):
             painter.drawLine(QPointF(x, rect.top() + 4), QPointF(x, rect.bottom() - 4))
 
@@ -441,29 +450,11 @@ class CarteRecommandationPays(QWidget):
         painter.setPen(QColor("#F6F1E2"))
         painter.drawText(plaque, centre, str(self.voies[numero]))
 
-        # Statut : voyant suivi de son libellé
-        clef = self.statuts[numero]
-        couleur = QColor("#E3B04A" if clef == self.STATUTS[0] else "#86BF8E")
-        zone = colonnes["statut"].adjusted(9, 0, -7, 0)
-
-        painter.setPen(Qt.PenStyle.NoPen)
-        voyant = QPointF(zone.left() + 3, zone.center().y())
-        for rayon, alpha in ((5.0, 40), (3.8, 70), (2.4, 255)):
-            halo = QColor(couleur)
-            halo.setAlpha(alpha)
-            painter.setBrush(halo)
-            painter.drawEllipse(voyant, rayon, rayon)
-
-        zone.setLeft(zone.left() + 11)
-        texte = ajuster_texte(
+        # Icônes de la région
+        dessiner_traits(
             painter,
-            texte=self.fonction_traduction(clef).upper(),
-            famille=police_technique(),
-            largeur=zone.width(),
-            taille_max=7,
-            taille_min=5,
-        )
-        painter.setPen(couleur)
-        painter.drawText(
-            zone, Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft, texte
+            zone=colonnes["traits"].adjusted(4, 0, -4, 0),
+            traits=self.traits[numero],
+            cote=self.COTE_ICONE,
+            eteinte=self.COULEUR_ETEINTE,
         )

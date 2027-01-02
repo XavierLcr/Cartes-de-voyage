@@ -10,6 +10,7 @@
 
 from datetime import date, timedelta
 
+import pandas as pd
 import pytest
 
 import constantes
@@ -37,6 +38,10 @@ from _0_Utilitaires._0_19_lieux_de_vie import (
 )
 from _4_Interface._4_1_Onglets.onglet_2.onglet_2_04_recherche_lieux import (
     RechercheLieux,
+)
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_3.onglet_4_3_1_calculs import (
+    THEMES,
+    comparer_traits,
 )
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_2.onglet_4_6_2_1_calculs import (
     departs_proches,
@@ -392,3 +397,55 @@ def test_anniversaire_du_29_fevrier():
     assert not est_un_anniversaire(
         date(2023, 2, 20), date(2023, 3, 3), date(2024, 2, 29)
     )
+
+
+# 7 -- Suggestions -------------------------------------------------------------
+
+
+def test_traits_en_commun():
+    """Une icône s'allume si un lieu visité a le même trait, à sa place."""
+
+    visites = pd.DataFrame(
+        [("Switzerland", "Genève", 2), ("Morocco", "Grand Casablanca", 1)]
+        # Région jamais visitée, présente dans la table avec zéro voyage
+        + [("Japan", "Tokyo", 0)],
+        columns=["pays", "subdivision", "N"],
+    )
+    regions = [("Canada", "Québec"), ("Switzerland", "Zürich"), ("Japan", "Kyoto")]
+    regions = pd.DataFrame(
+        [*regions, ("Cameroon", "Littoral")], columns=["name_0", "name_1"]
+    )
+    quebec, zurich, kyoto, littoral = comparer_traits(
+        regions, visites, constantes.df_traits_des_regions
+    )
+    for ligne in (quebec, zurich, kyoto, littoral):
+        assert tuple(trait.theme for trait in ligne) == THEMES
+    quebec, zurich, kyoto, littoral = (
+        {trait.theme: (trait.valeur, trait.commun) for trait in ligne}
+        for ligne in (quebec, zurich, kyoto, littoral)
+    )
+
+    assert quebec["cuisine"] == ("hamburger", False)
+    assert quebec["langues"] == ("français", True)
+    assert quebec["mer"] == (True, True)
+    assert zurich["cuisine"] == ("fromage", True)
+    assert zurich["langues"] == ("allemand", False)
+    assert zurich["mer"] == (None, False)
+    assert kyoto["cuisine"] == ("baguettes", False)
+    assert kyoto["richesse"] == (4, True)
+    assert littoral["langues"] == ("français", True)
+
+
+def test_langue_en_commun_affichee():
+    """Une seconde langue passe devant la principale si elle a été entendue."""
+
+    visites = pd.DataFrame(
+        [("United Kingdom", "England", 1)], columns=["pays", "subdivision", "N"]
+    )
+    region = pd.DataFrame([("India", "Kerala")], columns=["name_0", "name_1"])
+    for voyages, attendu in (
+        (visites, ("anglais", True)),
+        (visites[:0], ("hindi", False)),
+    ):
+        (ligne,) = comparer_traits(region, voyages, constantes.df_traits_des_regions)
+        assert ligne[THEMES.index("langues")][1:] == attendu

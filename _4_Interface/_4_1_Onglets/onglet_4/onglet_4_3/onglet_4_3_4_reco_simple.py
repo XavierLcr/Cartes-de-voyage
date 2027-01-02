@@ -16,6 +16,7 @@ from _4_Interface._4_1_Onglets.onglet_4.onglet_4_3.onglet_4_3_8_dessin import (
     police_technique,
     police_titre,
 )
+from _4_Interface._4_3_Dessins._4_3_9_Traits._4_3_9_traits import dessiner_traits
 
 
 # 1 -- Classe des recommandations simples --------------------------------------
@@ -25,9 +26,12 @@ class CarteRecommandationSimple(QWidget):
     """
     Billet ferroviaire compact au format proche de 4:3.
 
-    La partie principale affiche le pays et la région recommandée.
+    La partie principale affiche le pays, la région recommandée et les icônes de
+    ses traits, en couleurs s'ils rappellent un voyage.
     Un talon détachable à droite contient le rang de la recommandation.
     """
+
+    COULEUR_ETEINTE = "#CDB98C"
 
     def __init__(
         self,
@@ -36,6 +40,7 @@ class CarteRecommandationSimple(QWidget):
         emoji: str,
         region: str,
         parent=None,
+        traits: list | None = None,
     ):
         """Crée un billet compact pour une recommandation simple."""
         super().__init__(parent)
@@ -44,6 +49,7 @@ class CarteRecommandationSimple(QWidget):
         self.pays_nom = pays_nom
         self.emoji = emoji
         self.region = region
+        self.traits = traits or []
 
         self.setMinimumSize(150, 112)
         self.setSizePolicy(
@@ -350,9 +356,9 @@ class CarteRecommandationSimple(QWidget):
         # Région : élément principal du billet
         rect_region = QRectF(
             zone_principale.left(),
-            rect.top() + rect.height() * 0.48,
+            rect.top() + rect.height() * 0.45,
             zone_principale.width(),
-            rect.height() * 0.38,
+            rect.height() * 0.35,
         )
 
         painter.setPen(QColor("#282A29"))
@@ -363,6 +369,22 @@ class CarteRecommandationSimple(QWidget):
             texte=self.region,
             taille_max=max(10, int(cote * 0.12)),
             taille_min=max(7, int(cote * 0.065)),
+        )
+
+        # Icônes de la région
+        rect_traits = QRectF(
+            zone_principale.left(),
+            rect.top() + rect.height() * 0.79,
+            zone_principale.width(),
+            rect.height() * 0.17,
+        )
+
+        dessiner_traits(
+            painter,
+            zone=rect_traits,
+            traits=self.traits,
+            cote=min(rect_traits.height(), rect_traits.width() / 7),
+            eteinte=self.COULEUR_ETEINTE,
         )
 
         # Talon : numéro de recommandation

@@ -65,6 +65,7 @@ class PaysAVisiter(QWidget):
 
         # Données générales
         self.df_caracteristiques = constantes.df_caracteristiques_pays
+        self.df_traits = constantes.df_traits_des_regions
         self.table_superficie = table_superficie
         self.pays_traductions = constantes.pays_differentes_langues
         self.emojis_pays = constantes.emojis_pays
@@ -147,6 +148,7 @@ class PaysAVisiter(QWidget):
         self.thread_temp = QThread()
         self.worker_temp = WorkerRecommandation(
             df_caracteristiques=self.df_caracteristiques,
+            df_traits=self.df_traits,
             df_superficie=self.table_superficie,
             alpha=self.alpha,
             beta=self.beta,
@@ -226,6 +228,7 @@ class PaysAVisiter(QWidget):
                 pays_nom=self._traduire_pays(pays),
                 emoji=self.emojis_pays.get(pays, ""),
                 regions=df_pays["name_1"].tolist(),
+                traits=df_pays["traits"].tolist(),
                 fonction_traduction=self.fonction_traduire,
                 fonction_dessin_icone=charger_icone_pays(pays),
                 animer=animer,
@@ -251,6 +254,7 @@ class PaysAVisiter(QWidget):
                 pays_nom=self._traduire_pays(ligne.name_0),
                 emoji=self.emojis_pays.get(ligne.name_0, ""),
                 region=str(ligne.name_1),
+                traits=ligne.traits,
             )
             grille.addWidget(carte, i // n_colonnes, i % n_colonnes)
 

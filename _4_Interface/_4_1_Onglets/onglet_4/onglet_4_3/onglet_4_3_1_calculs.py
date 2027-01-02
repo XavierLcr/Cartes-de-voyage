@@ -24,7 +24,11 @@ from _0_Utilitaires._0_05_isid import isid
 from _0_Utilitaires._0_07_voyages import (
     compter_occurences_destinations_une_granu,
     compter_occurrences_regions_depuis_departements,
+    lire_note,
 )
+
+# Poids d'un voyage selon ses étoiles. Sans note, il compte comme trois étoiles.
+POIDS_ETOILES = {0: 1, 1: 0.25, 2: 0.5, 3: 1, 4: 1.5, 5: 2}
 
 
 # 1 -- Fonctions ---------------------------------------------------------------
@@ -61,7 +65,8 @@ def nombre_visites_par_region(dict_voyages: dict, df_superficie: pd.DataFrame):
         .assign(
             N_1=lambda x: x["N_1"].fillna(0),
             N_2=lambda x: x["N_2"].fillna(0),
-            N=lambda x: x["N_1"] + x["N_2"],
+            # Un comptage vide, sans région ou sans département, n'a pas de type
+            N=lambda x: (x["N_1"] + x["N_2"]).astype(float),
         )[
             # Sélection des variables
             ["pays", "subdivision", "N"]
@@ -72,7 +77,37 @@ def nombre_visites_par_region(dict_voyages: dict, df_superficie: pd.DataFrame):
     return df_temp
 
 
-## 1.2 -- Fonction de calcul des scores entre régions --------------------------
+## 1.2 -- Fonction d'appréciation des régions visitées -------------------------
+
+
+def apprecier_regions(dict_voyages: dict, df_superficie: pd.DataFrame) -> pd.DataFrame:
+    """
+    Ajoute au nombre de visites de chaque région son appréciation.
+
+    C'est la moyenne des poids de ses voyages, selon leurs étoiles.
+    """
+
+    # Les voyages de même poids sont comptés ensemble
+    groupes = {}
+    for clef, voyage in dict_voyages.items():
+        poids = POIDS_ETOILES[lire_note(voyage)]
+        groupes.setdefault(poids, {})[clef] = voyage
+
+    comptages = [
+        nombre_visites_par_region(groupe, df_superficie).assign(
+            appreciation=lambda x, poids=poids: poids * x["N"]
+        )
+        for poids, groupe in groupes.items()
+    ]
+    return (
+        pd.concat(comptages)
+        .groupby(["pays", "subdivision"], as_index=False)[["N", "appreciation"]]
+        .sum()
+        .assign(appreciation=lambda x: x["appreciation"] / x["N"])
+    )
+
+
+## 1.3 -- Fonction de calcul des scores entre régions --------------------------
 
 
 # La compilation prend plusieurs secondes : elle est gardée sur le disque d'un
@@ -85,6 +120,7 @@ def calculer_score_region(
     na_visite,
     superficie_visite,
     N_visite,
+    appreciation_visite,
     lats_reste,
     lons_reste,
     vals_reste,
@@ -96,12 +132,14 @@ def calculer_score_region(
 
     Les latitudes et longitudes sont attendues en radians. Le score combine
     la proximité géographique et caractéristique, puis est normalisé par le
-    poids total des régions visitées.
+    poids total des régions visitées. Une région bien notée pèse plus.
     """
     n_reste = lats_reste.shape[0]
     n_visite = lats_visite.shape[0]
     scores = np.zeros(n_reste)
-    pond_visite = superficie_visite * N_visite**beta * (1 - na_visite)
+    pond_visite = (
+        superficie_visite * N_visite**beta * appreciation_visite * (1 - na_visite)
+    )
     pond_visite_total = np.sum(pond_visite) / 100
 
     # Sans visite ou sans poids positif, il n'y a pas de score à normaliser.
@@ -134,7 +172,7 @@ def calculer_score_region(
     return scores
 
 
-## 1.3 -- Fonction renvoyant les régions recommandées, à l'aide des scores -----
+## 1.4 -- Fonction renvoyant les régions recommandées, à l'aide des scores -----
 
 
 def calculer_recommandations(
@@ -150,7 +188,8 @@ def calculer_recommandations(
 
     ``top_n`` limite le nombre total de résultats. Si ``par_pays`` est vrai,
     au plus ``n_par_pays`` régions sont conservées pour chaque pays avant cette
-    limitation globale.
+    limitation globale. ``df_voyages`` donne le nombre de visites (N) et
+    l'appréciation de chaque région visitée.
     """
 
     # Tests de granularité
@@ -167,7 +206,8 @@ def calculer_recommandations(
         )
         .assign(
             # Complétion des subdivisions sans visite
-            N=lambda x: x["N"].fillna(0)
+            N=lambda x: x["N"].fillna(0),
+            appreciation=lambda x: x["appreciation"].fillna(1),
         )
         .drop(columns=["pays", "subdivision"])
     )
@@ -190,6 +230,7 @@ def calculer_recommandations(
             "longitude",
             "superficie",
             "N",
+            "appreciation",
             "population",
             "nombre_na",
         ]
@@ -205,6 +246,7 @@ def calculer_recommandations(
                 na_visite=df_visite["nombre_na"].to_numpy(),
                 superficie_visite=df_visite["superficie"].to_numpy(),
                 N_visite=df_visite["N"].to_numpy(),
+                appreciation_visite=df_visite["appreciation"].to_numpy(),
                 lats_reste=np.radians(df_reste["latitude"].to_numpy()),
                 lons_reste=np.radians(df_reste["longitude"].to_numpy()),
                 vals_reste=df_reste[cols_val].to_numpy(),
@@ -234,7 +276,7 @@ def calculer_recommandations(
     return df_reste
 
 
-## 1.4 -- Traits des régions, comparés à ceux des régions visitées -------------
+## 1.5 -- Traits des régions, comparés à ceux des régions visitées -------------
 
 
 # Thèmes dans l'ordre de leurs icônes
@@ -318,7 +360,7 @@ class WorkerRecommandation(QObject):
         """Construit la table des visites puis celle des recommandations."""
 
         # Table de comptage des visites
-        df_visites = nombre_visites_par_region(
+        df_visites = apprecier_regions(
             dict_voyages=self.dict_voyages, df_superficie=self.df_superficie
         )
 

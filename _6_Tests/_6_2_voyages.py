@@ -29,7 +29,10 @@ from _0_Utilitaires._0_07_voyages import (
     voyage_id,
     voyages_absents,
 )
-from _0_Utilitaires._0_01_fonctions_generales import voyages_vers_destinations
+from _0_Utilitaires._0_01_fonctions_generales import (
+    ouvrir_fichier,
+    voyages_vers_destinations,
+)
 from _0_Utilitaires._0_19_lieux_de_vie import (
     actualiser_references,
     choisir_lieu_de_vie,
@@ -41,6 +44,8 @@ from _4_Interface._4_1_Onglets.onglet_2.onglet_2_04_recherche_lieux import (
 )
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_3.onglet_4_3_1_calculs import (
     THEMES,
+    apprecier_regions,
+    calculer_recommandations,
     comparer_traits,
 )
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_2.onglet_4_6_2_1_calculs import (
@@ -400,6 +405,83 @@ def test_anniversaire_du_29_fevrier():
 
 
 # 7 -- Suggestions -------------------------------------------------------------
+
+
+@pytest.fixture(scope="module")
+def superficies() -> pd.DataFrame:
+    """Table des départements et de leur région."""
+
+    return ouvrir_fichier(
+        direction_fichier=constantes.direction_donnees_application,
+        nom_fichier="table_superficie.pkl",
+        defaut=None,
+    )
+
+
+def noter(regions: dict, note: int = 0) -> dict:
+    """Crée un voyage noté dans ces régions."""
+
+    return {"granu_1": regions, "granu_2": {}, "note": note}
+
+
+def test_appreciation_des_regions(superficies):
+    """Les étoiles d'une région sont la moyenne de celles de ses voyages."""
+
+    paris = {"granu_1": {}, "granu_2": {"France": ["Paris"]}, "note": 5}
+    voyages = [
+        noter({"Japan": ["Tokyo", "Kyoto"]}, 5),
+        noter({"Japan": ["Tokyo"]}, 3),
+        noter({"Italy": ["Lazio"]}, 1),
+        noter({"Spain": ["Aragón"]}),
+        # Un voyage à venir n'est pas encore noté
+        {**noter({"Peru": ["Cusco"]}, 5), "date_debut": "2999-01-01"},
+        noter({}),
+        paris,
+    ]
+    regions = apprecier_regions(dict(enumerate(voyages)), superficies)
+    regions = regions.set_index("subdivision")[["N", "appreciation"]].T.to_dict("list")
+    assert regions == {
+        "Tokyo": [2, 1.5],
+        "Kyoto": [1, 2],
+        "Lazio": [1, 0.25],
+        "Aragón": [1, 1],
+        "Cusco": [1, 1],
+        "Île-de-France": [1, 2],
+    }
+
+
+def test_etoiles_et_suggestions(superficies):
+    """Les suggestions ressemblent davantage au voyage le mieux noté."""
+
+    def suggerer(*notes):
+        lieux = ({"Italy": ["Toscana"]}, {"Morocco": ["Grand Casablanca", "Oriental"]})
+        voyages = dict(enumerate(map(noter, lieux, notes)))
+        suggestions = calculer_recommandations(
+            constantes.df_caracteristiques_pays,
+            apprecier_regions(voyages, superficies),
+            top_n=30,
+            alpha=0,
+        )
+        return suggestions["name_0"].tolist()
+
+    italie, maroc = suggerer(5, 1), suggerer(1, 5)
+    assert italie[0] == "Italy" and maroc[0] == "Morocco"
+    assert italie.count("Italy") > maroc.count("Italy")
+
+
+@pytest.mark.parametrize("granu", ("granu_1", "granu_2"))
+def test_suggestions_avec_un_seul_niveau(superficies, granu):
+    """Un profil sans département, ou sans région, a aussi des suggestions."""
+
+    voyage = {"granu_1": {}, "granu_2": {}, granu: {"Italy": ["Toscana"]}}
+    if granu == "granu_2":
+        voyage[granu] = {"France": ["Paris"]}
+    suggestions = calculer_recommandations(
+        constantes.df_caracteristiques_pays,
+        apprecier_regions({"voyage": voyage}, superficies),
+        top_n=5,
+    )
+    assert len(suggestions) == 5
 
 
 def test_traits_en_commun():

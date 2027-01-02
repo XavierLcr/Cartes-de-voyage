@@ -472,6 +472,16 @@ def test_caracteristiques_des_regions():
     americaines = temperatures["United States"]
     assert americaines["Georgia"] > americaines["Virginia"]
 
+    # Chaque région a son propre climat, et non celui de son pays
+    for colonne in ("temperature", "pluie"):
+        for pays in ("Morocco", "Norway", "France"):
+            assert regions.loc[pays, colonne].is_unique, (colonne, pays)
+    assert temperatures["Norway", "Troms"] < temperatures["Norway", "Oslo"]
+
+    # Les extrêmes n'écrasent pas les écarts entre les autres climats
+    ecart = temperatures["Spain", "Andalucía"] - temperatures["Norway", "Troms"]
+    assert ecart > 0.25 * temperatures.max()
+
 
 @pytest.fixture(scope="module")
 def traits() -> pd.DataFrame:

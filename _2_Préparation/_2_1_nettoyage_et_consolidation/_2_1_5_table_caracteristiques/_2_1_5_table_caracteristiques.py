@@ -58,6 +58,16 @@ df_gdl_reg = ouvrir_fichier(
 )
 
 
+### Climat et relief, issus de WorldClim ----------------------------------------
+
+
+df_milieux = ouvrir_fichier(
+    direction_fichier=direction_donnees_intermediaires,
+    nom_fichier="relief_et_climat.pkl",
+    defaut=None,
+)
+
+
 ### Langues --------------------------------------------------------------------
 
 
@@ -133,6 +143,12 @@ gdf_cons = gdf_1.assign(
 assert isid(df=df_gdl_reg, colonnes=["name_0", "name_1"], blabla=1)
 assert isid(df=df_gdl_nat, colonnes="name_0", blabla=1)
 
+# La température et la pluie viennent de WorldClim, car le GDL n'a que la moyenne du
+# pays pour la plupart des régions
+colonnes_climat = ["temperature", "pluie"]
+df_gdl_reg = df_gdl_reg.drop(columns=colonnes_climat)
+df_gdl_nat = df_gdl_nat.drop(columns=colonnes_climat)
+
 # Jointures
 gdf_cons = gdf_cons.merge(right=df_gdl_reg, on=["name_0", "name_1"], how="left").merge(
     right=df_gdl_nat, on=["name_0"], how="left", suffixes=("", "_nat")
@@ -141,9 +157,7 @@ gdf_cons = gdf_cons.merge(right=df_gdl_reg, on=["name_0", "name_1"], how="left")
 # Remplacement des valeurs manquantes
 for a, b in [
     ("IDH", "IDH_nat"),
-    ("temperature", "temperature_nat"),
     ("humidite", "humidite_nat"),
-    ("pluie", "pluie_nat"),
     ("urbanisation", "urbanisation_nat"),
     ("corruption", "corruption_nat"),
 ]:
@@ -154,6 +168,24 @@ for a, b in [
         # Suppression de la colonne nationale, devenue obsolète
         .drop(columns=[a, b]).rename(columns={"temp": a})
     )
+
+
+### Table du climat -------------------------------------------------------------
+
+
+# Test de granularité
+assert isid(df=df_milieux, colonnes=["name_0", "name_1"], blabla=1)
+
+# Jointure. Les extrêmes sont ramenés à une borne : sinon l'Antarctique et un îlot très
+# arrosé rendraient presque égaux tous les autres climats, une fois normalisés.
+gdf_cons = gdf_cons.merge(
+    right=df_milieux[["name_0", "name_1", *colonnes_climat]],
+    on=["name_0", "name_1"],
+    how="left",
+).assign(
+    temperature=lambda df: df["temperature"].clip(lower=-20),
+    pluie=lambda df: df["pluie"].clip(upper=5_000),
+)
 
 
 ### Table de tourisme ----------------------------------------------------------

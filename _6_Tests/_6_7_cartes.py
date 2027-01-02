@@ -149,15 +149,28 @@ def test_aucune_carte(camille, fenetres, tmp_path, zone, explication):
 
 
 def test_cartes_gardees(tmp_path):
-    """La plus ancienne carte laisse sa place, et aucune n'est écrasée."""
+    """La plus ancienne version d'une carte laisse sa place, et aucune autre image."""
 
-    for i, nom in enumerate(("a.png", "b.png")):
+    carte = "Alix (test) – Fidji"
+    etrangers = [
+        "vacances.jpg",
+        "Camille – Fidji.png",
+        f"{carte} (souvenir).png",
+        f"{carte} (2).yaml",
+    ]
+    versions = [f"{carte} (2).jpg", f"{carte}.png", f"{carte} (3).png"]
+    for i, nom in enumerate(etrangers + versions):
         (tmp_path / nom).touch()
         os.utime(tmp_path / nom, (i, i))
 
-    chemin = creer_nom_fichier(str(tmp_path), "b.png", max_cartes=2)
-    assert os.path.basename(chemin) == "b (2).png"
-    assert os.listdir(tmp_path) == ["b.png"]
+    # La limite n'est pas atteinte
+    chemin = creer_nom_fichier(str(tmp_path), f"{carte}.png", max_cartes=5)
+    assert os.path.basename(chemin) == f"{carte} (2).png"
+    assert sorted(os.listdir(tmp_path)) == sorted(etrangers + versions)
+
+    # La limite est atteinte : la plus ancienne des trois versions disparaît
+    creer_nom_fichier(str(tmp_path), f"{carte}.png", max_cartes=3)
+    assert sorted(os.listdir(tmp_path)) == sorted(etrangers + versions[1:])
 
 
 # 2 -- Coordonnées -------------------------------------------------------------

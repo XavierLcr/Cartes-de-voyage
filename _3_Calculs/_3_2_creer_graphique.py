@@ -12,6 +12,7 @@ import colorsys
 import json
 import os
 import random
+import re
 
 from matplotlib.figure import Figure
 
@@ -42,16 +43,41 @@ from _3_Calculs._3_7_reperes import ecrire_noms, entourer_petites_iles
 LARGEUR_IMAGE = 7.75
 HAUTEUR_MAX_IMAGE = 15
 
+# Extensions des images de cartes
+EXTENSIONS = (
+    *(".eps", ".jpg", ".jpeg", ".pdf", ".pgf", ".png", ".ps", ".raw", ".rgba"),
+    *(".svg", ".svgz", ".tif", ".tiff", ".webp"),
+)
+
 
 # 1 -- Nom du fichier ----------------------------------------------------------
+
+
+def lister_versions(chemin: str, nom: str) -> list[str]:
+    """Donne les images d'un dossier qui sont des versions de la même carte.
+
+    Ce sont « nom.png », « nom (2).png »..., quel que soit leur format.
+    """
+
+    nom_simple = re.escape(os.path.splitext(nom)[0])
+    versions = []
+    for fichier in os.listdir(chemin):
+        debut, extension = os.path.splitext(fichier)
+        if extension.lower() in EXTENSIONS and re.fullmatch(
+            rf"{nom_simple}( \(\d+\))?", debut
+        ):
+            versions.append(os.path.join(chemin, fichier))
+
+    return [version for version in versions if os.path.isfile(version)]
 
 
 def creer_nom_fichier(chemin: str, nom: str, max_cartes: int | None):
     """Prépare le répertoire et renvoie un nom de fichier image disponible.
 
-    Si ``max_cartes`` est défini, supprime le fichier image le plus ancien parmi
-    les formats reconnus lorsque la limite est atteinte. En cas de collision,
-    ajoute un numéro entre parenthèses avant l'extension.
+    Si ``max_cartes`` est défini, supprime la version la plus ancienne de la même
+    carte lorsque la limite est atteinte ; les autres images du dossier ne sont
+    jamais touchées. En cas de collision, ajoute un numéro entre parenthèses avant
+    l'extension.
     """
 
     # Crée la direction de sauvegarde du résultat si nécessaire
@@ -60,33 +86,9 @@ def creer_nom_fichier(chemin: str, nom: str, max_cartes: int | None):
 
     # Suppression fichier le plus vieux si necessaire
     if max_cartes is not None:
-        fichiers = [
-            os.path.join(chemin, f)
-            for f in os.listdir(chemin)
-            if (
-                os.path.isfile(os.path.join(chemin, f))
-                and os.path.splitext(f)[1].lower()
-                in [
-                    ".eps",
-                    ".jpg",
-                    ".jpeg",
-                    ".pdf",
-                    ".pgf",
-                    ".png",
-                    ".ps",
-                    ".raw",
-                    ".rgba",
-                    ".svg",
-                    ".svgz",
-                    ".tif",
-                    ".tiff",
-                    ".webp",
-                ]
-            )
-        ]
-
-        if len(fichiers) >= max(max_cartes, 1):
-            os.remove(min(fichiers, key=os.path.getmtime))
+        versions = lister_versions(chemin, nom)
+        if len(versions) >= max(max_cartes, 1):
+            os.remove(min(versions, key=os.path.getmtime))
 
     # Création d'un nom qui non utilisé
     nom = os.path.join(chemin, nom)

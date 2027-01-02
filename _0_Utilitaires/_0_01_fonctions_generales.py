@@ -20,6 +20,7 @@ import json
 import pandas as pd
 import geopandas as gpd
 import numpy as np
+import shapely
 from shapely.wkb import loads
 
 from _0_Utilitaires._0_23_journal import journal, signaler_erreur
@@ -146,7 +147,11 @@ def voyages_vers_destinations(dict_voyages: dict):
 
 @numba.njit
 def distance_haversine(lat1, lon1, lat2, lon2):
-    """Calcule la distance de Haversine avec un rayon terrestre de 6371 km."""
+    """
+    Calcule la distance de Haversine avec un rayon terrestre de 6371 km.
+
+    Les latitudes et les longitudes sont attendues en radians.
+    """
 
     return (
         2
@@ -157,6 +162,46 @@ def distance_haversine(lat1, lon1, lat2, lon2):
                 + np.cos(lat1) * np.cos(lat2) * np.sin((lon2 - lon1) / 2) ** 2
             )
         )
+    )
+
+
+## 2.2 -- Centre d'un lieu sur la sphère ---------------------------------------
+
+
+# Chaque morceau d'un lieu est un point sur une sphère, pesé par sa superficie. La
+# somme de ces points donne un centre juste, même pour un lieu coupé en deux par la
+# ligne de changement de date (Fidji, Tchoukotka...).
+
+
+def sommer_morceaux(geometries: np.ndarray) -> np.ndarray:
+    """Donne, pour chaque géométrie, la somme (x, y, z) de ses morceaux."""
+
+    morceaux, lieux = shapely.get_parts(geometries, return_index=True)
+    centres = shapely.centroid(morceaux)
+    longitudes = np.radians(shapely.get_x(centres))
+    latitudes = np.radians(shapely.get_y(centres))
+    poids = shapely.area(morceaux) * np.cos(latitudes)
+
+    points = np.column_stack(
+        [
+            np.cos(latitudes) * np.cos(longitudes),
+            np.cos(latitudes) * np.sin(longitudes),
+            np.sin(latitudes),
+        ]
+    )
+    sommes = np.zeros((len(geometries), 3))
+    np.add.at(sommes, lieux, points * poids[:, None])
+
+    return sommes
+
+
+def situer_centres(sommes: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Donne les latitudes et les longitudes, en degrés, des sommes (x, y, z)."""
+
+    x, y, z = np.asarray(sommes).T
+    return (
+        np.degrees(np.arctan2(z, np.hypot(x, y))),
+        np.degrees(np.arctan2(y, x)),
     )
 
 

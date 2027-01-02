@@ -20,6 +20,8 @@ from _0_Utilitaires._0_01_fonctions_generales import (
     ouvrir_fichier,
     exporter_fichier,
     distance_haversine,
+    situer_centres,
+    sommer_morceaux,
 )
 from _0_Utilitaires._0_05_isid import isid
 
@@ -112,9 +114,10 @@ df_alimentation = ouvrir_fichier(
 ## 2.1 -- Données géographiques ------------------------------------------------
 
 
+latitudes, longitudes = situer_centres(sommer_morceaux(gdf_1["geometry"].to_numpy()))
 gdf_cons = gdf_1.assign(
-    latitude=gdf_1["geometry"].centroid.y,
-    longitude=gdf_1["geometry"].centroid.x,
+    latitude=latitudes,
+    longitude=longitudes,
     superficie=gdf_1["geometry"].area,
 ).drop(columns=["geometry"])
 
@@ -243,9 +246,9 @@ def imputation_geo_knn(
     colonnes_exclues : list
         Colonnes à ne pas imputer (ex: identifiants, variables cibles).
     col_long : str
-        Nom de la colonne longitude.
+        Nom de la colonne longitude, en degrés.
     col_lat : str
-        Nom de la colonne latitude.
+        Nom de la colonne latitude, en degrés.
 
     Retour
     ------
@@ -261,8 +264,8 @@ def imputation_geo_knn(
     ]
     df_impute = df.copy()
 
-    # Pré-calcul des coordonnées pour éviter les accès répétés
-    coords = df_impute[[col_lat, col_long]].values
+    # Pré-calcul des coordonnées, en radians, pour éviter les accès répétés
+    coords = np.radians(df_impute[[col_lat, col_long]].values)
 
     for col in colonnes_a_imputer:
         print(col)
@@ -273,16 +276,12 @@ def imputation_geo_knn(
         # Indices des lignes avec des valeurs valides
         indices_valides = df_impute[~lignes_na].index
         valeurs_valides = df_impute.loc[indices_valides, col].values
+        lats_valides, lons_valides = coords[indices_valides].T
 
         for idx in df_impute[lignes_na].index:
             # Calcul des distances entre la ligne courante et toutes les lignes valides
             lat1, lon1 = coords[idx]
-            distances = np.array(
-                [
-                    distance_haversine(lat1, lon1, lat2, lon2)
-                    for lat2, lon2 in coords[indices_valides]
-                ]
-            )
+            distances = distance_haversine(lat1, lon1, lats_valides, lons_valides)
 
             # Indices des n voisins les plus proches
             voisins_idx = np.argsort(distances)[:n_voisins]

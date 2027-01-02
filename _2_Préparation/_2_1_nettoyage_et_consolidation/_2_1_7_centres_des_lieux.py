@@ -14,13 +14,17 @@ sys.path.append(os.getcwd())
 
 import numpy as np
 import pandas as pd
-import shapely
 
 from constantes import (
     direction_donnees_application,
     direction_donnees_geographiques,
 )
-from _0_Utilitaires._0_01_fonctions_generales import ouvrir_fichier, exporter_fichier
+from _0_Utilitaires._0_01_fonctions_generales import (
+    exporter_fichier,
+    ouvrir_fichier,
+    situer_centres,
+    sommer_morceaux,
+)
 from _0_Utilitaires._0_05_isid import isid
 
 # Nombre de lieux traités à la fois, pour ménager la mémoire
@@ -43,33 +47,6 @@ assert isid(df=gdf, colonnes=["name_0", "name_2"], blabla=1)
 # 2 -- Somme des morceaux de chaque lieu ---------------------------------------
 
 
-# Chaque morceau est un point sur une sphère, pesé par sa superficie. La somme
-# de ces points donne un centre juste, même pour un lieu coupé en deux par la
-# ligne de changement de date (Fidji, Tchoukotka...).
-
-
-def sommer_morceaux(geometries: np.ndarray) -> np.ndarray:
-    """Donne, pour chaque géométrie, la somme (x, y, z) de ses morceaux."""
-
-    morceaux, lieux = shapely.get_parts(geometries, return_index=True)
-    centres = shapely.centroid(morceaux)
-    longitudes = np.radians(shapely.get_x(centres))
-    latitudes = np.radians(shapely.get_y(centres))
-    poids = shapely.area(morceaux) * np.cos(latitudes)
-
-    points = np.column_stack(
-        [
-            np.cos(latitudes) * np.cos(longitudes),
-            np.cos(latitudes) * np.sin(longitudes),
-            np.sin(latitudes),
-        ]
-    )
-    sommes = np.zeros((len(geometries), 3))
-    np.add.at(sommes, lieux, points * poids[:, None])
-
-    return sommes
-
-
 geometries = gdf["geometry"].to_numpy()
 sommes = np.vstack(
     [
@@ -90,8 +67,7 @@ def calculer_centres(df: pd.DataFrame, colonnes: list) -> dict:
     """Donne la latitude et la longitude, en degrés, de chaque groupe de lieux."""
 
     total = df.groupby(colonnes)[["x", "y", "z"]].sum()
-    latitudes = np.degrees(np.arctan2(total["z"], np.hypot(total["x"], total["y"])))
-    longitudes = np.degrees(np.arctan2(total["y"], total["x"]))
+    latitudes, longitudes = situer_centres(total.to_numpy())
 
     return {
         lieu: (round(float(latitude), 3), round(float(longitude), 3))

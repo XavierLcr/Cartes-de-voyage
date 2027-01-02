@@ -15,11 +15,18 @@ import os
 import re
 from datetime import date
 
+import numpy as np
 import pytest
+import shapely
 
 import constantes
 from _0_Utilitaires import _0_15_dates
-from _0_Utilitaires._0_01_fonctions_generales import ouvrir_fichier
+from _0_Utilitaires._0_01_fonctions_generales import (
+    distance_haversine,
+    ouvrir_fichier,
+    situer_centres,
+    sommer_morceaux,
+)
 from _0_Utilitaires._0_15_dates import dans, il_y_a, periode_en_lettres
 from _4_Interface._4_3_Dessins._4_3_8_Fetes._4_3_8_1_objets_pendus import OBJETS
 
@@ -360,6 +367,41 @@ def test_reglages_des_cartes():
     assert set(constantes.liste_couleurs) <= set(
         traduits["teintes_couleurs"]["français"]
     )
+
+
+def test_centre_a_cheval_sur_la_ligne_de_date():
+    """Un lieu coupé en deux par la ligne de changement de date garde son centre."""
+
+    lieu = shapely.union_all(
+        [shapely.box(178, -18, 180, -16), shapely.box(-180, -18, -178, -16)]
+    )
+    (latitude,), (longitude,) = situer_centres(sommer_morceaux(np.array([lieu])))
+    assert latitude == pytest.approx(-17, abs=0.1)
+    assert abs(longitude) == pytest.approx(180)
+
+
+def test_centres_des_regions():
+    """Les deux tables qui situent les régions sont d'accord entre elles."""
+
+    regions, centres = (
+        ouvrir_fichier(
+            direction_fichier=constantes.direction_donnees_application,
+            nom_fichier=nom,
+            defaut=None,
+        )
+        for nom in ("caracteristiques_des_regions.pkl", "centres_des_lieux.pkl")
+    )
+    attendus = np.radians(
+        [
+            centres[pays]["granu_1"][region]
+            for pays, region in zip(regions["name_0"], regions["name_1"])
+        ]
+    )
+    trouves = np.radians(regions[["latitude", "longitude"]].to_numpy())
+    ecarts = distance_haversine(*trouves.T, *attendus.T)
+
+    # 139 km au plus, dans la région de Krasnoïarsk, longue de 3 000 km
+    assert regions.loc[ecarts > 200, ["name_0", "name_1"]].values.tolist() == []
 
 
 def test_drapeaux():

@@ -33,18 +33,23 @@ from _4_Interface._4_1_Onglets.onglet_info.onglet_info_2_cartes import creer_tex
 # 1 -- Sources des données -----------------------------------------------------
 
 
-# Clef de la phrase qui décrit les données, nom de la source et site.
+# Clef de la phrase qui décrit les données, puis nom et site de chaque source
 SOURCES = (
-    ("info_source_frontieres", "GADM", "https://gadm.org"),
-    ("info_source_developpement", "Global Data Lab", "https://globaldatalab.org"),
-    ("info_source_tourisme", "World Bank", "https://data.worldbank.org"),
-    ("info_source_environnement", "Yale EPI", "https://epi.yale.edu"),
-    ("info_source_langues", "USITC (DICL)", "https://www.usitc.gov"),
-    ("info_source_religions", "Pew Research Center", "https://www.pewresearch.org"),
+    ("info_source_frontieres", {"GADM": "https://gadm.org"}),
+    (
+        "info_source_developpement",
+        {
+            "Global Data Lab": "https://globaldatalab.org",
+            "WorldClim": "https://www.worldclim.org",
+        },
+    ),
+    ("info_source_tourisme", {"World Bank": "https://data.worldbank.org"}),
+    ("info_source_environnement", {"Yale EPI": "https://epi.yale.edu"}),
+    ("info_source_langues", {"USITC (DICL)": "https://www.usitc.gov"}),
+    ("info_source_religions", {"Pew Research Center": "https://www.pewresearch.org"}),
     (
         "info_source_alimentation",
-        "Global Dietary Database",
-        "https://globaldietarydatabase.org",
+        {"Global Dietary Database": "https://globaldietarydatabase.org"},
     ),
 )
 
@@ -131,8 +136,9 @@ class FenetreAPropos(QDialog):
             return self.fonction_traduire(clef, suffixe=".")
 
         sources = "<br>".join(
-            f'{self.fonction_traduire(clef)} – <a href="{site}">{nom}</a>'
-            for clef, nom, site in SOURCES
+            f"{self.fonction_traduire(clef)} – "
+            + ", ".join(f'<a href="{site}">{nom}</a>' for nom, site in sites.items())
+            for clef, sites in SOURCES
         )
 
         contenu = QWidget()

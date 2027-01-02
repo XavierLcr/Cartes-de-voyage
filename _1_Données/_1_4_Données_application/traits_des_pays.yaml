@@ -1,0 +1,282 @@
+# Cuisine et langues de chaque pays, la langue principale en premier.
+# Sous "regions", les langues des régions qui diffèrent du reste du pays.
+# Les territoires sans habitants sont absents.
+Afghanistan: {cuisine: brochette, langues: [persan, pachto]}
+Akrotiri and Dhekelia: {cuisine: olive, langues: [anglais, grec]}
+Albania: {cuisine: brochette, langues: [albanais]}
+Algeria: {cuisine: tajine, langues: [arabe, berbère]}
+American Samoa: {cuisine: coco, langues: [samoan, anglais]}
+Andorra: {cuisine: olive, langues: [catalan]}
+Angola: {cuisine: mortier, langues: [portugais]}
+Anguilla: {cuisine: piment, langues: [anglais]}
+Antigua and Barbuda: {cuisine: piment, langues: [anglais]}
+Argentina: {cuisine: grillade, langues: [espagnol]}
+Armenia: {cuisine: brochette, langues: [arménien]}
+Aruba: {cuisine: piment, langues: [papiamento, néerlandais]}
+Arunachal Pradesh: {cuisine: curry, langues: [hindi, anglais]}
+Australia: {cuisine: grillade, langues: [anglais]}
+Austria: {cuisine: bretzel, langues: [allemand]}
+Azad Kashmir: {cuisine: curry, langues: [ourdou]}
+Azerbaijan: {cuisine: brochette, langues: [azéri]}
+Bahamas: {cuisine: piment, langues: [anglais]}
+Bahrain: {cuisine: brochette, langues: [arabe]}
+Bangladesh: {cuisine: curry, langues: [bengali]}
+Barbados: {cuisine: piment, langues: [anglais]}
+Belarus: {cuisine: marmite, langues: [biélorusse, russe]}
+Belgium:
+  cuisine: fromage
+  langues: [néerlandais, français]
+  regions:
+    Vlaanderen: [néerlandais]
+    Wallonie: [français, allemand]
+Belize: {cuisine: maïs, langues: [anglais, espagnol]}
+Benin: {cuisine: mortier, langues: [français]}
+Bermuda: {cuisine: piment, langues: [anglais]}
+Bhutan: {cuisine: curry, langues: [dzongkha]}
+Bolivia: {cuisine: maïs, langues: [espagnol]}
+Bonaire, Sint Eustatius and Saba: {cuisine: piment, langues: [papiamento, néerlandais]}
+Bosnia and Herzegovina: {cuisine: brochette, langues: [serbo-croate]}
+Botswana: {cuisine: grillade, langues: [tswana, anglais]}
+Brazil: {cuisine: grillade, langues: [portugais]}
+British Virgin Islands: {cuisine: piment, langues: [anglais]}
+Brunei: {cuisine: crevette, langues: [malais]}
+Bulgaria: {cuisine: brochette, langues: [bulgare]}
+Burkina Faso: {cuisine: mortier, langues: [français]}
+Burundi: {cuisine: mortier, langues: [kirundi, français]}
+Cabo Verde: {cuisine: mortier, langues: [portugais]}
+Cambodia: {cuisine: crevette, langues: [khmer]}
+Cameroon: {cuisine: mortier, langues: [français, anglais]}
+Canada:
+  cuisine: hamburger
+  langues: [anglais]
+  regions:
+    New Brunswick: [anglais, français]
+    Québec: [français]
+Cayman Islands: {cuisine: piment, langues: [anglais]}
+Central African Republic: {cuisine: mortier, langues: [français, sango]}
+Chad: {cuisine: mortier, langues: [français, arabe]}
+Chile: {cuisine: grillade, langues: [espagnol]}
+China: {cuisine: baguettes, langues: [chinois]}
+Christmas Island: {cuisine: crevette, langues: [anglais]}
+Cocos Islands: {cuisine: crevette, langues: [malais, anglais]}
+Colombia: {cuisine: maïs, langues: [espagnol]}
+Comoros: {cuisine: piment, langues: [comorien, français, arabe]}
+Cook Islands: {cuisine: coco, langues: [maori des Cook, anglais]}
+Costa Rica: {cuisine: maïs, langues: [espagnol]}
+Croatia: {cuisine: olive, langues: [serbo-croate]}
+Cuba: {cuisine: piment, langues: [espagnol]}
+Curaçao: {cuisine: piment, langues: [papiamento, néerlandais]}
+Cyprus: {cuisine: olive, langues: [grec]}
+Czechia: {cuisine: bretzel, langues: [tchèque]}
+Côte d'Ivoire: {cuisine: mortier, langues: [français]}
+Democratic Republic of the Congo: {cuisine: mortier, langues: [français, lingala, swahili]}
+Denmark: {cuisine: poisson, langues: [danois]}
+Djibouti: {cuisine: galette, langues: [français, arabe]}
+Dominica: {cuisine: piment, langues: [anglais]}
+Dominican Republic: {cuisine: piment, langues: [espagnol]}
+Ecuador: {cuisine: maïs, langues: [espagnol]}
+Egypt: {cuisine: brochette, langues: [arabe]}
+El Salvador: {cuisine: maïs, langues: [espagnol]}
+Equatorial Guinea: {cuisine: mortier, langues: [espagnol, français]}
+Eritrea: {cuisine: galette, langues: [tigrigna, arabe]}
+Estonia: {cuisine: marmite, langues: [estonien]}
+Ethiopia: {cuisine: galette, langues: [amharique]}
+Falkland Islands: {cuisine: théière, langues: [anglais]}
+Faroe Islands: {cuisine: poisson, langues: [féroïen, danois]}
+Fiji: {cuisine: coco, langues: [fidjien, anglais]}
+Finland: {cuisine: poisson, langues: [finnois, suédois]}
+France: {cuisine: fromage, langues: [français]}
+French Guiana: {cuisine: piment, langues: [français]}
+French Polynesia: {cuisine: coco, langues: [français, tahitien]}
+Gabon: {cuisine: mortier, langues: [français]}
+Gambia: {cuisine: mortier, langues: [anglais]}
+Georgia: {cuisine: brochette, langues: [géorgien]}
+Germany: {cuisine: bretzel, langues: [allemand]}
+Ghana: {cuisine: mortier, langues: [anglais]}
+Gibraltar: {cuisine: olive, langues: [anglais]}
+Greece: {cuisine: olive, langues: [grec]}
+Greenland: {cuisine: poisson, langues: [groenlandais, danois]}
+Grenada: {cuisine: piment, langues: [anglais]}
+Guadeloupe: {cuisine: piment, langues: [français]}
+Guam: {cuisine: coco, langues: [anglais, chamorro]}
+Guatemala: {cuisine: maïs, langues: [espagnol]}
+Guernsey: {cuisine: théière, langues: [anglais]}
+Guinea: {cuisine: mortier, langues: [français]}
+Guinea-Bissau: {cuisine: mortier, langues: [portugais]}
+Guyana: {cuisine: piment, langues: [anglais]}
+Haiti: {cuisine: piment, langues: [créole haïtien, français]}
+Honduras: {cuisine: maïs, langues: [espagnol]}
+Hungary: {cuisine: marmite, langues: [hongrois]}
+Iceland: {cuisine: poisson, langues: [islandais]}
+India: {cuisine: curry, langues: [hindi, anglais]}
+Indonesia: {cuisine: crevette, langues: [malais]}
+Iran: {cuisine: brochette, langues: [persan]}
+Iraq: {cuisine: brochette, langues: [arabe, kurde]}
+Ireland: {cuisine: théière, langues: [anglais, irlandais]}
+Isle of Man: {cuisine: théière, langues: [anglais]}
+Israel: {cuisine: brochette, langues: [hébreu]}
+Italy:
+  cuisine: olive
+  langues: [italien]
+  regions:
+    Trentino-Alto Adige: [italien, allemand]
+    Valle d'Aosta: [italien, français]
+Jamaica: {cuisine: piment, langues: [anglais]}
+Jammu and Kashmir: {cuisine: curry, langues: [ourdou, hindi]}
+Japan: {cuisine: baguettes, langues: [japonais]}
+Jersey: {cuisine: théière, langues: [anglais]}
+Jordan: {cuisine: brochette, langues: [arabe]}
+Kazakhstan: {cuisine: brochette, langues: [kazakh, russe]}
+Kenya: {cuisine: mortier, langues: [swahili, anglais]}
+Kiribati: {cuisine: coco, langues: [gilbertin, anglais]}
+Kosovo: {cuisine: brochette, langues: [albanais, serbo-croate]}
+Kuwait: {cuisine: brochette, langues: [arabe]}
+Kyrgyzstan: {cuisine: brochette, langues: [kirghiz, russe]}
+Laos: {cuisine: crevette, langues: [lao]}
+Latvia: {cuisine: marmite, langues: [letton]}
+Lebanon: {cuisine: brochette, langues: [arabe]}
+Lesotho: {cuisine: mortier, langues: [sotho, anglais]}
+Liberia: {cuisine: mortier, langues: [anglais]}
+Libya: {cuisine: tajine, langues: [arabe]}
+Liechtenstein: {cuisine: fromage, langues: [allemand]}
+Lithuania: {cuisine: marmite, langues: [lituanien]}
+Luxembourg: {cuisine: fromage, langues: [luxembourgeois, français, allemand]}
+Madagascar: {cuisine: mortier, langues: [malgache, français]}
+Malawi: {cuisine: mortier, langues: [chichewa, anglais]}
+Malaysia: {cuisine: crevette, langues: [malais]}
+Maldives: {cuisine: curry, langues: [divehi]}
+Mali: {cuisine: mortier, langues: [bambara, français]}
+Malta: {cuisine: olive, langues: [maltais, anglais]}
+Marshall Islands: {cuisine: coco, langues: [marshallais, anglais]}
+Martinique: {cuisine: piment, langues: [français]}
+Mauritania: {cuisine: tajine, langues: [arabe]}
+Mauritius: {cuisine: piment, langues: [créole mauricien, français, anglais]}
+Mayotte: {cuisine: piment, langues: [français]}
+Micronesia: {cuisine: coco, langues: [anglais]}
+Moldova: {cuisine: marmite, langues: [roumain]}
+Monaco: {cuisine: olive, langues: [français]}
+Mongolia: {cuisine: marmite, langues: [mongol]}
+Montenegro: {cuisine: brochette, langues: [serbo-croate]}
+Montserrat: {cuisine: piment, langues: [anglais]}
+Morocco: {cuisine: tajine, langues: [arabe, berbère]}
+Mozambique: {cuisine: mortier, langues: [portugais]}
+Myanmar: {cuisine: crevette, langues: [birman]}
+México: {cuisine: maïs, langues: [espagnol]}
+Namibia: {cuisine: grillade, langues: [anglais, afrikaans]}
+Nauru: {cuisine: coco, langues: [nauruan, anglais]}
+Nepal: {cuisine: curry, langues: [népalais]}
+Netherlands: {cuisine: fromage, langues: [néerlandais]}
+New Caledonia: {cuisine: coco, langues: [français]}
+New Zealand: {cuisine: grillade, langues: [anglais, maori]}
+Nicaragua: {cuisine: maïs, langues: [espagnol]}
+Niger: {cuisine: mortier, langues: [haoussa, français]}
+Nigeria: {cuisine: mortier, langues: [anglais, haoussa]}
+Niue: {cuisine: coco, langues: [niuéen, anglais]}
+Norfolk Island: {cuisine: grillade, langues: [anglais]}
+North Korea: {cuisine: baguettes, langues: [coréen]}
+North Macedonia: {cuisine: brochette, langues: [macédonien, albanais]}
+Northern Cyprus: {cuisine: olive, langues: [turc]}
+Northern Mariana Islands: {cuisine: coco, langues: [anglais, chamorro]}
+Norway: {cuisine: poisson, langues: [norvégien]}
+Oman: {cuisine: brochette, langues: [arabe]}
+Pakistan: {cuisine: curry, langues: [ourdou, anglais]}
+Palau: {cuisine: coco, langues: [paluan, anglais]}
+Palestine: {cuisine: brochette, langues: [arabe]}
+Panama: {cuisine: maïs, langues: [espagnol]}
+Papua New Guinea: {cuisine: coco, langues: [tok pisin, anglais]}
+Paraguay: {cuisine: grillade, langues: [espagnol, guarani]}
+Peru: {cuisine: maïs, langues: [espagnol]}
+Philippines: {cuisine: crevette, langues: [filipino, anglais]}
+Pitcairn Islands: {cuisine: coco, langues: [anglais]}
+Poland: {cuisine: marmite, langues: [polonais]}
+Portugal: {cuisine: olive, langues: [portugais]}
+Puerto Rico: {cuisine: piment, langues: [espagnol, anglais]}
+Qatar: {cuisine: brochette, langues: [arabe]}
+Republic of the Congo: {cuisine: mortier, langues: [français, lingala]}
+Romania: {cuisine: marmite, langues: [roumain]}
+Russia: {cuisine: marmite, langues: [russe]}
+Rwanda: {cuisine: mortier, langues: [kinyarwanda, anglais, français]}
+Réunion: {cuisine: piment, langues: [français]}
+Saint Helena, Ascension and Tris: {cuisine: théière, langues: [anglais]}
+Saint Kitts and Nevis: {cuisine: piment, langues: [anglais]}
+Saint Lucia: {cuisine: piment, langues: [anglais]}
+Saint Pierre and Miquelon: {cuisine: fromage, langues: [français]}
+Saint Vincent and the Grenadines: {cuisine: piment, langues: [anglais]}
+Saint-Barthélemy: {cuisine: piment, langues: [français]}
+Saint-Martin: {cuisine: piment, langues: [français]}
+Samoa: {cuisine: coco, langues: [samoan, anglais]}
+San Marino: {cuisine: olive, langues: [italien]}
+Saudi Arabia: {cuisine: brochette, langues: [arabe]}
+Senegal: {cuisine: mortier, langues: [français, wolof]}
+Serbia: {cuisine: brochette, langues: [serbo-croate]}
+Seychelles: {cuisine: piment, langues: [créole seychellois, anglais, français]}
+Sierra Leone: {cuisine: mortier, langues: [anglais]}
+Singapore: {cuisine: crevette, langues: [anglais, chinois, malais, tamoul]}
+Sint Maarten: {cuisine: piment, langues: [anglais, néerlandais]}
+Slovakia: {cuisine: marmite, langues: [slovaque]}
+Slovenia: {cuisine: bretzel, langues: [slovène]}
+Solomon Islands: {cuisine: coco, langues: [anglais]}
+Somalia: {cuisine: galette, langues: [somali, arabe]}
+South Africa: {cuisine: grillade, langues: [anglais, afrikaans, zoulou]}
+South Korea: {cuisine: baguettes, langues: [coréen]}
+South Sudan: {cuisine: mortier, langues: [anglais]}
+Spain:
+  cuisine: olive
+  langues: [espagnol]
+  regions:
+    Cataluña: [catalan, espagnol]
+    Comunidad Valenciana: [espagnol, catalan]
+    Islas Baleares: [catalan, espagnol]
+Sri Lanka: {cuisine: curry, langues: [singhalais, tamoul]}
+Sudan: {cuisine: galette, langues: [arabe]}
+Suriname: {cuisine: piment, langues: [néerlandais]}
+Svalbard and Jan Mayen: {cuisine: poisson, langues: [norvégien]}
+Swaziland: {cuisine: mortier, langues: [swati, anglais]}
+Sweden: {cuisine: poisson, langues: [suédois]}
+Switzerland:
+  cuisine: fromage
+  langues: [allemand]
+  regions:
+    Bern: [allemand, français]
+    Fribourg: [français, allemand]
+    Genève: [français]
+    Graubünden: [allemand, romanche, italien]
+    Jura: [français]
+    Neuchâtel: [français]
+    Ticino: [italien]
+    Valais: [français, allemand]
+    Vaud: [français]
+Syria: {cuisine: brochette, langues: [arabe]}
+São Tomé and Príncipe: {cuisine: mortier, langues: [portugais]}
+Taiwan: {cuisine: baguettes, langues: [chinois]}
+Tajikistan: {cuisine: brochette, langues: [tadjik, russe]}
+Tanzania: {cuisine: mortier, langues: [swahili, anglais]}
+Thailand: {cuisine: crevette, langues: [thaï]}
+Timor-Leste: {cuisine: crevette, langues: [tétoum, portugais]}
+Togo: {cuisine: mortier, langues: [français]}
+Tokelau: {cuisine: coco, langues: [tokelauan, anglais]}
+Tonga: {cuisine: coco, langues: [tongien, anglais]}
+Trinidad and Tobago: {cuisine: piment, langues: [anglais]}
+Tunisia: {cuisine: tajine, langues: [arabe]}
+Turkey: {cuisine: brochette, langues: [turc]}
+Turkmenistan: {cuisine: brochette, langues: [turkmène]}
+Turks and Caicos Islands: {cuisine: piment, langues: [anglais]}
+Tuvalu: {cuisine: coco, langues: [tuvaluan, anglais]}
+Uganda: {cuisine: mortier, langues: [anglais, swahili]}
+Ukraine: {cuisine: marmite, langues: [ukrainien]}
+United Arab Emirates: {cuisine: brochette, langues: [arabe]}
+United Kingdom: {cuisine: théière, langues: [anglais]}
+United States: {cuisine: hamburger, langues: [anglais]}
+Uruguay: {cuisine: grillade, langues: [espagnol]}
+Uzbekistan: {cuisine: brochette, langues: [ouzbek]}
+Vanuatu: {cuisine: coco, langues: [bichlamar, français, anglais]}
+Vatican City: {cuisine: olive, langues: [italien]}
+Venezuela: {cuisine: maïs, langues: [espagnol]}
+Vietnam: {cuisine: baguettes, langues: [vietnamien]}
+Virgin Islands, US: {cuisine: piment, langues: [anglais]}
+Wallis and Futuna: {cuisine: coco, langues: [français]}
+Western Sahara: {cuisine: tajine, langues: [arabe]}
+Yemen: {cuisine: brochette, langues: [arabe]}
+Zambia: {cuisine: mortier, langues: [anglais]}
+Zimbabwe: {cuisine: mortier, langues: [shona, anglais]}
+Åland: {cuisine: poisson, langues: [suédois]}

@@ -177,6 +177,17 @@ df_caracteristiques_pays = ouvrir_fichier(
 )
 
 
+### Import des traits des régions ---------------------------------------------
+
+
+df_traits_des_regions = ouvrir_fichier(
+    direction_fichier=direction_donnees_application,
+    nom_fichier="traits_des_regions.pkl",
+    defaut=None,
+    afficher_erreur="Traits des régions introuvables.",
+)
+
+
 ### Import des thèmes temporaires ----------------------------------------------
 
 

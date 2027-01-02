@@ -681,7 +681,7 @@ def test_importer_un_ancien_fichier(camille, tmp_path, monkeypatch, fenetres):
 
 
 def test_importer_un_profil(ouvrir_application, profils, tmp_path, monkeypatch):
-    """Un profil vide reprend tout ; un profil rempli garde ses réglages."""
+    """Un profil vide reprend tout ; un profil rempli ne change pas."""
 
     camille = profils["Camille"]
     importe = camille | {"langue": "anglais", "dossier_stockage": "Z:/absent"}
@@ -705,11 +705,8 @@ def test_importer_un_profil(ouvrir_application, profils, tmp_path, monkeypatch):
 
     choisir_profil(autre, "Camille")
     autre.onglet_voyages.charger_yaml()
-    complet = lire_disque(autre)["Camille"]
-    assert complet["langue"] == "français"
-    assert len(complet["dictionnaire_voyages"]) == 2 * len(
-        camille["dictionnaire_voyages"]
-    )
+    assert autre.langue == "français"
+    assert list(autre.voyages) == list(camille["dictionnaire_voyages"])
 
 
 def test_note_et_commentaire(camille, monkeypatch):

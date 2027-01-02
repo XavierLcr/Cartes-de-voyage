@@ -34,6 +34,7 @@ from _0_Utilitaires._0_07_voyages import (
     separer_profil,
     separer_voyages,
     trier_voyages,
+    voyages_absents,
 )
 from _0_Utilitaires._0_14_bouton_icone import (
     QPushButtonIcone,
@@ -234,7 +235,8 @@ class OngletVoyages(QWidget):
         """Importe le fichier YAML d'un profil, de voyages ou d'anciens lieux.
 
         Le format est détecté avant l'ajout ; chaque voyage importé reçoit un
-        identifiant automatique. L'interface est actualisée après l'import.
+        identifiant automatique, et ceux déjà présents sont laissés de côté.
+        L'interface est actualisée après l'import.
         """
 
         chemin_yaml, _ = QFileDialog.getOpenFileName(
@@ -264,25 +266,25 @@ class OngletVoyages(QWidget):
 
             # Ce sont des voyages
             if type_yaml is True:
-                for voyage in moderniser_voyages(data).values():
-                    self.ajouter_voyage(voyage=voyage, clef=None)
+                voyages = list(moderniser_voyages(data).values())
 
-            elif type_yaml in ("granu_1", "granu_2"):
-                for clef, valeur in data.items():
-                    self.ajouter_voyage(
-                        voyage=creer_voyage(
-                            nom=None,
-                            date_deb=None,
-                            date_fin=None,
-                            compagnons=None,
-                            regions={clef: valeur} if type_yaml == "granu_1" else {},
-                            departements=(
-                                {clef: valeur} if type_yaml == "granu_2" else {}
-                            ),
-                            langue=self.langue,
-                        ),
-                        clef=None,
+            # Ce sont des lieux visités, rangés par pays
+            else:
+                voyages = [
+                    creer_voyage(
+                        nom=None,
+                        date_deb=None,
+                        date_fin=None,
+                        compagnons=None,
+                        regions={clef: valeur} if type_yaml == "granu_1" else {},
+                        departements={clef: valeur} if type_yaml == "granu_2" else {},
+                        langue=self.langue,
                     )
+                    for clef, valeur in data.items()
+                ]
+
+            for voyage in voyages_absents(voyages, self.voyages):
+                self.ajouter_voyage(voyage=voyage, clef=None)
 
             self.dict_modif.emit(self.voyages)
             self.set_langue(langue=None)

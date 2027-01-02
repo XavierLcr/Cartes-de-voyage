@@ -26,6 +26,7 @@ from _0_Utilitaires._0_07_voyages import (
     trier_noms,
     trier_voyages,
     voyage_id,
+    voyages_absents,
 )
 from _0_Utilitaires._0_01_fonctions_generales import voyages_vers_destinations
 from _0_Utilitaires._0_19_lieux_de_vie import (
@@ -210,6 +211,40 @@ def test_voyages_anciens(voyages):
         "voyage_3": {"nom": "C", "granu_1": {"Peru": ["Cusco"]}, "granu_2": {}},
     }
     assert "region" in anciens["voyage_1"]
+
+
+def test_voyages_deja_presents(voyages):
+    """Seuls les voyages absents du profil sont importés."""
+
+    importes = list(voyages.values())
+    assert voyages_absents(importes, {}) == importes
+    assert voyages_absents(importes, voyages) == []
+
+    # Une note, un commentaire ou un autre ordre des lieux ne change pas le voyage
+    fjords = {
+        "nom": "Fjords",
+        "date_debut": "2019-06-01",
+        "date_fin": "2019-06-09",
+        "granu_1": {"Norway": ["Oslo", "Rogaland"]},
+        "granu_2": {},
+    }
+    annote = fjords | {"note": 5, "granu_1": {"Norway": ["Rogaland", "Oslo"]}}
+    annote |= {"date_debut": date(2019, 6, 1), "commentaire": "Superbe"}
+    assert voyages_absents([annote], {"voyage_1": fjords}) == []
+
+    # D'autres dates, d'autres lieux ou un autre nom en font un nouveau voyage
+    for difference in (
+        {"nom": "Norvège"},
+        {"date_fin": "2019-06-10"},
+        {"granu_1": {"Norway": ["Oslo"]}},
+        {"lieu_de_vie": True},
+    ):
+        nouveau = fjords | difference
+        assert voyages_absents([fjords, nouveau], {"voyage_1": fjords}) == [nouveau]
+
+    # Deux voyages semblables dans un même fichier sont tous les deux gardés
+    assert voyages_absents([fjords, fjords], {}) == [fjords, fjords]
+    assert voyages_absents([fjords, fjords], {"voyage_1": fjords}) == [fjords]
 
 
 # 3 -- Lieux de vie et distances -----------------------------------------------

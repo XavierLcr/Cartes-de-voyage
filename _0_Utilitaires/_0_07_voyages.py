@@ -210,6 +210,46 @@ def moderniser_voyages(voyages: dict) -> dict:
     return resultat
 
 
+## 2.4 -- Voyages absents d'un profil ------------------------------------------
+
+
+def _identite(voyage: dict) -> tuple:
+    """Donne ce qui distingue un voyage : son nom, ses dates et ses lieux."""
+
+    lieux = {
+        (granu, pays, lieu)
+        for granu in ("granu_1", "granu_2")
+        for pays, liste in (voyage.get(granu) or {}).items()
+        for lieu in liste or [None]
+    }
+    return (
+        voyage.get("nom"),
+        str(voyage.get("date_debut") or "")[:10],
+        str(voyage.get("date_fin") or "")[:10],
+        bool(voyage.get("lieu_de_vie")),
+        frozenset(lieux),
+    )
+
+
+def voyages_absents(importes: list[dict], presents: dict) -> list[dict]:
+    """
+    Renvoie les voyages importés que le profil ne contient pas encore.
+
+    Un voyage déjà présent garde donc ses compagnons, sa note et son commentaire.
+    Un voyage en double dans le fichier reste en double.
+    """
+
+    deja = Counter(_identite(voyage) for voyage in presents.values())
+    absents = []
+    for voyage in importes:
+        identite = _identite(voyage)
+        if deja[identite]:
+            deja[identite] -= 1
+        else:
+            absents.append(voyage)
+    return absents
+
+
 # 3 -- Créer l'identifiant d'un voyage -----------------------------------------
 
 

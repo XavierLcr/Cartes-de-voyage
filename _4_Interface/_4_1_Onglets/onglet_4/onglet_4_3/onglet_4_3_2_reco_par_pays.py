@@ -38,10 +38,9 @@ class CarteRecommandationPays(QWidget):
 
     Une affiche de voyage illustre le pays à gauche. À droite, son nom figure
     dans un bandeau et chaque région apparaît sur un volet mécanique, avec un
-    numéro de voie et les icônes de ses traits, en couleurs s'ils rappellent un
-    voyage. La dernière icône donne la meilleure saison pour y aller. Les volets
-    basculent l'un après l'autre lorsque le tableau devient visible pour la
-    première fois.
+    numéro de voie, la meilleure saison pour y aller et les icônes de ses traits,
+    en couleurs s'ils rappellent un voyage. Les volets basculent l'un après
+    l'autre lorsque le tableau devient visible pour la première fois.
     """
 
     # Dimensions, en pixels
@@ -54,6 +53,7 @@ class CarteRecommandationPays(QWidget):
     COTE_AFFICHE_MAX = 104
     COTE_ICONE = 20
     PAS_ICONE = 25
+    COTE_SAISON = 23
 
     # Bascule des volets, en millisecondes
     DUREE_BASCULE = 380
@@ -83,7 +83,14 @@ class CarteRecommandationPays(QWidget):
         self.pays_nom = pays_nom
         self.emoji = emoji
         self.regions = regions
-        self.traits = traits or [[] for _ in regions]
+        # La saison a sa propre colonne, les autres traits se suivent
+        self.saisons, self.traits = (
+            [
+                [trait for trait in ligne if (trait.theme == "saison") == seule]
+                for ligne in traits or [[] for _ in regions]
+            ]
+            for seule in (True, False)
+        )
         self.fonction_traduction = fonction_traduction
         self.fonction_dessin_icone = fonction_dessin_icone
 
@@ -168,6 +175,7 @@ class CarteRecommandationPays(QWidget):
 
         numero = min(38.0, rect.width() * 0.08)
         voie = min(58.0, rect.width() * 0.12)
+        quand = min(50.0, rect.width() * 0.1) if any(self.saisons) else 0.0
         icones = self.PAS_ICONE * max(map(len, self.traits), default=0)
         traits = min(icones + 8.0, rect.width() * 0.36)
 
@@ -177,9 +185,11 @@ class CarteRecommandationPays(QWidget):
         return {
             "numero": colonne(rect.left(), numero),
             "region": colonne(
-                rect.left() + numero + 10, rect.width() - numero - voie - traits - 18
+                rect.left() + numero + 10,
+                rect.width() - numero - voie - quand - traits - 18,
             ),
-            "voie": colonne(rect.right() - traits - voie, voie),
+            "voie": colonne(rect.right() - traits - quand - voie, voie),
+            "quand": colonne(rect.right() - traits - quand, quand),
             "traits": colonne(rect.right() - traits, traits),
         }
 
@@ -310,18 +320,21 @@ class CarteRecommandationPays(QWidget):
             zone_pays, Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft, texte
         )
 
-        # Titre de colonne
-        texte = ajuster_texte(
-            painter,
-            texte=self.fonction_traduction("onglet_4_3_voie").upper(),
-            famille=police_technique(),
-            largeur=colonnes["voie"].width() - 4,
-            taille_max=7,
-            taille_min=5,
-            espacement=0.08,
-        )
+        # Titres des colonnes
         painter.setPen(QColor("#B5B2A4"))
-        painter.drawText(colonnes["voie"], Qt.AlignmentFlag.AlignCenter, texte)
+        for nom in ("voie", "quand"):
+            if colonnes[nom].isEmpty():
+                continue
+            texte = ajuster_texte(
+                painter,
+                texte=self.fonction_traduction(f"onglet_4_3_{nom}").upper(),
+                famille=police_technique(),
+                largeur=colonnes[nom].width() - 4,
+                taille_max=7,
+                taille_min=5,
+                espacement=0.08,
+            )
+            painter.drawText(colonnes[nom], Qt.AlignmentFlag.AlignCenter, texte)
 
     # 1.5 -- Volets mécaniques -------------------------------------------------
 
@@ -405,7 +418,7 @@ class CarteRecommandationPays(QWidget):
     # 1.6 -- Destination -------------------------------------------------------
 
     def _dessiner_destination(self, painter: QPainter, rect: QRectF, numero: int):
-        """Écrit une région avec son numéro, sa voie et ses icônes."""
+        """Écrit une région avec son numéro, sa voie, sa saison et ses icônes."""
 
         colonnes = self._colonnes(rect)
         centre = Qt.AlignmentFlag.AlignCenter
@@ -415,6 +428,7 @@ class CarteRecommandationPays(QWidget):
         for x in (
             colonnes["numero"].right(),
             colonnes["voie"].left(),
+            colonnes["quand"].left(),
             colonnes["traits"].left(),
         ):
             painter.drawLine(QPointF(x, rect.top() + 4), QPointF(x, rect.bottom() - 4))
@@ -451,11 +465,19 @@ class CarteRecommandationPays(QWidget):
         painter.setPen(QColor("#F6F1E2"))
         painter.drawText(plaque, centre, str(self.voies[numero]))
 
-        # Icônes de la région
-        dessiner_traits(
-            painter,
-            zone=colonnes["traits"].adjusted(4, 0, -4, 0),
-            traits=self.traits[numero],
-            cote=self.COTE_ICONE,
-            eteinte=self.COULEUR_ETEINTE,
-        )
+        # Meilleure saison, puis icônes de la région
+        for zone, traits, cote in (
+            (colonnes["quand"], self.saisons[numero], self.COTE_SAISON),
+            (
+                colonnes["traits"].adjusted(4, 0, -4, 0),
+                self.traits[numero],
+                self.COTE_ICONE,
+            ),
+        ):
+            dessiner_traits(
+                painter,
+                zone=zone,
+                traits=traits,
+                cote=cote,
+                eteinte=self.COULEUR_ETEINTE,
+            )

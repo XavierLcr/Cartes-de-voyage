@@ -252,6 +252,29 @@ def test_icones_des_suggestions(qtbot, par_pays):
     assert bleus[0] > bleus[1] + 40
 
 
+def test_colonne_de_la_saison(qtbot):
+    """Dans un tableau, la saison a sa colonne, entre la voie et les icônes."""
+
+    mer, ete = Trait("mer", True, True), Trait("saison", "ete", True)
+
+    def creer(*traits):
+        carte = CarteRecommandationPays(
+            lambda clef: clef, "Islande", "", [""], animer=False, traits=[traits]
+        )
+        qtbot.addWidget(carte)
+        carte.resize(660, carte.height())
+        return carte, carte._colonnes(QRectF(0, 0, 520, 30))
+
+    carte, colonnes = creer(mer, ete)
+    assert (carte.saisons, carte.traits) == ([[ete]], [[mer]])
+    for gauche, droite in (("region", "voie"), ("voie", "quand"), ("quand", "traits")):
+        assert colonnes[gauche].right() <= colonnes[droite].left()
+    carte.grab()
+
+    # Sans saison connue, la colonne disparaît
+    assert creer(mer)[1]["quand"].isEmpty()
+
+
 def test_panneaux_qui_poussent(camille):
     """Un panneau de lieu de vie n'apparaît qu'une fois son texte traçable."""
 

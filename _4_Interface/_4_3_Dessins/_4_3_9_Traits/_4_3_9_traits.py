@@ -31,7 +31,7 @@ COTE = 24
 # Dessin de chaque thème, à partir de sa valeur pour la région
 DESSINS = {
     "climat": lambda painter, climat: CLIMATS[climat](painter),
-    "cuisine": lambda painter, cuisine: CUISINES[cuisine](painter),
+    "cuisines": lambda painter, cuisine: CUISINES[cuisine](painter),
     "langues": dessiner_langue,
     "mer": lambda painter, _: dessiner_mer(painter),
     "montagne": lambda painter, _: dessiner_montagne(painter),

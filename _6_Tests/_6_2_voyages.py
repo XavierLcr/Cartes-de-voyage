@@ -507,27 +507,34 @@ def test_traits_en_commun():
         for ligne in (quebec, zurich, kyoto, littoral)
     )
 
-    assert quebec["cuisine"] == ("hamburger", False)
+    # Le fromage de Genève passe devant les frites
+    assert quebec["cuisines"] == ("fromage", True)
     assert quebec["langues"] == ("français", True)
     assert quebec["mer"] == (True, True)
-    assert zurich["cuisine"] == ("fromage", True)
+    assert zurich["cuisines"] == ("fromage", True)
     assert zurich["langues"] == ("allemand", False)
     assert zurich["mer"] == (None, False)
-    assert kyoto["cuisine"] == ("baguettes", False)
+    assert kyoto["cuisines"] == ("baguettes", False)
     assert kyoto["richesse"] == (4, True)
     assert littoral["langues"] == ("français", True)
 
 
-def test_langue_en_commun_affichee():
-    """Une seconde langue passe devant la principale si elle a été entendue."""
+def test_trait_en_commun_affiche():
+    """Une seconde langue ou cuisine passe devant la principale si elle est connue."""
 
     visites = pd.DataFrame(
         [("United Kingdom", "England", 1)], columns=["pays", "subdivision", "N"]
     )
     region = pd.DataFrame([("India", "Kerala")], columns=["name_0", "name_1"])
-    for voyages, attendu in (
-        (visites, ("anglais", True)),
-        (visites[:0], ("hindi", False)),
+    for voyages, langue, cuisine in (
+        (visites, ("anglais", True), ("poisson", False)),
+        (visites[:0], ("malayalam", False), ("poisson", False)),
+        (
+            visites.assign(pays="Sri Lanka", subdivision="Badulla"),
+            ("malayalam", False),
+            ("coco", True),
+        ),
     ):
         (ligne,) = comparer_traits(region, voyages, constantes.df_traits_des_regions)
-        assert ligne[THEMES.index("langues")][1:] == attendu
+        assert ligne[THEMES.index("langues")][1:] == langue
+        assert ligne[THEMES.index("cuisines")][1:] == cuisine

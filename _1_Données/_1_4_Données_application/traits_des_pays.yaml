@@ -1,282 +1,1249 @@
-# Cuisine et langues de chaque pays, la langue principale en premier.
-# Sous "regions", les langues des régions qui diffèrent du reste du pays.
+# Cuisines (une ou deux) et langues de chaque pays, la principale en premier.
+# "cuisines_regionales" et "langues_regionales" ne citent que les régions qui
+# diffèrent du reste de leur pays, groupées par liste de cuisines ou de langues.
 # Les territoires sans habitants sont absents.
-Afghanistan: {cuisine: brochette, langues: [persan, pachto]}
-Akrotiri and Dhekelia: {cuisine: olive, langues: [anglais, grec]}
-Albania: {cuisine: brochette, langues: [albanais]}
-Algeria: {cuisine: tajine, langues: [arabe, berbère]}
-American Samoa: {cuisine: coco, langues: [samoan, anglais]}
-Andorra: {cuisine: olive, langues: [catalan]}
-Angola: {cuisine: mortier, langues: [portugais]}
-Anguilla: {cuisine: piment, langues: [anglais]}
-Antigua and Barbuda: {cuisine: piment, langues: [anglais]}
-Argentina: {cuisine: grillade, langues: [espagnol]}
-Armenia: {cuisine: brochette, langues: [arménien]}
-Aruba: {cuisine: piment, langues: [papiamento, néerlandais]}
-Arunachal Pradesh: {cuisine: curry, langues: [hindi, anglais]}
-Australia: {cuisine: grillade, langues: [anglais]}
-Austria: {cuisine: bretzel, langues: [allemand]}
-Azad Kashmir: {cuisine: curry, langues: [ourdou]}
-Azerbaijan: {cuisine: brochette, langues: [azéri]}
-Bahamas: {cuisine: piment, langues: [anglais]}
-Bahrain: {cuisine: brochette, langues: [arabe]}
-Bangladesh: {cuisine: curry, langues: [bengali]}
-Barbados: {cuisine: piment, langues: [anglais]}
-Belarus: {cuisine: marmite, langues: [biélorusse, russe]}
-Belgium:
-  cuisine: fromage
-  langues: [néerlandais, français]
-  regions:
-    Vlaanderen: [néerlandais]
-    Wallonie: [français, allemand]
-Belize: {cuisine: maïs, langues: [anglais, espagnol]}
-Benin: {cuisine: mortier, langues: [français]}
-Bermuda: {cuisine: piment, langues: [anglais]}
-Bhutan: {cuisine: curry, langues: [dzongkha]}
-Bolivia: {cuisine: maïs, langues: [espagnol]}
-Bonaire, Sint Eustatius and Saba: {cuisine: piment, langues: [papiamento, néerlandais]}
-Bosnia and Herzegovina: {cuisine: brochette, langues: [serbo-croate]}
-Botswana: {cuisine: grillade, langues: [tswana, anglais]}
-Brazil: {cuisine: grillade, langues: [portugais]}
-British Virgin Islands: {cuisine: piment, langues: [anglais]}
-Brunei: {cuisine: crevette, langues: [malais]}
-Bulgaria: {cuisine: brochette, langues: [bulgare]}
-Burkina Faso: {cuisine: mortier, langues: [français]}
-Burundi: {cuisine: mortier, langues: [kirundi, français]}
-Cabo Verde: {cuisine: mortier, langues: [portugais]}
-Cambodia: {cuisine: crevette, langues: [khmer]}
-Cameroon: {cuisine: mortier, langues: [français, anglais]}
-Canada:
-  cuisine: hamburger
-  langues: [anglais]
-  regions:
-    New Brunswick: [anglais, français]
-    Québec: [français]
-Cayman Islands: {cuisine: piment, langues: [anglais]}
-Central African Republic: {cuisine: mortier, langues: [français, sango]}
-Chad: {cuisine: mortier, langues: [français, arabe]}
-Chile: {cuisine: grillade, langues: [espagnol]}
-China: {cuisine: baguettes, langues: [chinois]}
-Christmas Island: {cuisine: crevette, langues: [anglais]}
-Cocos Islands: {cuisine: crevette, langues: [malais, anglais]}
-Colombia: {cuisine: maïs, langues: [espagnol]}
-Comoros: {cuisine: piment, langues: [comorien, français, arabe]}
-Cook Islands: {cuisine: coco, langues: [maori des Cook, anglais]}
-Costa Rica: {cuisine: maïs, langues: [espagnol]}
-Croatia: {cuisine: olive, langues: [serbo-croate]}
-Cuba: {cuisine: piment, langues: [espagnol]}
-Curaçao: {cuisine: piment, langues: [papiamento, néerlandais]}
-Cyprus: {cuisine: olive, langues: [grec]}
-Czechia: {cuisine: bretzel, langues: [tchèque]}
-Côte d'Ivoire: {cuisine: mortier, langues: [français]}
-Democratic Republic of the Congo: {cuisine: mortier, langues: [français, lingala, swahili]}
-Denmark: {cuisine: poisson, langues: [danois]}
-Djibouti: {cuisine: galette, langues: [français, arabe]}
-Dominica: {cuisine: piment, langues: [anglais]}
-Dominican Republic: {cuisine: piment, langues: [espagnol]}
-Ecuador: {cuisine: maïs, langues: [espagnol]}
-Egypt: {cuisine: brochette, langues: [arabe]}
-El Salvador: {cuisine: maïs, langues: [espagnol]}
-Equatorial Guinea: {cuisine: mortier, langues: [espagnol, français]}
-Eritrea: {cuisine: galette, langues: [tigrigna, arabe]}
-Estonia: {cuisine: marmite, langues: [estonien]}
-Ethiopia: {cuisine: galette, langues: [amharique]}
-Falkland Islands: {cuisine: théière, langues: [anglais]}
-Faroe Islands: {cuisine: poisson, langues: [féroïen, danois]}
-Fiji: {cuisine: coco, langues: [fidjien, anglais]}
-Finland: {cuisine: poisson, langues: [finnois, suédois]}
-France: {cuisine: fromage, langues: [français]}
-French Guiana: {cuisine: piment, langues: [français]}
-French Polynesia: {cuisine: coco, langues: [français, tahitien]}
-Gabon: {cuisine: mortier, langues: [français]}
-Gambia: {cuisine: mortier, langues: [anglais]}
-Georgia: {cuisine: brochette, langues: [géorgien]}
-Germany: {cuisine: bretzel, langues: [allemand]}
-Ghana: {cuisine: mortier, langues: [anglais]}
-Gibraltar: {cuisine: olive, langues: [anglais]}
-Greece: {cuisine: olive, langues: [grec]}
-Greenland: {cuisine: poisson, langues: [groenlandais, danois]}
-Grenada: {cuisine: piment, langues: [anglais]}
-Guadeloupe: {cuisine: piment, langues: [français]}
-Guam: {cuisine: coco, langues: [anglais, chamorro]}
-Guatemala: {cuisine: maïs, langues: [espagnol]}
-Guernsey: {cuisine: théière, langues: [anglais]}
-Guinea: {cuisine: mortier, langues: [français]}
-Guinea-Bissau: {cuisine: mortier, langues: [portugais]}
-Guyana: {cuisine: piment, langues: [anglais]}
-Haiti: {cuisine: piment, langues: [créole haïtien, français]}
-Honduras: {cuisine: maïs, langues: [espagnol]}
-Hungary: {cuisine: marmite, langues: [hongrois]}
-Iceland: {cuisine: poisson, langues: [islandais]}
-India: {cuisine: curry, langues: [hindi, anglais]}
-Indonesia: {cuisine: crevette, langues: [malais]}
-Iran: {cuisine: brochette, langues: [persan]}
-Iraq: {cuisine: brochette, langues: [arabe, kurde]}
-Ireland: {cuisine: théière, langues: [anglais, irlandais]}
-Isle of Man: {cuisine: théière, langues: [anglais]}
-Israel: {cuisine: brochette, langues: [hébreu]}
-Italy:
-  cuisine: olive
-  langues: [italien]
-  regions:
-    Trentino-Alto Adige: [italien, allemand]
-    Valle d'Aosta: [italien, français]
-Jamaica: {cuisine: piment, langues: [anglais]}
-Jammu and Kashmir: {cuisine: curry, langues: [ourdou, hindi]}
-Japan: {cuisine: baguettes, langues: [japonais]}
-Jersey: {cuisine: théière, langues: [anglais]}
-Jordan: {cuisine: brochette, langues: [arabe]}
-Kazakhstan: {cuisine: brochette, langues: [kazakh, russe]}
-Kenya: {cuisine: mortier, langues: [swahili, anglais]}
-Kiribati: {cuisine: coco, langues: [gilbertin, anglais]}
-Kosovo: {cuisine: brochette, langues: [albanais, serbo-croate]}
-Kuwait: {cuisine: brochette, langues: [arabe]}
-Kyrgyzstan: {cuisine: brochette, langues: [kirghiz, russe]}
-Laos: {cuisine: crevette, langues: [lao]}
-Latvia: {cuisine: marmite, langues: [letton]}
-Lebanon: {cuisine: brochette, langues: [arabe]}
-Lesotho: {cuisine: mortier, langues: [sotho, anglais]}
-Liberia: {cuisine: mortier, langues: [anglais]}
-Libya: {cuisine: tajine, langues: [arabe]}
-Liechtenstein: {cuisine: fromage, langues: [allemand]}
-Lithuania: {cuisine: marmite, langues: [lituanien]}
-Luxembourg: {cuisine: fromage, langues: [luxembourgeois, français, allemand]}
-Madagascar: {cuisine: mortier, langues: [malgache, français]}
-Malawi: {cuisine: mortier, langues: [chichewa, anglais]}
-Malaysia: {cuisine: crevette, langues: [malais]}
-Maldives: {cuisine: curry, langues: [divehi]}
-Mali: {cuisine: mortier, langues: [bambara, français]}
-Malta: {cuisine: olive, langues: [maltais, anglais]}
-Marshall Islands: {cuisine: coco, langues: [marshallais, anglais]}
-Martinique: {cuisine: piment, langues: [français]}
-Mauritania: {cuisine: tajine, langues: [arabe]}
-Mauritius: {cuisine: piment, langues: [créole mauricien, français, anglais]}
-Mayotte: {cuisine: piment, langues: [français]}
-Micronesia: {cuisine: coco, langues: [anglais]}
-Moldova: {cuisine: marmite, langues: [roumain]}
-Monaco: {cuisine: olive, langues: [français]}
-Mongolia: {cuisine: marmite, langues: [mongol]}
-Montenegro: {cuisine: brochette, langues: [serbo-croate]}
-Montserrat: {cuisine: piment, langues: [anglais]}
-Morocco: {cuisine: tajine, langues: [arabe, berbère]}
-Mozambique: {cuisine: mortier, langues: [portugais]}
-Myanmar: {cuisine: crevette, langues: [birman]}
-México: {cuisine: maïs, langues: [espagnol]}
-Namibia: {cuisine: grillade, langues: [anglais, afrikaans]}
-Nauru: {cuisine: coco, langues: [nauruan, anglais]}
-Nepal: {cuisine: curry, langues: [népalais]}
-Netherlands: {cuisine: fromage, langues: [néerlandais]}
-New Caledonia: {cuisine: coco, langues: [français]}
-New Zealand: {cuisine: grillade, langues: [anglais, maori]}
-Nicaragua: {cuisine: maïs, langues: [espagnol]}
-Niger: {cuisine: mortier, langues: [haoussa, français]}
-Nigeria: {cuisine: mortier, langues: [anglais, haoussa]}
-Niue: {cuisine: coco, langues: [niuéen, anglais]}
-Norfolk Island: {cuisine: grillade, langues: [anglais]}
-North Korea: {cuisine: baguettes, langues: [coréen]}
-North Macedonia: {cuisine: brochette, langues: [macédonien, albanais]}
-Northern Cyprus: {cuisine: olive, langues: [turc]}
-Northern Mariana Islands: {cuisine: coco, langues: [anglais, chamorro]}
-Norway: {cuisine: poisson, langues: [norvégien]}
-Oman: {cuisine: brochette, langues: [arabe]}
-Pakistan: {cuisine: curry, langues: [ourdou, anglais]}
-Palau: {cuisine: coco, langues: [paluan, anglais]}
-Palestine: {cuisine: brochette, langues: [arabe]}
-Panama: {cuisine: maïs, langues: [espagnol]}
-Papua New Guinea: {cuisine: coco, langues: [tok pisin, anglais]}
-Paraguay: {cuisine: grillade, langues: [espagnol, guarani]}
-Peru: {cuisine: maïs, langues: [espagnol]}
-Philippines: {cuisine: crevette, langues: [filipino, anglais]}
-Pitcairn Islands: {cuisine: coco, langues: [anglais]}
-Poland: {cuisine: marmite, langues: [polonais]}
-Portugal: {cuisine: olive, langues: [portugais]}
-Puerto Rico: {cuisine: piment, langues: [espagnol, anglais]}
-Qatar: {cuisine: brochette, langues: [arabe]}
-Republic of the Congo: {cuisine: mortier, langues: [français, lingala]}
-Romania: {cuisine: marmite, langues: [roumain]}
-Russia: {cuisine: marmite, langues: [russe]}
-Rwanda: {cuisine: mortier, langues: [kinyarwanda, anglais, français]}
-Réunion: {cuisine: piment, langues: [français]}
-Saint Helena, Ascension and Tris: {cuisine: théière, langues: [anglais]}
-Saint Kitts and Nevis: {cuisine: piment, langues: [anglais]}
-Saint Lucia: {cuisine: piment, langues: [anglais]}
-Saint Pierre and Miquelon: {cuisine: fromage, langues: [français]}
-Saint Vincent and the Grenadines: {cuisine: piment, langues: [anglais]}
-Saint-Barthélemy: {cuisine: piment, langues: [français]}
-Saint-Martin: {cuisine: piment, langues: [français]}
-Samoa: {cuisine: coco, langues: [samoan, anglais]}
-San Marino: {cuisine: olive, langues: [italien]}
-Saudi Arabia: {cuisine: brochette, langues: [arabe]}
-Senegal: {cuisine: mortier, langues: [français, wolof]}
-Serbia: {cuisine: brochette, langues: [serbo-croate]}
-Seychelles: {cuisine: piment, langues: [créole seychellois, anglais, français]}
-Sierra Leone: {cuisine: mortier, langues: [anglais]}
-Singapore: {cuisine: crevette, langues: [anglais, chinois, malais, tamoul]}
-Sint Maarten: {cuisine: piment, langues: [anglais, néerlandais]}
-Slovakia: {cuisine: marmite, langues: [slovaque]}
-Slovenia: {cuisine: bretzel, langues: [slovène]}
-Solomon Islands: {cuisine: coco, langues: [anglais]}
-Somalia: {cuisine: galette, langues: [somali, arabe]}
-South Africa: {cuisine: grillade, langues: [anglais, afrikaans, zoulou]}
-South Korea: {cuisine: baguettes, langues: [coréen]}
-South Sudan: {cuisine: mortier, langues: [anglais]}
-Spain:
-  cuisine: olive
+Afghanistan:
+  cuisines: [brochette, riz]
+  langues: [persan, pachto]
+  langues_regionales:
+    pachto, persan: [Hilmand, Kandahar, Khost, Kunar, Kunduz, Laghman, Logar, Nangarhar, Paktika, Paktya, Uruzgan, Wardak, Zabul]
+    ouzbek, persan: [Faryab, Jawzjan, Sari Pul]
+    persan, ouzbek: [Samangan, Takhar]
+    baloutchi, persan, pachto: [Nimroz]
+Akrotiri and Dhekelia: {cuisines: [olive], langues: [anglais, grec]}
+Albania:
+  cuisines: [brochette, fromage]
+  langues: [albanais]
+  cuisines_regionales:
+    olive, brochette: [Berat, Durrës, Fier, Gjirokastër, Vlorë]
+  langues_regionales:
+    albanais, grec: [Gjirokastër, Vlorë]
+Algeria:
+  cuisines: [tajine, olive]
+  langues: [arabe, berbère]
+  cuisines_regionales:
+    datte, tajine: [Adrar, Biskra, Béchar, El Oued, Ghardaïa, Illizi, Laghouat, Ouargla, Tamanghasset, Tindouf]
+    poisson, tajine: [Alger, Annaba, Aïn Témouchent, Jijel, Oran, Skikda]
+  langues_regionales:
+    berbère, arabe: [Béjaïa, Tizi Ouzou]
+    touareg, arabe: [Illizi, Tamanghasset]
+American Samoa: {cuisines: [coco, poisson], langues: [samoan, anglais]}
+Andorra: {cuisines: [olive], langues: [catalan, espagnol, français]}
+Angola:
+  cuisines: [mortier, poisson]
+  langues: [portugais]
+  cuisines_regionales:
+    poisson, mortier: [Benguela, Luanda, Namibe]
+    plantain, mortier: [Cabinda, Uíge, Zaire]
+    grillade, mortier: [Cunene, Huíla]
+  langues_regionales:
+    portugais, kikongo: [Cabinda, Uíge, Zaire]
+    portugais, ovambo: [Cunene]
+Anguilla: {cuisines: [piment, poisson], langues: [anglais]}
+Antigua and Barbuda: {cuisines: [piment, poisson], langues: [anglais]}
+Argentina:
+  cuisines: [grillade, pâtes]
   langues: [espagnol]
-  regions:
-    Cataluña: [catalan, espagnol]
-    Comunidad Valenciana: [espagnol, catalan]
-    Islas Baleares: [catalan, espagnol]
-Sri Lanka: {cuisine: curry, langues: [singhalais, tamoul]}
-Sudan: {cuisine: galette, langues: [arabe]}
-Suriname: {cuisine: piment, langues: [néerlandais]}
-Svalbard and Jan Mayen: {cuisine: poisson, langues: [norvégien]}
-Swaziland: {cuisine: mortier, langues: [swati, anglais]}
-Sweden: {cuisine: poisson, langues: [suédois]}
-Switzerland:
-  cuisine: fromage
+  cuisines_regionales:
+    maïs, grillade: [Catamarca, Jujuy, La Rioja, Salta, Santiago del Estero, Tucumán]
+    poisson, grillade: [Chubut, Tierra del Fuego]
+  langues_regionales:
+    espagnol, guarani: [Corrientes, Formosa, Misiones]
+    espagnol, quechua: [Jujuy, Santiago del Estero]
+Armenia: {cuisines: [brochette, galette], langues: [arménien]}
+Aruba: {cuisines: [piment, poisson], langues: [papiamento, néerlandais]}
+Arunachal Pradesh: {cuisines: [ravioli, curry], langues: [hindi, anglais]}
+Australia:
+  cuisines: [grillade, poisson]
+  langues: [anglais]
+  cuisines_regionales:
+    poisson, grillade: [Ashmore and Cartier Islands, Coral Sea Islands Territory, Northern Territory, Tasmania]
+    crevette, grillade: [Queensland]
+Austria:
+  cuisines: [bretzel, marmite]
   langues: [allemand]
-  regions:
-    Bern: [allemand, français]
-    Fribourg: [français, allemand]
-    Genève: [français]
-    Graubünden: [allemand, romanche, italien]
-    Jura: [français]
-    Neuchâtel: [français]
-    Ticino: [italien]
-    Valais: [français, allemand]
-    Vaud: [français]
-Syria: {cuisine: brochette, langues: [arabe]}
-São Tomé and Príncipe: {cuisine: mortier, langues: [portugais]}
-Taiwan: {cuisine: baguettes, langues: [chinois]}
-Tajikistan: {cuisine: brochette, langues: [tadjik, russe]}
-Tanzania: {cuisine: mortier, langues: [swahili, anglais]}
-Thailand: {cuisine: crevette, langues: [thaï]}
-Timor-Leste: {cuisine: crevette, langues: [tétoum, portugais]}
-Togo: {cuisine: mortier, langues: [français]}
-Tokelau: {cuisine: coco, langues: [tokelauan, anglais]}
-Tonga: {cuisine: coco, langues: [tongien, anglais]}
-Trinidad and Tobago: {cuisine: piment, langues: [anglais]}
-Tunisia: {cuisine: tajine, langues: [arabe]}
-Turkey: {cuisine: brochette, langues: [turc]}
-Turkmenistan: {cuisine: brochette, langues: [turkmène]}
-Turks and Caicos Islands: {cuisine: piment, langues: [anglais]}
-Tuvalu: {cuisine: coco, langues: [tuvaluan, anglais]}
-Uganda: {cuisine: mortier, langues: [anglais, swahili]}
-Ukraine: {cuisine: marmite, langues: [ukrainien]}
-United Arab Emirates: {cuisine: brochette, langues: [arabe]}
-United Kingdom: {cuisine: théière, langues: [anglais]}
-United States: {cuisine: hamburger, langues: [anglais]}
-Uruguay: {cuisine: grillade, langues: [espagnol]}
-Uzbekistan: {cuisine: brochette, langues: [ouzbek]}
-Vanuatu: {cuisine: coco, langues: [bichlamar, français, anglais]}
-Vatican City: {cuisine: olive, langues: [italien]}
-Venezuela: {cuisine: maïs, langues: [espagnol]}
-Vietnam: {cuisine: baguettes, langues: [vietnamien]}
-Virgin Islands, US: {cuisine: piment, langues: [anglais]}
-Wallis and Futuna: {cuisine: coco, langues: [français]}
-Western Sahara: {cuisine: tajine, langues: [arabe]}
-Yemen: {cuisine: brochette, langues: [arabe]}
-Zambia: {cuisine: mortier, langues: [anglais]}
-Zimbabwe: {cuisine: mortier, langues: [shona, anglais]}
-Åland: {cuisine: poisson, langues: [suédois]}
+  cuisines_regionales:
+    fromage, bretzel: [Tirol, Vorarlberg]
+    ravioli, bretzel: [Kärnten]
+    marmite, bretzel: [Burgenland]
+  langues_regionales:
+    allemand, serbo-croate, hongrois: [Burgenland]
+    allemand, slovène: [Kärnten]
+Azad Kashmir: {cuisines: [curry, brochette], langues: [ourdou, anglais]}
+Azerbaijan: {cuisines: [brochette, riz], langues: [azéri]}
+Bahamas: {cuisines: [piment, poisson], langues: [anglais]}
+Bahrain: {cuisines: [riz, poisson], langues: [arabe]}
+Bangladesh:
+  cuisines: [curry, poisson]
+  langues: [bengali]
+  cuisines_regionales:
+    poisson, curry: [Barisal, Chittagong, Khulna]
+Barbados: {cuisines: [piment, poisson], langues: [anglais]}
+Belarus: {cuisines: [pomme de terre, marmite], langues: [biélorusse, russe]}
+Belgium:
+  cuisines: [frites, fromage]
+  langues: [néerlandais, français]
+  cuisines_regionales:
+    frites, poisson: [Vlaanderen]
+  langues_regionales:
+    français, néerlandais: [Bruxelles]
+    néerlandais: [Vlaanderen]
+    français, allemand: [Wallonie]
+Belize:
+  cuisines: [maïs, riz]
+  langues: [anglais, espagnol]
+  cuisines_regionales:
+    coco, riz: [Belize, Stann Creek, Toledo]
+  langues_regionales:
+    espagnol, anglais: [Cayo, Corozal, Orange Walk]
+    anglais, q'eqchi': [Toledo]
+Benin:
+  cuisines: [mortier, riz]
+  langues: [français]
+  cuisines_regionales:
+    poisson, mortier: [Atlantique, Littoral, Mono]
+  langues_regionales:
+    fon, français: [Atlantique, Littoral, Zou]
+    français, yoruba: [Collines, Ouémé, Plateau]
+Bermuda: {cuisines: [piment, poisson], langues: [anglais]}
+Bhutan: {cuisines: [piment, ravioli], langues: [dzongkha]}
+Bolivia:
+  cuisines: [pomme de terre, maïs]
+  langues: [espagnol]
+  cuisines_regionales:
+    grillade, plantain: [Beni, Pando, Santa Cruz]
+    grillade, maïs: [Tarija]
+  langues_regionales:
+    espagnol, aymara, quechua: [La Paz, Oruro]
+    espagnol, quechua: [Chuquisaca, Cochabamba, Potosí]
+Bonaire, Sint Eustatius and Saba:
+  cuisines: [piment, poisson]
+  langues: [papiamento, néerlandais]
+  langues_regionales:
+    anglais, néerlandais: [Saba, Sint Eustatius]
+Bosnia and Herzegovina: {cuisines: [brochette], langues: [serbo-croate]}
+Botswana: {cuisines: [grillade, mortier], langues: [tswana, anglais]}
+Brazil:
+  cuisines: [grillade, riz]
+  langues: [portugais]
+  cuisines_regionales:
+    poisson, plantain: [Acre, Amapá, Amazonas, Pará, Rondônia, Roraima]
+    crevette, coco: [Alagoas, Bahia, Sergipe]
+    crevette, maïs: [Ceará, Paraíba, Pernambuco, Rio Grande do Norte]
+    crevette, riz: [Maranhão, Piauí]
+    poisson, riz: [Espírito Santo]
+    fromage, riz: [Minas Gerais]
+    grillade, pâtes: [Paraná, Rio Grande do Sul, Santa Catarina]
+    pâtes, grillade: [São Paulo]
+British Virgin Islands: {cuisines: [piment, poisson], langues: [anglais]}
+Brunei: {cuisines: [riz, crevette], langues: [malais, anglais]}
+Bulgaria:
+  cuisines: [brochette, fromage]
+  langues: [bulgare]
+  cuisines_regionales:
+    poisson, brochette: [Burgas, Dobrich, Varna]
+  langues_regionales:
+    turc, bulgare: [Kardzhali]
+    bulgare, turc: [Razgrad, Shumen, Silistra, Targovishte]
+Burkina Faso:
+  cuisines: [mortier, riz]
+  langues: [mooré, français]
+  langues_regionales:
+    français, mandingue: [Boucle du Mouhoun, Cascades, Haut-Bassins, Sud-Ouest]
+    peul, français: [Sahel]
+    français: [Est]
+Burundi: {cuisines: [plantain, mortier], langues: [kirundi, français]}
+Cabo Verde: {cuisines: [poisson, maïs], langues: [portugais]}
+Cambodia:
+  cuisines: [crevette, riz]
+  langues: [khmer]
+  cuisines_regionales:
+    poisson, riz: [Batdâmbâng, Kâmpóng Chhnang, Kâmpóng Thum, Pouthisat, Siemréab, Stœng Trêng]
+Cameroon:
+  cuisines: [mortier, plantain]
+  langues: [français]
+  cuisines_regionales:
+    plantain, mortier: [Centre, Est, Sud, Sud-Ouest]
+    poisson, plantain: [Littoral]
+    brochette, mortier: [Adamaoua, Extrême-Nord, Nord]
+  langues_regionales:
+    anglais, français: [Nord-Ouest, Sud-Ouest]
+    peul, français: [Adamaoua, Extrême-Nord, Nord]
+Canada:
+  cuisines: [hamburger, grillade]
+  langues: [anglais]
+  cuisines_regionales:
+    frites, fromage: [Québec]
+    poisson, sushi: [British Columbia]
+    poisson, pomme de terre: [New Brunswick, Prince Edward Island]
+    poisson, hamburger: [Newfoundland and Labrador, Northwest Territories, Nova Scotia, Nunavut, Yukon]
+    grillade, hamburger: [Alberta]
+    ravioli, hamburger: [Manitoba, Saskatchewan]
+  langues_regionales:
+    français: [Québec]
+    anglais, français: [Manitoba, New Brunswick, Northwest Territories, Ontario, Yukon]
+    inuktitut, anglais, français: [Nunavut]
+Cayman Islands: {cuisines: [piment, poisson], langues: [anglais]}
+Central African Republic: {cuisines: [mortier, plantain], langues: [sango, français]}
+Chad:
+  cuisines: [mortier, brochette]
+  langues: [français, arabe]
+  cuisines_regionales:
+    datte, mortier: [Borkou, Ennedi Est, Ennedi Ouest, Kanem, Tibesti]
+    poisson, mortier: [Lac]
+  langues_regionales:
+    arabe, français: [Barh el Ghazel, Batha, Borkou, Chari-Baguirmi, Ennedi Est, Ennedi Ouest, Guéra, Hadjer-Lamis, Kanem, Lac, Ouaddaï, Salamat, Sila, Tibesti, Ville de N'Djamena, Wadi Fira]
+Chile:
+  cuisines: [grillade, poisson]
+  langues: [espagnol]
+  cuisines_regionales:
+    poisson, grillade: [Antofagasta, Arica y Parinacota, Atacama, Bío-Bío, Coquimbo, Los Ríos, Tarapacá, Valparaíso]
+    poisson, pomme de terre: [Aysén del General Ibañez del Cam, Los Lagos]
+  langues_regionales:
+    espagnol, mapuche: [Araucanía]
+    espagnol, aymara: [Arica y Parinacota]
+China:
+  cuisines: [baguettes, ravioli]
+  langues: [chinois]
+  cuisines_regionales:
+    ravioli, baguettes: [Beijing, Hebei, Heilongjiang, Henan, Jilin, Liaoning, Shaanxi, Shandong, Shanghai, Shanxi, Tianjin]
+    piment, baguettes: [Chongqing, Guizhou, Hubei, Hunan, Jiangxi, Sichuan, Yunnan]
+    crevette, ravioli: [Guangdong, Hong Kong, Macau]
+    crevette, coco: [Hainan]
+    poisson, baguettes: [Fujian, Zhejiang]
+    brochette, baguettes: [Gansu, Ningxia Hui]
+    brochette, riz: [Xinjiang Uygur]
+    ravioli, brochette: [Qinghai]
+    ravioli, marmite: [Xizang]
+    marmite, ravioli: [Nei Mongol]
+  langues_regionales:
+    cantonais, anglais, chinois: [Hong Kong]
+    cantonais, portugais, chinois: [Macau]
+    cantonais, chinois: [Guangdong]
+    chinois, cantonais: [Guangxi]
+    tibétain, chinois: [Xizang]
+    chinois, tibétain: [Qinghai]
+    ouïghour, chinois, kazakh: [Xinjiang Uygur]
+    chinois, mongol: [Nei Mongol]
+    chinois, coréen: [Jilin]
+Christmas Island: {cuisines: [crevette, curry], langues: [anglais]}
+Cocos Islands: {cuisines: [crevette, coco], langues: [malais, anglais]}
+Colombia:
+  cuisines: [maïs, plantain]
+  langues: [espagnol]
+  cuisines_regionales:
+    pomme de terre, maïs: [Bogotá DC, Boyacá, Cundinamarca, Nariño]
+    poisson, coco: [Atlántico, Bolívar, Córdoba, La Guajira, Magdalena, San Andrés y Providencia, Sucre]
+    poisson, plantain: [Amazonas, Caquetá, Chocó, Guainía, Guaviare, Putumayo, Vaupés]
+    grillade, plantain: [Arauca, Casanare, Meta, Vichada]
+  langues_regionales:
+    espagnol, anglais: [San Andrés y Providencia]
+    espagnol, wayuu: [La Guajira]
+Comoros: {cuisines: [riz, coco], langues: [comorien, français, arabe]}
+Cook Islands: {cuisines: [coco, poisson], langues: [maori des Cook, anglais]}
+Costa Rica:
+  cuisines: [riz, plantain]
+  langues: [espagnol]
+  cuisines_regionales:
+    coco, riz: [Limón]
+    maïs, riz: [Guanacaste]
+    poisson, riz: [Puntarenas]
+Croatia:
+  cuisines: [poisson, olive]
+  langues: [serbo-croate]
+  cuisines_regionales:
+    pâtes, olive: [Istarska]
+    ravioli, bretzel: [Grad Zagreb, Krapinsko-Zagorska, Zagrebačka]
+    marmite, brochette: [Bjelovarska-Bilogorska, Brodsko-Posavska, Karlovacka, Koprivničko-Križevačka, Medimurska, Osjecko-Baranjska, Požeško-Slavonska, Sisacko-Moslavacka, Varaždinska, Viroviticko-Podravska, Vukovarsko-Srijemska]
+    brochette, pomme de terre: [Licko-Senjska]
+  langues_regionales:
+    serbo-croate, italien: [Istarska]
+Cuba: {cuisines: [riz, plantain], langues: [espagnol]}
+Curaçao: {cuisines: [piment, poisson], langues: [papiamento, néerlandais]}
+Cyprus: {cuisines: [olive, brochette], langues: [grec]}
+Czechia: {cuisines: [bretzel, marmite], langues: [tchèque]}
+Côte d'Ivoire:
+  cuisines: [mortier, plantain]
+  langues: [français]
+  cuisines_regionales:
+    poisson, plantain: [Abidjan, Bas-Sassandra, Comoé, Lagunes]
+    mortier, riz: [Denguélé, Savanes, Woroba]
+  langues_regionales:
+    mandingue, français: [Denguélé, Savanes, Woroba]
+    français, mandingue: [Vallée du Bandama, Zanzan]
+Democratic Republic of the Congo:
+  cuisines: [mortier, plantain]
+  langues: [français, lingala, swahili]
+  cuisines_regionales:
+    plantain, mortier: [Bas-Uele, Haut-Uele, Ituri, Maniema, Mongala, Nord-Kivu, Nord-Ubangi, Sud-Kivu, Sud-Ubangi, Tshopo, Tshuapa, Équateur]
+  langues_regionales:
+    lingala, français: [Bas-Uele, Haut-Uele, Kinshasa, Mai-Ndombe, Mongala, Nord-Ubangi, Sud-Ubangi, Tshuapa, Équateur]
+    lingala, swahili, français: [Tshopo]
+    kikongo, français: [Kongo-Central, Kwango, Kwilu]
+    tshiluba, français: [Kasaï, Kasaï-Central, Kasaï-Oriental, Lomami]
+    swahili, français: [Haut-Katanga, Haut-Lomami, Ituri, Lualaba, Maniema, Nord-Kivu, Sud-Kivu, Tanganyika]
+    français: [Sankuru]
+Denmark: {cuisines: [poisson, pomme de terre], langues: [danois]}
+Djibouti:
+  cuisines: [galette, riz]
+  langues: [somali, français, arabe]
+  cuisines_regionales:
+    poisson, galette: [Obock, Tadjoura]
+  langues_regionales:
+    afar, français, arabe: [Dikhil, Obock, Tadjoura]
+Dominica: {cuisines: [piment, plantain], langues: [anglais, créole antillais]}
+Dominican Republic: {cuisines: [riz, plantain], langues: [espagnol]}
+Ecuador:
+  cuisines: [pomme de terre, maïs]
+  langues: [espagnol]
+  cuisines_regionales:
+    crevette, plantain: [El Oro, Esmeraldas, Guayas, Los Rios, Manabi, Santa Elena, Santo Domingo de los Tsachilas]
+    poisson, crevette: [Galápagos]
+    plantain, poisson: [Morona Santiago, Napo, Orellana, Pastaza, Sucumbios, Zamora Chinchipe]
+  langues_regionales:
+    espagnol, quechua: [Azuay, Bolivar, Cañar, Chimborazo, Cotopaxi, Imbabura, Loja, Napo, Orellana, Pastaza, Pichincha, Sucumbios, Tungurahua]
+Egypt:
+  cuisines: [brochette, riz]
+  langues: [arabe]
+  cuisines_regionales:
+    poisson, riz: [Al Bahr al Ahmar, Al Iskandariyah, Al Isma`iliyah, As Suways, Bur Sa`id, Dumyat, Kafr ash Shaykh]
+    datte, brochette: [Al Wadi al Jadid, Aswan, Janub Sina', Matrouh, Shamal Sina']
+El Salvador: {cuisines: [maïs, riz], langues: [espagnol]}
+Equatorial Guinea: {cuisines: [plantain, poisson], langues: [espagnol, français]}
+Eritrea:
+  cuisines: [galette, pâtes]
+  langues: [tigrigna, arabe]
+  cuisines_regionales:
+    poisson, galette: [Debubawi Keyih Bahri, Semenawi Keyih Bahri]
+  langues_regionales:
+    tigré, arabe, tigrigna: [Anseba, Gash Barka, Semenawi Keyih Bahri]
+    afar, arabe: [Debubawi Keyih Bahri]
+    tigrigna: [Debub, Maekel]
+Estonia:
+  cuisines: [marmite, pomme de terre]
+  langues: [estonien]
+  cuisines_regionales:
+    poisson, marmite: [Hiiu, Lääne, Peipsi, Pärnu, Saare]
+  langues_regionales:
+    russe, estonien: [Ida-Viru]
+    estonien, russe: [Harju, Peipsi]
+Ethiopia:
+  cuisines: [galette]
+  langues: [amharique]
+  cuisines_regionales:
+    galette, riz: [Somali]
+    poisson, mortier: [Gambela Peoples]
+  langues_regionales:
+    oromo, amharique: [Harari People, Oromia]
+    oromo, somali, amharique: [Dire Dawa]
+    somali, amharique: [Somali]
+    tigrigna, amharique: [Tigray]
+    afar, amharique: [Afar]
+Falkland Islands: {cuisines: [théière, grillade], langues: [anglais]}
+Faroe Islands: {cuisines: [poisson], langues: [féroïen, danois]}
+Fiji: {cuisines: [coco, curry], langues: [fidjien, anglais, hindi]}
+Finland:
+  cuisines: [poisson, marmite]
+  langues: [finnois]
+  cuisines_regionales:
+    marmite, poisson: [Eastern Finland]
+    grillade, poisson: [Lapland]
+  langues_regionales:
+    finnois, suédois: [Southern Finland, Western Finland]
+    finnois, same: [Lapland]
+France:
+  cuisines: [fromage]
+  langues: [français]
+  cuisines_regionales:
+    crêpe, poisson: [Bretagne]
+    fromage, crêpe: [Pays de la Loire]
+    fromage, poisson: [Normandie, Nouvelle-Aquitaine]
+    bretzel, fromage: [Grand Est]
+    frites, fromage: [Hauts-de-France]
+    olive, fromage: [Corse, Occitanie]
+    olive, poisson: [Provence-Alpes-Côte d'Azur]
+  langues_regionales:
+    français, breton: [Bretagne]
+    français, corse: [Corse]
+    français, allemand: [Grand Est]
+    français, basque, occitan: [Nouvelle-Aquitaine]
+    français, occitan, catalan: [Occitanie]
+    français, occitan: [Provence-Alpes-Côte d'Azur]
+French Guiana: {cuisines: [piment, poisson], langues: [français]}
+French Polynesia: {cuisines: [coco, poisson], langues: [français, tahitien]}
+Gabon: {cuisines: [plantain, poisson], langues: [français]}
+Gambia: {cuisines: [riz, poisson], langues: [anglais, mandingue, wolof]}
+Georgia:
+  cuisines: [ravioli, fromage]
+  langues: [géorgien]
+  cuisines_regionales:
+    fromage, brochette: [Abkhazia, Ajaria, Guria, Imereti, Samegrelo-Zemo Svaneti]
+    brochette, ravioli: [Kakheti, Kvemo Kartli]
+  langues_regionales:
+    abkhaze, russe, géorgien: [Abkhazia]
+    géorgien, azéri: [Kvemo Kartli]
+    géorgien, arménien: [Samtskhe-Javakheti]
+    géorgien, ossète, russe: [Shida Kartli]
+Germany:
+  cuisines: [bretzel, pomme de terre]
+  langues: [allemand]
+  cuisines_regionales:
+    poisson, pomme de terre: [Bremen, Hamburg, Mecklenburg-Vorpommern, Schleswig-Holstein]
+    pomme de terre, bretzel: [Brandenburg, Niedersachsen, Nordrhein-Westfalen, Rheinland-Pfalz, Saarland, Sachsen-Anhalt]
+    frites, bretzel: [Berlin]
+    bretzel, ravioli: [Baden-Württemberg]
+Ghana:
+  cuisines: [mortier, riz]
+  langues: [akan, anglais]
+  cuisines_regionales:
+    poisson, mortier: [Central, Greater Accra, Volta, Western]
+    plantain, mortier: [Ahafo, Ashanti, Bono, Eastern, Western North]
+  langues_regionales:
+    éwé, anglais: [Oti, Volta]
+    anglais, haoussa: [North East, Northern, Savannah, Upper East, Upper West]
+Gibraltar: {cuisines: [olive, poisson], langues: [anglais]}
+Greece:
+  cuisines: [olive, brochette]
+  langues: [grec]
+  cuisines_regionales:
+    olive, poisson: [Aegean, Athos, Crete]
+Greenland: {cuisines: [poisson], langues: [groenlandais, danois]}
+Grenada: {cuisines: [piment, poisson], langues: [anglais]}
+Guadeloupe: {cuisines: [piment, poisson], langues: [français, créole antillais]}
+Guam: {cuisines: [coco, poisson], langues: [anglais, chamorro]}
+Guatemala:
+  cuisines: [maïs]
+  langues: [espagnol]
+  cuisines_regionales:
+    coco, maïs: [Izabal]
+  langues_regionales:
+    q'eqchi', espagnol: [Alta Verapaz]
+    espagnol, q'eqchi': [Izabal, Petén]
+    quiché, espagnol: [Quiché, Totonicapán]
+    espagnol, quiché: [Quezaltenango, Retalhuleu, Sololá, Suchitepéquez]
+    espagnol, cakchiquel: [Chimaltenango, Sacatepéquez]
+    espagnol, mam: [Huehuetenango, San Marcos]
+Guernsey: {cuisines: [théière, poisson], langues: [anglais]}
+Guinea:
+  cuisines: [riz, mortier]
+  langues: [français]
+  cuisines_regionales:
+    riz, poisson: [Boké, Conakry]
+  langues_regionales:
+    peul, français: [Labé, Mamou]
+    mandingue, français: [Faranah, Kankan]
+    soussou, français: [Boké, Conakry, Kindia]
+Guinea-Bissau:
+  cuisines: [riz, poisson]
+  langues: [portugais]
+  langues_regionales:
+    peul, portugais: [Gabú]
+    portugais, peul: [Bafatá]
+Guyana: {cuisines: [curry, piment], langues: [anglais]}
+Haiti: {cuisines: [riz, piment], langues: [créole haïtien, français]}
+Honduras:
+  cuisines: [maïs, plantain]
+  langues: [espagnol]
+  cuisines_regionales:
+    coco, poisson: [Atlántida, Colón, Gracias a Dios, Islas de la Bahía]
+  langues_regionales:
+    espagnol, anglais: [Islas de la Bahía]
+    miskito, espagnol: [Gracias a Dios]
+Hungary: {cuisines: [marmite], langues: [hongrois]}
+Iceland: {cuisines: [poisson], langues: [islandais]}
+India:
+  cuisines: [curry, riz]
+  langues: [hindi, anglais]
+  cuisines_regionales:
+    crêpe, curry: [Karnataka, Puducherry, Tamil Nadu]
+    riz, curry: [Telangana]
+    piment, curry: [Andhra Pradesh]
+    poisson, coco: [Andaman and Nicobar, Kerala, Lakshadweep]
+    crevette, curry: [Goa]
+    poisson, curry: [Assam, Daman and Diu, Odisha, Tripura, West Bengal]
+    ravioli, curry: [Sikkim]
+    piment, riz: [Manipur, Meghalaya, Mizoram, Nagaland]
+    curry, brochette: [Chandigarh, Haryana, NCT of Delhi, Punjab, Uttar Pradesh]
+  langues_regionales:
+    assamais, bengali, anglais: [Assam]
+    bengali, hindi, tamoul: [Andaman and Nicobar]
+    bengali, anglais: [Tripura, West Bengal]
+    gujarati, hindi, anglais: [Daman and Diu, Gujarat]
+    gujarati, marathi, hindi: [Dadra and Nagar Haveli]
+    hindi, maïthili: [Bihar]
+    hindi, ourdou: [Uttar Pradesh]
+    hindi, pendjabi, anglais: [Chandigarh]
+    hindi, pendjabi, ourdou, anglais: [NCT of Delhi]
+    pendjabi, anglais: [Punjab]
+    kannada, anglais: [Karnataka]
+    konkani, marathi, anglais: [Goa]
+    malayalam, anglais: [Kerala, Lakshadweep]
+    manipuri, anglais: [Manipur]
+    marathi, anglais: [Maharashtra]
+    khasi, anglais: [Meghalaya]
+    mizo, anglais: [Mizoram]
+    anglais: [Nagaland]
+    népalais, anglais: [Sikkim]
+    odia, anglais: [Odisha]
+    tamoul, anglais: [Tamil Nadu]
+    tamoul, anglais, français: [Puducherry]
+    télougou, ourdou, anglais: [Andhra Pradesh, Telangana]
+Indonesia:
+  cuisines: [riz, crevette]
+  langues: [malais]
+  cuisines_regionales:
+    curry, riz: [Aceh, Bengkulu, Jambi, Riau, Sumatera Barat]
+    brochette, riz: [Jawa Tengah, Jawa Timur, Yogyakarta]
+    grillade, riz: [Bali, Sumatera Utara]
+    piment, riz: [Nusa Tenggara Barat, Sulawesi Utara]
+    maïs, grillade: [Nusa Tenggara Timur]
+    poisson, riz: [Gorontalo, Maluku, Maluku Utara, Sulawesi Barat, Sulawesi Selatan, Sulawesi Tengah, Sulawesi Tenggara]
+    poisson, coco: [Papua, Papua Barat]
+  langues_regionales:
+    javanais, malais: [Jawa Tengah, Jawa Timur, Yogyakarta]
+    soundanais, malais: [Banten, Jawa Barat]
+    balinais, malais: [Bali]
+Iran:
+  cuisines: [brochette, riz]
+  langues: [persan]
+  cuisines_regionales:
+    poisson, riz: [Gilan, Golestan, Mazandaran]
+    crevette, datte: [Bushehr, Hormozgan]
+    poisson, datte: [Khuzestan]
+    datte, brochette: [Kerman, Sistan and Baluchestan]
+  langues_regionales:
+    azéri, persan: [Ardebil, East Azarbaijan, Zanjan]
+    azéri, kurde, persan: [West Azarbaijan]
+    kurde, persan: [Ilam, Kermanshah, Kordestan]
+    persan, azéri: [Hamadan, Qazvin]
+    persan, arabe: [Khuzestan]
+    persan, turkmène: [Golestan]
+    baloutchi, persan: [Sistan and Baluchestan]
+Iraq:
+  cuisines: [brochette, riz]
+  langues: [arabe]
+  cuisines_regionales:
+    poisson, datte: [Al-Basrah, Dhi-Qar, Maysan]
+  langues_regionales:
+    kurde, arabe: [Arbil, As-Sulaymaniyah, Dihok]
+    arabe, kurde: [At-Ta'mim, Diyala, Ninawa]
+Ireland:
+  cuisines: [pomme de terre, théière]
+  langues: [anglais, irlandais]
+  cuisines_regionales:
+    poisson, théière: [Clare, Cork, Cork City, Donegal, Dublin, Galway, Kerry, Louth, Mayo, Sligo, Waterford, Wexford]
+Isle of Man: {cuisines: [théière, poisson], langues: [anglais]}
+Israel:
+  cuisines: [brochette, olive]
+  langues: [hébreu]
+  langues_regionales:
+    hébreu, arabe: [Golan, HaDarom, HaZafon, Haifa, Jerusalem]
+Italy:
+  cuisines: [pâtes, olive]
+  langues: [italien]
+  cuisines_regionales:
+    pâtes, poisson: [Sardegna, Sicily]
+    pâtes, fromage: [Emilia-Romagna]
+    riz, fromage: [Lombardia, Piemonte]
+    riz, poisson: [Veneto]
+    fromage, pâtes: [Friuli-Venezia Giulia, Valle d'Aosta]
+    bretzel, fromage: [Trentino-Alto Adige]
+  langues_regionales:
+    italien, allemand: [Trentino-Alto Adige]
+    italien, français: [Valle d'Aosta]
+    italien, slovène, allemand: [Friuli-Venezia Giulia]
+    italien, sarde: [Sardegna]
+Jamaica: {cuisines: [piment, riz], langues: [anglais]}
+Jammu and Kashmir: {cuisines: [curry, brochette], langues: [cachemiri, ourdou, hindi]}
+Japan:
+  cuisines: [sushi, baguettes]
+  langues: [japonais]
+  cuisines_regionales:
+    baguettes, sushi: [Fukuoka, Gifu, Gunma, Hiroshima, Kagawa, Kumamoto, Kyoto, Nagano, Nara, Okinawa, Osaka, Saitama, Shiga, Tochigi, Yamanashi]
+    poisson, sushi: [Aomori, Hokkaido, Iwate, Kochi, Miyagi]
+Jersey: {cuisines: [théière, poisson], langues: [anglais]}
+Jordan: {cuisines: [riz, brochette], langues: [arabe]}
+Kazakhstan:
+  cuisines: [brochette, ravioli]
+  langues: [kazakh, russe]
+  cuisines_regionales:
+    poisson, brochette: [Atyrau, Mangghystau]
+  langues_regionales:
+    russe, kazakh: [Aqmola, East Kazakhstan, North Kazakhstan, Pavlodar, Qaraghandy, Qostanay]
+    kazakh, ouzbek, russe: [South Kazakhstan]
+Kenya:
+  cuisines: [mortier, grillade]
+  langues: [swahili, anglais]
+  cuisines_regionales:
+    riz, coco: [Kilifi, Kwale, Lamu, Mombasa, Tana River]
+    poisson, mortier: [Busia, Homa Bay, Kisumu, Migori, Siaya]
+    grillade, mortier: [Garissa, Isiolo, Kajiado, Mandera, Marsabit, Narok, Samburu, Turkana, Wajir]
+  langues_regionales:
+    somali, swahili, anglais: [Garissa, Mandera, Wajir]
+    luo, swahili, anglais: [Homa Bay, Kisumu, Migori, Siaya]
+    swahili, oromo, anglais: [Isiolo, Marsabit]
+Kiribati: {cuisines: [coco, poisson], langues: [gilbertin, anglais]}
+Kosovo: {cuisines: [brochette, fromage], langues: [albanais, serbo-croate]}
+Kuwait: {cuisines: [riz, poisson], langues: [arabe]}
+Kyrgyzstan:
+  cuisines: [ravioli, brochette]
+  langues: [kirghiz, russe]
+  cuisines_regionales:
+    riz, brochette: [Batken, Jalal-Abad, Osh, Osh (city)]
+  langues_regionales:
+    russe, kirghiz: [Biškek, Chüy]
+    kirghiz, ouzbek, russe: [Batken, Jalal-Abad, Osh, Osh (city)]
+Laos: {cuisines: [riz, piment], langues: [lao]}
+Latvia:
+  cuisines: [marmite, pomme de terre]
+  langues: [letton]
+  cuisines_regionales:
+    poisson, marmite: [Kurzeme]
+  langues_regionales:
+    letton, russe: [Latgale, Riga]
+Lebanon: {cuisines: [brochette, olive], langues: [arabe]}
+Lesotho: {cuisines: [mortier], langues: [sotho, anglais]}
+Liberia: {cuisines: [riz, mortier], langues: [anglais]}
+Libya:
+  cuisines: [tajine, pâtes]
+  langues: [arabe]
+  cuisines_regionales:
+    datte, tajine: [Al Jufrah, Al Kufrah, Al Wahat, Ghat, Murzuq, Sabha, Wadi al Hayat, Wadi ash Shati']
+  langues_regionales:
+    arabe, berbère: [Al Jabal al Gharbi, An Nuqat al Khams, Nalut]
+    touareg, arabe: [Ghat]
+Liechtenstein: {cuisines: [fromage, bretzel], langues: [allemand]}
+Lithuania:
+  cuisines: [pomme de terre, marmite]
+  langues: [lituanien]
+  cuisines_regionales:
+    poisson, pomme de terre: [Klaipedos]
+  langues_regionales:
+    lituanien, polonais, russe: [Vilniaus]
+    lituanien, russe: [Klaipedos, Utenos]
+Luxembourg: {cuisines: [fromage, pomme de terre], langues: [luxembourgeois, français, allemand]}
+Madagascar: {cuisines: [riz, poisson], langues: [malgache, français]}
+Malawi:
+  cuisines: [mortier, poisson]
+  langues: [chichewa, anglais]
+  langues_regionales:
+    tumbuka, anglais: [Chitipa, Karonga, Mzimba, Nkhata Bay, Rumphi]
+Malaysia:
+  cuisines: [riz, crevette]
+  langues: [malais]
+  cuisines_regionales:
+    curry, riz: [Kuala Lumpur, Negeri Sembilan, Perak, Pulau Pinang, Putrajaya, Selangor]
+    poisson, riz: [Kelantan, Labuan, Sabah, Trengganu]
+  langues_regionales:
+    malais, chinois, tamoul: [Johor, Kuala Lumpur, Melaka, Negeri Sembilan, Perak, Pulau Pinang, Selangor]
+    malais, anglais, chinois: [Sarawak]
+Maldives: {cuisines: [poisson, curry], langues: [divehi]}
+Mali:
+  cuisines: [mortier, riz]
+  langues: [mandingue, français]
+  cuisines_regionales:
+    riz, poisson: [Gao, Mopti, Timbuktu]
+    datte, brochette: [Kidal]
+  langues_regionales:
+    songhaï, français: [Gao]
+    songhaï, touareg, français: [Timbuktu]
+    touareg, français: [Kidal]
+    peul, français: [Mopti]
+Malta: {cuisines: [olive, pâtes], langues: [maltais, anglais]}
+Marshall Islands: {cuisines: [coco, poisson], langues: [marshallais, anglais]}
+Martinique: {cuisines: [piment, poisson], langues: [français, créole antillais]}
+Mauritania:
+  cuisines: [riz, tajine]
+  langues: [arabe]
+  cuisines_regionales:
+    riz, poisson: [Dakhlet Nouadhibou, Nouakchott, Trarza]
+    datte, tajine: [Adrar, Tagant, Tiris Zemmour]
+  langues_regionales:
+    arabe, peul: [Brakna, Gorgol]
+    arabe, wolof: [Trarza]
+Mauritius: {cuisines: [curry, piment], langues: [créole mauricien, français, anglais]}
+Mayotte: {cuisines: [riz, coco], langues: [français, comorien]}
+Micronesia: {cuisines: [coco, poisson], langues: [anglais]}
+Moldova:
+  cuisines: [marmite, maïs]
+  langues: [roumain]
+  langues_regionales:
+    gagaouze, russe, roumain: [Găgăuzia]
+    russe, roumain, ukrainien: [Transnistria]
+    russe, roumain: [Bender]
+    roumain, russe: [Bălţi, Chişinău]
+    bulgare, russe, roumain: [Taraclia]
+    roumain, ukrainien: [Briceni, Ocniţa]
+Monaco: {cuisines: [olive, poisson], langues: [français]}
+Mongolia:
+  cuisines: [ravioli, marmite]
+  langues: [mongol]
+  langues_regionales:
+    kazakh, mongol: [Bayan-Ölgiy]
+Montenegro:
+  cuisines: [brochette, fromage]
+  langues: [serbo-croate]
+  cuisines_regionales:
+    poisson, olive: [Bar, Budva, Herceg Novi, Kotor, Tivat, Ulcinj]
+  langues_regionales:
+    albanais, serbo-croate: [Ulcinj]
+Montserrat: {cuisines: [piment, poisson], langues: [anglais]}
+Morocco:
+  cuisines: [tajine, olive]
+  langues: [arabe, berbère]
+  cuisines_regionales:
+    tajine, poisson: [Doukkala - Abda, Gharb - Chrarda - Béni Hssen, Grand Casablanca, Rabat - Salé - Zemmour - Zaer, Tanger - Tétouan]
+    tajine, datte: [Guelmim - Es-Semara, Meknès - Tafilalet, Souss - Massa - Draâ]
+    poisson, tajine: [Laâyoune - Boujdour - Sakia El H]
+  langues_regionales:
+    berbère, arabe: [Souss - Massa - Draâ]
+Mozambique:
+  cuisines: [crevette, mortier]
+  langues: [portugais]
+  cuisines_regionales:
+    mortier, poisson: [Manica, Nassa, Tete]
+  langues_regionales:
+    portugais, chichewa: [Nassa, Tete]
+    portugais, tsonga: [Gaza, Inhambane, Maputo, Maputo City]
+    portugais, shona: [Manica]
+    portugais, swahili: [Cabo Delgado]
+Myanmar:
+  cuisines: [curry, crevette]
+  langues: [birman]
+  cuisines_regionales:
+    baguettes, curry: [Shan]
+    curry, riz: [Chin, Kachin, Kayah, Magway, Mandalay, Naypyitaw, Sagaing]
+    piment, poisson: [Rakhine]
+  langues_regionales:
+    shan, birman: [Shan]
+    karen, birman: [Kayin]
+    birman, kachin: [Kachin]
+    birman, môn: [Mon]
+México:
+  cuisines: [maïs, piment]
+  langues: [espagnol]
+  cuisines_regionales:
+    grillade, maïs: [Chihuahua, Coahuila, Durango, Nuevo León, Sonora, Tamaulipas, Zacatecas]
+    poisson, maïs: [Baja California, Baja California Sur, Campeche, Colima, Nayarit, Quintana Roo, Veracruz]
+    crevette, maïs: [Sinaloa]
+  langues_regionales:
+    espagnol, maya: [Campeche, Quintana Roo, Yucatán]
+    espagnol, zapotèque: [Oaxaca]
+    espagnol, tzeltal: [Chiapas]
+    espagnol, nahuatl: [Guerrero, Hidalgo, Puebla, Veracruz]
+Namibia:
+  cuisines: [grillade, mortier]
+  langues: [anglais, afrikaans]
+  cuisines_regionales:
+    poisson, grillade: [Erongo]
+    mortier, grillade: [Kavango, Ohangwena, Omusati, Oshana, Oshikoto, Zambezi]
+  langues_regionales:
+    afrikaans, anglais: ['!Karas', Hardap]
+    anglais, afrikaans, allemand: [Erongo, Khomas]
+    ovambo, anglais: [Ohangwena, Omusati, Oshana, Oshikoto]
+    lozi, anglais: [Zambezi]
+Nauru: {cuisines: [coco, poisson], langues: [nauruan, anglais]}
+Nepal:
+  cuisines: [curry, ravioli]
+  langues: [népalais]
+  langues_regionales:
+    népalais, maïthili: [Central, East]
+Netherlands:
+  cuisines: [fromage, frites]
+  langues: [néerlandais]
+  cuisines_regionales:
+    poisson, fromage: [Fryslân, IJsselmeer, Zeeland, Zeeuwse meren]
+  langues_regionales:
+    néerlandais, frison: [Fryslân]
+New Caledonia: {cuisines: [coco, poisson], langues: [français]}
+New Zealand:
+  cuisines: [grillade, poisson]
+  langues: [anglais, maori]
+  cuisines_regionales:
+    poisson, grillade: [Chatham Islands, Marlborough, Nelson, Northern Islands, Northland, Southern Islands, Southland]
+Nicaragua:
+  cuisines: [maïs, riz]
+  langues: [espagnol]
+  cuisines_regionales:
+    coco, poisson: [Atlántico Norte, Atlántico Sur]
+  langues_regionales:
+    espagnol, miskito: [Atlántico Norte]
+    espagnol, anglais: [Atlántico Sur]
+Niger:
+  cuisines: [mortier, brochette]
+  langues: [haoussa, français]
+  cuisines_regionales:
+    datte, brochette: [Agadez]
+  langues_regionales:
+    songhaï, haoussa, français: [Dosso, Niamey, Tillabéry]
+    touareg, haoussa, français: [Agadez]
+    kanouri, haoussa, français: [Diffa]
+Nigeria:
+  cuisines: [mortier, riz]
+  langues: [anglais]
+  cuisines_regionales:
+    brochette, mortier: [Bauchi, Borno, Gombe, Jigawa, Kaduna, Kano, Katsina, Kebbi, Sokoto, Yobe, Zamfara]
+    poisson, mortier: [Akwa Ibom, Bayelsa, Cross River, Delta, Rivers]
+  langues_regionales:
+    haoussa, anglais: [Bauchi, Gombe, Jigawa, Kaduna, Kano, Katsina, Kebbi, Niger, Sokoto, Yobe, Zamfara]
+    haoussa, peul, anglais: [Adamawa, Taraba]
+    kanouri, haoussa, anglais: [Borno]
+    anglais, haoussa: [Federal Capital Territory, Nasarawa, Plateau]
+    yoruba, anglais: [Ekiti, Kwara, Lagos, Ogun, Ondo, Osun, Oyo]
+    igbo, anglais: [Abia, Anambra, Ebonyi, Enugu, Imo]
+    anglais, igbo: [Delta, Rivers]
+Niue: {cuisines: [coco, poisson], langues: [niuéen, anglais]}
+Norfolk Island: {cuisines: [grillade, poisson], langues: [anglais]}
+North Korea: {cuisines: [baguettes, ravioli], langues: [coréen]}
+North Macedonia:
+  cuisines: [brochette, piment]
+  langues: [macédonien]
+  langues_regionales:
+    albanais, macédonien: [Aracinovo, Bogovinje, Brvenica, Debar, Gostivar, Lipkovo, Saraj, Struga, Studeničani, Tearce, Tetovo, Vrapčište, Čair, Želino]
+    macédonien, albanais: [Butel, Dolneni, Jegunovtse, Kičevo, Kruševo, Kumanovo, Petrovec, Sopište, Čučer Sandevo]
+    turc, macédonien: [Centar župa, Plasnica]
+    romani, macédonien: [Šuto Orizari]
+Northern Cyprus: {cuisines: [olive, brochette], langues: [turc]}
+Northern Mariana Islands: {cuisines: [coco, poisson], langues: [anglais, chamorro]}
+Norway:
+  cuisines: [poisson, pomme de terre]
+  langues: [norvégien]
+  cuisines_regionales:
+    fromage, poisson: [Hedmark, Oppland]
+    poisson, grillade: [Finnmark, Troms]
+  langues_regionales:
+    norvégien, same: [Finnmark, Troms]
+Oman:
+  cuisines: [riz, brochette]
+  langues: [arabe]
+  cuisines_regionales:
+    poisson, riz: [Al Batinah North, Al Batinah South, Al Wusta, Ash Sharqiyah South, Dhofar, Musandam, Muscat]
+    datte, riz: [Ad Dakhliyah, Al Buraymi, Al Dhahira, Ash Sharqiyah North]
+Pakistan:
+  cuisines: [curry, riz]
+  langues: [ourdou, anglais]
+  cuisines_regionales:
+    brochette, riz: [Balochistan, Federally Administered Tribal Ar, Khyber-Pakhtunkhwa]
+    curry, brochette: [Punjab]
+    riz, curry: [Sindh]
+  langues_regionales:
+    pendjabi, ourdou, anglais: [Punjab]
+    ourdou, pendjabi, anglais: [Islamabad]
+    pachto, ourdou, anglais: [Federally Administered Tribal Ar, Khyber-Pakhtunkhwa]
+    sindhi, ourdou, anglais: [Sindh]
+    baloutchi, pachto, ourdou, anglais: [Balochistan]
+Palau: {cuisines: [coco, poisson], langues: [paluan, anglais]}
+Palestine: {cuisines: [brochette, olive], langues: [arabe]}
+Panama:
+  cuisines: [riz, plantain]
+  langues: [espagnol]
+  cuisines_regionales:
+    coco, poisson: [Bocas del Toro, Colón, Kuna Yala]
+    plantain, poisson: [Darién, Emberá]
+Papua New Guinea:
+  cuisines: [coco, poisson]
+  langues: [tok pisin, anglais]
+  cuisines_regionales:
+    pomme de terre, plantain: [Chimbu, Eastern Highlands, Enga, Hela, Jiwaka, Southern Highlands, Western Highlands]
+Paraguay:
+  cuisines: [grillade, maïs]
+  langues: [guarani, espagnol]
+  langues_regionales:
+    espagnol, guarani: [Asunción]
+    guarani, espagnol, allemand: [Boquerón]
+Peru:
+  cuisines: [pomme de terre, maïs]
+  langues: [espagnol]
+  cuisines_regionales:
+    poisson, riz: [Callao, Ica, La Libertad, Lambayeque, Lima, Lima Province, Piura, Tacna, Tumbes]
+    plantain, poisson: [Amazonas, Loreto, Madre de Dios, San Martín, Ucayali]
+  langues_regionales:
+    quechua, espagnol: [Apurímac, Ayacucho, Cusco, Huancavelica]
+    quechua, aymara, espagnol: [Puno]
+    espagnol, quechua: [Ancash, Arequipa, Huánuco, Junín]
+    espagnol, aymara: [Moquegua, Tacna]
+Philippines:
+  cuisines: [riz, crevette]
+  langues: [filipino, anglais]
+  cuisines_regionales:
+    curry, riz: [Basilan, Lanao del Sur, Maguindanao, Sulu, Tawi-Tawi]
+    piment, coco: [Albay, Camarines Norte, Camarines Sur, Catanduanes, Masbate, Sorsogon]
+    grillade, riz: [Cebu, Iloilo, Negros Occidental]
+  langues_regionales:
+    cebuano, filipino, anglais: [Agusan del Norte, Agusan del Sur, Bohol, Bukidnon, Camiguin, Cebu, Compostela Valley, Davao Oriental, Davao del Norte, Davao del Sur, Lanao del Norte, Misamis Occidental, Misamis Oriental, Negros Oriental, Siquijor, Southern Leyte, Zamboanga Sibugay, Zamboanga del Norte, Zamboanga del Sur]
+    ilocano, filipino, anglais: [Abra, Apayao, Cagayan, Ilocos Norte, Ilocos Sur, Isabela, La Union, Nueva Vizcaya, Quirino]
+    hiligaynon, filipino, anglais: [Capiz, Guimaras, Iloilo, Negros Occidental, North Cotabato, South Cotabato, Sultan Kudarat]
+Pitcairn Islands: {cuisines: [coco, poisson], langues: [anglais]}
+Poland:
+  cuisines: [ravioli, marmite]
+  langues: [polonais]
+  cuisines_regionales:
+    poisson, ravioli: [Pomorskie, Zachodniopomorskie]
+    fromage, ravioli: [Małopolskie]
+  langues_regionales:
+    polonais, allemand: [Opolskie]
+    polonais, biélorusse: [Podlaskie]
+Portugal:
+  cuisines: [poisson, olive]
+  langues: [portugais]
+  cuisines_regionales:
+    olive, fromage: [Beja, Bragança, Castelo Branco, Guarda, Portalegre, Santarém, Vila Real, Viseu, Évora]
+    fromage, poisson: [Azores]
+Puerto Rico: {cuisines: [plantain, riz], langues: [espagnol, anglais]}
+Qatar: {cuisines: [riz, poisson], langues: [arabe]}
+Republic of the Congo:
+  cuisines: [mortier, plantain]
+  langues: [lingala, français]
+  cuisines_regionales:
+    poisson, mortier: [Kouilou, Pointe Noire]
+  langues_regionales:
+    kikongo, français: [Bouenza, Kouilou, Lékoumou, Niari, Pointe Noire, Pool]
+Romania:
+  cuisines: [marmite, maïs]
+  langues: [roumain]
+  cuisines_regionales:
+    poisson, marmite: [Constanța, Tulcea]
+  langues_regionales:
+    hongrois, roumain: [Covasna, Harghita]
+    roumain, hongrois: [Bihor, Cluj, Mureș, Satu Mare, Sălaj]
+Russia:
+  cuisines: [marmite, crêpe]
+  langues: [russe]
+  cuisines_regionales:
+    ravioli, marmite: [Altay, Bashkortostan, Buryat, Chelyabinsk, Gorno-Altay, Irkutsk, Kemerovo, Khakass, Krasnoyarsk, Kurgan, Novosibirsk, Omsk, Perm', Sverdlovsk, Tatarstan, Tomsk, Tuva, Tyumen', Udmurt, Zabaykal'ye]
+    brochette, fromage: [Adygey, Chechnya, Dagestan, Ingush, Kabardin-Balkar, Karachay-Cherkess, North Ossetia]
+    brochette, marmite: [Krasnodar, Stavropol']
+    ravioli, brochette: [Kalmyk]
+    poisson, marmite: [Arkhangel'sk, Astrakhan', Chukot, Kaliningrad, Kamchatka, Karelia, Khabarovsk, Khanty-Mansiy, Magadan, Murmansk, Nenets, Primor'ye, Sakha, Sakhalin, Yamal-Nenets]
+  langues_regionales:
+    russe, adyguéen: [Adygey]
+    russe, altaï: [Gorno-Altay]
+    russe, avar, azéri: [Dagestan]
+    russe, bachkir, tatar: [Bashkortostan]
+    russe, bouriate: [Buryat]
+    russe, carélien: [Karelia]
+    russe, kabarde: [Kabardin-Balkar]
+    russe, kalmouk: [Kalmyk]
+    russe, karatchaï, kabarde: [Karachay-Cherkess]
+    russe, khakasse: [Khakass]
+    russe, komi: [Komi]
+    russe, mari: [Mariy-El]
+    russe, mordve: [Mordovia]
+    russe, ossète: [North Ossetia]
+    russe, oudmourte: [Udmurt]
+    russe, tatar: [Tatarstan]
+    russe, tchouvache: [Chuvash]
+    iakoute, russe: [Sakha]
+    ingouche, russe: [Ingush]
+    tchétchène, russe: [Chechnya]
+    touvain, russe: [Tuva]
+Rwanda: {cuisines: [plantain, mortier], langues: [kinyarwanda, anglais, français]}
+Réunion: {cuisines: [curry, piment], langues: [français]}
+Saint Helena, Ascension and Tris: {cuisines: [théière, poisson], langues: [anglais]}
+Saint Kitts and Nevis: {cuisines: [piment, poisson], langues: [anglais]}
+Saint Lucia: {cuisines: [piment, plantain], langues: [anglais, créole antillais]}
+Saint Pierre and Miquelon: {cuisines: [poisson, fromage], langues: [français]}
+Saint Vincent and the Grenadines: {cuisines: [piment, plantain], langues: [anglais]}
+Saint-Barthélemy: {cuisines: [piment, poisson], langues: [français]}
+Saint-Martin: {cuisines: [piment, poisson], langues: [français, anglais]}
+Samoa: {cuisines: [coco, poisson], langues: [samoan, anglais]}
+San Marino: {cuisines: [pâtes, olive], langues: [italien]}
+Saudi Arabia:
+  cuisines: [riz, brochette]
+  langues: [arabe]
+  cuisines_regionales:
+    datte, riz: [Al Jawf, Al Madinah, Al Qassim, Ash-Sharqīyah, Najran]
+    poisson, riz: [Jizan, Tabuk]
+Senegal:
+  cuisines: [riz, poisson]
+  langues: [wolof, français]
+  cuisines_regionales:
+    mortier, riz: [Kolda, Kédougou, Matam, Tambacounda]
+  langues_regionales:
+    wolof, peul, français: [Saint-Louis]
+    peul, wolof, français: [Kolda, Matam]
+    peul, mandingue, français: [Kédougou, Tambacounda]
+    mandingue, wolof, français: [Sédhiou]
+    diola, wolof, français: [Ziguinchor]
+    sérère, wolof, français: [Fatick]
+Serbia:
+  cuisines: [brochette, piment]
+  langues: [serbo-croate]
+  cuisines_regionales:
+    marmite, brochette: [Južno-Banatski, Južno-Bački, Severno-Banatski, Severno-Bački, Srednje-Banatski, Sremski, Zapadno-Bački]
+  langues_regionales:
+    hongrois, serbo-croate: [Severno-Banatski]
+    serbo-croate, hongrois: [Južno-Bački, Severno-Bački, Srednje-Banatski, Zapadno-Bački]
+    serbo-croate, roumain: [Južno-Banatski]
+    serbo-croate, albanais: [Pčinjski]
+Seychelles: {cuisines: [poisson, curry], langues: [créole seychellois, anglais, français]}
+Sierra Leone: {cuisines: [riz, mortier], langues: [anglais]}
+Singapore: {cuisines: [riz, crevette], langues: [anglais, chinois, malais, tamoul]}
+Sint Maarten: {cuisines: [piment, poisson], langues: [anglais, néerlandais]}
+Slovakia:
+  cuisines: [marmite, fromage]
+  langues: [slovaque]
+  langues_regionales:
+    slovaque, hongrois: [Banskobystrický, Košický, Nitriansky, Trnavský]
+Slovenia:
+  cuisines: [bretzel, ravioli]
+  langues: [slovène]
+  cuisines_regionales:
+    poisson, olive: [Obalno-kraška]
+    marmite, bretzel: [Podravska, Pomurska]
+  langues_regionales:
+    slovène, italien: [Obalno-kraška]
+    slovène, hongrois: [Pomurska]
+Solomon Islands: {cuisines: [coco, poisson], langues: [anglais]}
+Somalia: {cuisines: [galette, riz], langues: [somali, arabe]}
+South Africa:
+  cuisines: [grillade, mortier]
+  langues: [anglais, afrikaans, zoulou]
+  cuisines_regionales:
+    curry, grillade: [KwaZulu-Natal]
+    grillade, poisson: [Western Cape]
+    mortier, grillade: [Eastern Cape, Limpopo, Mpumalanga]
+  langues_regionales:
+    xhosa, anglais, afrikaans: [Eastern Cape]
+    sotho, afrikaans, anglais: [Free State]
+    zoulou, sotho, anglais, afrikaans: [Gauteng]
+    zoulou, anglais: [KwaZulu-Natal]
+    sepedi, tsonga, venda, anglais: [Limpopo]
+    swati, zoulou, anglais: [Mpumalanga]
+    tswana, anglais, afrikaans: [North West]
+    afrikaans, tswana, anglais: [Northern Cape]
+    afrikaans, xhosa, anglais: [Western Cape]
+South Korea:
+  cuisines: [baguettes, piment]
+  langues: [coréen]
+  cuisines_regionales:
+    poisson, baguettes: [Busan, Gangwon-do, Gyeongsangbuk-do, Gyeongsangnam-do, Incheon, Jeju, Jeollanam-do, Ulsan]
+South Sudan: {cuisines: [mortier, galette], langues: [anglais, arabe]}
+Spain:
+  cuisines: [olive, fromage]
+  langues: [espagnol]
+  cuisines_regionales:
+    poisson, olive: [Cantabria, Ceuta y Melilla, Galicia, País Vasco, Principado de Asturias]
+    olive, poisson: [Andalucía, Cataluña, Islas Baleares]
+    riz, olive: [Comunidad Valenciana, Región de Murcia]
+    pomme de terre, poisson: [Islas Canarias]
+    fromage, olive: [Castilla-La Mancha]
+    grillade, olive: [Castilla y León]
+  langues_regionales:
+    catalan, espagnol: [Cataluña, Islas Baleares]
+    espagnol, catalan: [Aragón, Comunidad Valenciana]
+    galicien, espagnol: [Galicia]
+    espagnol, basque: [Comunidad Foral de Navarra, País Vasco]
+    espagnol, arabe, berbère: [Ceuta y Melilla]
+Sri Lanka:
+  cuisines: [curry, coco]
+  langues: [singhalais, tamoul]
+  langues_regionales:
+    tamoul, singhalais: [Ampara, Batticaloa, Jaffna, Kilinochchi, Mannar, Mullaitivu, Nuwara Eliya, Trincomalee, Vavuniya]
+Sudan:
+  cuisines: [galette, brochette]
+  langues: [arabe]
+  cuisines_regionales:
+    poisson, galette: [Red Sea]
+    datte, galette: [Northern]
+Suriname: {cuisines: [curry, riz], langues: [néerlandais]}
+Svalbard and Jan Mayen: {cuisines: [poisson], langues: [norvégien]}
+Swaziland: {cuisines: [mortier, grillade], langues: [swati, anglais]}
+Sweden:
+  cuisines: [poisson, pomme de terre]
+  langues: [suédois]
+  langues_regionales:
+    suédois, finnois, same: [Norrbotten]
+Switzerland:
+  cuisines: [fromage]
+  langues: [allemand]
+  cuisines_regionales:
+    pâtes, fromage: [Ticino]
+    bretzel, fromage: [Basel-Landschaft, Basel-Stadt, Sankt Gallen]
+    pomme de terre, fromage: [Aargau, Bern, Lucerne, Schaffhausen, Solothurn, Thurgau, Zürich]
+  langues_regionales:
+    allemand, français: [Bern]
+    français, allemand: [Fribourg, Valais]
+    français: [Genève, Jura, Neuchâtel, Vaud]
+    allemand, romanche, italien: [Graubünden]
+    italien: [Ticino]
+Syria:
+  cuisines: [brochette, olive]
+  langues: [arabe]
+  langues_regionales:
+    arabe, kurde: [Al Ḥasakah, Aleppo]
+São Tomé and Príncipe: {cuisines: [poisson, plantain], langues: [portugais]}
+Taiwan: {cuisines: [baguettes, ravioli], langues: [chinois]}
+Tajikistan:
+  cuisines: [riz, brochette]
+  langues: [tadjik, russe]
+  langues_regionales:
+    tadjik, ouzbek, russe: [Khatlon, Sughd]
+    chughni, tadjik, russe: [Gorno-Badakhshan]
+Tanzania:
+  cuisines: [mortier, riz]
+  langues: [swahili, anglais]
+  cuisines_regionales:
+    riz, coco: [Dar es Salaam, Kaskazini Pemba, Kaskazini Unguja, Kusini Pemba, Kusini Unguja, Lindi, Mjini Magharibi, Mtwara, Pwani, Tanga]
+    plantain, mortier: [Kagera, Kilimanjaro]
+    poisson, mortier: [Geita, Kigoma, Mara, Mwanza]
+    grillade, mortier: [Arusha, Manyara]
+Thailand:
+  cuisines: [crevette, curry]
+  langues: [thaï]
+  cuisines_regionales:
+    riz, piment: [Amnat Charoen, Bueng Kan, Buri Ram, Chaiyaphum, Kalasin, Khon Kaen, Loei, Maha Sarakham, Mukdahan, Nakhon Phanom, Nakhon Ratchasima, Nong Bua Lam Phu, Nong Khai, Roi Et, Sakon Nakhon, Si Sa Ket, Surin, Ubon Ratchathani, Udon Thani, Yasothon]
+    curry, piment: [Chiang Mai, Chiang Rai, Lampang, Lamphun, Mae Hong Son, Nan, Phayao, Phrae]
+    curry, crevette: [Chumphon, Krabi, Nakhon Si Thammarat, Narathiwat, Pattani, Phangnga, Phatthalung, Phuket, Ranong, Satun, Songkhla, Surat Thani, Trang, Yala]
+  langues_regionales:
+    lao, thaï: [Amnat Charoen, Bueng Kan, Chaiyaphum, Kalasin, Khon Kaen, Loei, Maha Sarakham, Mukdahan, Nakhon Phanom, Nong Bua Lam Phu, Nong Khai, Roi Et, Sakon Nakhon, Ubon Ratchathani, Udon Thani, Yasothon]
+    thaï, lao: [Nakhon Ratchasima]
+    lao, khmer, thaï: [Buri Ram, Si Sa Ket]
+    khmer, lao, thaï: [Surin]
+    malais, thaï: [Narathiwat, Pattani, Yala]
+    thaï, malais: [Satun]
+    thaï, shan: [Mae Hong Son]
+Timor-Leste: {cuisines: [riz, poisson], langues: [tétoum, portugais]}
+Togo:
+  cuisines: [mortier, riz]
+  langues: [français]
+  cuisines_regionales:
+    poisson, mortier: [Maritime]
+  langues_regionales:
+    éwé, français: [Maritime, Plateaux]
+Tokelau: {cuisines: [coco, poisson], langues: [tokelauan, anglais]}
+Tonga: {cuisines: [coco, poisson], langues: [tongien, anglais]}
+Trinidad and Tobago: {cuisines: [curry, piment], langues: [anglais]}
+Tunisia:
+  cuisines: [tajine, olive]
+  langues: [arabe]
+  cuisines_regionales:
+    poisson, tajine: [Bizerte, Gabès, Mahdia, Monastir, Médenine, Sfax]
+    datte, tajine: [Gafsa, Kebili, Tataouine, Tozeur]
+    piment, tajine: [Nabeul]
+Turkey:
+  cuisines: [brochette, fromage]
+  langues: [turc]
+  cuisines_regionales:
+    olive, poisson: [Antalya, Aydin, Balikesir, Izmir, Mugla, Çanakkale]
+    poisson, maïs: [Artvin, Giresun, Ordu, Rize, Samsun, Sinop, Trabzon, Zinguldak]
+    brochette, piment: [Adana, Adiyaman, Diyarbakir, Gaziantep, Hatay, K Maras, Kilis, Mardin, Sanliurfa]
+    brochette, poisson: [Istanbul, Mersin]
+    ravioli, brochette: [Kayseri]
+  langues_regionales:
+    kurde, turc: [Agri, Batman, Bingöl, Bitlis, Diyarbakir, Hakkari, Mus, Siirt, Sirnak, Van]
+    kurde, arabe, turc: [Mardin]
+    turc, kurde, arabe: [Sanliurfa]
+    turc, kurde: [Adiyaman, Elazığ, Gaziantep, Iğdır, Kars, Malatya, Tunceli]
+    turc, arabe: [Hatay]
+Turkmenistan:
+  cuisines: [riz, brochette]
+  langues: [turkmène]
+  langues_regionales:
+    turkmène, ouzbek: [Daşoguz, Lebap]
+Turks and Caicos Islands: {cuisines: [piment, poisson], langues: [anglais]}
+Tuvalu: {cuisines: [coco, poisson], langues: [tuvaluan, anglais]}
+Uganda:
+  cuisines: [plantain, mortier]
+  langues: [anglais, swahili]
+  cuisines_regionales:
+    mortier, poisson: [Adjumani, Apac, Arua, Gulu, Kaberamaido, Katakwi, Kitgum, Kotido, Kumi, Lira, Moroto, Moyo, Nakapiripirit, Nebbi, Pader, Soroti, Yumbe]
+    poisson, plantain: [Kalangala, Lake Albert, Lake Victoria]
+  langues_regionales:
+    ganda, anglais, swahili: [Kalangala, Kampala, Kayunga, Kiboga, Luwero, Masaka, Mpigi, Mubende, Mukono, Nakasongola, Rakai, Sembabule, Wakiso]
+Ukraine:
+  cuisines: [marmite, ravioli]
+  langues: [ukrainien]
+  cuisines_regionales:
+    poisson, brochette: [Crimea, Sevastopol']
+    poisson, marmite: [Kherson, Mykolayiv, Odessa]
+  langues_regionales:
+    russe, ukrainien, tatar de Crimée: [Crimea]
+    russe, ukrainien: [Sevastopol']
+    ukrainien, russe: [Dnipropetrovs'k, Donets'k, Kharkiv, Kherson, Luhans'k, Mykolayiv, Odessa, Zaporizhia]
+    ukrainien, hongrois: [Zakarpattia]
+    ukrainien, roumain: [Chernivtsi]
+United Arab Emirates: {cuisines: [riz, poisson], langues: [arabe]}
+United Kingdom:
+  cuisines: [théière, frites]
+  langues: [anglais]
+  cuisines_regionales:
+    poisson, théière: [Scotland]
+    pomme de terre, théière: [Northern Ireland]
+  langues_regionales:
+    anglais, gaélique écossais: [Scotland]
+    anglais, gallois: [Wales]
+    anglais, irlandais: [Northern Ireland]
+United States:
+  cuisines: [hamburger, grillade]
+  langues: [anglais]
+  cuisines_regionales:
+    grillade, hamburger: [Alabama, Arkansas, Kansas, Kentucky, Missouri, Montana, Nebraska, North Carolina, Oklahoma, South Dakota, Tennessee, Wyoming]
+    grillade, maïs: [Texas]
+    maïs, piment: [New Mexico]
+    maïs, hamburger: [Arizona, California]
+    crevette, piment: [Louisiana]
+    crevette, grillade: [Georgia, Mississippi, South Carolina]
+    crevette, plantain: [Florida]
+    poisson, hamburger: [Alaska, Connecticut, Delaware, Maine, Maryland, Massachusetts, New Hampshire, Oregon, Rhode Island, Washington]
+    poisson, coco: [Hawaii]
+    pomme de terre, hamburger: [Idaho]
+    fromage, hamburger: [Vermont, Wisconsin]
+    hamburger, pâtes: [New Jersey, New York]
+    bretzel, hamburger: [Pennsylvania]
+  langues_regionales:
+    anglais, espagnol: [Arizona, California, Florida, Nevada, New Jersey, New Mexico, New York, Texas]
+    anglais, hawaïen: [Hawaii]
+Uruguay: {cuisines: [grillade, pâtes], langues: [espagnol]}
+Uzbekistan:
+  cuisines: [riz, brochette]
+  langues: [ouzbek]
+  cuisines_regionales:
+    ravioli, riz: [Qaraqalpaqstan, Xorazm]
+  langues_regionales:
+    karakalpak, ouzbek: [Qaraqalpaqstan]
+    ouzbek, tadjik: [Buxoro, Samarqand', Surxondaryo]
+    ouzbek, russe: [Toshkent Shahri]
+Vanuatu: {cuisines: [coco, poisson], langues: [bichlamar, français, anglais]}
+Vatican City: {cuisines: [pâtes, olive], langues: [italien]}
+Venezuela:
+  cuisines: [maïs, plantain]
+  langues: [espagnol]
+  cuisines_regionales:
+    grillade, maïs: [Apure, Barinas, Cojedes, Guárico, Portuguesa]
+    poisson, maïs: [Delta Amacuro, Dependencias Federales, Falcón, Nueva Esparta, Sucre, Vargas]
+    poisson, plantain: [Amazonas]
+    plantain, coco: [Zulia]
+  langues_regionales:
+    espagnol, wayuu: [Zulia]
+Vietnam:
+  cuisines: [baguettes, crevette]
+  langues: [vietnamien]
+  cuisines_regionales:
+    crevette, riz: [An Giang, Bạc Liêu, Bến Tre, Cà Mau, Cần Thơ, Hậu Giang, Kiên Giang, Long An, Sóc Trăng, Tiền Giang, Trà Vinh, Vĩnh Long, Đồng Tháp]
+    poisson, baguettes: [Bà Rịa - Vũng Tàu, Bình Thuận, Bình Định, Hải Phòng, Khánh Hòa, Ninh Thuận, Phú Yên, Quảng Nam, Quảng Ngãi, Quảng Ninh, Đà Nẵng]
+    piment, baguettes: [Thừa Thiên Huế]
+  langues_regionales:
+    vietnamien, khmer: [Sóc Trăng, Trà Vinh]
+Virgin Islands, US: {cuisines: [piment, poisson], langues: [anglais]}
+Wallis and Futuna: {cuisines: [coco, poisson], langues: [français]}
+Western Sahara: {cuisines: [tajine, datte], langues: [arabe]}
+Yemen:
+  cuisines: [riz, brochette]
+  langues: [arabe]
+  cuisines_regionales:
+    poisson, riz: [Abyan, Al Hudaydah, Al Mahrah, Shabwah, '`Adan']
+Zambia:
+  cuisines: [mortier, poisson]
+  langues: [anglais]
+  langues_regionales:
+    bemba, anglais: [Central, Copperbelt, Luapula, Muchinga, Northern]
+    chichewa, anglais: [Eastern, Lusaka]
+    tonga, anglais: [Southern]
+    lozi, anglais: [Western]
+Zimbabwe:
+  cuisines: [mortier, grillade]
+  langues: [shona, anglais]
+  langues_regionales:
+    ndébélé, anglais: [Bulawayo, Matabeleland North, Matabeleland South]
+Åland: {cuisines: [poisson, pomme de terre], langues: [suédois]}

@@ -280,7 +280,10 @@ def calculer_recommandations(
 
 
 # Thèmes dans l'ordre de leurs icônes
-THEMES = ("climat", "cuisine", "langues", "mer", "montagne", "richesse")
+THEMES = ("climat", "cuisines", "langues", "mer", "montagne", "richesse")
+
+# Thèmes où une région a plusieurs valeurs, la principale en premier
+THEMES_MULTIPLES = ("cuisines", "langues")
 
 
 class Trait(NamedTuple):
@@ -298,22 +301,26 @@ def comparer_traits(
     """
     Donne les traits de chaque région, toujours dans l'ordre des thèmes.
 
-    Pour les langues, celle d'une région visitée passe avant la principale.
+    Une cuisine ou une langue déjà rencontrée passe avant la principale.
     """
 
     traits = df_traits.set_index(["name_0", "name_1"])
     visites = df_voyages.loc[df_voyages["N"] > 0, ["pays", "subdivision"]]
     df_vus = traits[traits.index.isin(pd.MultiIndex.from_frame(visites))]
-    vus = {theme: set(df_vus[theme]) for theme in THEMES if theme != "langues"}
-    vus["langues"] = {langue for langues in df_vus["langues"] for langue in langues}
+    vus = {
+        theme: set(
+            df_vus[theme].explode() if theme in THEMES_MULTIPLES else df_vus[theme]
+        )
+        for theme in THEMES
+    }
 
     resultat = []
     for region in zip(df_regions["name_0"], df_regions["name_1"]):
         ligne = []
         for theme in THEMES:
             valeur = traits.at[region, theme]
-            if theme == "langues":
-                communes = [langue for langue in valeur if langue in vus["langues"]]
+            if theme in THEMES_MULTIPLES:
+                communes = [element for element in valeur if element in vus[theme]]
                 valeur = (*communes, *valeur, None)[0]
             # Ni mer ni montagne, ou richesse inconnue
             valeur = valeur or None

@@ -73,7 +73,7 @@ def dessiner_bretzel(painter: QPainter) -> None:
 
 
 def dessiner_marmite(painter: QPainter) -> None:
-    """Marmite fumante : Europe de l'Est et steppes."""
+    """Marmite fumante : Europe de l'Est."""
 
     for x in (9, 15):
         vapeur = contour(
@@ -88,7 +88,7 @@ def dessiner_marmite(painter: QPainter) -> None:
 
 
 def dessiner_poisson(painter: QPainter) -> None:
-    """Poisson : pays nordiques."""
+    """Poisson : pays nordiques, côtes et grands lacs."""
 
     corps = contour((1.5, 12), (8, 3.5, 17, 12), (8, 20.5, 1.5, 12))
     painter.fillPath(corps, QColor("#5FA9CF"))
@@ -112,11 +112,82 @@ def dessiner_theiere(painter: QPainter) -> None:
     trait(painter, "#DCEDF8", 1.3, (7.6, 13.2), (7.4, 15.6))
 
 
+def dessiner_pates(painter: QPainter) -> None:
+    """Assiette de spaghettis à la tomate : Italie."""
+
+    disque(painter, "#8FB0C9", 12, 15.6, 11, 5.8)
+    disque(painter, "#F4F8FB", 12, 14.8, 11, 5.6)
+
+    # Nid de pâtes, puis ses fils
+    disque(painter, "#F2C65A", 12, 12, 7.6, 5.4)
+    for largeur, hauteur in ((6, 3.9), (3.9, 2.4)):
+        for depart in (200, 20):
+            painter.setBrush(Qt.BrushStyle.NoBrush)
+            painter.setPen(crayon("#CF922A", 1))
+            painter.drawArc(
+                QRectF(12 - largeur, 12.6 - hauteur, 2 * largeur, 2 * hauteur),
+                depart * 16,
+                140 * 16,
+            )
+
+    disque(painter, "#D23F2E", 12, 8.4, 4.6, 2.9)
+    disque(painter, "#F0786A", 10.4, 7.6, 1.3, 0.8)
+    feuille = contour((12, 7.4), (12.6, 3.4, 17.4, 2.4), (18, 6.6, 12, 7.4))
+    painter.fillPath(feuille, QColor("#4E9A4B"))
+
+
+def dessiner_crepe(painter: QPainter) -> None:
+    """Pile de crêpes et son beurre : Bretagne, Russie et Inde du Sud."""
+
+    disque(painter, "#8FB0C9", 12, 19, 11, 3.6)
+    disque(painter, "#F4F8FB", 12, 18.2, 11, 3.5)
+    for x, y in ((12.4, 17), (11.5, 14.4), (12.5, 11.8), (12, 9.2)):
+        disque(painter, "#B9722C", x, y + 1.1, 9, 3.9)
+        disque(painter, "#F3CD7E", x, y, 9, 3.9)
+    disque(painter, "#DDA04A", 12, 9.1, 6.8, 2.7)
+    facette(painter, "#FFF6C2", (8.6, 7.6), (12.4, 5.8), (15.8, 7.4), (12, 9.4))
+    facette(painter, "#F2D45C", (8.6, 7.6), (12, 9.4), (12, 11), (8.6, 9.2))
+    facette(painter, "#DDB83E", (12, 9.4), (15.8, 7.4), (15.8, 9), (12, 11))
+
+
+def dessiner_frites(painter: QPainter) -> None:
+    """Cornet de frites : Belgique, nord de la France et Québec."""
+
+    for x, sommet, penche in (
+        (5.4, 5.6, -1.6),
+        (8.8, 2.6, -0.8),
+        (12.2, 4.2, 0),
+        (15.4, 2, 0.8),
+        (18.6, 5.2, 1.6),
+    ):
+        pied = 12 + (x - 12) * 0.8
+        trait(painter, "#E0A024", 3.1, (pied, 14), (x + penche, sommet))
+        trait(painter, "#FFD35A", 1.9, (pied - 0.3, 14), (x + penche - 0.3, sommet))
+
+    cornet = contour((3.4, 10.6), (12, 14.6, 20.6, 10.6), (18, 22.4), (6, 22.4))
+    painter.fillPath(cornet, QColor("#D2402F"))
+    facette(painter, "#FFF1E6", (10.6, 12.6), (13.4, 12.6), (13, 22.4), (11, 22.4))
+
+
+def dessiner_pomme_de_terre(painter: QPainter) -> None:
+    """Pommes de terre : Andes, Irlande et plaine du nord de l'Europe."""
+
+    arriere = courbe([(9, 7), (14, 2.6), (20.4, 4.6), (21.6, 10.6), (15, 13)], True)
+    painter.fillPath(arriere, QColor("#A9763E"))
+    avant = [(2, 15.4), (5.4, 9.8), (12, 8.6), (18.6, 11.4), (20, 17.4), (13.4, 21.8)]
+    painter.fillPath(courbe([*avant, (5.4, 20.8)], True), QColor("#D3A05E"))
+    disque(painter, "#EBC78D", 8, 12.6, 2.4, 1.4)
+    for x, y in ((13.6, 12.6), (9, 17.6), (15.6, 17)):
+        disque(painter, "#8F602F", x, y, 1.1, 0.7)
+    for x, y in ((15.6, 5.8), (18.8, 8)):
+        disque(painter, "#7D5226", x, y, 0.9, 0.6)
+
+
 # 2 -- Amériques ---------------------------------------------------------------
 
 
 def dessiner_hamburger(painter: QPainter) -> None:
-    """Hamburger : Amérique du Nord."""
+    """Hamburger : États-Unis et Canada."""
 
     pain = contour((2.5, 10.6), (3, 3, 12, 3), (21, 3, 21.5, 10.6))
     painter.fillPath(pain, QColor("#E3A24B"))
@@ -186,6 +257,26 @@ def dessiner_piment(painter: QPainter) -> None:
     painter.fillPath(calice, QColor("#4E9A4B"))
     queue = contour((13.6, 5), (13.4, 2.4, 16, 1.6), ferme=False)
     painter.strokePath(queue, crayon("#4E9A4B", 2))
+
+
+def dessiner_plantain(painter: QPainter) -> None:
+    """Bananes plantains : tropiques d'Amérique et Afrique des Grands Lacs."""
+
+    for couleur, reflet, recul in (
+        ("#7FA63A", "#A9C95F", 4.6),
+        ("#F0C534", "#FFE58A", 0),
+    ):
+        painter.save()
+        painter.translate(recul * 0.5 - 1.2, -recul)
+        fruit = contour(
+            (3, 9), (4.4, 21, 15.6, 23.4, 21.4, 16.2), (13.6, 18, 8, 15, 5.8, 8.4)
+        )
+        painter.fillPath(fruit, QColor(couleur))
+        arete = contour((5.2, 12.6), (8.6, 18.6, 16, 19), ferme=False)
+        painter.strokePath(arete, crayon(reflet, 1.3))
+        trait(painter, "#6B4A22", 2, (4.2, 8.8), (4.4, 7.2))
+        disque(painter, "#6B4A22", 21, 16.5, 0.9)
+        painter.restore()
 
 
 # 3 -- Afrique et Moyen-Orient -------------------------------------------------
@@ -264,6 +355,27 @@ def dessiner_galette(painter: QPainter) -> None:
     disque(painter, "#FFFBF0", 12, 12, 1.9)
 
 
+def dessiner_datte(painter: QPainter) -> None:
+    """Régime de dattes : oasis du Sahara et de l'Arabie."""
+
+    tige = contour((12, 1.4), (12.6, 5, 12, 9), ferme=False)
+    painter.strokePath(tige, crayon("#D59A2E", 2))
+    for x, y, angle in (
+        (5.2, 9.4, 32),
+        (18.8, 9.4, -32),
+        (12, 11.2, 0),
+        (7.6, 17, 16),
+        (16.4, 17, -16),
+    ):
+        trait(painter, "#D59A2E", 1.2, (12.2, 4.6), (x, y - 3))
+        painter.save()
+        painter.translate(x, y)
+        painter.rotate(angle)
+        disque(painter, "#7A3B1D", 0, 0, 3, 4.7)
+        disque(painter, "#B8693A", -0.9, -0.8, 0.9, 2.3)
+        painter.restore()
+
+
 # 4 -- Asie et Océanie ---------------------------------------------------------
 
 
@@ -302,7 +414,7 @@ def dessiner_baguettes(painter: QPainter) -> None:
 
 
 def dessiner_crevette(painter: QPainter) -> None:
-    """Crevette : Asie du Sud-Est."""
+    """Crevette : Asie du Sud-Est et côtes tropicales."""
 
     corps = QRectF(5.2, 5.6, 12.4, 12.4)
     for decalage in (0, 1.6):
@@ -325,13 +437,78 @@ def dessiner_crevette(painter: QPainter) -> None:
 
 
 def dessiner_coco(painter: QPainter) -> None:
-    """Noix de coco : îles du Pacifique."""
+    """Noix de coco : îles et côtes tropicales."""
 
     disque(painter, "#7A4B2A", 12, 13.6, 9.8, 8.6)
     disque(painter, "#FFFDF6", 12, 11.2, 8.4, 5.2)
     disque(painter, "#BFE3E6", 12, 11.8, 6, 3.4)
     trait(painter, "#A6754B", 1.1, (6.6, 18.4), (9.4, 20))
     trait(painter, "#E5533D", 1.7, (12.8, 12), (17, 1.8), (20.6, 2.6))
+
+
+def dessiner_riz(painter: QPainter) -> None:
+    """Grand plat de riz garni : paella, plov, biryani et riz au gras."""
+
+    for cote in (-1, 1):
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        painter.setPen(crayon("#5B6670", 1.7))
+        painter.drawArc(QRectF(12 + cote * 9.1 - 2, 10.2, 4, 5), 0, 360 * 16)
+    disque(painter, "#5B6670", 12, 13.6, 10.2, 8)
+    disque(painter, "#F7BE3C", 12, 12.6, 8.8, 6.4)
+    for x, y in (
+        (6, 11.6),
+        (8.6, 15.6),
+        (11.4, 9),
+        (12.4, 13),
+        (15, 16.6),
+        (18, 13.4),
+        (15.8, 8.8),
+    ):
+        trait(painter, "#FFF0BE", 1.2, (x - 0.5, y + 0.3), (x + 0.6, y - 0.3))
+    for x, y, couleur in (
+        (8.2, 9, "#D9442F"),
+        (16.6, 11.2, "#D9442F"),
+        (11.4, 16.4, "#D9442F"),
+        (8.4, 12.8, "#5E9A45"),
+        (13.8, 10.4, "#5E9A45"),
+        (17.4, 15.4, "#5E9A45"),
+    ):
+        disque(painter, couleur, x, y, 1.3, 1)
+
+
+def dessiner_ravioli(painter: QPainter) -> None:
+    """Ravioli à la vapeur : de la Pologne à la Chine du Nord."""
+
+    pate = contour(
+        (1.6, 17.4), (2.6, 8, 12, 6.8), (21.4, 8, 22.4, 17.4), (12, 22.6, 1.6, 17.4)
+    )
+    painter.fillPath(pate, QColor("#F3DDB4"))
+    ombre = contour((1.6, 17.4), (12, 22.6, 22.4, 17.4), (12, 19.2, 1.6, 17.4))
+    painter.fillPath(ombre, QColor("#D1A869"))
+
+    # Bord plissé
+    for x, y in ((4.2, 11.8), (7.4, 8.6), (12, 7.2), (16.6, 8.6), (19.8, 11.8)):
+        disque(painter, "#E3C38C", x, y, 2.5, 2.2)
+        pli = contour((x, y), (12 + (x - 12) * 0.9, y + 2), ferme=False)
+        painter.strokePath(pli, crayon("#B98B4B", 1.2))
+    vapeur = contour((12, 4.2), (10.4, 3, 12, 1.2), ferme=False)
+    painter.strokePath(vapeur, crayon("#A9BAC6", 1.4))
+
+
+def dessiner_sushi(painter: QPainter) -> None:
+    """Sushi au saumon : Japon."""
+
+    bloc(painter, 2.6, 11.6, 21.4, 20.4, "#FFFFFF", 4)
+    for x, y in ((6, 17.6), (9, 18.8), (15.4, 18.6), (18.4, 17.2)):
+        disque(painter, "#D5DEE4", x, y, 1, 0.6)
+    saumon = contour(
+        (1.6, 13.4), (2.4, 5.4, 12, 5.2), (21.6, 5.4, 22.4, 13.4), (12, 10.4, 1.6, 13.4)
+    )
+    painter.fillPath(saumon, QColor("#F5834F"))
+    for x in (6, 15.6):
+        veine = contour((x, 10.8), (x + 0.4, 8, x + 2.2, 6.6), ferme=False)
+        painter.strokePath(veine, crayon("#FFD0B3", 1.3))
+    facette(painter, "#26352E", (10, 5.2), (14, 5.2), (14, 20.4), (10, 20.4))
 
 
 CUISINES = {
@@ -341,16 +518,25 @@ CUISINES = {
     "marmite": dessiner_marmite,
     "poisson": dessiner_poisson,
     "théière": dessiner_theiere,
+    "pâtes": dessiner_pates,
+    "crêpe": dessiner_crepe,
+    "frites": dessiner_frites,
+    "pomme de terre": dessiner_pomme_de_terre,
     "hamburger": dessiner_hamburger,
     "grillade": dessiner_grillade,
     "maïs": dessiner_mais,
     "piment": dessiner_piment,
+    "plantain": dessiner_plantain,
     "tajine": dessiner_tajine,
     "brochette": dessiner_brochette,
     "mortier": dessiner_mortier,
     "galette": dessiner_galette,
+    "datte": dessiner_datte,
     "curry": dessiner_curry,
     "baguettes": dessiner_baguettes,
     "crevette": dessiner_crevette,
     "coco": dessiner_coco,
+    "riz": dessiner_riz,
+    "ravioli": dessiner_ravioli,
+    "sushi": dessiner_sushi,
 }

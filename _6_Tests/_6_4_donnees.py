@@ -530,11 +530,11 @@ def test_traits_des_regions(traits):
         "Saint Helena, Ascension and Tris"
     }
     assert set(traits["climat"].dropna()) == set(CLIMATS)
-    assert set(traits["cuisine"].dropna()) == set(CUISINES)
+    assert set(traits["cuisines"].explode().dropna()) == set(CUISINES)
     assert set(traits["richesse"]) == {0, 1, 2, 3, 4}
 
-    langues = {langue for liste in traits["langues"] for langue in liste}
-    assert set(LETTRES) <= langues
+    assert set(LETTRES) <= set(traits["langues"].explode())
+    assert len(set(LETTRES.values())) == len(LETTRES)
 
 
 def test_cuisines_et_langues(traits):
@@ -550,9 +550,40 @@ def test_cuisines_et_langues(traits):
         "Antarctica",
     }
     for pays, trait in pays_traits.items():
-        assert trait["cuisine"] in CUISINES, pays
-        assert trait["langues"], pays
-        assert set(trait.get("regions", {})) <= set(traits.loc[pays].index), pays
+        for theme in ("cuisines", "langues"):
+            groupes = trait.get(f"{theme}_regionales", {})
+            listes = [trait[theme], *(clef.split(", ") for clef in groupes)]
+            assert all(len(set(liste)) == len(liste) > 0 for liste in listes), pays
+            # Un groupe n'existe que s'il diffère du reste du pays
+            assert trait[theme] not in listes[1:], pays
+
+            # Une région n'est que dans un groupe, sous son nom exact
+            regions = [region for groupe in groupes.values() for region in groupe]
+            assert len(set(regions)) == len(regions), pays
+            assert set(regions) <= set(traits.loc[pays].index), pays
+            if theme == "cuisines":
+                assert all(len(liste) <= 2 for liste in listes), pays
+
+
+@pytest.mark.parametrize(
+    "pays, region, cuisine, langue",
+    (
+        ("France", "Bretagne", "crêpe", "français"),
+        ("France", "Île-de-France", "fromage", "français"),
+        ("Spain", "Galicia", "poisson", "galicien"),
+        ("Italy", "Trentino-Alto Adige", "bretzel", "italien"),
+        ("China", "Xinjiang Uygur", "brochette", "ouïghour"),
+        ("India", "Kerala", "poisson", "malayalam"),
+        ("United States", "Louisiana", "crevette", "anglais"),
+        ("Algeria", "Tizi Ouzou", "tajine", "berbère"),
+        ("Russia", "Chechnya", "brochette", "tchétchène"),
+    ),
+)
+def test_traits_regionaux(traits, pays, region, cuisine, langue):
+    """La cuisine et la langue principales sont celles de la région."""
+
+    ligne = traits.loc[(pays, region)]
+    assert (ligne["cuisines"][0], ligne["langues"][0]) == (cuisine, langue)
 
 
 def test_drapeaux():

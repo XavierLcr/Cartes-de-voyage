@@ -31,7 +31,7 @@ df_milieux, df_gdl_reg, df_gdl_nat = (
     for nom in ("relief_et_climat.pkl", "gdl_regionale.pkl", "gdl_nationale.pkl")
 )
 
-# Cuisine et langues de chaque pays, écrites à la main
+# Cuisines et langues des pays et de leurs régions, écrites à la main
 traits_des_pays = ouvrir_fichier(
     direction_fichier=direction_donnees_application,
     nom_fichier="traits_des_pays.yaml",
@@ -75,26 +75,24 @@ def nommer_climat(temperature: pd.Series, pluie: pd.Series) -> pd.Series:
 df_traits["climat"] = nommer_climat(df_milieux["temperature"], df_milieux["pluie"])
 
 
-## 2.2 -- Cuisine et langues ---------------------------------------------------
+## 2.2 -- Cuisines et langues --------------------------------------------------
 
 
-df_traits["cuisine"] = pd.Series(
-    [traits_des_pays.get(pays, {}).get("cuisine") for pays in df_traits["name_0"]],
-    dtype=object,
-)
-
-
-def lister_langues(pays: str, region: str) -> tuple:
-    """Langues d'une région, la principale en premier."""
+def lister_valeurs(theme: str, pays: str, region: str) -> tuple:
+    """Cuisines ou langues d'une région, à défaut celles de son pays."""
 
     traits = traits_des_pays.get(pays, {})
-    return tuple(traits.get("regions", {}).get(region, traits.get("langues", ())))
+    for valeurs, regions in traits.get(f"{theme}_regionales", {}).items():
+        if region in regions:
+            return tuple(valeurs.split(", "))
+    return tuple(traits.get(theme, ()))
 
 
-df_traits["langues"] = [
-    lister_langues(pays, region)
-    for pays, region in zip(df_traits["name_0"], df_traits["name_1"])
-]
+for theme in ("cuisines", "langues"):
+    df_traits[theme] = [
+        lister_valeurs(theme, pays, region)
+        for pays, region in zip(df_traits["name_0"], df_traits["name_1"])
+    ]
 
 
 ## 2.3 -- Mer et montagne ------------------------------------------------------

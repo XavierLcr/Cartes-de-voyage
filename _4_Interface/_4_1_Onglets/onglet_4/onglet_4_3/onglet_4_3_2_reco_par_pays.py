@@ -11,14 +11,31 @@
 import math
 import random
 
-from PyQt6.QtCore import QPointF, QRectF, Qt, QVariantAnimation
-from PyQt6.QtGui import QColor, QFont, QPainter, QPen, QPixmap
+from PyQt6.QtCore import (
+    QElapsedTimer,
+    QPointF,
+    QRectF,
+    Qt,
+    QTimer,
+    QVariantAnimation,
+)
+from PyQt6.QtGui import (
+    QBrush,
+    QColor,
+    QFont,
+    QFontMetricsF,
+    QLinearGradient,
+    QPainter,
+    QPen,
+    QPixmap,
+)
 from PyQt6.QtWidgets import QSizePolicy, QWidget
 
 from _0_Utilitaires._0_02_couleurs import degrade_vertical
 from _0_Utilitaires._0_21_mouvement import ECRASEMENT_MIN
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_3.onglet_4_3_8_dessin import (
     ajuster_texte,
+    creer_police,
     dessiner_affiche,
     dessiner_ombre,
     dessiner_rivet,
@@ -40,7 +57,8 @@ class CarteRecommandationPays(QWidget):
     dans un bandeau et chaque région apparaît sur un volet mécanique, avec un
     numéro de voie, la meilleure saison pour y aller et les icônes de ses traits,
     en couleurs s'ils rappellent un voyage. Les volets basculent l'un après
-    l'autre lorsque le tableau devient visible pour la première fois.
+    l'autre lorsque le tableau devient visible pour la première fois. Un nom trop
+    long pour sa colonne défile ensuite, comme sur les afficheurs des gares.
     """
 
     # Dimensions, en pixels
@@ -58,6 +76,13 @@ class CarteRecommandationPays(QWidget):
     # Bascule des volets, en millisecondes
     DUREE_BASCULE = 380
     DECALAGE_BASCULE = 130
+
+    # Défilement des noms trop longs : arrêt au début du nom, puis avancée
+    PAUSE_NOM = 2500  # en millisecondes
+    VITESSE_NOM = 0.032  # en pixels par milliseconde
+    INTERVALLE_NOM = 30  # entre deux images, en millisecondes
+    ESPACE_NOM = 45  # en pixels, entre la fin du nom et son retour
+    FONDU_NOM = 12  # en pixels, aux bords de la colonne
 
     N_VOIES = 12
     COULEUR_ETEINTE = "#45494A"
@@ -118,6 +143,14 @@ class CarteRecommandationPays(QWidget):
         self._animation.valueChanged.connect(self._avancer_bascule)
         self._a_animer = animer
 
+        # Défilement des noms trop longs, arrêté tant qu'on ne voit pas le tableau
+        self._police_nom = creer_police(police_technique(), 10, espacement=0.05)
+        self._temps_noms = 0
+        self._chrono_noms = QElapsedTimer()
+        self._minuterie_noms = QTimer(self)
+        self._minuterie_noms.setInterval(self.INTERVALLE_NOM)
+        self._minuterie_noms.timeout.connect(self._avancer_noms)
+
     @classmethod
     def _attribuer_voies(cls, regions: list[str]) -> list[int]:
         """Attribue à chaque région une voie décorative.
@@ -145,6 +178,48 @@ class CarteRecommandationPays(QWidget):
         ecoule = self._temps - numero * self.DECALAGE_BASCULE
         return max(0.0, min(1.0, ecoule / self.DUREE_BASCULE))
 
+    def _longueur_nom(self, numero: int) -> float:
+        """Longueur d'un nom de région, en pixels."""
+        metrics = QFontMetricsF(self._police_nom, self)
+        return metrics.horizontalAdvance(self.regions[numero].upper())
+
+    def _noms_trop_longs(self) -> list[int]:
+        """Numéros des régions dont le nom dépasse de sa colonne."""
+
+        largeur = self._colonnes(self._rects_contenu()[1])["region"].width()
+        return [i for i in range(len(self.regions)) if self._longueur_nom(i) > largeur]
+
+    def _decalage_nom(self, numero: int) -> float:
+        """
+        Avancée d'un nom trop long vers la gauche.
+
+        Elle est arrondie au pixel de l'écran : sinon, les lettres tremblent.
+        """
+
+        tour = self._longueur_nom(numero) + self.ESPACE_NOM
+        temps = self._temps_noms % (self.PAUSE_NOM + tour / self.VITESSE_NOM)
+        echelle = self.devicePixelRatioF()
+        avancee = max(0.0, temps - self.PAUSE_NOM) * self.VITESSE_NOM
+        return round(avancee * echelle) / echelle
+
+    def _avancer_noms(self):
+        """Fait défiler les noms trop longs, et ne redessine que leurs lignes."""
+
+        # Le prochain dessin relancera la minuterie
+        if self.visibleRegion().isEmpty():
+            self._minuterie_noms.stop()
+            return
+
+        noms = self._noms_trop_longs()
+        avant = [self._decalage_nom(i) for i in noms]
+        # Un retard de l'application ne fait pas sauter le texte
+        self._temps_noms += min(self._chrono_noms.restart(), 2 * self.INTERVALLE_NOM)
+
+        for i, decalage in zip(noms, avant):
+            if self._decalage_nom(i) != decalage:
+                rect = self._rect_ligne(i)
+                self.update(self._colonnes(rect)["region"].toAlignedRect())
+
     # 1.2 -- Géométrie ---------------------------------------------------------
 
     def _rect_cadre(self) -> QRectF:
@@ -169,6 +244,20 @@ class CarteRecommandationPays(QWidget):
         )
         tableau = interieur.adjusted(colonne + 8, 0, 0, 0)
         return affiche, tableau
+
+    def _rect_ligne(self, numero: int) -> QRectF:
+        """Volet d'une région."""
+
+        _, tableau = self._rects_contenu()
+        return QRectF(
+            tableau.left(),
+            tableau.top()
+            + self.HAUTEUR_ENTETE
+            + self.ESPACEMENT_LIGNE
+            + numero * (self.HAUTEUR_LIGNE + self.ESPACEMENT_LIGNE),
+            tableau.width(),
+            self.HAUTEUR_LIGNE,
+        )
 
     def _colonnes(self, rect: QRectF) -> dict[str, QRectF]:
         """Découpe une ligne en colonnes, à l'identique pour le bandeau."""
@@ -208,21 +297,25 @@ class CarteRecommandationPays(QWidget):
 
         painter.drawPixmap(QPointF(0, 0), self._fond)
 
-        _, tableau = self._rects_contenu()
-        y = tableau.top() + self.HAUTEUR_ENTETE + self.ESPACEMENT_LIGNE
-
         for i in range(len(self.regions)):
-            self._dessiner_volet(
-                painter,
-                QRectF(tableau.left(), y, tableau.width(), self.HAUTEUR_LIGNE),
-                numero=i,
-                avancement=self._avancement_ligne(i),
-            )
-            y += self.HAUTEUR_LIGNE + self.ESPACEMENT_LIGNE
+            rect = self._rect_ligne(i)
+            if rect.intersects(QRectF(event.rect())):
+                self._dessiner_volet(
+                    painter, rect, numero=i, avancement=self._avancement_ligne(i)
+                )
 
         if self._a_animer:
             self._a_animer = False
             self._animation.start()
+
+        # Les noms attendent que tous les volets soient en place
+        elif (
+            not self._minuterie_noms.isActive()
+            and self._avancement_ligne(len(self.regions) - 1) >= 1
+            and self._noms_trop_longs()
+        ):
+            self._chrono_noms.start()
+            self._minuterie_noms.start()
 
     def _creer_fond(self, echelle: float) -> QPixmap:
         """Dessine une fois pour toutes le cadre, l'affiche et le bandeau."""
@@ -438,22 +531,7 @@ class CarteRecommandationPays(QWidget):
         painter.setPen(QColor("#96937F"))
         painter.drawText(colonnes["numero"], centre, f"{numero + 1:02d}")
 
-        # Région
-        texte = ajuster_texte(
-            painter,
-            texte=self.regions[numero].upper(),
-            famille=police_technique(),
-            largeur=colonnes["region"].width(),
-            taille_max=10,
-            taille_min=6,
-            espacement=0.05,
-        )
-        painter.setPen(QColor("#F1EDDF"))
-        painter.drawText(
-            colonnes["region"],
-            Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft,
-            texte,
-        )
+        self._dessiner_nom(painter, colonnes["region"], numero)
 
         # Voie : petite plaque de quai émaillée bleue
         plaque = QRectF(0, 0, 25, 19)
@@ -481,3 +559,38 @@ class CarteRecommandationPays(QWidget):
                 cote=cote,
                 eteinte=self.COULEUR_ETEINTE,
             )
+
+    def _dessiner_nom(self, painter: QPainter, zone: QRectF, numero: int):
+        """Écrit le nom d'une région, qui défile s'il dépasse de sa colonne."""
+
+        nom = self.regions[numero].upper()
+        longueur = self._longueur_nom(numero)
+        cote = Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft
+        couleur = QColor("#F1EDDF")
+
+        painter.setFont(self._police_nom)
+        painter.setPen(couleur)
+        if longueur <= zone.width():
+            painter.drawText(zone, cote, nom)
+            return
+
+        # Le texte s'efface aux bords, mais le début du nom est net à l'arrêt
+        decalage = self._decalage_nom(numero)
+        efface = QColor(couleur)
+        efface.setAlpha(0)
+        fondu = QLinearGradient(zone.left(), 0, zone.right(), 0)
+        bord = self.FONDU_NOM / zone.width()
+        fondu.setColorAt(0, efface if decalage else couleur)
+        fondu.setColorAt(bord, couleur)
+        fondu.setColorAt(1 - bord, couleur)
+        fondu.setColorAt(1, efface)
+
+        painter.save()
+        painter.setClipRect(zone, Qt.ClipOperation.IntersectClip)
+        painter.setPen(QPen(QBrush(fondu), 1))
+        for depart in (0, longueur + self.ESPACE_NOM):
+            place = zone.translated(depart - decalage, 0)
+            place.setWidth(longueur + 1)
+            if place.left() < zone.right():
+                painter.drawText(place, cote, nom)
+        painter.restore()

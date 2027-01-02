@@ -68,6 +68,19 @@ def police_technique() -> str:
 # 2 -- Texte adaptatif ---------------------------------------------------------
 
 
+def creer_police(
+    famille: str,
+    taille: int,
+    graisse: QFont.Weight = QFont.Weight.DemiBold,
+    espacement: float = 0.0,
+) -> QFont:
+    """Police dont ``espacement`` écarte les lettres, en proportion de la taille."""
+
+    police = QFont(famille, taille, graisse)
+    police.setLetterSpacing(QFont.SpacingType.AbsoluteSpacing, taille * espacement)
+    return police
+
+
 def ajuster_texte(
     painter: QPainter,
     texte: str,
@@ -86,8 +99,7 @@ def ajuster_texte(
 
     for taille in range(taille_max, min(taille_min, taille_max) - 1, -1):
 
-        police = QFont(famille, taille, graisse)
-        police.setLetterSpacing(QFont.SpacingType.AbsoluteSpacing, taille * espacement)
+        police = creer_police(famille, taille, graisse, espacement)
         metrics = QFontMetricsF(police, painter.device())
 
         if metrics.horizontalAdvance(texte) <= largeur:

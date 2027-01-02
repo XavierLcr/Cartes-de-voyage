@@ -275,6 +275,40 @@ def test_colonne_de_la_saison(qtbot):
     assert creer(mer)[1]["quand"].isEmpty()
 
 
+def test_noms_qui_defilent(qtbot):
+    """Un nom trop long défile quand on voit le tableau ; les autres ne bougent pas."""
+
+    regions = ["Rabat - Salé - Zemmour - Zaer et ses environs", "Oslo"]
+    carte = CarteRecommandationPays(
+        lambda clef: clef, "Maroc", "", regions, animer=False
+    )
+    qtbot.addWidget(carte)
+    carte.resize(560, carte.height())
+    assert carte._noms_trop_longs() == [0]
+
+    def noms(temps):
+        """Image de chaque nom de région à un moment du défilement."""
+        carte._temps_noms = temps
+        zones = (carte._colonnes(carte._rect_ligne(i))["region"] for i in (0, 1))
+        return [carte.grab(zone.toAlignedRect()).toImage() for zone in zones]
+
+    arret, avance = noms(0), noms(carte.PAUSE_NOM + 2_000)
+    tour = (carte._longueur_nom(0) + carte.ESPACE_NOM) / carte.VITESSE_NOM
+    assert noms(carte.PAUSE_NOM) == arret == noms(carte.PAUSE_NOM + tour + 10)
+    assert avance[0] != arret[0] and avance[1] == arret[1]
+
+    # La minuterie ne tourne que si le tableau est visible
+    carte._minuterie_noms.stop()
+    carte.show()
+    qtbot.waitUntil(carte._minuterie_noms.isActive)
+    carte.hide()
+    qtbot.waitUntil(lambda: not carte._minuterie_noms.isActive())
+
+    # Assez de place : plus rien ne défile
+    carte.resize(1_200, carte.height())
+    assert carte._noms_trop_longs() == []
+
+
 def test_panneaux_qui_poussent(camille):
     """Un panneau de lieu de vie n'apparaît qu'une fois son texte traçable."""
 

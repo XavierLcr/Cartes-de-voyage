@@ -13,6 +13,10 @@ from PyQt6.QtGui import QColor, QPainter, QPalette, QPen, QPolygonF
 from PyQt6.QtWidgets import QComboBox, QStyledItemDelegate, QStyleOptionViewItem
 
 
+# Donnée d'une ligne : précision écrite après son texte, dans la liste ouverte seulement
+ROLE_MENTION = Qt.ItemDataRole.UserRole + 1
+
+
 # 1 -- Lignes de la liste ------------------------------------------------------
 
 
@@ -32,6 +36,13 @@ class LigneDeListe(QStyledItemDelegate):
         """Reconnaît une ligne ajoutée par `insertSeparator`."""
 
         return ligne.data(Qt.ItemDataRole.AccessibleDescriptionRole) == "separator"
+
+    def initStyleOption(self, option, index):
+        """Ajoute au texte d'une ligne sa mention, s'il y en a une."""
+
+        super().initStyleOption(option, index)
+        if mention := index.data(ROLE_MENTION):
+            option.text = f"{option.text} – {mention}"
 
     def sizeHint(self, option, index):
         """Donne la taille d'une ligne, qui s'adapte au texte et à l'icône."""

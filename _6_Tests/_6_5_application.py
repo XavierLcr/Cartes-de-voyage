@@ -22,6 +22,7 @@ from PyQt6.QtWidgets import QApplication, QComboBox, QFileDialog
 
 import constantes
 from _0_Utilitaires._0_13_modele_local import LLMClient
+from _0_Utilitaires._0_18_liste_deroulante import ROLE_MENTION
 from _3_Calculs._3_6_coloriage import COLORIAGES
 from _4_Interface._4_1_Onglets.onglet_2.onglet_2_03_ajout_voyage import CreerVoyage
 from _4_Interface._4_1_Onglets.onglet_2.onglet_2_08_arbre_cartes import (
@@ -49,6 +50,9 @@ from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_2.onglet_4_6_2_nom
 from _4_Interface._4_3_Dessins._4_3_8_Fetes._4_3_8_1_objets_pendus import (
     OBJETS,
     dessiner_objet_pendu,
+)
+from _4_Interface._4_1_Onglets.onglet_param_profil.onglet_param_profil import (
+    LANGUES_APPROXIMATIVES,
 )
 from _5_Application._5_1_gestion_sauvegarde import lire_sauvegarde
 from conftest import choisir_profil
@@ -623,6 +627,27 @@ def test_boutons_du_profil(application):
     assert boutons.isHidden()
     choisir_profil(application, "Camille")
     assert not boutons.isHidden()
+
+
+def test_langues_approximatives(camille):
+    """Les langues mal assurées sont signalées, et restent utilisables."""
+
+    page = camille.onglet_param_profil
+    liste = page.langues_dispos
+    noms = constantes.dict_langues_dispo
+    signalees = {
+        liste.itemText(i) for i in range(liste.count()) if liste.itemData(i, ROLE_MENTION)
+    }
+    assert signalees == {noms[langue] for langue in LANGUES_APPROXIMATIVES}
+
+    for langue in ("latin", "anglais"):
+        liste.setCurrentIndex(liste.findText(noms[langue]))
+        assert page.langue == langue
+        mention = constantes.phrases_interface["langue_approximative"]
+        attendue = constantes.outil_differentes_langues[mention][langue]
+        i = liste.findText(noms["corse"])
+        assert liste.itemData(i, ROLE_MENTION) == attendue
+        assert liste.toolTip() == (attendue if langue == "latin" else "")
 
 
 def test_bouton_de_reinitialisation(camille):

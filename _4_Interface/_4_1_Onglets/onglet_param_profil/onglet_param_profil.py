@@ -29,7 +29,7 @@ from _0_Utilitaires._0_01_fonctions_generales import (
 )
 from _0_Utilitaires._0_12_interrupteur import TexteInterrupteur, Interrupteur
 from _0_Utilitaires._0_16_selecteur_valeurs import SelecteurValeurs
-from _0_Utilitaires._0_18_liste_deroulante import ListeDeroulante
+from _0_Utilitaires._0_18_liste_deroulante import ROLE_MENTION, ListeDeroulante
 from _4_Interface._4_1_Onglets.onglet_1.onglet_1_05_barre_progression import (
     BarreProgressionVoyage,
 )
@@ -85,6 +85,17 @@ from _4_Interface._4_3_Dessins._4_3_1_Icones._4_3_1_33_profil import (
 
 # Nombres de versions gardées pour chaque carte ; None s'il n'y a pas de limite
 LIMITES_DE_CARTES = (5, 10, 15, None)
+
+# Langues dont les traductions sont les moins sûres, signalées dans la liste
+LANGUES_APPROXIMATIVES = (
+    "breton",
+    "corse",
+    "grec ancien",
+    "latin",
+    "malgache",
+    "tibétain",
+    "zoulou",
+)
 
 
 # 1 -- Bouton du dossier -------------------------------------------------------
@@ -407,6 +418,22 @@ class OngletParametresProfil(QWidget):
         )
         self.signal_langue.emit(self.langue)
 
+    def _signaler_langues_approximatives(self):
+        """Prévient que certaines langues sont traduites approximativement."""
+
+        mention = self.fonction_traduction("langue_approximative")
+        for langue in LANGUES_APPROXIMATIVES:
+            self.langues_dispos.setItemData(
+                self.langues_dispos.findText(self.dict_langues[langue]),
+                mention,
+                ROLE_MENTION,
+            )
+
+        # La liste fermée, trop étroite, ne montre que le nom de la langue
+        self.langues_dispos.setToolTip(
+            mention if self.langue in LANGUES_APPROXIMATIVES else ""
+        )
+
     def set_langue(self):
         """Traduit tous les textes de la page."""
 
@@ -415,6 +442,7 @@ class OngletParametresProfil(QWidget):
         # Profil
         self.panneau_profil.setTitle(trad("nom_individu_label"))
         self.label_langue.setText(trad("langue_individu"))
+        self._signaler_langues_approximatives()
         self.label_email.setText(trad("email_groupbox"))
         self.bloc_email.setToolTip(trad("email_tooltip", suffixe="."))
         self.label_theme.setText(trad("theme_application"))

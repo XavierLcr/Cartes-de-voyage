@@ -80,8 +80,8 @@ compte_email_refuse : Google a refusé ce compte. Vérifiez l'adresse et le mot 
 compte_email_injoignable : Le compte n'a pas pu être vérifié. Vérifiez votre connexion Internet, puis réessayez
 compte_email_oublier : Oublier mon compte d'envoi
 preparation_donnees_geo : Préparation des données
-ecrire_nom_checkbox : Labelliser les territoires
-ecrire_nom_checkbox_tooltip : Permet d'ajouter le nom des territoires sur la carte
+ecrire_nom_checkbox : Afficher les noms des lieux
+ecrire_nom_checkbox_tooltip : Écrit sur la carte le nom des pays, des régions ou des départements, selon le niveau de détail choisi
 
 # Paramètres esthétiques
 titre_params_esthetiques : Paramètres esthétiques

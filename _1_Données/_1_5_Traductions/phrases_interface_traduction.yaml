@@ -480,6 +480,77 @@ Affiche le fichier qui contient tous vos profils. Copiez-le ailleurs pour vous p
     phòng khi máy hỏng
   zoulou: Ibonisa ifayela eliqukethe wonke amaphrofayela akho. Likopishele kwenye
     indawo ukuze uzivikele ekuphukeni kwekhompyutha
+Afficher les noms des lieux:
+  afrikaans: Wys plekname
+  albanais: Shfaq emrat e vendeve
+  allemand: Ortsnamen anzeigen
+  anglais: Show place names
+  arabe: إظهار أسماء الأماكن
+  arménien: Ցույց տալ վայրերի անունները
+  basque: Erakutsi lekuen izenak
+  bengali: স্থানের নাম দেখান
+  birman: နေရာအမည်များ ပြပါ
+  breton: Diskouez anvioù al lec'hioù
+  bulgare: Показване на имената на местата
+  catalan: Mostra els noms dels llocs
+  corse: Affissà i nomi di i lochi
+  coréen: 장소 이름 표시
+  danois: Vis stednavne
+  espagnol: Mostrar los nombres de los lugares
+  esperanto: Montri la nomojn de la lokoj
+  estonien: Näita kohanimesid
+  finnois: Näytä paikkojen nimet
+  français: Afficher les noms des lieux
+  gallois: Dangos enwau lleoedd
+  grec: Εμφάνιση τοπωνυμίων
+  grec ancien: Δεικνύναι τὰ τῶν τόπων ὀνόματα
+  géorgien: ადგილების სახელების ჩვენება
+  hindi: स्थानों के नाम दिखाएँ
+  hongrois: Helynevek megjelenítése
+  indonésien: Tampilkan nama tempat
+  irlandais: Taispeáin ainmneacha na n-áiteanna
+  islandais: Sýna staðaheiti
+  italien: Mostra i nomi dei luoghi
+  japonais: 地名を表示
+  kazakh: Жер атауларын көрсету
+  kirghize: Жерлердин аттарын көрсөтүү
+  kurde: Navên cihan nîşan bide
+  latin: Nomina locorum ostendere
+  letton: Rādīt vietu nosaukumus
+  lituanien: Rodyti vietų pavadinimus
+  luxembourgeois: D'Nimm vun de Plaze weisen
+  macédonien: Прикажи ги имињата на местата
+  malais: Tunjukkan nama tempat
+  malgache: Asehoy ny anaran'ny toerana
+  maltais: Uri l-ismijiet tal-postijiet
+  mandarin standard: 显示地名
+  mongol: Газрын нэрийг харуулах
+  norvégien: Vis stedsnavn
+  néerlandais: Plaatsnamen tonen
+  népalais: ठाउँहरूको नाम देखाउनुहोस्
+  ourdou: مقامات کے نام دکھائیں
+  ouzbek: Joy nomlarini ko'rsatish
+  pachto: د ځایونو نومونه وښایئ
+  persan: نمایش نام مکان‌ها
+  polonais: Pokaż nazwy miejsc
+  portugais: Mostrar os nomes dos lugares
+  roumain: Afișați numele locurilor
+  russe: Показывать названия мест
+  serbo-croate: Prikaži nazive mjesta
+  slovaque: Zobraziť názvy miest
+  slovène: Prikaži imena krajev
+  suédois: Visa platsnamn
+  swahili: Onyesha majina ya mahali
+  tadjik: Нишон додани номи ҷойҳо
+  tamoul: இடங்களின் பெயர்களைக் காட்டு
+  tchèque: Zobrazit názvy míst
+  thaï: แสดงชื่อสถานที่
+  tibétain: ས་མིང་སྟོན།
+  turc: Yer adlarını göster
+  turkmène: Ýer atlaryny görkezmek
+  ukrainien: Показувати назви місць
+  vietnamien: Hiển thị tên địa điểm
+  zoulou: Bonisa amagama ezindawo
 Afin d'utiliser cette fonctionnalité, il est nécessaire d'installer Ollama et de télécharger au moins un modèle:
   afrikaans: Om hierdie funksionaliteit te gebruik, is dit nodig om Ollama te installeer
     en ten minste een model af te laai
@@ -8211,77 +8282,6 @@ La génération de votre portrait peut prendre plusieurs minutes:
   ukrainien: Генерація вашого портрета може зайняти кілька хвилин
   vietnamien: Việc tạo chân dung của bạn có thể mất vài phút
   zoulou: Ukukhiqizwa komfanekiso wakho kungathatha imizuzu eminingi
-Labelliser les territoires:
-  afrikaans: Etiketteer gebiede
-  albanais: Etiketo territoret
-  allemand: Territorien beschriften
-  anglais: Label territories
-  arabe: تسمية الأراضي
-  arménien: Պիտակավորել տարածքները
-  basque: Lurraldeak etiketatzea
-  bengali: অঞ্চল চিহ্নিত করুন
-  birman: နယ်မြေများကို အမည်တပ်ပါ
-  breton: Anvañ ar tiriadoù
-  bulgare: Етикетиране на территориите
-  catalan: Etiquetar els territoris
-  corse: Etichettà i territorii
-  coréen: 영역 이름 표시
-  danois: Mærk territorier
-  espagnol: Etiquetar los territorios
-  esperanto: Etikedi teritoriojn
-  estonien: Märgista territooriumid
-  finnois: Nimeä alueet
-  français: Labelliser les territoires
-  gallois: Labelu tiriogaethau
-  grec: Ονομασία των περιοχών
-  grec ancien: Ὀνομάζειν τὰς χώρας
-  géorgien: ტერიტორიების მარკირება
-  hindi: क्षेत्रों को लेबल करें
-  hongrois: Területek feliratozása
-  indonésien: Beri label wilayah
-  irlandais: Lipéadaigh na críocha
-  islandais: Merkja svæði
-  italien: Etichetta i territori
-  japonais: 地域名をラベル表示
-  kazakh: Аймақтарды белгілеу
-  kirghize: Аймактарды белгилөө
-  kurde: Herêman nîşan bide
-  latin: Nomina territoriis imponere
-  letton: Marķēt teritorijas
-  lituanien: Žymėti teritorijas
-  luxembourgeois: Territoiren beschrëften
-  macédonien: Означи ги териториите
-  malais: Label wilayah
-  malgache: Asio anarana ny faritany
-  maltais: Ittikkettja t-territorji
-  mandarin standard: 标注领土名称
-  mongol: Газар нутгийг нэрлэх
-  norvégien: Set navn på territorier
-  néerlandais: Gebieden labelen
-  népalais: क्षेत्रहरू लेबल गर्नुहोस्
-  ourdou: علاقوں پر لیبل لگائیں
-  ouzbek: Hududlarni belgilash
-  pachto: سیمې نومول
-  persan: برچسب‌گذاری قلمروها
-  polonais: Etykietuj terytoria
-  portugais: Rotular territórios
-  roumain: Etichetați teritoriile
-  russe: Подписывать территории
-  serbo-croate: Označi teritorije
-  slovaque: Označiť územia
-  slovène: Označi ozemlja
-  suédois: Märk territorier
-  swahili: Weka lebo kwenye maeneo
-  tadjik: Номгузории ҳудудҳо
-  tamoul: பகுதிகளை லேபிளிடு
-  tchèque: Označit území
-  thaï: ติดป้ายชื่อดินแดน
-  tibétain: ས་ཁུལ་ལ་མིང་བཏགས།
-  turc: Bölgeleri etiketle
-  turkmène: Ýerleri belgilemek
-  ukrainien: Позначити території
-  vietnamien: Gán nhãn các lãnh thổ
-  zoulou: Faka amalebula ezindaweni
 Langue:
   afrikaans: Taal
   albanais: Gjuha
@@ -12514,77 +12514,6 @@ Pays visités – Dernier voyage:
   ukrainien: Відвідані країни – Остання поїздка
   vietnamien: Các quốc gia đã đến – Chuyến đi gần nhất
   zoulou: Amazwe avakashelwe – Uhambo lokugcina
-Permet d'ajouter le nom des territoires sur la carte:
-  afrikaans: Laat toe om gebiedsname op die kaart te voeg
-  albanais: Ju lejon të shtoni emrat e territoreve në hartë
-  allemand: Ermöglicht das Hinzufügen von Gebietsnamen auf der Karte
-  anglais: Allows adding territory names to the map
-  arabe: يتيح إضافة أسماء المناطق على الخريطة
-  arménien: Թույլ է տալիս ավելացնել տարածքների անվանումները քարտեզի վրա
-  basque: Lurraldeen izenak mapan gehitzea ahalbidetzen du
-  bengali: মানচিত্রে অঞ্চলের নাম যোগ করার অনুমতি দেয়
-  birman: မြေပုံပေါ်တွင် နယ်မြေအမည်များ ထည့်ရန် ခွင့်ပြုသည်
-  breton: Aotren a ra ouzhpennañ anvioù an tiriadoù war ar gartenn
-  bulgare: Позволява добавяне на имена на территории върху картата
-  catalan: Permet afegir els noms dels territoris al mapa
-  corse: Permette d'aghjunghje i nomi di i territorii nantu à a carta
-  coréen: 지도에 지역 이름을 추가할 수 있습니다
-  danois: Gør det muligt at tilføje områdenavne på kortet
-  espagnol: Permite añadir los nombres de los territorios en el mapa
-  esperanto: Ebligas aldoni la nomojn de la teritorioj sur la mapon
-  estonien: Võimaldab lisada kaardile territooriumide nimesid
-  finnois: Mahdollistaa alueiden nimien lisäämisen kartalle
-  français: Permet d'ajouter le nom des territoires sur la carte
-  gallois: Yn caniatáu ychwanegu enwau tiriogaethau ar y map
-  grec: Επιτρέπει την προσθήκη ονομάτων περιοχών στον χάρτη
-  grec ancien: Παρέχει τὸ ὀνόματα τῶν χωρῶν τῷ πίνακι προσθεῖναι
-  géorgien: საშუალებას იძლევა რუკაზე დაემატოს ტერიტორიების სახელები
-  hindi: मानचित्र पर क्षेत्रों के नाम जोड़ने की अनुमति देता है
-  hongrois: Lehetővé teszi a területek nevének hozzáadását a térképhez
-  indonésien: Memungkinkan menambahkan nama wilayah pada peta
-  irlandais: Ligeann sé duit ainmneacha críocha a chur leis an léarscáil
-  islandais: Gerir kleift að bæta heitum svæða við á kortið
-  italien: Consente di aggiungere i nomi dei territori sulla mappa
-  japonais: 地図上に地域名を追加できます
-  kazakh: Картаға аумақ атауларын қосуға мүмкіндік береді
-  kirghize: Картага аймактардын аттарын кошууга мүмкүндүк берет
-  kurde: Rê dide ku navên herêman li ser nexşeyê bêne zêdekirin
-  latin: Sinit nomina territoriorum in tabula addere
-  letton: Ļauj pievienot teritoriju nosaukumus kartei
-  lituanien: Leidžia žemėlapyje pridėti teritorijų pavadinimus
-  luxembourgeois: Erlaabt et, d'Nimm vun den Territoiren op d'Kaart ze setzen
-  macédonien: Овозможува додавање на имиња на територии на картата
-  malais: Membolehkan penambahan nama wilayah pada peta
-  malgache: Ahafahana manampy ny anaran'ny faritany eo amin'ny sarintany
-  maltais: Jippermetti li żżid l-ismijiet tat-territorji fuq il-mappa
-  mandarin standard: 允许在地图上添加领土名称
-  mongol: Газрын зураг дээр нутаг дэвсгэрийн нэрийг нэмэх боломжийг олгоно
-  norvégien: Gjør det mulig å legge til stedsnavn på kartet
-  néerlandais: Maakt het mogelijk om gebiedsnamen aan de kaart toe te voegen
-  népalais: नक्सामा क्षेत्रहरूको नाम थप्न अनुमति दिन्छ
-  ourdou: نقشے پر علاقوں کے نام شامل کرنے کی اجازت دیتا ہے
-  ouzbek: Xaritaga hudud nomlarini qo'shish imkonini beradi
-  pachto: په نقشه باندې د سیمو د نومونو اضافه کولو اجازه ورکوي
-  persan: امکان افزودن نام سرزمین‌ها روی نقشه را می‌دهد
-  polonais: Umożliwia dodawanie nazw terytoriów na mapie
-  portugais: Permite adicionar os nomes dos territórios no mapa
-  roumain: Permite adăugarea numelor teritoriilor pe hartă
-  russe: Позволяет добавлять названия территорий на карту
-  serbo-croate: Omogućava dodavanje naziva teritorija na kartu
-  slovaque: Umožňuje pridávať názvy teritórií na mapu
-  slovène: Omogoča dodajanje imen ozemelj na zemljevid
-  suédois: Gör det möjligt att lägga till områdesnamn på kartan
-  swahili: Inaruhusu kuongeza majina ya maeneo kwenye ramani
-  tadjik: Имкон медиҳад, ки номи ҳудудҳо ба харита илова карда шавад
-  tamoul: வரைபடத்தில் பிராந்திய பெயர்களைச் சேர்க்க அனுமதிக்கிறது
-  tchèque: Umožňuje přidat názvy teritorií do mapy
-  thaï: ช่วยให้สามารถเพิ่มชื่อดินแดนลงบนแผนที่
-  tibétain: ས་ཁྲའི་སྟེང་ལ་ས་ཁོར་གྱི་མིང་སྣོན་ཆོག
-  turc: Haritaya bölge isimlerinin eklenmesini sağlar
-  turkmène: Karta ýerleriň atlaryny goşmaga mümkinçilik berýär
-  ukrainien: Дозволяє додавати назви територій на карту
-  vietnamien: Cho phép thêm tên các vùng lãnh thổ lên bản đồ
-  zoulou: Ivumela ukwengeza amagama ezindawo kumephu
 ? Permet de choisir la couleur d'arrière-plan. Sont disponibles comme couleurs le
   blanc, divers bleus plus ou moins proches de la couleur de la mer, ainsi que transparent.
   Le bleu le plus clair disponible est celui utilisé pour représenter les lacs sur
@@ -20799,6 +20728,139 @@ voyages:
   ukrainien: Паспорти готові, у дорогу!
   vietnamien: Hộ chiếu sẵn sàng, lên đường!
   zoulou: Amaphasiphothi alungile, asihambe!
+Écrit sur la carte le nom des pays, des régions ou des départements, selon le niveau de détail choisi:
+  afrikaans: Skryf die name van lande, streke of departemente op die kaart, volgens
+    die gekose detailvlak
+  albanais: Shkruan në hartë emrat e shteteve, rajoneve ose departamenteve, sipas
+    nivelit të zgjedhur të detajeve
+  allemand: Schreibt je nach gewählter Detailstufe die Namen der Länder, Regionen
+    oder Departements auf die Karte
+  anglais: Writes the names of countries, regions or departments on the map, depending
+    on the chosen level of detail
+  arabe: يكتب على الخريطة أسماء الدول أو المناطق أو المقاطعات، حسب مستوى التفصيل المختار
+  arménien: Քարտեզի վրա գրում է երկրների, մարզերի կամ դեպարտամենտների անունները՝ ըստ
+    ընտրված մանրամասնության մակարդակի
+  basque: Herrialdeen, eskualdeen edo departamenduen izenak idazten ditu mapan, aukeratutako
+    xehetasun-mailaren arabera
+  bengali: নির্বাচিত বিস্তারিত স্তর অনুযায়ী মানচিত্রে দেশ, অঞ্চল বা জেলার নাম লেখে
+  birman: ရွေးချယ်ထားသော အသေးစိတ်အဆင့်အလိုက် နိုင်ငံ၊ ဒေသ သို့မဟုတ် ခရိုင်အမည်များကို
+    မြေပုံပေါ်တွင် ရေးပေးသည်
+  breton: Skrivañ a ra war ar gartenn anvioù ar broioù, ar rannvroioù pe an departamantoù,
+    hervez al live munudoù dibabet
+  bulgare: Изписва върху картата имената на страните, областите или департаментите
+    според избраното ниво на детайлност
+  catalan: Escriu al mapa els noms dels països, les regions o els departaments, segons
+    el nivell de detall triat
+  corse: Scrive nantu à a carta i nomi di i paesi, di e regioni o di i dipartimenti,
+    secondu u livellu di dettagliu sceltu
+  coréen: 선택한 상세 수준에 따라 나라, 지역 또는 구역의 이름을 지도에 표시합니다
+  danois: Skriver navnene på lande, regioner eller departementer på kortet, afhængigt
+    af det valgte detaljeniveau
+  espagnol: Escribe en el mapa los nombres de los países, las regiones o los departamentos,
+    según el nivel de detalle elegido
+  esperanto: Skribas sur la mapo la nomojn de la landoj, regionoj aŭ departementoj,
+    laŭ la elektita detalnivelo
+  estonien: Kirjutab kaardile riikide, piirkondade või departemangude nimed vastavalt
+    valitud detailsusastmele
+  finnois: Kirjoittaa kartalle maiden, alueiden tai departementtien nimet valitun
+    tarkkuustason mukaan
+  français: Écrit sur la carte le nom des pays, des régions ou des départements, selon
+    le niveau de détail choisi
+  gallois: Yn ysgrifennu enwau'r gwledydd, y rhanbarthau neu'r départements ar y map,
+    yn ôl y lefel o fanylder a ddewiswyd
+  grec: Γράφει στον χάρτη τα ονόματα των χωρών, των περιοχών ή των νομών, ανάλογα
+    με το επιλεγμένο επίπεδο λεπτομέρειας
+  grec ancien: Γράφει ἐν τῷ πίνακι τὰ ὀνόματα τῶν χωρῶν ἢ τῶν περιφερειῶν ἢ τῶν νομῶν,
+    κατὰ τὴν αἱρεθεῖσαν ἀκρίβειαν
+  géorgien: რუკაზე წერს ქვეყნების, რეგიონების ან დეპარტამენტების სახელებს არჩეული
+    დეტალიზაციის დონის მიხედვით
+  hindi: चुने गए विवरण स्तर के अनुसार मानचित्र पर देशों, क्षेत्रों या ज़िलों के नाम
+    लिखता है
+  hongrois: A választott részletességtől függően az országok, régiók vagy megyék nevét
+    írja a térképre
+  indonésien: Menuliskan nama negara, daerah, atau departemen pada peta, sesuai tingkat
+    detail yang dipilih
+  irlandais: Scríobhann sé ainmneacha na dtíortha, na réigiún nó na départements ar
+    an léarscáil, de réir an leibhéil sonraí a roghnaíodh
+  islandais: Skrifar nöfn landa, héraða eða sýslna á kortið, eftir því nákvæmnisstigi
+    sem valið er
+  italien: Scrive sulla mappa i nomi dei paesi, delle regioni o dei dipartimenti,
+    in base al livello di dettaglio scelto
+  japonais: 選択した詳細レベルに応じて、国、地域、または県の名前を地図上に表示します
+  kazakh: Таңдалған егжей-тегжей деңгейіне қарай картаға елдердің, облыстардың немесе
+    департаменттердің атауларын жазады
+  kirghize: Тандалган тактык деңгээлине жараша картага өлкөлөрдүн, облустардын же
+    департаменттердин аттарын жазат
+  kurde: Li gorî asta hûrguliyê ya hilbijartî, navên welatan, herêman an departmanan
+    li ser nexşeyê dinivîse
+  latin: Nomina terrarum, regionum aut praefecturarum in tabula scribit, pro subtilitatis
+    gradu electo
+  letton: Uzraksta kartē valstu, reģionu vai departamentu nosaukumus atkarībā no izvēlētās
+    detalizācijas pakāpes
+  lituanien: Žemėlapyje užrašo šalių, regionų arba departamentų pavadinimus pagal
+    pasirinktą detalumo lygį
+  luxembourgeois: Schreift d'Nimm vun de Länner, Regiounen oder Departementer op d'Kaart,
+    jee no gewieltem Detailniveau
+  macédonien: Ги испишува на картата имињата на државите, регионите или департманите,
+    според избраното ниво на детали
+  malais: Menulis nama negara, wilayah atau daerah pada peta, mengikut tahap perincian
+    yang dipilih
+  malgache: Manoratra eo amin'ny sarintany ny anaran'ny firenena, ny faritra na ny
+    departemanta, arakaraka ny haavon'ny antsipiriany voafidy
+  maltais: Jikteb fuq il-mappa l-ismijiet tal-pajjiżi, tar-reġjuni jew tad-dipartimenti,
+    skont il-livell ta' dettall magħżul
+  mandarin standard: 根据所选的详细程度，在地图上标注国家、地区或省的名称
+  mongol: Сонгосон нарийвчлалын түвшнээс хамааран улс, бүс эсвэл департаментын нэрийг
+    газрын зураг дээр бичнэ
+  norvégien: Skriver navnene på land, regioner eller departementer på kartet, avhengig
+    av valgt detaljnivå
+  néerlandais: Zet de namen van landen, regio's of departementen op de kaart, afhankelijk
+    van het gekozen detailniveau
+  népalais: छानिएको विवरणको स्तरअनुसार नक्सामा देश, क्षेत्र वा जिल्लाहरूको नाम लेख्छ
+  ourdou: منتخب کردہ تفصیل کی سطح کے مطابق نقشے پر ممالک، علاقوں یا اضلاع کے نام لکھتا
+    ہے
+  ouzbek: Tanlangan tafsilot darajasiga qarab xaritaga davlatlar, viloyatlar yoki
+    departamentlar nomlarini yozadi
+  pachto: د ټاکل شوې جزئیاتو کچې له مخې پر نقشه د هېوادونو، سيمو یا ولسواليو نومونه
+    لیکي
+  persan: بسته به سطح جزئیات انتخاب‌شده، نام کشورها، مناطق یا شهرستان‌ها را روی نقشه
+    می‌نویسد
+  polonais: Umieszcza na mapie nazwy krajów, regionów lub departamentów, zależnie
+    od wybranego poziomu szczegółowości
+  portugais: Escreve no mapa os nomes dos países, das regiões ou dos departamentos,
+    conforme o nível de detalhe escolhido
+  roumain: Scrie pe hartă numele țărilor, regiunilor sau departamentelor, în funcție
+    de nivelul de detaliu ales
+  russe: Подписывает на карте названия стран, регионов или департаментов в зависимости
+    от выбранного уровня детализации
+  serbo-croate: Ispisuje na karti nazive zemalja, regija ili departmana, ovisno o
+    odabranoj razini detalja
+  slovaque: Vypíše na mapu názvy krajín, regiónov alebo departementov podľa zvolenej
+    úrovne podrobnosti
+  slovène: Na zemljevid izpiše imena držav, regij ali departmajev, glede na izbrano
+    raven podrobnosti
+  suédois: Skriver ut namnen på länder, regioner eller departement på kartan, beroende
+    på vald detaljnivå
+  swahili: Huandika kwenye ramani majina ya nchi, mikoa au wilaya, kulingana na kiwango
+    cha undani kilichochaguliwa
+  tadjik: Вобаста ба сатҳи тафсилоти интихобшуда, номи кишварҳо, вилоятҳо ё департаментҳоро
+    дар харита менависад
+  tamoul: தேர்ந்தெடுத்த விவர நிலைக்கு ஏற்ப நாடுகள், பகுதிகள் அல்லது மாவட்டங்களின்
+    பெயர்களை வரைபடத்தில் எழுதும்
+  tchèque: Vypíše do mapy názvy zemí, krajů nebo departementů podle zvolené úrovně
+    podrobností
+  thaï: เขียนชื่อประเทศ ภูมิภาค หรือจังหวัดบนแผนที่ ตามระดับรายละเอียดที่เลือก
+  tibétain: བདམས་པའི་ཞིབ་ཕྲའི་རིམ་པ་ལྟར། ས་ཁྲའི་སྟེང་དུ་རྒྱལ་ཁབ་དང་། ས་ཁུལ། ཡང་ན་རྫོང་གི་མིང་འབྲི།
+  turc: Seçilen ayrıntı düzeyine göre ülkelerin, bölgelerin veya departmanların adlarını
+    haritaya yazar
+  turkmène: Saýlanan jikme-jiklik derejesine görä kartada ýurtlaryň, welaýatlaryň
+    ýa-da departamentleriň atlaryny ýazýar
+  ukrainien: Підписує на карті назви країн, регіонів або департаментів залежно від
+    вибраного рівня деталізації
+  vietnamien: Ghi tên các quốc gia, vùng hoặc tỉnh lên bản đồ, tùy theo mức độ chi
+    tiết đã chọn
+  zoulou: Kubhala emephini amagama amazwe, izifunda noma izifundazwana, ngokuya ngezinga
+    lemininingwane elikhethiwe
 Également publier les cartes pour lesquelles la granularité souhaitée n'est pas disponible:
   afrikaans: Publiseer ook kaarte waarvoor die verlangde granulariteit nie beskikbaar
     is nie

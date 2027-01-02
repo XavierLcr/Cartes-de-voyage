@@ -1167,7 +1167,7 @@ class OngletCartes(QWidget):
             "autres_regions": self.autres_regions.isChecked(),
             "cartes_des_pays": self.carte_pays.isChecked(),
             "cartes_pays_detail": self.cartes_pays_detail.currentIndex(),
-            # Labelliser les territoires
+            # Afficher les noms des lieux
             "labelliser_territoires": self.labellisation_checkbox.isChecked(),
         }
 

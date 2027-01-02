@@ -36,6 +36,7 @@ from _4_Interface._4_3_Dessins._4_3_9_Traits._4_3_9_2_cuisines import CUISINES
 from _4_Interface._4_3_Dessins._4_3_9_Traits._4_3_9_4_langue_et_richesse import (
     LETTRES,
 )
+from _4_Interface._4_3_Dessins._4_3_9_Traits._4_3_9_5_saisons import MOTIFS
 
 # Parties du projet utilisées par l'application
 DOSSIERS = ("_0_Utilitaires", "_3_Calculs", "_4_Interface", "_5_Application")
@@ -519,6 +520,31 @@ def test_mer_et_montagne(traits, pays, region, mer, montagne):
     assert montagne is None or set(lignes["montagne"]) == {montagne}
 
 
+@pytest.mark.parametrize(
+    "pays, region, saisons",
+    (
+        ("Norway", "Troms", "ete"),
+        ("France", "Bretagne", "ete"),
+        ("Spain", "Andalucía", "printemps automne"),
+        ("Japan", "Kyoto", "printemps automne"),
+        ("Morocco", "Marrakech - Tensift - Al Haouz", "printemps automne"),
+        # Saison sèche des tropiques
+        ("Thailand", "Chiang Mai", "hiver"),
+        ("India", "Rajasthan", "hiver"),
+        ("Cuba", "La Habana", "hiver"),
+        ("Indonesia", "Bali", "ete"),
+        ("Peru", "Cusco", "ete"),
+        # Été de l'hémisphère sud : de décembre à février
+        ("Australia", "Tasmania", "hiver"),
+        ("Argentina", "Santa Cruz", "hiver"),
+    ),
+)
+def test_meilleure_saison(traits, pays, region, saisons):
+    """La meilleure saison de lieux connus est celle des guides de voyage."""
+
+    assert traits.at[(pays, region), "saison"] in saisons.split()
+
+
 def test_traits_des_regions(traits):
     """Chaque région suggérée a ses traits, et chaque trait a son dessin."""
 
@@ -532,6 +558,7 @@ def test_traits_des_regions(traits):
     assert set(traits["climat"].dropna()) == set(CLIMATS)
     assert set(traits["cuisines"].explode().dropna()) == set(CUISINES)
     assert set(traits["richesse"]) == {0, 1, 2, 3, 4}
+    assert set(traits["saison"].dropna()) == set(MOTIFS)
 
     assert set(LETTRES) <= set(traits["langues"].explode())
     assert len(set(LETTRES.values())) == len(LETTRES)

@@ -23,6 +23,10 @@ from constantes import (
 )
 from _0_Utilitaires._0_01_fonctions_generales import ouvrir_fichier, exporter_fichier
 from _0_Utilitaires._0_05_isid import isid
+from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_3.onglet_4_6_3_01_calculs import (
+    saison_du_mois,
+    SAISONS,
+)
 
 # Cases par degré de la grille du relief : chacune mesure 2,5 minutes, soit 4,6 km au
 # plus. Celle du climat est quatre fois moins fine.
@@ -37,6 +41,12 @@ DISTANCE_MER = 4
 DISTANCE_LARGE = 2
 # Au-delà de ce nombre de cases, un climat voisin n'est plus repris
 DISTANCE_CLIMAT = 12
+
+# Agrément d'un mois pour un voyage, de 10 (idéal) à moins de 0 (pénible), selon la
+# température de la journée en °C et la pluie en mm
+AGREMENT_TEMPERATURE = ((-60, 0, 15, 22, 26, 40, 55), (-4, 2, 6.5, 10, 10, 1.5, -4))
+AGREMENT_PLUIE = ((0, 50, 200, 400, 800), (10, 8.5, 3, 0, -4))
+POIDS_PLUIE = 0.4
 
 # Mer présente dans les cartes sous la forme d'un pays
 MER_FERMEE = "Caspian Sea"
@@ -182,12 +192,50 @@ def completer_grille(grille: np.ndarray) -> np.ndarray:
     return np.where(distances <= DISTANCE_CLIMAT, grille[tuple(voisins)], np.nan)
 
 
-for nom, grille in (("temperature", temperature), ("pluie", pluie)):
-    df_milieux[nom] = moyenne_par_region(
+def climat_par_region(grille: np.ndarray) -> np.ndarray:
+    """Moyenne par région d'une grille du climat, moins fine que celle du relief."""
+
+    return moyenne_par_region(
         completer_grille(grille)
         .repeat(RAPPORT_CLIMAT, axis=0)
         .repeat(RAPPORT_CLIMAT, axis=1)
     )
+
+
+## 4.1 -- Moyennes de l'année --------------------------------------------------
+
+
+df_milieux["temperature"] = climat_par_region(temperature)
+df_milieux["pluie"] = climat_par_region(pluie)
+
+
+## 4.2 -- Meilleure saison pour un voyage --------------------------------------
+
+
+def noter_mois(mois: int) -> np.ndarray:
+    """Agrément d'un mois dans chaque case : ni trop froid, ni trop chaud, et sec."""
+
+    journee = lire_grille(f"wc2.1_10m_tmax_{mois:02d}.tif")
+    pluie_du_mois = lire_grille(f"wc2.1_10m_prec_{mois:02d}.tif")
+    return (1 - POIDS_PLUIE) * np.interp(journee, *AGREMENT_TEMPERATURE) + (
+        POIDS_PLUIE * np.interp(pluie_du_mois, *AGREMENT_PLUIE)
+    )
+
+
+# Les saisons sont celles de l'hémisphère nord, partout : l'hiver va de décembre à
+# février, même en Australie. Un voyageur sait ainsi à quelle date partir.
+notes = {saison: 0 for saison in SAISONS}
+for mois in range(1, 13):
+    notes[saison_du_mois(mois)[0]] += noter_mois(mois) / 3
+
+agrements = np.column_stack([climat_par_region(notes[saison]) for saison in SAISONS])
+df_milieux["saison"] = pd.Series(
+    [
+        None if np.isnan(agrement).any() else SAISONS[agrement.argmax()]
+        for agrement in agrements
+    ],
+    dtype=object,
+)
 
 
 # 5 -- Bord de mer -------------------------------------------------------------

@@ -24,6 +24,7 @@ from _4_Interface._4_3_Dessins._4_3_9_Traits._4_3_9_4_langue_et_richesse import 
     dessiner_langue,
     dessiner_pieces,
 )
+from _4_Interface._4_3_Dessins._4_3_9_Traits._4_3_9_5_saisons import dessiner_saison
 
 # Côté du carré dans lequel les icônes sont dessinées
 COTE = 24
@@ -36,6 +37,7 @@ DESSINS = {
     "mer": lambda painter, _: dessiner_mer(painter),
     "montagne": lambda painter, _: dessiner_montagne(painter),
     "richesse": dessiner_pieces,
+    "saison": dessiner_saison,
 }
 
 
@@ -71,7 +73,8 @@ def dessiner_traits(
     """
     Aligne les icônes des traits dans une zone, chacune à sa place.
 
-    Un trait en commun avec les voyages est en couleurs, les autres sont éteints.
+    Un trait en commun avec les voyages est en couleurs, les autres sont éteints. La
+    meilleure saison, qui est un conseil, est toujours en couleurs.
     Une région sans ce trait laisse la place vide.
     """
 
@@ -93,7 +96,7 @@ def dessiner_traits(
             cote,
         )
         image = image_trait(
-            trait.theme, trait.valeur, pixels, None if trait.commun else eteinte
+            trait.theme, trait.valeur, pixels, None if trait.en_couleurs else eteinte
         )
         painter.drawImage(place, image, QRectF(image.rect()))
     painter.restore()

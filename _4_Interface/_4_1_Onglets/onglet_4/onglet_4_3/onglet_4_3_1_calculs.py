@@ -25,6 +25,7 @@ from _0_Utilitaires._0_07_voyages import (
     compter_occurences_destinations_une_granu,
     compter_occurrences_regions_depuis_departements,
     lire_note,
+    separer_voyages,
 )
 
 # Poids d'un voyage selon ses étoiles. Sans note, il compte comme trois étoiles.
@@ -280,19 +281,22 @@ def calculer_recommandations(
 
 
 # Thèmes dans l'ordre de leurs icônes
-THEMES = ("climat", "cuisines", "langues", "mer", "montagne", "richesse")
+THEMES = ("climat", "cuisines", "langues", "mer", "montagne", "richesse", "saison")
 
 # Thèmes où une région a plusieurs valeurs, la principale en premier
 THEMES_MULTIPLES = ("cuisines", "langues")
 
+# Thèmes qui donnent un conseil, et non une ressemblance : toujours en couleurs
+THEMES_CONSEILS = ("saison",)
+
 
 class Trait(NamedTuple):
-    """Trait d'une région, et s'il se retrouve dans une région visitée."""
+    """Trait d'une région, en couleurs s'il se retrouve dans une région visitée."""
 
     theme: str
     # None si la région n'a pas ce trait, ou s'il est inconnu
     valeur: object
-    commun: bool
+    en_couleurs: bool
 
 
 def comparer_traits(
@@ -324,8 +328,10 @@ def comparer_traits(
                 valeur = (*communes, *valeur, None)[0]
             # Ni mer ni montagne, ou richesse inconnue
             valeur = valeur or None
-            commun = valeur is not None and valeur in vus[theme]
-            ligne.append(Trait(theme, valeur, commun))
+            en_couleurs = valeur is not None and (
+                theme in THEMES_CONSEILS or valeur in vus[theme]
+            )
+            ligne.append(Trait(theme, valeur, en_couleurs))
         resultat.append(ligne)
     return resultat
 
@@ -382,11 +388,15 @@ class WorkerRecommandation(QObject):
             n_par_pays=self.n_par_pays,
         )
 
-        # Traits à dessiner, aucun si leur table manque
+        # Traits à dessiner, aucun si leur table manque. Un voyage à venir évite de
+        # suggérer ses lieux, mais ne dit encore rien de ce qui est connu.
         traits = [[] for _ in range(len(df_temp))]
         if self.df_traits is not None:
+            faits, _ = separer_voyages(self.dict_voyages)
             traits = comparer_traits(
-                df_regions=df_temp, df_voyages=df_visites, df_traits=self.df_traits
+                df_regions=df_temp,
+                df_voyages=nombre_visites_par_region(faits, self.df_superficie),
+                df_traits=self.df_traits,
             )
         df_temp["traits"] = pd.Series(traits, dtype=object)
 

@@ -39,8 +39,9 @@ class CarteRecommandationPays(QWidget):
     Une affiche de voyage illustre le pays à gauche. À droite, son nom figure
     dans un bandeau et chaque région apparaît sur un volet mécanique, avec un
     numéro de voie et les icônes de ses traits, en couleurs s'ils rappellent un
-    voyage. Les volets basculent l'un après l'autre lorsque le tableau devient
-    visible pour la première fois.
+    voyage. La dernière icône donne la meilleure saison pour y aller. Les volets
+    basculent l'un après l'autre lorsque le tableau devient visible pour la
+    première fois.
     """
 
     # Dimensions, en pixels

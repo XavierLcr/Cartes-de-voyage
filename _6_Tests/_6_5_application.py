@@ -232,7 +232,9 @@ def test_icones_des_suggestions(qtbot, par_pays):
 
     vide, mer = Trait("climat", None, False), Trait("mer", True, True)
     fond = dessiner(vide, vide)
-    allumee, eteinte = dessiner(vide, mer), dessiner(vide, mer._replace(commun=False))
+    allumee, eteinte = dessiner(vide, mer), dessiner(
+        vide, mer._replace(en_couleurs=False)
+    )
     ailleurs = dessiner(mer, vide)
 
     def colonnes(image):
@@ -636,7 +638,9 @@ def test_langues_approximatives(camille):
     liste = page.langues_dispos
     noms = constantes.dict_langues_dispo
     signalees = {
-        liste.itemText(i) for i in range(liste.count()) if liste.itemData(i, ROLE_MENTION)
+        liste.itemText(i)
+        for i in range(liste.count())
+        if liste.itemData(i, ROLE_MENTION)
     }
     assert signalees == {noms[langue] for langue in LANGUES_APPROXIMATIVES}
 

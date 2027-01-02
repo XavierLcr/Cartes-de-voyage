@@ -27,7 +27,8 @@ class CarteRecommandationSimple(QWidget):
     Billet ferroviaire compact au format proche de 4:3.
 
     La partie principale affiche le pays, la région recommandée et les icônes de
-    ses traits, en couleurs s'ils rappellent un voyage.
+    ses traits, en couleurs s'ils rappellent un voyage. La dernière icône donne la
+    meilleure saison pour y aller.
     Un talon détachable à droite contient le rang de la recommandation.
     """
 

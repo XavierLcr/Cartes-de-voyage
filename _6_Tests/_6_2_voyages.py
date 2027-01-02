@@ -47,6 +47,7 @@ from _4_Interface._4_1_Onglets.onglet_4.onglet_4_3.onglet_4_3_1_calculs import (
     apprecier_regions,
     calculer_recommandations,
     comparer_traits,
+    WorkerRecommandation,
 )
 from _4_Interface._4_1_Onglets.onglet_4.onglet_4_6.onglet_4_6_2.onglet_4_6_2_1_calculs import (
     departs_proches,
@@ -469,6 +470,35 @@ def test_etoiles_et_suggestions(superficies):
     assert italie.count("Italy") > maroc.count("Italy")
 
 
+def test_suggestions_et_voyages_a_venir(superficies):
+    """Un voyage prévu n'est pas suggéré, mais n'allume encore aucune icône."""
+
+    def suggerer(debut):
+        voyage = noter({"Japan": ["Kyoto"]}) | {"date_debut": debut}
+        return WorkerRecommandation(
+            top_n=40,
+            alpha=1 / 3,
+            beta=1 / 3,
+            df_caracteristiques=constantes.df_caracteristiques_pays,
+            df_traits=constantes.df_traits_des_regions,
+            df_superficie=superficies,
+            dict_voyages={"voyage": voyage},
+            par_pays=False,
+            n_par_pays=3,
+        ).creer_df_recommandations()
+
+    demain = (date.today() + timedelta(days=1)).isoformat()
+    fait, prevu = suggerer("2020-01-01"), suggerer(demain)
+    assert fait["name_1"].tolist() == prevu["name_1"].tolist()
+    assert ("Japan", "Kyoto") not in set(zip(prevu["name_0"], prevu["name_1"]))
+
+    def allumes(suggestions):
+        traits = suggestions["traits"].explode()
+        return {trait.theme for trait in traits if trait.en_couleurs}
+
+    assert allumes(prevu) == {"saison"} < allumes(fait)
+
+
 @pytest.mark.parametrize("granu", ("granu_1", "granu_2"))
 def test_suggestions_avec_un_seul_niveau(superficies, granu):
     """Un profil sans département, ou sans région, a aussi des suggestions."""
@@ -503,7 +533,7 @@ def test_traits_en_commun():
     for ligne in (quebec, zurich, kyoto, littoral):
         assert tuple(trait.theme for trait in ligne) == THEMES
     quebec, zurich, kyoto, littoral = (
-        {trait.theme: (trait.valeur, trait.commun) for trait in ligne}
+        {trait.theme: (trait.valeur, trait.en_couleurs) for trait in ligne}
         for ligne in (quebec, zurich, kyoto, littoral)
     )
 
@@ -517,6 +547,10 @@ def test_traits_en_commun():
     assert kyoto["cuisines"] == ("baguettes", False)
     assert kyoto["richesse"] == (4, True)
     assert littoral["langues"] == ("français", True)
+    # La saison est un conseil, qui ne dépend pas des voyages
+    assert quebec["saison"] == zurich["saison"] == ("ete", True)
+    assert kyoto["saison"] == ("automne", True)
+    assert littoral["saison"] == ("hiver", True)
 
 
 def test_trait_en_commun_affiche():

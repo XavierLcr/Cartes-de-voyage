@@ -95,10 +95,10 @@ for theme in ("cuisines", "langues"):
     ]
 
 
-## 2.3 -- Mer et montagne ------------------------------------------------------
+## 2.3 -- Mer, montagne et meilleure saison ------------------------------------
 
 
-for nom in ("mer", "montagne"):
+for nom in ("mer", "montagne", "saison"):
     df_traits[nom] = df_milieux[nom].to_numpy()
 
 

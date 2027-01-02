@@ -9,9 +9,8 @@
 
 
 import os, sys, copy
-import geopandas as gpd
 
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+sys.path.append(os.getcwd())
 from constantes import direction_donnees_geographiques, direction_donnees_intermediaires
 from _0_Utilitaires._0_01_fonctions_generales import exporter_fichier, ouvrir_fichier
 
@@ -86,4 +85,4 @@ def main(gdf, direction: str):
 # 3 -- Application -------------------------------------------------------------
 
 
-main(gdf=gpd, direction=direction_donnees_geographiques)
+main(gdf=gdf, direction=direction_donnees_geographiques)

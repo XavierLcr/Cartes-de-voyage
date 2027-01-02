@@ -30,7 +30,7 @@ gdf = ouvrir_fichier(
 
 
 mask = (
-    gdf[[f"ENGTYPE_{i}" for i in range(1, 6)]]
+    gdf[[f"engtype_{i}" for i in range(1, 6)]]
     .apply(lambda col: col.str.lower().isin(["water body", "waterbody"]))
     .any(axis=1)
 )

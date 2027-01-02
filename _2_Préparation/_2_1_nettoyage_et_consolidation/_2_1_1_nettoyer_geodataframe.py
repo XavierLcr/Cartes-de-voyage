@@ -21,8 +21,10 @@ from _0_Utilitaires._0_01_fonctions_generales import exporter_fichier
 
 
 gdf = gpd.read_file(os.path.join(constantes.direction_donnees_brutes, "gadm_410.gpkg"))[
-    # Sélection de colonnes
-    ["NAME_0", "NAME_1", "NAME_2", "NAME_3", "NAME_4", "NAME_5", "geometry"]
+    # Sélection de colonnes : noms, et types de lieux pour reconnaître les lacs
+    [f"NAME_{i}" for i in range(6)]
+    + [f"ENGTYPE_{i}" for i in range(1, 6)]
+    + ["geometry"]
 ]
 
 # Mise en minuscules des noms de colonnes
@@ -341,12 +343,8 @@ gdf.loc[mask, "name_2"] = gdf.loc[mask, "name_2"].str.replace("#", "", regex=Fal
 
 
 print("Maroc", end=" ; ")
-mask = (gdf["name_0"] == "Morocco") & (
-    gdf["name_3"].str.contains("NA", na=False, case=True)
-)
-gdf.loc[mask, "name_3"] = (
-    gdf.loc[mask, "name_3"].str.replace("\)", "").str.replace("NA \(", "")
-)
+mask = (gdf["name_0"] == "Morocco") & (gdf["name_3"].str.startswith("NA (", na=False))
+gdf.loc[mask, "name_3"] = gdf.loc[mask, "name_3"].str.extract(r"^NA \((.*?)\)?$")[0]
 mask = (gdf["name_0"] == "Morocco") & (
     gdf["name_3"].str.contains("Sans nom", na=False, case=False)
 )
@@ -453,7 +451,7 @@ gdf.loc[
     & (gdf["name_2"] == "Lugano")
     & (
         gdf["name_3"].isin(
-            ["Astano", "Bedigliora" "Curio", "Miglieglia", "Novaggio", "Unknown"]
+            ["Astano", "Bedigliora", "Curio", "Miglieglia", "Novaggio", "Unknown"]
         )
     ),
     "name_3",
